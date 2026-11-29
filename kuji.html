@@ -679,8 +679,12 @@ body[data-page="kuji"].kuji-fresh-ready #kujiRateGrid::after{display:none}
     color:#7484aa!important;font-size:9px!important;font-weight:900!important;
     border-radius:11px!important
   }
-  .bottom-nav a.active,
-  .bottom-nav a[href="./"+body]{color:#315ba8!important}
+  .bottom-nav a.active{color:#315ba8!important}
+  body[data-page="home"] .bottom-nav a[href="./index.html"],
+  body[data-page="shop"] .bottom-nav a[href="./shop.html"],
+  body[data-page="online"] .bottom-nav a[href="./online.html"],
+  body[data-page="kuji"] .bottom-nav a[href="./kuji.html"],
+  body[data-page="member"] .bottom-nav a[href="./member.html"]{color:#315ba8!important}
   .bottom-nav .ui-icon{width:20px!important;height:20px!important;margin-bottom:2px!important}
 
   /* LINE：縮小並避開底部導覽 */
