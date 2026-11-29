@@ -58,11 +58,18 @@ function stateOf(x){
 }
 function switchMode(mode,scroll){
   if(!['regular','group','japan'].includes(mode))mode='regular';
-  $$('.online-mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+  $('.online-mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
   ['regular','group','japan'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('is-active',id===mode)});
   if(mode==='group')loadGroups(false);
   const mobile=window.matchMedia&&window.matchMedia('(max-width:820px)').matches;
-  if(scroll&&!mobile){const el=document.getElementById(mode);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+  if(scroll){
+    requestAnimationFrame(()=>{
+      const el=mobile?$('.online-center-intro'):document.getElementById(mode);
+      if(!el)return;
+      const y=Math.max(0,el.getBoundingClientRect().top+(window.scrollY||window.pageYOffset||0)-(mobile?64:16));
+      try{window.scrollTo({top:y,left:0,behavior:mobile?'auto':'smooth'})}catch(e){window.scrollTo(0,y)}
+    });
+  }
   try{
     const u=new URL(location.href);
     u.hash='';
@@ -160,9 +167,9 @@ function openGroup(id){
   renderPrizes();renderNumberBoard();updateSummary();hydrateGroupDetail();
   const order=$('#groupOrderFields'),submit=$('#groupSubmit'),qtyArea=$('#groupQtyArea');
   if(order)order.hidden=state.key!=='open';if(qtyArea)qtyArea.hidden=state.key!=='open';if(submit)submit.hidden=state.key!=='open';
-  $('#groupModal').classList.remove('hidden');document.body.style.overflow='hidden';
+  const modal=$('#groupModal'),card=modal?.querySelector('.group-modal-card');if(modal){modal.classList.remove('hidden');modal.scrollTop=0}if(card)card.scrollTop=0;if(window.WANYE_MOBILE_UI_LOCK)window.WANYE_MOBILE_UI_LOCK();else document.body.style.overflow='hidden';requestAnimationFrame(()=>{if(modal)modal.scrollTop=0;if(card)card.scrollTop=0});
 }
-function closeGroup(){active=null;selected.clear();$('#groupModal').classList.add('hidden');document.body.style.overflow=''}
+function closeGroup(){active=null;selected.clear();$('#groupModal')?.classList.add('hidden');if(window.WANYE_MOBILE_UI_UNLOCK)window.WANYE_MOBILE_UI_UNLOCK();else document.body.style.overflow=''}
 window.WANYE_CLOSE_GROUP=closeGroup;
 
 function setQty(n){
@@ -213,8 +220,8 @@ async function submitGroup(){
   }
 }
 document.addEventListener('click',e=>{
-  const modeBtn=e.target.closest('.online-mode-btn');if(modeBtn){switchMode(modeBtn.dataset.mode,false);return}
-  const heroLink=e.target.closest('[data-online-mode-link]');if(heroLink){e.preventDefault();switchMode(heroLink.dataset.onlineModeLink,false);return}
+  const modeBtn=e.target.closest('.online-mode-btn');if(modeBtn){switchMode(modeBtn.dataset.mode,true);return}
+  const heroLink=e.target.closest('[data-online-mode-link]');if(heroLink){e.preventDefault();switchMode(heroLink.dataset.onlineModeLink,true);return}
   const q=e.target.closest('.group-qty-btn');if(q){setQty(q.dataset.qty);return}
   const n=e.target.closest('[data-group-number]');if(n){toggleNumber(n.dataset.groupNumber);return}
   const d=e.target.closest('.group-delivery button');if(d){delivery=d.dataset.delivery;$$('.group-delivery button').forEach(b=>b.classList.toggle('active',b===d));return}
