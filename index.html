@@ -1154,6 +1154,226 @@ body[data-page="home"] #homeBannerShell .home-banner-counter:not(.hidden){
   .online-ticket-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
   body[data-page="member"] .member-summary{gap:6px!important}
 }
+</style><style id="mobile-cart-fix-v281129">
+/* v28.11.29｜手機購物車：獨立全螢幕，不再露出頁首或桌機導覽 */
+@media (max-width:1024px){
+  body.cart-open{
+    overflow:hidden!important;
+    overscroll-behavior:none!important;
+    background:#fff!important;
+  }
+  body.cart-open > .site-header,
+  body.cart-open > main,
+  body.cart-open > .footer,
+  body.cart-open > .bottom-nav,
+  body.cart-open > .customer-service-fab,
+  body.cart-open > .daily-kuji-replay-fab{
+    visibility:hidden!important;
+    pointer-events:none!important;
+  }
+  body.cart-open .backdrop{display:none!important}
+
+  .cart-drawer.hidden{display:none!important}
+  .cart-drawer:not(.hidden){
+    position:fixed!important;
+    inset:0!important;
+    top:0!important;right:0!important;bottom:0!important;left:0!important;
+    z-index:12000!important;
+    display:flex!important;
+    flex-direction:column!important;
+    width:100vw!important;
+    max-width:none!important;
+    height:100dvh!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:0!important;
+    border:0!important;
+    border-radius:0!important;
+    background:#fff!important;
+    box-shadow:none!important;
+    overflow:hidden!important;
+    overscroll-behavior:none!important;
+  }
+
+  .cart-drawer .drawer-head{
+    flex:0 0 auto!important;
+    min-height:66px!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:12px!important;
+    padding:max(12px,env(safe-area-inset-top)) 16px 12px!important;
+    border-bottom:1px solid #e8edf5!important;
+    background:#fff!important;
+    position:relative!important;
+    z-index:4!important;
+  }
+  .cart-drawer .drawer-head h3{
+    margin:0!important;
+    color:#20386f!important;
+    font-size:22px!important;
+    line-height:1.2!important;
+    font-weight:1000!important;
+  }
+  .cart-drawer .drawer-close{
+    flex:0 0 42px!important;
+    width:42px!important;
+    height:42px!important;
+    min-width:42px!important;
+    min-height:42px!important;
+    border:0!important;
+    border-radius:13px!important;
+    background:#eef2f7!important;
+    color:#31507f!important;
+    font-size:22px!important;
+    line-height:1!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    padding:0!important;
+  }
+
+  .cart-drawer .cart-list{
+    flex:1 1 auto!important;
+    min-height:0!important;
+    margin:0!important;
+    padding:14px 14px 8px!important;
+    display:flex!important;
+    flex-direction:column!important;
+    gap:9px!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch!important;
+    overscroll-behavior:contain!important;
+    background:#fff!important;
+  }
+  .cart-drawer .cart-list .empty-box{
+    width:100%!important;
+    max-width:360px!important;
+    min-height:210px!important;
+    margin:auto!important;
+    padding:26px 18px!important;
+    border:1px dashed #dbe4f2!important;
+    border-radius:20px!important;
+    background:#f8faff!important;
+    color:#687b9f!important;
+    font-size:14px!important;
+    font-weight:900!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:10px!important;
+    text-align:center!important;
+  }
+  .cart-drawer .cart-list .empty-box:before{
+    content:"🛒";
+    display:block;
+    font-size:34px;
+    line-height:1;
+  }
+
+  .cart-drawer .cart-item{
+    flex:0 0 auto!important;
+    width:100%!important;
+    min-width:0!important;
+    display:grid!important;
+    grid-template-columns:64px minmax(0,1fr) 38px!important;
+    gap:9px!important;
+    align-items:center!important;
+    padding:9px!important;
+    border:1px solid #e1e8f3!important;
+    border-radius:14px!important;
+    background:#fff!important;
+  }
+  .cart-drawer .cart-thumb{
+    width:64px!important;height:64px!important;
+    min-width:64px!important;min-height:64px!important;
+    border-radius:11px!important;overflow:hidden!important;
+  }
+  .cart-drawer .cart-thumb img{width:100%!important;height:100%!important;object-fit:contain!important}
+  .cart-drawer .cart-item-info{min-width:0!important}
+  .cart-drawer .cart-item-info b{
+    display:-webkit-box!important;
+    -webkit-box-orient:vertical!important;
+    -webkit-line-clamp:2!important;
+    overflow:hidden!important;
+    font-size:12px!important;
+    line-height:1.4!important;
+    color:#293f6d!important;
+  }
+  .cart-drawer .cart-remove{
+    width:36px!important;height:36px!important;
+    min-width:36px!important;min-height:36px!important;
+  }
+
+  .cart-drawer .drawer-total{
+    flex:0 0 auto!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:12px!important;
+    margin:0!important;
+    padding:13px 16px!important;
+    border-top:1px solid #e6ebf3!important;
+    background:#fff!important;
+    color:#263f72!important;
+    font-size:15px!important;
+  }
+  .cart-drawer #cartTotal{font-size:19px!important;font-weight:1000!important}
+
+  .cart-drawer .cart-checkout{
+    flex:0 0 auto!important;
+    max-height:48dvh!important;
+    overflow:auto!important;
+    padding:0 12px!important;
+    background:#fff!important;
+  }
+
+  .cart-drawer .cart-drawer-actions{
+    flex:0 0 auto!important;
+    position:relative!important;
+    bottom:auto!important;
+    z-index:5!important;
+    display:grid!important;
+    grid-template-columns:1fr 1.15fr!important;
+    gap:8px!important;
+    margin:0!important;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom))!important;
+    border-top:1px solid #e7ecf4!important;
+    background:#fff!important;
+    box-shadow:0 -8px 24px rgba(32,55,105,.05)!important;
+  }
+  .cart-drawer .cart-drawer-actions .btn,
+  .cart-drawer .cart-drawer-actions a,
+  .cart-drawer .cart-drawer-actions button{
+    min-width:0!important;
+    min-height:48px!important;
+    border-radius:13px!important;
+    font-size:12px!important;
+    font-weight:950!important;
+    text-decoration:none!important;
+    line-height:1.2!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    text-align:center!important;
+  }
+  .cart-drawer .cart-shop-btn{
+    background:#f4f7fb!important;
+    border:1px solid #dde5f0!important;
+    color:#365b9d!important;
+  }
+  .cart-drawer .cart-checkout-open{
+    color:#263f72!important;
+    background:linear-gradient(135deg,#ffe17a,#ffc84f)!important;
+  }
+  .cart-drawer .cart-checkout-open:disabled{
+    color:#9aa3b2!important;
+    background:#eceff3!important;
+    box-shadow:none!important;
+  }
+}
 </style></head><body data-page="home" class="home-preview-v281129"><header class="site-header"><div class="container inner"><a class="brand" href="./index.html"><img src="./assets/logo.png" class="logo-box" alt="頑夜 TOY"><div><div class="name">頑夜 TOY</div><div class="sub">PLAY NIGHT TOY</div></div></a><nav class="nav"><a class="" href="./activities.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#event"></use></svg><span>最新活動</span></a><a class="" href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg><span>線上商城</span></a><a class="" href="./online.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#draw"></use></svg><span>線上抽賞</span></a><a class="" href="./kuji.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#rate"></use></svg><span>一番賞配率</span></a><a class="" href="./member.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#user"></use></svg><span>會員中心</span></a></nav><div class="head-actions"><button class="icon-btn" data-open-search aria-label="搜尋"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#search"></use></svg></button><button class="icon-btn" data-open-cart aria-label="購物車"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#cart"></use></svg><span class="count-badge hidden" data-cart-count>0</span></button><a class="store-btn" href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg>進入商城</a></div></div></header><main><div class="container"><section id="homeBannerShell" class="home-banner-shell" aria-label="頑夜 TOY 活動與廣告輪播"><div class="home-banner-viewport"><div id="homeBannerTrack" class="home-banner-track"><article class="home-banner-slide is-pinned-announcement is-active" data-home-banner-slide="0" aria-hidden="false"><div class="home-banner-backdrop"><img loading="lazy" fetchpriority="low" src="https://r2.uploads.tw/2026/11/X9fPh2G6eN.webp" alt="" loading="eager" decoding="async"></div><div class="home-banner-shade"></div><div class="home-banner-copy"><span class="home-banner-kicker">公告</span><h1>2027 頑夜新年福袋</h1><p>2027 頑夜福袋陪你過新年・限量福袋現正開放</p><a class="home-banner-cta" href="https://myship.7-11.com.tw/general/detail/GM2611240143431" target="_blank" rel="noopener noreferrer">立即查看 <span>→</span></a></div><a class="home-banner-art" href="https://myship.7-11.com.tw/general/detail/GM2611240143431" target="_blank" rel="noopener noreferrer" aria-label="2027 頑夜新年福袋"><picture><source media="(max-width:620px)" srcset="https://r2.uploads.tw/2026/11/X9fPh2G6eN.webp"><img src="https://r2.uploads.tw/2026/11/X9fPh2G6eN.webp" alt="2027 頑夜新年福袋" loading="eager" decoding="async"></picture></a></article></div><button id="homeBannerPrev" class="home-banner-arrow prev" type="button" data-banner-prev aria-label="上一張">‹</button><button id="homeBannerNext" class="home-banner-arrow next" type="button" data-banner-next aria-label="下一張">›</button><div id="homeBannerDots" class="home-banner-dots hidden"></div><div id="homeBannerProgress" class="home-banner-progress"><i></i></div></div><script id="homeBannerBoot" type="application/json">{"items":[{"sort":1,"type":"公告","title":"2027 頑夜新年福袋","subtitle":"2027 頑夜福袋陪你過新年・限量福袋現正開放","buttonText":"立即查看","buttonUrl":"https://myship.7-11.com.tw/general/detail/GM2611240143431","desktopImage":"https://r2.uploads.tw/2026/11/X9fPh2G6eN.webp","mobileImage":"https://r2.uploads.tw/2026/11/X9fPh2G6eN.webp"},{"sort":2,"type":"一番賞","title":"一番賞配率","subtitle":"查看目前一番賞配率與最新套組","buttonText":"查看配率","buttonUrl":"./kuji.html","desktopImage":"https://i.meee.com.tw/08MmNBA.png","mobileImage":"https://i.meee.com.tw/08MmNBA.png"}]}</script></section>
 <section id="fukubukuro2027" class="section fuku-event" data-total="150" data-sold="3" data-end="2027-01-31" data-url="https://myship.7-11.com.tw/general/detail/GM2611240143431" aria-labelledby="fukuTitle">
   <div class="fuku-sky"></div>
