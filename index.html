@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7faff"><title>頑夜 TOY｜官方網站</title><link rel="preconnect" href="https://script.google.com"><link rel="dns-prefetch" href="//script.google.com"><link rel="stylesheet" href="./style.css?v=2890"><link rel="stylesheet" href="./ui-v281114.css?v=281114"><link rel="stylesheet" href="./ui-home-group-v281211.css?v=281211"><link rel="stylesheet" href="./ui-group-fix-v281213.css?v=281213"><link rel="preconnect" href="https://drive.google.com" crossorigin><link rel="preconnect" href="https://i.ibb.co" crossorigin><style id="fresh-first-v281222">
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7faff"><title>頑夜 TOY｜官方網站</title><link rel="preconnect" href="https://script.google.com"><link rel="dns-prefetch" href="//script.google.com"><link rel="stylesheet" href="./style.css?v=281129mobilebase5"><link rel="stylesheet" href="./ui-v281114.css?v=281114"><link rel="stylesheet" href="./ui-home-group-v281211.css?v=281211"><link rel="stylesheet" href="./ui-group-fix-v281213.css?v=281213"><link rel="preconnect" href="https://drive.google.com" crossorigin><link rel="preconnect" href="https://i.ibb.co" crossorigin><style id="fresh-first-v281222">
 body[data-page="home"]:not(.home-fresh-products-ready) #homeProducts,
 body[data-page="home"]:not(.home-fresh-kuji-ready) #homeKujiGrid,
 body[data-page="shop"]:not(.shop-fresh-ready) #shopGrid,
@@ -1373,6 +1373,104 @@ body[data-page="home"] #homeBannerShell .home-banner-counter:not(.hidden){
     background:#eceff3!important;
     box-shadow:none!important;
   }
+}
+</style><style id="mobile-critical-base-v281129">
+/* v28.11.29｜手機核心樣式保險層：即使外部 CSS 延遲/快取異常也維持正常 UI */
+@media (max-width:1024px){
+  :root{--ink:#11275c;--line:#dbe4f5;--muted:#6d7da4}
+  html{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{
+    margin:0!important;width:100%!important;max-width:100%!important;overflow-x:hidden!important;
+    background:#fff!important;color:#11275c!important;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",Arial,sans-serif!important;
+  }
+  *,*:before,*:after{box-sizing:border-box!important}
+  a,a:visited,a:hover,a:active{color:inherit!important;text-decoration:none!important}
+  button,input,select,textarea{font:inherit!important}
+  .hidden{display:none!important}
+  img,svg,video,canvas{max-width:100%}
+  .container{width:calc(100% - 16px)!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important}
+
+  /* 手機頁首：不依賴外部 style.css */
+  .site-header{
+    position:sticky!important;top:0!important;left:0!important;right:0!important;z-index:90!important;
+    width:100%!important;background:rgba(255,255,255,.98)!important;
+    border-bottom:1px solid #edf1f7!important;backdrop-filter:blur(12px)!important;
+  }
+  .site-header .inner{
+    width:calc(100% - 16px)!important;height:60px!important;min-height:60px!important;
+    margin:0 auto!important;padding:0!important;
+    display:flex!important;align-items:center!important;justify-content:space-between!important;
+    gap:8px!important;overflow:visible!important;
+  }
+  .brand{
+    min-width:0!important;max-width:calc(100% - 98px)!important;
+    display:flex!important;align-items:center!important;gap:7px!important;
+    flex:1 1 auto!important;color:#11275c!important;text-decoration:none!important;white-space:nowrap!important;
+  }
+  .brand>div{min-width:0!important;display:block!important}
+  .brand .logo-box,.site-header .logo-box{
+    display:block!important;width:40px!important;height:40px!important;min-width:40px!important;max-width:40px!important;
+    flex:0 0 40px!important;object-fit:contain!important;
+  }
+  .brand .name{
+    display:block!important;margin:0!important;font-size:15px!important;line-height:1.1!important;
+    font-weight:950!important;letter-spacing:.2px!important;color:#11275c!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+  }
+  .brand .sub{display:none!important}
+  .site-header .nav,.nav{display:none!important}
+  .head-actions{
+    margin-left:auto!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;
+    gap:6px!important;flex:0 0 auto!important;
+  }
+  .head-actions .icon-btn{
+    position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
+    margin:0!important;padding:0!important;border:1px solid #dce5f6!important;border-radius:12px!important;
+    background:#fff!important;color:#1c3773!important;text-decoration:none!important;
+  }
+  .head-actions .icon-btn:first-child{display:none!important}
+  .head-actions .ui-icon{display:block!important;width:22px!important;height:22px!important}
+  .head-actions .store-btn,.store-btn{display:none!important}
+  .count-badge{
+    position:absolute!important;right:-4px!important;top:-5px!important;z-index:3!important;
+    min-width:18px!important;height:18px!important;padding:0 4px!important;border-radius:9px!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    background:#5e79d9!important;color:#fff!important;font-size:10px!important;font-weight:950!important;
+  }
+
+  /* 主內容保證不橫向爆版 */
+  main{display:block!important;width:100%!important;max-width:100%!important;overflow-x:hidden!important}
+  main>.container{width:calc(100% - 16px)!important;max-width:none!important;margin:0 auto!important}
+  section,.section,.card-section{max-width:100%!important;min-width:0!important}
+  h1,h2,h3,p{max-width:100%;overflow-wrap:anywhere}
+  .btn{min-height:44px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;text-decoration:none!important}
+  
+  /* 手機底部導覽保險 */
+  .bottom-nav{
+    position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:100!important;
+    display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    width:100%!important;margin:0!important;
+    padding:3px 4px max(6px,env(safe-area-inset-bottom))!important;
+    background:rgba(255,255,255,.98)!important;border-top:1px solid #dfe6f3!important;
+    box-shadow:0 -8px 24px rgba(31,52,100,.07)!important;backdrop-filter:blur(14px)!important;
+  }
+  .bottom-nav a{
+    min-width:0!important;height:56px!important;display:flex!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;gap:1px!important;padding:5px 2px!important;
+    color:#697ba3!important;text-decoration:none!important;font-size:9.5px!important;font-weight:850!important;
+    line-height:1.1!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;
+  }
+  .bottom-nav .ui-icon{display:block!important;width:20px!important;height:20px!important;margin:0 auto 2px!important}
+  body{padding-bottom:calc(70px + env(safe-area-inset-bottom))!important}
+  body.cart-open,body.modal-open{padding-bottom:0!important}
+}
+@media (max-width:390px){
+  .container,.site-header .inner,main>.container{width:calc(100% - 12px)!important}
+  .brand .logo-box,.site-header .logo-box{width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;flex-basis:38px!important}
+  .brand .name{font-size:14px!important}
+  .head-actions .icon-btn{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important}
 }
 </style></head><body data-page="home" class="home-preview-v281129"><header class="site-header"><div class="container inner"><a class="brand" href="./index.html"><img src="./assets/logo.png" class="logo-box" alt="頑夜 TOY"><div><div class="name">頑夜 TOY</div><div class="sub">PLAY NIGHT TOY</div></div></a><nav class="nav"><a class="" href="./activities.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#event"></use></svg><span>最新活動</span></a><a class="" href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg><span>線上商城</span></a><a class="" href="./online.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#draw"></use></svg><span>線上抽賞</span></a><a class="" href="./kuji.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#rate"></use></svg><span>一番賞配率</span></a><a class="" href="./member.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#user"></use></svg><span>會員中心</span></a></nav><div class="head-actions"><button class="icon-btn" data-open-search aria-label="搜尋"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#search"></use></svg></button><button class="icon-btn" data-open-cart aria-label="購物車"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#cart"></use></svg><span class="count-badge hidden" data-cart-count>0</span></button><a class="store-btn" href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg>進入商城</a></div></div></header><main><div class="container"><section id="homeBannerShell" class="home-banner-shell" aria-label="頑夜 TOY 活動與廣告輪播"><div class="home-banner-viewport"><div id="homeBannerTrack" class="home-banner-track"><article class="home-banner-slide is-pinned-announcement is-active" data-home-banner-slide="0" aria-hidden="false"><div class="home-banner-backdrop"><img loading="lazy" fetchpriority="low" src="https://r2.uploads.tw/2026/11/X9fPh2G6eN.webp" alt="" loading="eager" decoding="async"></div><div class="home-banner-shade"></div><div class="home-banner-copy"><span class="home-banner-kicker">公告</span><h1>2027 頑夜新年福袋</h1><p>2027 頑夜福袋陪你過新年・限量福袋現正開放</p><a class="home-banner-cta" href="https://myship.7-11.com.tw/general/detail/GM2611240143431" target="_blank" rel="noopener noreferrer">立即查看 <span>→</span></a></div><a class="home-banner-art" href="https://myship.7-11.com.tw/general/detail/GM2611240143431" target="_blank" rel="noopener noreferrer" aria-label="2027 頑夜新年福袋"><picture><source media="(max-width:620px)" srcset="https://r2.uploads.tw/2026/11/X9fPh2G6eN.webp"><img src="https://r2.uploads.tw/2026/11/X9fPh2G6eN.webp" alt="2027 頑夜新年福袋" loading="eager" decoding="async"></picture></a></article></div><button id="homeBannerPrev" class="home-banner-arrow prev" type="button" data-banner-prev aria-label="上一張">‹</button><button id="homeBannerNext" class="home-banner-arrow next" type="button" data-banner-next aria-label="下一張">›</button><div id="homeBannerDots" class="home-banner-dots hidden"></div><div id="homeBannerProgress" class="home-banner-progress"><i></i></div></div><script id="homeBannerBoot" type="application/json">{"items":[{"sort":1,"type":"公告","title":"2027 頑夜新年福袋","subtitle":"2027 頑夜福袋陪你過新年・限量福袋現正開放","buttonText":"立即查看","buttonUrl":"https://myship.7-11.com.tw/general/detail/GM2611240143431","desktopImage":"https://r2.uploads.tw/2026/11/X9fPh2G6eN.webp","mobileImage":"https://r2.uploads.tw/2026/11/X9fPh2G6eN.webp"},{"sort":2,"type":"一番賞","title":"一番賞配率","subtitle":"查看目前一番賞配率與最新套組","buttonText":"查看配率","buttonUrl":"./kuji.html","desktopImage":"https://i.meee.com.tw/08MmNBA.png","mobileImage":"https://i.meee.com.tw/08MmNBA.png"}]}</script></section>
 <section id="fukubukuro2027" class="section fuku-event" data-total="150" data-sold="3" data-end="2027-01-31" data-url="https://myship.7-11.com.tw/general/detail/GM2611240143431" aria-labelledby="fukuTitle">
