@@ -242,7 +242,7 @@ function PN_test() {
 
 // Daily bridge: the existing 11:00 ChatGPT task uploads a manifest LAST.
 // Install in the separate social GAS project, not the shop/POS project.
-const PN_DAILY_FOLDER='1QPkQVNbt6gm03b3Toozs4Qt0qVk1t5nZ';
+const PN_DAILY_FOLDER='1Zqj6VNrdbryDlLVnDBopRVX9HCogfTfP';
 function PN_dailyFolder(){return DriveApp.getFolderById(PN_DAILY_FOLDER);}
 function PN_dailyDate(){return Utilities.formatDate(new Date(),PN_ZONE,'yyyyMMdd');}
 function PN_dailyFile(folder,name){
