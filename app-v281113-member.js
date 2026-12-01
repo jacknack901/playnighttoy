@@ -4,7 +4,7 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.quer
 const MOBILE=matchMedia('(max-width:820px)').matches;
 const PAGE_SIZE=MOBILE?12:16;
 const PREVIEW=location.protocol==='file:'||['localhost','127.0.0.1'].includes(location.hostname);
-const VERSION='28.12.15';
+const VERSION='28.12.2-member-fast';
 function readJson(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v==null?fallback:v}catch(e){return fallback}}
 const S={products:[],total:0,nextOffset:0,hasMore:false,counts:{},categories:[],ips:[],requestSeq:0,mode:'all',ip:'',cat:'',sort:'new',query:'',focus:'',activities:[],onlineDraws:[],japanDraws:[],shopStatic:null,shopIndex:null,shopStaticDegraded:false,shopRenderToken:0,homeShopAuthoritative:false,onlineStatic:null,drawSelection:null,activitySelection:null,favorites:new Set(readJson('wanye:favs',[])),recent:readJson('wanye:recent',[]),cart:readJson('wanye:cart',[]),cartItems:readJson('wanye:cartItems',{}),viewStats:readJson('wanye:viewStats',{}),member:readJson('wanye:memberCache',null),memberToken:localStorage.getItem('wanye:memberToken')||'',deviceId:localStorage.getItem('wanye:deviceId')||''};if(!S.memberToken)S.member=null;
 const HOME_BANNER={items:[],index:0,timer:0,paused:false,sig:'',touchX:0};
@@ -208,7 +208,22 @@ if(type==='activities')return `<div class="record member-record"><div class="mem
 function persistMember(member,contact){S.member=member||null;if(S.member){try{localStorage.setItem('wanye:memberCache',JSON.stringify(S.member))}catch(e){}const d=S.member.data||{},c=d.profile||d.customer||d.member||{};saveMemberContact(Object.assign({name:c.name||''},contact||{}))}else{localStorage.removeItem('wanye:memberCache')}}
 function unsupportedMemberRpc(e){return /不支援的公開 API|不支援.*API|API.*不支援/.test(String(e?.message||e||''))}
 function memberDeviceIdV281106(){return S.deviceId}
-async function memberLoginRpc(lineId,phone){localStorage.removeItem('wanye:memberDeviceOverrideV281106');try{const r=await rpcWrite('memberPortalLoginV281040',[lineId,phone,S.deviceId]);if(!r?.ok||!r.memberToken||!r.data?.profile)throw new Error('會員登入回傳資料不完整，請聯絡頑夜客服。');return r}catch(e){if(unsupportedMemberRpc(e))throw new Error('會員登入服務尚未更新，請聯絡頑夜客服。');throw e}}
+async function memberLoginRpc(lineId,phone){
+  localStorage.removeItem('wanye:memberDeviceOverrideV281106');
+  try{
+    let r;
+    try{r=await rpcWrite('memberPortalLoginFastV281202',[lineId,phone,S.deviceId])}
+    catch(e){
+      if(!unsupportedMemberRpc(e))throw e;
+      r=await rpcWrite('memberPortalLoginV281040',[lineId,phone,S.deviceId]);
+    }
+    if(!r?.ok||!r.memberToken||!r.data?.profile)throw new Error('會員登入回傳資料不完整，請聯絡頑夜客服。');
+    return r;
+  }catch(e){
+    if(unsupportedMemberRpc(e))throw new Error('會員登入服務尚未更新，請聯絡頑夜客服。');
+    throw e;
+  }
+}
 async function loadGroupKujiForMemberV281215(phone,lineId){
   phone=String(phone||'').replace(/[\\s-]/g,'');lineId=String(lineId||'').trim();
   if(!/^09\\d{8}$/.test(phone)||!lineId)return[];
@@ -230,15 +245,169 @@ function attachGroupKujiBackgroundV281129(phone,lineId){
     if(MEMBER_VIEW==='kuji')renderMember(MEMBER_VIEW);else $('#memberKujiCount')&&($('#memberKujiCount').textContent=memberRecords('kuji').length);
   }).catch(e=>console.warn('[member group-kuji bg]',e));
 }
-async function memberRefreshRpc(){const r=await rpcWrite('memberPortalRefreshV280',[S.memberToken,memberDeviceIdV281106()]);if(!r?.ok||!r.data?.profile)throw new Error('會員資料讀取失敗，請重新登入。');return r}
-function renderMember(type=MEMBER_VIEW){MEMBER_VIEW=type||'preorders';$('#memberLogin')?.classList.toggle('hidden',!!S.member);$('#memberPortal')?.classList.toggle('hidden',!S.member);if(!S.member)return;const d=S.member.data||{},c=d.profile||d.customer||d.member||{},contact=memberContactProfile(),points=Number(c.points??d.pointsBalance??d.points??0),status=d.pointStatus||{};$('#memberName').textContent=c.name||contact.name||S.member.name||'頑夜會員';$('#memberPhoneMasked').textContent=[contact.lineId?('LINE '+contact.lineId):'',c.phoneMasked||contact.phone||''].filter(Boolean).join(' · ');$('#memberPoints').textContent=points.toLocaleString();$('#memberSpend').textContent=money(c.totalSpend??d.totalSpend??0);$('#memberPointRule')&&($('#memberPointRule').textContent='消費 NT$100 = 1 點');$('#memberPointProgress')&&($('#memberPointProgress').textContent='再消費 '+money(Number(status.nextPointNeed??100))+' 可再獲得 1 點');$('#memberPreorderCount').textContent=Number(d.preorderOpenCount??memberRecords('preorders').filter(x=>!['已取貨','取消'].includes(x.status)).length);$('#memberShopCount').textContent=memberRecords('shop').length;$('#memberKujiCount').textContent=memberRecords('kuji').length;$('#memberActivityCount').textContent=memberRecords('activities').length;$$('[data-member-tab]').forEach(b=>b.classList.toggle('on',b.dataset.memberType===MEMBER_VIEW));const box=$('#memberContent');if(!box)return;if(MEMBER_VIEW==='rewards'){box.innerHTML=memberRewardsHtmlV281100(d,points);return}const list=memberRecords(MEMBER_VIEW);box.innerHTML=`<div class="member-content-head"><div><small>MEMBER RECORDS</small><b>${({preorders:'我的預購',shop:'商城訂單',purchases:'實體消費',points:'點數紀錄',kuji:'線上抽賞',japan:'日本代抽',activities:'活動報名'})[MEMBER_VIEW]||'會員紀錄'}</b></div><span>${list.length} 筆</span></div><div class="record-list">${list.length?list.map(x=>memberRecordHtml(MEMBER_VIEW,x)).join(''):'<div class="empty-box">目前沒有這一類紀錄</div>'}</div>`}
-async function memberLogin(){const lineId=$('#memberLineId')?.value.trim()||'',phone=$('#memberPhone')?.value.replace(/[\s-]/g,'')||'';if(!lineId||!phone)return toast('請輸入 LINE ID 與手機號碼');const b=$('#memberLoginBtn');if(b){b.disabled=true;b.textContent='登入中…'}$('#memberLoginError')?.classList.add('hidden');try{const r=await memberLoginRpc(lineId,phone);S.memberToken=r.memberToken||r.token||'';if(S.memberToken)localStorage.setItem('wanye:memberToken',S.memberToken);if($('#rememberLineId')?.checked)localStorage.setItem('wanye:rememberLineId',lineId);else localStorage.removeItem('wanye:rememberLineId');persistMember(r,{phone,lineId});(r.preferences?.favorites||r.data?.preferences?.favorites||[]).forEach(x=>S.favorites.add(String(x.id||x.targetId)));saveFav();renderMember();attachGroupKujiBackgroundV281129(phone,lineId);toast('登入成功')}catch(e){if($('#memberLoginError')){$('#memberLoginError').textContent=e.message||'登入失敗';$('#memberLoginError').classList.remove('hidden')}toast(e.message||'登入失敗')}finally{if(b){b.disabled=false;b.textContent='登入會員中心'}}}
+async function memberRefreshRpc(){
+  const r=await rpcWrite('memberPortalRefreshV280',[S.memberToken,memberDeviceIdV281106()]);
+  if(!r?.ok||!r.data?.profile)throw new Error('會員資料讀取失敗，請重新登入。');
+  return r;
+}
+function setMemberSyncStateV281202(state,text){
+  const bar=$('#memberSyncBar'),label=$('#memberSyncText'),time=$('#memberSyncTime');
+  if(!bar)return;
+  bar.classList.remove('syncing','warn');
+  if(state==='syncing')bar.classList.add('syncing');
+  if(state==='warn')bar.classList.add('warn');
+  if(label)label.textContent=text||(state==='syncing'?'正在背景同步最新會員資料':'會員資料已同步');
+  if(time)time.textContent=state==='ready'?new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}):'';
+}
+function memberSessionFatalV281202(e){
+  return /已失效|裝置已變更|停用|不存在|重新登入/.test(String(e?.message||e||''));
+}
+function memberBenefitsHtmlV281202(d,points){
+  const rewards=Array.isArray(d?.availableRewards)?d.availableRewards:[];
+  const redemptions=Array.isArray(d?.redemptions)?d.redemptions:[];
+  const openPreorders=Number(d?.preorderOpenCount??memberRecords('preorders').filter(x=>!['已取貨','取消'].includes(x.status)).length);
+  return `<div class="member-content-head"><div><small>MEMBER BENEFITS</small><b>我的會員優惠與權益</b></div><span>即時會員狀態</span></div>
+  <div class="member-benefit-dashboard">
+    <div class="benefit-box"><small>目前可用點數</small><b>${Number(points||0).toLocaleString()} 點</b><span>消費 NT$100 = 1 點，可用於目前開放的點數兌換品。</span></div>
+    <div class="benefit-box"><small>目前可兌換項目</small><b>${rewards.length} 項</b><span>${rewards.length?'已依庫存與活動期間顯示可兌換品。':'目前沒有開放中的兌換品，後續會依活動更新。'}</span></div>
+    <div class="benefit-box"><small>進行中預購</small><b>${openPreorders} 筆</b><span>預購、商城訂單與取貨狀態都可在會員中心集中查看。</span></div>
+    <div class="benefit-box"><small>累積兌換紀錄</small><b>${redemptions.length} 筆</b><span>會員限定優惠與兌換活動依頑夜公告開放，不另外虛構折扣。</span></div>
+  </div>`;
+}
+function memberRewardsHtmlV281100(d,points){
+  const rewards=Array.isArray(d?.availableRewards)?d.availableRewards:[];
+  const redemptions=Array.isArray(d?.redemptions)?d.redemptions:[];
+  const cards=rewards.length?rewards.map(x=>{
+    const need=Math.max(1,Number(x.points||0)),locked=Number(points||0)<need;
+    return `<article class="member-reward-card ${locked?'locked':''}"><b>${esc(x.name||'會員兌換品')}</b><strong>${need.toLocaleString()} 點</strong><span>庫存 ${Number(x.stock||0)}${x.perMemberLimit?' · 每位限 '+Number(x.perMemberLimit):''}</span>${x.note?`<span>${esc(x.note)}</span>`:''}<span>${locked?'點數尚未達兌換門檻':'目前點數已達兌換門檻'}</span></article>`;
+  }).join(''):'<div class="empty-box">目前沒有開放中的點數兌換品</div>';
+  const history=redemptions.length?redemptions.slice(0,20).map(x=>`<div class="record member-record"><div class="member-record-main"><b>${esc(x.rewardName||x.name||'點數兌換')}</b><small>${esc(x.dateTime||'')}</small><div class="member-record-meta"><span>${Number(x.qty||1)} 件</span><span>使用 ${Number(x.totalPoints||x.points||0).toLocaleString()} 點</span></div></div><span class="tag">${esc(x.status||'已兌換')}</span></div>`).join(''):'';
+  return `<div class="member-content-head"><div><small>POINT REWARDS</small><b>點數兌換</b></div><span>可用 ${Number(points||0).toLocaleString()} 點</span></div><div class="member-reward-grid">${cards}</div>${history?`<div class="member-reward-history"><div class="member-content-head"><div><small>REDEMPTION HISTORY</small><b>兌換紀錄</b></div><span>${redemptions.length} 筆</span></div><div class="record-list">${history}</div></div>`:''}`;
+}
+function renderMember(type=MEMBER_VIEW){
+  MEMBER_VIEW=type||'preorders';
+  $('#memberLogin')?.classList.toggle('hidden',!!S.member);
+  $('#memberPortal')?.classList.toggle('hidden',!S.member);
+  if(!S.member)return;
+  const d=S.member.data||{},c=d.profile||d.customer||d.member||{},contact=memberContactProfile(),points=Number(c.points??d.pointsBalance??d.points??0),status=d.pointStatus||{};
+  $('#memberName').textContent=c.name||contact.name||S.member.name||'頑夜會員';
+  $('#memberPhoneMasked').textContent=[contact.lineId?('LINE '+contact.lineId):'',c.phoneMasked||contact.phone||''].filter(Boolean).join(' · ');
+  $('#memberPoints').textContent=points.toLocaleString();
+  $('#memberSpend').textContent=money(c.totalSpend??d.totalSpend??0);
+  $('#memberPointRule')&&($('#memberPointRule').textContent='消費 NT$100 = 1 點');
+  $('#memberPointProgress')&&($('#memberPointProgress').textContent='再消費 '+money(Number(status.nextPointNeed??c.nextPointNeed??100))+' 可再獲得 1 點');
+  $('#memberPreorderCount').textContent=Number(d.preorderOpenCount??memberRecords('preorders').filter(x=>!['已取貨','取消'].includes(x.status)).length);
+  $('#memberShopCount').textContent=memberRecords('shop').length;
+  $('#memberKujiCount').textContent=memberRecords('kuji').length;
+  $('#memberActivityCount').textContent=memberRecords('activities').length;
+  $$('[data-member-tab]').forEach(b=>b.classList.toggle('on',b.dataset.memberType===MEMBER_VIEW));
+  const box=$('#memberContent');if(!box)return;
+  if(MEMBER_VIEW==='benefits'){box.innerHTML=memberBenefitsHtmlV281202(d,points);return}
+  if(MEMBER_VIEW==='rewards'){box.innerHTML=memberRewardsHtmlV281100(d,points);return}
+  const list=memberRecords(MEMBER_VIEW);
+  box.innerHTML=`<div class="member-content-head"><div><small>MEMBER RECORDS</small><b>${({preorders:'我的預購',shop:'商城訂單',purchases:'實體消費',points:'點數紀錄',kuji:'線上抽賞',japan:'日本代抽',activities:'活動報名'})[MEMBER_VIEW]||'會員紀錄'}</b></div><span>${list.length} 筆</span></div><div class="record-list">${list.length?list.map(x=>memberRecordHtml(MEMBER_VIEW,x)).join(''):'<div class="empty-box">目前沒有這一類紀錄</div>'}</div>`;
+}
+async function memberLogin(){
+  const lineId=$('#memberLineId')?.value.trim()||'',phone=$('#memberPhone')?.value.replace(/[\s-]/g,'')||'';
+  if(!lineId||!phone)return toast('請輸入 LINE ID 與手機號碼');
+  const b=$('#memberLoginBtn');
+  if(b){b.disabled=true;b.textContent='快速驗證中…'}
+  $('#memberLoginError')?.classList.add('hidden');
+  try{
+    const r=await memberLoginRpc(lineId,phone);
+    S.memberToken=r.memberToken||r.token||'';
+    if(S.memberToken)localStorage.setItem('wanye:memberToken',S.memberToken);
+    if($('#rememberLineId')?.checked)localStorage.setItem('wanye:rememberLineId',lineId);else localStorage.removeItem('wanye:rememberLineId');
+    persistMember(r,{phone,lineId});
+    (r.preferences?.favorites||r.data?.preferences?.favorites||[]).forEach(x=>S.favorites.add(String(x.id||x.targetId)));
+    saveFav();
+    renderMember();
+    setMemberSyncStateV281202(r.fast?'syncing':'ready',r.fast?'登入完成，正在背景補齊最新紀錄':'會員資料已同步');
+    toast('登入成功');
+    if(r.fast)refreshMember({silent:true,keepCached:true}).catch(()=>{});
+    else attachGroupKujiBackgroundV281129(phone,lineId);
+  }catch(e){
+    if($('#memberLoginError')){$('#memberLoginError').textContent=e.message||'登入失敗';$('#memberLoginError').classList.remove('hidden')}
+    toast(e.message||'登入失敗');
+  }finally{if(b){b.disabled=false;b.textContent='登入會員中心'}}
+}
 function showAuth(tab){const isLogin=tab!=='register';$('#memberLoginPanel')?.classList.toggle('hidden',!isLogin);$('#memberRegisterPanel')?.classList.toggle('hidden',isLogin);$$('[data-auth-tab]').forEach(b=>b.classList.toggle('on',b.dataset.authTab===(isLogin?'login':'register')))}
-async function memberRegister(){const name=$('#memberRegisterName')?.value.trim()||'',phone=$('#memberRegisterPhone')?.value.replace(/[\s-]/g,'')||'',lineId=$('#memberRegisterLineId')?.value.trim()||'',err=$('#memberRegisterError'),b=$('#memberRegisterBtn');if(err){err.textContent='';err.classList.add('hidden')}if(!name||!phone||!lineId){const msg='請填寫姓名、手機號碼與 LINE ID';if(err){err.textContent=msg;err.classList.remove('hidden')}return toast(msg)}if(!/^0?9\d{8}$/.test(phone.replace(/\D/g,''))&&!/^\d{8,15}$/.test(phone.replace(/\D/g,''))){const msg='請填寫正確手機號碼';if(err){err.textContent=msg;err.classList.remove('hidden')}return toast(msg)}if(lineId.replace(/^@+/,'').replace(/\s+/g,'').length<2){const msg='請填寫正確 LINE ID';if(err){err.textContent=msg;err.classList.remove('hidden')}return toast(msg)}if(b){b.disabled=true;b.textContent='建立會員中…'}try{const r=await rpcWrite('memberPortalRegisterV281040',[{name,phone,lineId},S.deviceId]);if(!r?.ok||!r.memberToken||!r.data?.profile)throw new Error('會員註冊回傳資料不完整，請重新登入。');localStorage.removeItem('wanye:memberDeviceOverrideV281106');S.memberToken=r.memberToken||r.token||'';if(S.memberToken)localStorage.setItem('wanye:memberToken',S.memberToken);localStorage.setItem('wanye:rememberLineId',lineId);persistMember(r,{name,phone,lineId});(r.preferences?.favorites||r.data?.preferences?.favorites||[]).forEach(x=>S.favorites.add(String(x.id||x.targetId)));saveFav();if($('#memberLineId'))$('#memberLineId').value=lineId;if($('#memberPhone'))$('#memberPhone').value=phone;if($('#rememberLineId'))$('#rememberLineId').checked=true;renderMember();toast(r.message||'會員註冊成功')}catch(e){let msg=e?.message||'會員註冊失敗';if(unsupportedMemberRpc(e))msg='會員註冊後端尚未更新，請先聯絡頑夜客服協助。';if(err){err.textContent=msg;err.classList.remove('hidden')}toast(msg)}finally{if(b){b.disabled=false;b.textContent='建立會員並登入'}}}
-async function refreshMember(){if(!S.memberToken)return null;try{const r=await memberRefreshRpc();persistMember(r);(r.preferences?.favorites||r.data?.preferences?.favorites||[]).forEach(x=>S.favorites.add(String(x.id||x.targetId)));saveFav();renderMember(MEMBER_VIEW);const contact=memberContactProfile();attachGroupKujiBackgroundV281129(contact.phone,contact.lineId);return r}catch(e){S.member=null;S.memberToken='';localStorage.removeItem('wanye:memberToken');localStorage.removeItem('wanye:memberCache');renderMember();throw e}}
+async function memberRegister(){
+  const name=$('#memberRegisterName')?.value.trim()||'',phone=$('#memberRegisterPhone')?.value.replace(/[\s-]/g,'')||'',lineId=$('#memberRegisterLineId')?.value.trim()||'',err=$('#memberRegisterError'),b=$('#memberRegisterBtn');
+  if(err){err.textContent='';err.classList.add('hidden')}
+  if(!name||!phone||!lineId){const msg='請填寫姓名、手機號碼與 LINE ID';if(err){err.textContent=msg;err.classList.remove('hidden')}return toast(msg)}
+  if(!/^0?9\d{8}$/.test(phone.replace(/\D/g,''))&&!/^\d{8,15}$/.test(phone.replace(/\D/g,''))){const msg='請填寫正確手機號碼';if(err){err.textContent=msg;err.classList.remove('hidden')}return toast(msg)}
+  if(lineId.replace(/^@+/,'').replace(/\s+/g,'').length<2){const msg='請填寫正確 LINE ID';if(err){err.textContent=msg;err.classList.remove('hidden')}return toast(msg)}
+  if(b){b.disabled=true;b.textContent='建立會員中…'}
+  try{
+    const r=await rpcWrite('memberPortalRegisterV281040',[{name,phone,lineId},S.deviceId]);
+    if(!r?.ok||!r.memberToken||!r.data?.profile)throw new Error('會員註冊回傳資料不完整，請重新登入。');
+    localStorage.removeItem('wanye:memberDeviceOverrideV281106');
+    S.memberToken=r.memberToken||r.token||'';
+    if(S.memberToken)localStorage.setItem('wanye:memberToken',S.memberToken);
+    localStorage.setItem('wanye:rememberLineId',lineId);
+    persistMember(r,{name,phone,lineId});
+    (r.preferences?.favorites||r.data?.preferences?.favorites||[]).forEach(x=>S.favorites.add(String(x.id||x.targetId)));
+    saveFav();
+    if($('#memberLineId'))$('#memberLineId').value=lineId;if($('#memberPhone'))$('#memberPhone').value=phone;if($('#rememberLineId'))$('#rememberLineId').checked=true;
+    renderMember();
+    setMemberSyncStateV281202(r.fast?'syncing':'ready',r.fast?'會員建立完成，正在背景補齊紀錄':'會員資料已同步');
+    toast(r.message||'會員註冊成功');
+    if(r.fast)refreshMember({silent:true,keepCached:true}).catch(()=>{});
+  }catch(e){
+    let msg=e?.message||'會員註冊失敗';if(unsupportedMemberRpc(e))msg='會員註冊後端尚未更新，請先聯絡頑夜客服協助。';
+    if(err){err.textContent=msg;err.classList.remove('hidden')}toast(msg);
+  }finally{if(b){b.disabled=false;b.textContent='建立會員並登入'}}
+}
+async function refreshMember(opts={}){
+  if(!S.memberToken)return null;
+  setMemberSyncStateV281202('syncing',opts.initial?'正在恢復會員登入':'正在背景同步最新會員資料');
+  try{
+    const r=await memberRefreshRpc();
+    persistMember(r);
+    (r.preferences?.favorites||r.data?.preferences?.favorites||[]).forEach(x=>S.favorites.add(String(x.id||x.targetId)));
+    saveFav();
+    renderMember(MEMBER_VIEW);
+    setMemberSyncStateV281202('ready','會員資料已同步');
+    const contact=memberContactProfile();
+    attachGroupKujiBackgroundV281129(contact.phone,contact.lineId);
+    return r;
+  }catch(e){
+    if(memberSessionFatalV281202(e)){
+      S.member=null;S.memberToken='';
+      localStorage.removeItem('wanye:memberToken');localStorage.removeItem('wanye:memberCache');
+      renderMember();
+    }else if(S.member){
+      setMemberSyncStateV281202('warn','目前顯示上次資料，背景同步稍後會再更新');
+    }
+    if(!opts.silent)throw e;
+    return S.member;
+  }
+}
 async function memberLogout(){try{if(S.memberToken)await rpcWrite('memberPortalLogoutV280',[S.memberToken])}catch(e){}S.member=null;S.memberToken='';localStorage.removeItem('wanye:memberToken');localStorage.removeItem('wanye:memberCache');localStorage.removeItem('wanye:memberContact');localStorage.removeItem('wanye:shopCheckoutProfile');renderMember();toast('已登出')}
 function memberTab(type,btn){MEMBER_VIEW=type||'preorders';$$('[data-member-tab]').forEach(x=>x.classList.remove('on'));btn?.classList.add('on');renderMember(MEMBER_VIEW)}
-async function initMember(){const remembered=localStorage.getItem('wanye:rememberLineId')||'',contact=readJson('wanye:memberContact',{})||{};if($('#memberLineId'))$('#memberLineId').value=remembered||contact.lineId||'';if($('#memberPhone'))$('#memberPhone').value=contact.phone||'';if($('#rememberLineId'))$('#rememberLineId').checked=!!(remembered||contact.lineId);if($('#memberRegisterName'))$('#memberRegisterName').value=contact.name||'';if($('#memberRegisterPhone'))$('#memberRegisterPhone').value=contact.phone||'';if($('#memberRegisterLineId'))$('#memberRegisterLineId').value=remembered||contact.lineId||'';S.member=null;renderMember();syncCounts();if(S.memberToken){const b=$('#memberLoginBtn'),rb=$('#memberRegisterBtn');if(b){b.disabled=true;b.textContent='驗證會員中…'}if(rb)rb.disabled=true;try{await refreshMember()}catch(e){const msg=e?.message||'會員登入已失效，請重新登入';const err=$('#memberLoginError');if(err){err.textContent=msg;err.classList.remove('hidden')}toast(msg)}finally{if(b){b.disabled=false;b.textContent='登入會員中心'}if(rb)rb.disabled=false}}}
+async function initMember(){
+  const remembered=localStorage.getItem('wanye:rememberLineId')||'',contact=readJson('wanye:memberContact',{})||{};
+  if($('#memberLineId'))$('#memberLineId').value=remembered||contact.lineId||'';
+  if($('#memberPhone'))$('#memberPhone').value=contact.phone||'';
+  if($('#rememberLineId'))$('#rememberLineId').checked=!!(remembered||contact.lineId);
+  if($('#memberRegisterName'))$('#memberRegisterName').value=contact.name||'';
+  if($('#memberRegisterPhone'))$('#memberRegisterPhone').value=contact.phone||'';
+  if($('#memberRegisterLineId'))$('#memberRegisterLineId').value=remembered||contact.lineId||'';
+  const hasCached=!!(S.memberToken&&S.member?.data?.profile);
+  renderMember();
+  syncCounts();
+  if(hasCached){
+    setMemberSyncStateV281202('syncing','已先顯示會員資料，正在背景更新');
+    refreshMember({silent:true,keepCached:true}).catch(()=>{});
+    return;
+  }
+  if(S.memberToken){
+    const b=$('#memberLoginBtn'),rb=$('#memberRegisterBtn');
+    if(b){b.disabled=true;b.textContent='恢復會員中…'}if(rb)rb.disabled=true;
+    refreshMember({silent:true,initial:true}).finally(()=>{if(b){b.disabled=false;b.textContent='登入會員中心'}if(rb)rb.disabled=false});
+  }
+}
 function openWish(){addGlobalUi();const modal=$('#productModal');if(!modal)return;modal.innerHTML=`<div class="wish-modal-shell"><button class="product-modal-close" type="button" data-close-ui>×</button><div class="wish-modal-head"><span class="wish-modal-kicker">WISH LIST</span><h2>我要許願</h2><p>商城找不到想要的商品？留下商品名稱、參考網址或預算，我們會依需求協助尋找。</p></div><div class="wish-modal-form"><label><span>想找的商品 <b>*</b></span><input id="wishName" placeholder="例如：寶可夢中心限定娃娃"></label><label><span>參考網址</span><input id="wishUrl" placeholder="商品網址、貼文網址（可不填）"></label><label><span>預算</span><input id="wishBudget" placeholder="預算金額（可不填）" inputmode="numeric"></label><label><span>其他需求</span><textarea id="wishNote" placeholder="版本、尺寸、角色、希望到貨時間等"></textarea></label><div class="wish-modal-note">${S.memberToken?'已登入會員，可直接送出。':'送出許願需要先登入會員。'}</div><button class="wish-submit-btn" type="button" data-wish-submit>送出許願</button></div></div>`;modal.classList.remove('hidden');$('.backdrop')?.classList.remove('hidden');document.body.classList.add('modal-open');setTimeout(()=>$('#wishName')?.focus(),30)}
 async function submitWish(){if(!S.memberToken){toast('請先登入會員後再送出許願');setTimeout(()=>{location.href='./member.html'},450);return}const p={productName:$('#wishName')?.value.trim(),url:$('#wishUrl')?.value.trim(),budget:Number($('#wishBudget')?.value||0),note:$('#wishNote')?.value.trim()};if(!p.productName)return toast('請輸入想找的商品');const b=$('[data-wish-submit]');if(b){b.disabled=true;b.textContent='送出中…'}try{const r=await rpcWrite('submitPublicV28Wish',[S.memberToken,S.deviceId,p]);toast(r?.message||'許願已送出');closeUi()}catch(e){toast(e.message||'送出失敗');if(b){b.disabled=false;b.textContent='重新送出'}}}
 
