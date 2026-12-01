@@ -197,6 +197,7 @@ let ACTIVITY_MODE='all';
 function renderActivities(d){const all=Array.isArray(d?.items)?d.items:genericItems(d,['activities','events','raffles']);S.activities=all;const c=d?.counts||{};$('#eventCount')&&($('#eventCount').textContent=c.all??all.length);$('#signupCount')&&($('#signupCount').textContent=c.open??all.filter(x=>!x.closed).length);$('#raffleCount')&&($('#raffleCount').textContent=c.raffle??all.filter(x=>/抽獎/.test((x.name||'')+(x.title||''))).length);const items=all.filter(x=>ACTIVITY_MODE==='all'||(ACTIVITY_MODE==='open'&&!x.closed)||(ACTIVITY_MODE==='raffle'&&/抽獎/.test((x.name||'')+(x.title||'')+(x.type||'')))||(ACTIVITY_MODE==='store'&&!/抽獎/.test((x.name||'')+(x.title||'')+(x.type||''))));$('#eventGrid')&&($('#eventGrid').innerHTML=items.map(activityCard).join('')||'<div class="empty-box">目前沒有符合條件的活動</div>');$$('[data-event-filter]').forEach(b=>b.classList.toggle('on',b.dataset.eventFilter===ACTIVITY_MODE));hidePageLoader()}
 async function initActivities(){document.addEventListener('click',e=>{const b=e.target.closest('[data-event-filter]');if(b){ACTIVITY_MODE=b.dataset.eventFilter;renderActivities({items:S.activities})}});const boot=await loadActivityBootstrap();if(boot.items.length)renderActivities(boot);idleTask(async()=>{try{const full=await rpcRead('getPublicKujiList',[]),items=activityItemsFromPublic(full);if(items.length){renderActivities({items,counts:{all:items.length,open:items.filter(x=>!x.signupClosed&&!x.closed).length,raffle:items.filter(x=>x.raffleEnabled).length}})}}catch(e){}})}
 let MEMBER_VIEW='preorders';
+let MEMBER_SESSION_CONFIRMED=false;
 function memberRecords(type){const d=S.member?.data||{},map={preorders:d.preorders,shop:d.shopOrders||d.orders,purchases:d.purchases||d.sales,points:d.pointHistory||d.pointLedger||d.points,kuji:d.onlineKujiOrders||d.onlineKuji||d.kujiOrders,japan:d.japanProxyReservations||d.japanProxy||d.japanReservations,activities:d.activityRegistrations||d.activities||d.activitySignups};return Array.isArray(map[type])?map[type]:[]}
 function memberRecordHtml(type,x){x=x||{};if(type==='preorders')return `<div class="record member-record"><div class="member-record-main"><b>${esc(x.productName||x.name||'預購商品')}</b><small>${esc(x.createdAt||'')}${x.expectedDate?' · 預計 '+esc(x.expectedDate):''}</small><div class="member-record-meta"><span>總額 ${money(x.total)}</span><span>已付 ${money(x.paid)}</span><span>尾款 ${money(x.balance)}</span></div></div><span class="tag">${esc(x.status||'預購中')}</span></div>`;
 if(type==='shop')return `<div class="record member-record"><div class="member-record-main"><b>${esc(x.productName||x.name||'商城訂單')}</b><small>${esc(x.createdAt||'')}${x.spec?' · '+esc(x.spec):''}</small><div class="member-record-meta"><span>數量 ${Number(x.qty||1)}</span><span>${money(x.total)}</span>${x.pickupMethod?'<span>'+esc(x.pickupMethod)+'</span>':''}</div><div class="member-record-status"><span>付款：${esc(x.paymentStatus||'待確認')}</span><span>訂單：${esc(x.orderStatus||'待確認')}</span>${x.productStatus?'<span>商品：'+esc(x.productStatus)+'</span>':''}</div></div></div>`;
@@ -286,9 +287,10 @@ function memberRewardsHtmlV281100(d,points){
 }
 function renderMember(type=MEMBER_VIEW){
   MEMBER_VIEW=type||'preorders';
-  $('#memberLogin')?.classList.toggle('hidden',!!S.member);
-  $('#memberPortal')?.classList.toggle('hidden',!S.member);
-  if(!S.member)return;
+  const memberAuthed=!!(MEMBER_SESSION_CONFIRMED&&S.memberToken&&S.member?.data?.profile);
+  $('#memberLogin')?.classList.toggle('hidden',memberAuthed);
+  $('#memberPortal')?.classList.toggle('hidden',!memberAuthed);
+  if(!memberAuthed)return;
   const d=S.member.data||{},c=d.profile||d.customer||d.member||{},contact=memberContactProfile(),points=Number(c.points??d.pointsBalance??d.points??0),status=d.pointStatus||{};
   $('#memberName').textContent=c.name||contact.name||S.member.name||'頑夜會員';
   $('#memberPhoneMasked').textContent=[contact.lineId?('LINE '+contact.lineId):'',c.phoneMasked||contact.phone||''].filter(Boolean).join(' · ');
@@ -319,6 +321,7 @@ async function memberLogin(){
     if(S.memberToken)localStorage.setItem('wanye:memberToken',S.memberToken);
     if($('#rememberLineId')?.checked)localStorage.setItem('wanye:rememberLineId',lineId);else localStorage.removeItem('wanye:rememberLineId');
     persistMember(r,{phone,lineId});
+    MEMBER_SESSION_CONFIRMED=true;
     (r.preferences?.favorites||r.data?.preferences?.favorites||[]).forEach(x=>S.favorites.add(String(x.id||x.targetId)));
     saveFav();
     renderMember();
@@ -347,6 +350,7 @@ async function memberRegister(){
     if(S.memberToken)localStorage.setItem('wanye:memberToken',S.memberToken);
     localStorage.setItem('wanye:rememberLineId',lineId);
     persistMember(r,{name,phone,lineId});
+    MEMBER_SESSION_CONFIRMED=true;
     (r.preferences?.favorites||r.data?.preferences?.favorites||[]).forEach(x=>S.favorites.add(String(x.id||x.targetId)));
     saveFav();
     if($('#memberLineId'))$('#memberLineId').value=lineId;if($('#memberPhone'))$('#memberPhone').value=phone;if($('#rememberLineId'))$('#rememberLineId').checked=true;
@@ -364,6 +368,7 @@ async function refreshMember(opts={}){
   setMemberSyncStateV281202('syncing',opts.initial?'正在恢復會員登入':'正在背景同步最新會員資料');
   try{
     const r=await memberRefreshRpc();
+    MEMBER_SESSION_CONFIRMED=true;
     persistMember(r);
     (r.preferences?.favorites||r.data?.preferences?.favorites||[]).forEach(x=>S.favorites.add(String(x.id||x.targetId)));
     saveFav();
@@ -374,6 +379,7 @@ async function refreshMember(opts={}){
     return r;
   }catch(e){
     if(memberSessionFatalV281202(e)){
+      MEMBER_SESSION_CONFIRMED=false;
       S.member=null;S.memberToken='';
       localStorage.removeItem('wanye:memberToken');localStorage.removeItem('wanye:memberCache');
       renderMember();
@@ -384,7 +390,7 @@ async function refreshMember(opts={}){
     return S.member;
   }
 }
-async function memberLogout(){try{if(S.memberToken)await rpcWrite('memberPortalLogoutV280',[S.memberToken])}catch(e){}S.member=null;S.memberToken='';localStorage.removeItem('wanye:memberToken');localStorage.removeItem('wanye:memberCache');localStorage.removeItem('wanye:memberContact');localStorage.removeItem('wanye:shopCheckoutProfile');renderMember();toast('已登出')}
+async function memberLogout(){try{if(S.memberToken)await rpcWrite('memberPortalLogoutV280',[S.memberToken])}catch(e){}MEMBER_SESSION_CONFIRMED=false;S.member=null;S.memberToken='';localStorage.removeItem('wanye:memberToken');localStorage.removeItem('wanye:memberCache');localStorage.removeItem('wanye:memberContact');localStorage.removeItem('wanye:shopCheckoutProfile');renderMember();toast('已登出')}
 function memberTab(type,btn){MEMBER_VIEW=type||'preorders';$$('[data-member-tab]').forEach(x=>x.classList.remove('on'));btn?.classList.add('on');renderMember(MEMBER_VIEW)}
 async function initMember(){
   const remembered=localStorage.getItem('wanye:rememberLineId')||'',contact=readJson('wanye:memberContact',{})||{};
@@ -394,6 +400,7 @@ async function initMember(){
   if($('#memberRegisterName'))$('#memberRegisterName').value=contact.name||'';
   if($('#memberRegisterPhone'))$('#memberRegisterPhone').value=contact.phone||'';
   if($('#memberRegisterLineId'))$('#memberRegisterLineId').value=remembered||contact.lineId||'';
+  MEMBER_SESSION_CONFIRMED=false;
   const hasCached=!!(S.memberToken&&S.member?.data?.profile);
   renderMember();
   syncCounts();
