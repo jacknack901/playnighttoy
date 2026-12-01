@@ -81,3 +81,6 @@ body[data-page="member"] .member-reward-history{margin-top:10px}
  body[data-page="member"] .member-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  body[data-page="member"] .member-benefit-dashboard,body[data-page="member"] .member-reward-grid{grid-template-columns:1fr!important}
 }
+/* 2026-12-02｜未登入時強制隱藏會員 Dashboard，避免手機版 !important 覆蓋 hidden */
+body[data-page="member"] #memberPortal.hidden{display:none!important}
+body[data-page="member"] #memberLogin.hidden{display:none!important}
