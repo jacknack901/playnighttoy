@@ -978,6 +978,58 @@ body[data-page="member"].member-login-loading #memberLoginLoader:before{
 @keyframes memberMascotHat281202{from{transform:rotate(-2deg) translateY(1px)}to{transform:rotate(3deg) translateY(-3px)}}
 @keyframes memberMascotPuff281202{0%{transform:translate(15px,0) scale(.65);opacity:0}30%{opacity:.9}100%{transform:translate(-32px,8px) scale(1.25);opacity:0}}
 @media(max-width:720px){.member-mascot-wrap{width:235px;height:194px}.member-mascot-art{width:235px;height:194px}}
+
+/* 2026-12-02｜會員登入手機版讀取畫面專用 */
+@media (max-width:720px){
+  body[data-page="member"].member-login-loading #memberLoginLoader{
+    width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100svh!important;
+    padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom))!important;
+    align-items:center!important;justify-items:center!important;overflow:hidden!important;
+  }
+  .member-cinema-stage{
+    box-sizing:border-box!important;width:min(92vw,410px)!important;
+    max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px)!important;
+    min-height:0!important;grid-template-columns:1fr!important;grid-template-rows:auto auto!important;
+    gap:0!important;padding:18px 16px 20px!important;border-radius:24px!important;
+  }
+  .member-cinema-stage:before{width:330px!important;height:150px!important;left:-120px!important;top:38px!important}
+  .member-cinema-stage:after{width:300px!important;height:145px!important;right:-125px!important;top:54px!important}
+  .member-cinema-left{height:154px!important;align-items:center!important}
+  .member-cinema-ground{left:20%!important;right:18%!important;bottom:11px!important;height:8px!important}
+  .member-cinema-speed{top:51px!important;left:3%!important;transform:scale(.78)!important}
+  .member-mascot-wrap{width:190px!important;height:156px!important;transform-origin:center!important}
+  .member-mascot-art{width:190px!important;height:156px!important}
+  .member-cinema-right{text-align:center!important;min-width:0!important}
+  .member-cinema-brand{justify-content:center!important;gap:8px!important;margin:2px 0 9px!important}
+  .member-cinema-brand img{width:34px!important;height:34px!important}
+  .member-cinema-brand-copy strong{font-size:25px!important;line-height:1!important;letter-spacing:-1px!important;white-space:nowrap!important}
+  .member-cinema-brand-copy small{margin-top:4px!important;font-size:7px!important;letter-spacing:2.5px!important;white-space:nowrap!important}
+  .member-cinema-status{margin-bottom:9px!important;font-size:16px!important;line-height:1.25!important}
+  .member-cinema-progress-row{width:min(100%,310px)!important;max-width:none!important;margin:0 auto!important;gap:9px!important}
+  .member-cinema-bar{height:12px!important;padding:2px!important}
+  .member-cinema-percent{min-width:40px!important;font-size:15px!important;line-height:1!important}
+  .member-cinema-note{max-width:310px!important;margin:9px auto 0!important;font-size:10px!important;line-height:1.45!important;white-space:normal!important}
+}
+@media (max-width:390px){
+  .member-cinema-stage{width:94vw!important;padding-left:13px!important;padding-right:13px!important}
+  .member-cinema-left{height:146px!important}
+  .member-mascot-wrap{width:178px!important;height:146px!important}
+  .member-mascot-art{width:178px!important;height:146px!important}
+  .member-cinema-brand-copy strong{font-size:23px!important}
+  .member-cinema-status{font-size:15px!important}
+}
+@media (max-width:720px) and (max-height:650px){
+  .member-cinema-stage{padding-top:10px!important;padding-bottom:12px!important}
+  .member-cinema-left{height:118px!important}
+  .member-mascot-wrap{width:150px!important;height:123px!important}
+  .member-mascot-art{width:150px!important;height:123px!important}
+  .member-cinema-brand{margin-top:0!important;margin-bottom:6px!important}
+  .member-cinema-brand img{width:29px!important;height:29px!important}
+  .member-cinema-brand-copy strong{font-size:21px!important}
+  .member-cinema-brand-copy small{font-size:6px!important;letter-spacing:2px!important}
+  .member-cinema-status{font-size:14px!important;margin-bottom:7px!important}
+  .member-cinema-note{font-size:9px!important;margin-top:7px!important}
+}
 </style></head><body data-page="member"><div id="memberLoginLoader" role="status" aria-live="polite">
  <div class="member-cinema-stage">
   <div class="member-cinema-left" aria-hidden="true"><div class="member-cinema-ground"></div><i class="member-cinema-speed"></i>
