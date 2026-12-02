@@ -1121,6 +1121,59 @@ body[data-page="online"].online-intro-loading #onlineIntroLoader:before{
 @keyframes wanyeMascotHat281202{from{transform:rotate(-2deg) translateY(1px)}to{transform:rotate(3deg) translateY(-3px)}}
 @keyframes wanyeMascotPuff281202{0%{transform:translate(15px,0) scale(.65);opacity:0}30%{opacity:.9}100%{transform:translate(-32px,8px) scale(1.25);opacity:0}}
 @media(max-width:720px){.wanye-mascot-wrap{width:235px;height:194px}.wanye-mascot-art{width:235px;height:194px}}
+
+/* 2026-12-02｜手機版讀取畫面專用，不再沿用桌機尺寸 */
+@media (max-width:720px){
+  body[data-page="shop"].shop-intro-loading #shopIntroLoader,
+  body[data-page="online"].online-intro-loading #onlineIntroLoader{
+    width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100svh!important;
+    padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom))!important;
+    align-items:center!important;justify-items:center!important;overflow:hidden!important;
+  }
+  .wanye-cinema-stage{
+    box-sizing:border-box!important;width:min(92vw,410px)!important;
+    max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px)!important;
+    min-height:0!important;grid-template-columns:1fr!important;grid-template-rows:auto auto!important;
+    gap:0!important;padding:18px 16px 20px!important;border-radius:24px!important;
+  }
+  .wanye-cinema-stage:before{width:330px!important;height:150px!important;left:-120px!important;top:38px!important}
+  .wanye-cinema-stage:after{width:300px!important;height:145px!important;right:-125px!important;top:54px!important}
+  .wanye-cinema-left{height:154px!important;align-items:center!important}
+  .wanye-cinema-ground{left:20%!important;right:18%!important;bottom:11px!important;height:8px!important}
+  .wanye-cinema-speed{top:51px!important;left:3%!important;transform:scale(.78)!important}
+  .wanye-mascot-wrap{width:190px!important;height:156px!important;transform-origin:center!important}
+  .wanye-mascot-art{width:190px!important;height:156px!important}
+  .wanye-cinema-right{text-align:center!important;min-width:0!important}
+  .wanye-cinema-brand{justify-content:center!important;gap:8px!important;margin:2px 0 9px!important}
+  .wanye-cinema-brand img{width:34px!important;height:34px!important}
+  .wanye-cinema-brand-copy strong{font-size:25px!important;line-height:1!important;letter-spacing:-1px!important;white-space:nowrap!important}
+  .wanye-cinema-brand-copy small{margin-top:4px!important;font-size:7px!important;letter-spacing:2.5px!important;white-space:nowrap!important}
+  .wanye-cinema-status{margin-bottom:9px!important;font-size:16px!important;line-height:1.25!important}
+  .wanye-cinema-progress-row{width:min(100%,310px)!important;max-width:none!important;margin:0 auto!important;gap:9px!important}
+  .wanye-cinema-bar{height:12px!important;padding:2px!important}
+  .wanye-cinema-percent{min-width:40px!important;font-size:15px!important;line-height:1!important}
+  .wanye-cinema-note{max-width:310px!important;margin:9px auto 0!important;font-size:10px!important;line-height:1.45!important;white-space:normal!important}
+}
+@media (max-width:390px){
+  .wanye-cinema-stage{width:94vw!important;padding-left:13px!important;padding-right:13px!important}
+  .wanye-cinema-left{height:146px!important}
+  .wanye-mascot-wrap{width:178px!important;height:146px!important}
+  .wanye-mascot-art{width:178px!important;height:146px!important}
+  .wanye-cinema-brand-copy strong{font-size:23px!important}
+  .wanye-cinema-status{font-size:15px!important}
+}
+@media (max-width:720px) and (max-height:650px){
+  .wanye-cinema-stage{padding-top:10px!important;padding-bottom:12px!important}
+  .wanye-cinema-left{height:118px!important}
+  .wanye-mascot-wrap{width:150px!important;height:123px!important}
+  .wanye-mascot-art{width:150px!important;height:123px!important}
+  .wanye-cinema-brand{margin-top:0!important;margin-bottom:6px!important}
+  .wanye-cinema-brand img{width:29px!important;height:29px!important}
+  .wanye-cinema-brand-copy strong{font-size:21px!important}
+  .wanye-cinema-brand-copy small{font-size:6px!important;letter-spacing:2px!important}
+  .wanye-cinema-status{font-size:14px!important;margin-bottom:7px!important}
+  .wanye-cinema-note{font-size:9px!important;margin-top:7px!important}
+}
 </style></head><body data-page="online" class="online-intro-loading"><header class="site-header"><div class="container inner"><a class="brand" href="./index.html"><img src="./assets/logo.png" class="logo-box" alt="頑夜 TOY" width="48" height="48"><div><div class="name">頑夜 TOY</div><div class="sub">PLAY NIGHT TOY</div></div></a><nav class="nav"><a href="./activities.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#event"></use></svg><span>最新活動</span></a><a href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg><span>線上商城</span></a><a class="active" href="./online.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#draw"></use></svg><span>線上抽賞</span></a><a href="./kuji.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#rate"></use></svg><span>一番賞配率</span></a><a href="./member.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#user"></use></svg><span>會員中心</span></a></nav><div class="head-actions"><button class="icon-btn" data-open-search aria-label="搜尋"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#search"></use></svg></button><button class="icon-btn" data-open-cart aria-label="購物車"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#cart"></use></svg><span class="count-badge hidden" data-cart-count>0</span></button><a class="store-btn" href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg>進入商城</a></div></div></header><main><div class="container"><div id="onlineLiveStatus" class="online-live-bar live"><div class="online-live-state live"><i></i><span id="onlineLiveText">連線中 · 正在取得最新賞況</span></div><button class="online-live-refresh" type="button" onclick="WANYE.refreshOnlineRealtime()">立即更新</button></div><div class="online-center-intro"><div class="online-mode-switch"><button class="online-mode-btn active" type="button" data-mode="regular">🎟 線上抽賞<small>選抽數、選籤號、送出</small></button><button class="online-mode-btn" type="button" data-mode="group">👥 集單抽<small>看進度、登記抽數</small></button><button class="online-mode-btn" type="button" data-mode="japan">🇯🇵 日本代抽<small>查看預約與開抽時間</small></button></div></div><section id="regular" class="section draw-panel online-mode-panel is-active"><div class="draw-section-head"><div><div class="tag">REGULAR ONLINE KUJI</div><h2>線上抽賞</h2><p>剩餘抽數、大賞與進度直接在卡片上看完。</p></div><span class="section-link">直接在本頁查看與抽賞</span></div><div id="onlineIntroLoader" class="wanye-cinema-loader" role="status" aria-live="polite">
   <div class="wanye-cinema-stage">
     <i class="wanye-cinema-spark s1"></i><i class="wanye-cinema-spark s2"></i>
