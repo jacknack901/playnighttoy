@@ -1009,16 +1009,61 @@ body[data-page="shop"].shop-intro-loading #shopIntroLoader:before{
  .wanye-cinema-progress-row{max-width:360px;margin:auto}.wanye-cinema-percent{font-size:18px;min-width:45px}
 }
 @keyframes wanyeBigRunMobile281202{from{transform:scale(.78) translate(0,0) rotate(-2deg)}to{transform:scale(.78) translate(8px,-9px) rotate(2deg)}}
+
+.wanye-mascot-wrap{position:relative;width:280px;height:230px;display:grid;place-items:center;animation:wanyeMascotSprint281202 .32s ease-in-out infinite alternate;filter:drop-shadow(0 16px 20px rgba(0,0,0,.34))}
+.wanye-mascot-art{width:280px;height:230px;overflow:visible}
+.wanye-mascot-cap{transform-box:fill-box;transform-origin:55% 85%;animation:wanyeMascotHat281202 .32s ease-in-out infinite alternate}
+.wanye-mascot-puffs .puff{transform-box:fill-box;transform-origin:center;animation:wanyeMascotPuff281202 .75s ease-out infinite}
+.wanye-mascot-puffs .p2{animation-delay:-.25s}.wanye-mascot-puffs .p3{animation-delay:-.5s}
+@keyframes wanyeMascotSprint281202{from{transform:translate(-7px,2px) rotate(-1.5deg)}to{transform:translate(8px,-10px) rotate(1.5deg)}}
+@keyframes wanyeMascotHat281202{from{transform:rotate(-2deg) translateY(1px)}to{transform:rotate(3deg) translateY(-3px)}}
+@keyframes wanyeMascotPuff281202{0%{transform:translate(15px,0) scale(.65);opacity:0}30%{opacity:.9}100%{transform:translate(-32px,8px) scale(1.25);opacity:0}}
+@media(max-width:720px){.wanye-mascot-wrap{width:235px;height:194px}.wanye-mascot-art{width:235px;height:194px}}
 </style></head><body data-page="shop" class="shop-intro-loading"><header class="site-header"><div class="container inner"><a class="brand" href="./index.html"><img src="./assets/logo.png" class="logo-box" alt="頑夜 TOY"><div><div class="name">頑夜 TOY</div><div class="sub">PLAY NIGHT TOY</div></div></a><nav class="nav"><a class="" href="./activities.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#event"></use></svg><span>最新活動</span></a><a class="active" href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg><span>線上商城</span></a><a class="" href="./online.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#draw"></use></svg><span>線上抽賞</span></a><a class="" href="./kuji.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#rate"></use></svg><span>一番賞配率</span></a><a class="" href="./member.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#user"></use></svg><span>會員中心</span></a></nav><div class="head-actions"><button class="icon-btn" data-open-search aria-label="搜尋"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#search"></use></svg></button><button class="icon-btn" data-open-cart aria-label="購物車"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#cart"></use></svg><span class="count-badge hidden" data-cart-count>0</span></button><a class="store-btn" href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg>進入商城</a></div></div></header><main><div class="container"><section class="section"><div class="section-head"><div><small id="shopCatalogKicker">SMART CATALOG</small><h2 id="shopCatalogTitle">線上商城</h2><span class="shop-live-status">最新商品優先顯示</span></div></div><div class="filter-panel"><div class="search"><input id="shopSearch" placeholder="搜尋商品、角色、作品、Pokémon Center…"></div><div class="tabs"><button class="on" data-shop-mode="all">全部</button><button data-shop-mode="new">新品</button><button data-shop-mode="closing">快結單</button><button data-shop-mode="direct">現貨</button><button data-shop-mode="long">長期代購</button><button data-shop-mode="fav">收藏</button><button data-shop-mode="recent">最近看過</button></div><select id="shopSort" class="sort"><option value="new">最新上架</option><option value="priceAsc">價格低 → 高</option><option value="priceDesc">價格高 → 低</option><option value="closing">最先結單</option></select></div><div id="shopIps" class="chip-row"></div><div id="shopCats" class="chip-row"></div><div class="catalog-meta"><span id="shopResult">共 1,505 件商品</span></div><div id="shopIntroLoader" class="wanye-cinema-loader" role="status" aria-live="polite">
   <div class="wanye-cinema-stage">
     <i class="wanye-cinema-spark s1"></i><i class="wanye-cinema-spark s2"></i>
     <div class="wanye-cinema-left" aria-hidden="true">
       <div class="wanye-cinema-ground"></div><i class="wanye-cinema-speed"></i>
-      <div class="wanye-big-slime">
-        <i class="arm a1"></i><i class="arm a2"></i><i class="foot f1"></i><i class="foot f2"></i>
-        <div class="blob"><i class="eye e1"></i><i class="eye e2"></i><i class="mouth"></i><i class="cheek c1"></i><i class="cheek c2"></i><i class="moon"></i></div>
-        <i class="cap"></i>
-      </div>
+      <div class="wanye-mascot-wrap" aria-hidden="true">
+<svg class="wanye-mascot-art" viewBox="0 0 280 230" role="img">
+ <defs>
+  <linearGradient id="moonGShop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff45f"/><stop offset=".48" stop-color="#ffd31e"/><stop offset="1" stop-color="#ffad08"/></linearGradient>
+  <linearGradient id="slimeGShop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8be8ff"/><stop offset=".48" stop-color="#3fc2ff"/><stop offset="1" stop-color="#218fdc"/></linearGradient>
+  <linearGradient id="capGShop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c465e"/><stop offset="1" stop-color="#111827"/></linearGradient>
+  <filter id="glowShop" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ </defs>
+ <g class="wanye-mascot-puffs">
+   <circle class="puff p1" cx="24" cy="174" r="10" fill="#fff" opacity=".92"/>
+   <circle class="puff p2" cx="11" cy="184" r="7" fill="#fff" opacity=".75"/>
+   <circle class="puff p3" cx="34" cy="190" r="6" fill="#fff" opacity=".64"/>
+ </g>
+ <g class="wanye-mascot-moon">
+   <circle cx="111" cy="116" r="88" fill="url(#moonGShop)" stroke="#fff" stroke-width="10"/>
+   <circle cx="151" cy="82" r="72" fill="#171238" stroke="#fff" stroke-width="7"/>
+   <path d="M58 63c-12 18-17 38-16 59" fill="none" stroke="#fff9a4" stroke-width="8" stroke-linecap="round" opacity=".9"/>
+   <path d="M48 78c-4 8-6 16-6 23" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".95"/>
+ </g>
+ <g class="wanye-mascot-body">
+   <path d="M103 96C111 69 138 57 171 59c33 2 58 22 62 51 5 36-18 61-60 64-40 3-70-17-74-48-2-12 0-22 4-30Z" fill="url(#slimeGShop)" stroke="#fff" stroke-width="15" stroke-linejoin="round"/>
+   <path d="M103 96C111 69 138 57 171 59c33 2 58 22 62 51 5 36-18 61-60 64-40 3-70-17-74-48-2-12 0-22 4-30Z" fill="url(#slimeGShop)" stroke="#152540" stroke-width="8" stroke-linejoin="round"/>
+   <ellipse cx="133" cy="94" rx="13" ry="18" fill="#fff" opacity=".45" transform="rotate(28 133 94)"/>
+   <circle cx="141" cy="112" r="6" fill="#fff" opacity=".68"/>
+   <ellipse cx="149" cy="121" rx="4" ry="5" fill="#fff" opacity=".55"/>
+   <ellipse cx="166" cy="118" rx="6" ry="7" fill="#10233e"/>
+   <ellipse cx="207" cy="116" rx="6" ry="7" fill="#10233e"/>
+   <path d="M180 129h15" stroke="#10233e" stroke-width="6" stroke-linecap="round"/>
+ </g>
+ <g class="wanye-mascot-cap">
+   <path d="M107 80c8-30 31-44 61-42 28 1 47 14 54 36-29-11-74-10-115 6Z" fill="url(#capGShop)" stroke="#fff" stroke-width="14" stroke-linejoin="round"/>
+   <path d="M107 80c8-30 31-44 61-42 28 1 47 14 54 36-29-11-74-10-115 6Z" fill="url(#capGShop)" stroke="#101827" stroke-width="8" stroke-linejoin="round"/>
+   <path d="M104 78c-12 2-24 8-30 15 9 8 26 10 42 4 18-7 34-17 53-22-25-3-45-2-65 3Z" fill="#171f30" stroke="#fff" stroke-width="13" stroke-linejoin="round"/>
+   <path d="M104 78c-12 2-24 8-30 15 9 8 26 10 42 4 18-7 34-17 53-22-25-3-45-2-65 3Z" fill="#171f30" stroke="#101827" stroke-width="7" stroke-linejoin="round"/>
+ </g>
+ <g filter="url(#glowShop)">
+   <path d="M243 46l5 11 11 5-11 5-5 11-5-11-11-5 11-5 5-11Z" fill="#ffe052"/>
+   <circle cx="247" cy="175" r="4" fill="#d995ff"/>
+ </g>
+</svg></div>
     </div>
     <div class="wanye-cinema-right">
       <div class="wanye-cinema-brand"><img src="./assets/logo.png" alt=""><div class="wanye-cinema-brand-copy"><strong>頑夜 TOY</strong><small>PLAY NIGHT TOY</small></div></div>
