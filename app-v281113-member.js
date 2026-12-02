@@ -309,12 +309,53 @@ function renderMember(type=MEMBER_VIEW){
   const list=memberRecords(MEMBER_VIEW);
   box.innerHTML=`<div class="member-content-head"><div><small>MEMBER RECORDS</small><b>${({preorders:'我的預購',shop:'商城訂單',purchases:'實體消費',points:'點數紀錄',kuji:'線上抽賞',japan:'日本代抽',activities:'活動報名'})[MEMBER_VIEW]||'會員紀錄'}</b></div><span>${list.length} 筆</span></div><div class="record-list">${list.length?list.map(x=>memberRecordHtml(MEMBER_VIEW,x)).join(''):'<div class="empty-box">目前沒有這一類紀錄</div>'}</div>`;
 }
+let MEMBER_LOGIN_LOADER_V281202={timer:null,startedAt:0,progress:0};
+function memberLoginLoaderStartV281202(){
+  const loader=$('#memberLoginLoader'),pct=$('#memberLoaderPercent'),bar=$('#memberLoaderBar'),note=$('#memberLoaderNote');
+  if(!loader)return;
+  clearInterval(MEMBER_LOGIN_LOADER_V281202.timer);
+  MEMBER_LOGIN_LOADER_V281202.startedAt=Date.now();
+  MEMBER_LOGIN_LOADER_V281202.progress=0;
+  loader.classList.remove('is-leaving');
+  loader.removeAttribute('aria-hidden');
+  document.body.classList.add('member-login-loading');
+  if(pct)pct.textContent='0%';if(bar)bar.style.width='0%';
+  if(note)note.textContent='正在確認會員資料、點數與登入狀態...';
+  MEMBER_LOGIN_LOADER_V281202.timer=setInterval(()=>{
+    let p=MEMBER_LOGIN_LOADER_V281202.progress;
+    p=Math.min(94,p+Math.max(1,Math.round((94-p)*.15)));
+    MEMBER_LOGIN_LOADER_V281202.progress=p;
+    if(pct)pct.textContent=p+'%';if(bar)bar.style.width=p+'%';
+  },90);
+}
+async function memberLoginLoaderFinishV281202(ok){
+  const loader=$('#memberLoginLoader'),pct=$('#memberLoaderPercent'),bar=$('#memberLoaderBar'),note=$('#memberLoaderNote');
+  clearInterval(MEMBER_LOGIN_LOADER_V281202.timer);MEMBER_LOGIN_LOADER_V281202.timer=null;
+  if(!loader){document.body.classList.remove('member-login-loading');return}
+  if(ok){
+    const remain=Math.max(0,1600-(Date.now()-MEMBER_LOGIN_LOADER_V281202.startedAt));
+    if(remain)await new Promise(r=>setTimeout(r,remain));
+    if(pct)pct.textContent='100%';if(bar)bar.style.width='100%';
+    if(note)note.textContent='登入成功，正在開啟會員中心...';
+    await new Promise(r=>setTimeout(r,150));
+  }else{
+    if(note)note.textContent='登入資料確認失敗，請重新檢查';
+    await new Promise(r=>setTimeout(r,180));
+  }
+  loader.classList.add('is-leaving');
+  await new Promise(r=>setTimeout(r,280));
+  document.body.classList.remove('member-login-loading');
+  loader.setAttribute('aria-hidden','true');
+  loader.classList.remove('is-leaving');
+}
+
 async function memberLogin(){
   const lineId=$('#memberLineId')?.value.trim()||'',phone=$('#memberPhone')?.value.replace(/[\s-]/g,'')||'';
   if(!lineId||!phone)return toast('請輸入 LINE ID 與手機號碼');
   const b=$('#memberLoginBtn');
   if(b){b.disabled=true;b.textContent='快速驗證中…'}
   $('#memberLoginError')?.classList.add('hidden');
+  memberLoginLoaderStartV281202();
   try{
     const r=await memberLoginRpc(lineId,phone);
     S.memberToken=r.memberToken||r.token||'';
@@ -326,10 +367,12 @@ async function memberLogin(){
     saveFav();
     renderMember();
     setMemberSyncStateV281202(r.fast?'syncing':'ready',r.fast?'登入完成，正在背景補齊最新紀錄':'會員資料已同步');
+    await memberLoginLoaderFinishV281202(true);
     toast('登入成功');
     if(r.fast)refreshMember({silent:true,keepCached:true}).catch(()=>{});
     else attachGroupKujiBackgroundV281129(phone,lineId);
   }catch(e){
+    await memberLoginLoaderFinishV281202(false);
     if($('#memberLoginError')){$('#memberLoginError').textContent=e.message||'登入失敗';$('#memberLoginError').classList.remove('hidden')}
     toast(e.message||'登入失敗');
   }finally{if(b){b.disabled=false;b.textContent='登入會員中心'}}
