@@ -1030,6 +1030,22 @@ body[data-page="member"].member-login-loading #memberLoginLoader:before{
   .member-cinema-status{font-size:14px!important;margin-bottom:7px!important}
   .member-cinema-note{font-size:9px!important;margin-top:7px!important}
 }
+
+/* 2026-12-02｜手機讀取舞台強制幾何置中，避免 safe-area / Safari 工具列造成視覺偏移 */
+@media (max-width:720px){
+  .member-cinema-stage{
+    position:absolute!important;
+    left:50%!important;
+    top:50%!important;
+    right:auto!important;
+    bottom:auto!important;
+    margin:0!important;
+    transform:translate(-50%,-50%)!important;
+  }
+  body[data-page="member"].member-login-loading #memberLoginLoader{
+    padding:0!important;
+  }
+}
 </style></head><body data-page="member"><div id="memberLoginLoader" role="status" aria-live="polite">
  <div class="member-cinema-stage">
   <div class="member-cinema-left" aria-hidden="true"><div class="member-cinema-ground"></div><i class="member-cinema-speed"></i>
