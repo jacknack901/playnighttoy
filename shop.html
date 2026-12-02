@@ -1072,6 +1072,22 @@ body[data-page="shop"].shop-intro-loading #shopIntroLoader:before{
   .wanye-cinema-status{font-size:14px!important;margin-bottom:7px!important}
   .wanye-cinema-note{font-size:9px!important;margin-top:7px!important}
 }
+
+/* 2026-12-02｜手機讀取舞台強制幾何置中，避免 safe-area / Safari 工具列造成視覺偏移 */
+@media (max-width:720px){
+  .wanye-cinema-stage{
+    position:absolute!important;
+    left:50%!important;
+    top:50%!important;
+    right:auto!important;
+    bottom:auto!important;
+    margin:0!important;
+    transform:translate(-50%,-50%)!important;
+  }
+  body[data-page="shop"].shop-intro-loading #shopIntroLoader, body[data-page="online"].online-intro-loading #onlineIntroLoader{
+    padding:0!important;
+  }
+}
 </style></head><body data-page="shop" class="shop-intro-loading"><header class="site-header"><div class="container inner"><a class="brand" href="./index.html"><img src="./assets/logo.png" class="logo-box" alt="頑夜 TOY"><div><div class="name">頑夜 TOY</div><div class="sub">PLAY NIGHT TOY</div></div></a><nav class="nav"><a class="" href="./activities.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#event"></use></svg><span>最新活動</span></a><a class="active" href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg><span>線上商城</span></a><a class="" href="./online.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#draw"></use></svg><span>線上抽賞</span></a><a class="" href="./kuji.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#rate"></use></svg><span>一番賞配率</span></a><a class="" href="./member.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#user"></use></svg><span>會員中心</span></a></nav><div class="head-actions"><button class="icon-btn" data-open-search aria-label="搜尋"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#search"></use></svg></button><button class="icon-btn" data-open-cart aria-label="購物車"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#cart"></use></svg><span class="count-badge hidden" data-cart-count>0</span></button><a class="store-btn" href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg>進入商城</a></div></div></header><main><div class="container"><section class="section"><div class="section-head"><div><small id="shopCatalogKicker">SMART CATALOG</small><h2 id="shopCatalogTitle">線上商城</h2><span class="shop-live-status">最新商品優先顯示</span></div></div><div class="filter-panel"><div class="search"><input id="shopSearch" placeholder="搜尋商品、角色、作品、Pokémon Center…"></div><div class="tabs"><button class="on" data-shop-mode="all">全部</button><button data-shop-mode="new">新品</button><button data-shop-mode="closing">快結單</button><button data-shop-mode="direct">現貨</button><button data-shop-mode="long">長期代購</button><button data-shop-mode="fav">收藏</button><button data-shop-mode="recent">最近看過</button></div><select id="shopSort" class="sort"><option value="new">最新上架</option><option value="priceAsc">價格低 → 高</option><option value="priceDesc">價格高 → 低</option><option value="closing">最先結單</option></select></div><div id="shopIps" class="chip-row"></div><div id="shopCats" class="chip-row"></div><div class="catalog-meta"><span id="shopResult">共 1,505 件商品</span></div><div id="shopIntroLoader" class="wanye-cinema-loader" role="status" aria-live="polite">
   <div class="wanye-cinema-stage">
     <i class="wanye-cinema-spark s1"></i><i class="wanye-cinema-spark s2"></i>
