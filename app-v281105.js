@@ -413,16 +413,29 @@ async function initMember(){const remembered=localStorage.getItem('wanye:remembe
 function openWish(){addGlobalUi();const modal=$('#productModal');if(!modal)return;modal.innerHTML=`<div class="wish-modal-shell"><button class="product-modal-close" type="button" data-close-ui>×</button><div class="wish-modal-head"><span class="wish-modal-kicker">WISH LIST</span><h2>我要許願</h2><p>商城找不到想要的商品？留下商品名稱、參考網址或預算，我們會依需求協助尋找。</p></div><div class="wish-modal-form"><label><span>想找的商品 <b>*</b></span><input id="wishName" placeholder="例如：寶可夢中心限定娃娃"></label><label><span>參考網址</span><input id="wishUrl" placeholder="商品網址、貼文網址（可不填）"></label><label><span>預算</span><input id="wishBudget" placeholder="預算金額（可不填）" inputmode="numeric"></label><label><span>其他需求</span><textarea id="wishNote" placeholder="版本、尺寸、角色、希望到貨時間等"></textarea></label><div class="wish-modal-note">${S.memberToken?'已登入會員，可直接送出。':'送出許願需要先登入會員。'}</div><button class="wish-submit-btn" type="button" data-wish-submit>送出許願</button></div></div>`;modal.classList.remove('hidden');$('.backdrop')?.classList.remove('hidden');document.body.classList.add('modal-open');setTimeout(()=>$('#wishName')?.focus(),30)}
 async function submitWish(){if(!S.memberToken){toast('請先登入會員後再送出許願');setTimeout(()=>{location.href='./member.html'},450);return}const p={productName:$('#wishName')?.value.trim(),url:$('#wishUrl')?.value.trim(),budget:Number($('#wishBudget')?.value||0),note:$('#wishNote')?.value.trim()};if(!p.productName)return toast('請輸入想找的商品');const b=$('[data-wish-submit]');if(b){b.disabled=true;b.textContent='送出中…'}try{const r=await rpcWrite('submitPublicV28Wish',[S.memberToken,S.deviceId,p]);toast(r?.message||'許願已送出');closeUi()}catch(e){toast(e.message||'送出失敗');if(b){b.disabled=false;b.textContent='重新送出'}}}
 
+let SHOP_MORE_LOADER_STATE_V281202={shownAt:0};
+function showShopMoreLoaderV281202(){
+  const el=$('#shopMoreLoader');if(!el)return;
+  SHOP_MORE_LOADER_STATE_V281202.shownAt=Date.now();
+  el.classList.add('is-show');el.setAttribute('aria-hidden','false');
+}
+async function hideShopMoreLoaderV281202(){
+  const el=$('#shopMoreLoader');if(!el)return;
+  const remain=Math.max(0,420-(Date.now()-SHOP_MORE_LOADER_STATE_V281202.shownAt));
+  if(el.classList.contains('is-show')&&remain)await new Promise(r=>setTimeout(r,remain));
+  el.classList.remove('is-show');el.setAttribute('aria-hidden','true');
+}
 async function shopMore(){
   if(!S.hasMore)return;
   const b=$('#shopMore');
   if(b){b.disabled=true;b.textContent='準備更多商品…'}
 
   const key=shopMoreContextKeyV281202(),offset=Number(S.nextOffset||0);
+  let slowTimer=setTimeout(()=>showShopMoreLoaderV281202(),500);
+
   try{
     let cached=(SHOP_MORE_PREFETCH_V281202.key===key&&SHOP_MORE_PREFETCH_V281202.offset===offset)?SHOP_MORE_PREFETCH_V281202.data:null;
 
-    // If background prefetch is already running, give it a very short head start.
     if(!cached&&SHOP_MORE_PREFETCH_V281202.key===key&&SHOP_MORE_PREFETCH_V281202.offset===offset&&SHOP_MORE_PREFETCH_V281202.promise){
       cached=await Promise.race([
         SHOP_MORE_PREFETCH_V281202.promise,
@@ -440,6 +453,8 @@ async function shopMore(){
 
     await fetchShop(false);
   }finally{
+    clearTimeout(slowTimer);
+    await hideShopMoreLoaderV281202();
     if(b){b.disabled=false;b.textContent=S.hasMore?'載入更多商品':'載入完成';b.style.display=S.hasMore?'inline-flex':'none'}
   }
 }
