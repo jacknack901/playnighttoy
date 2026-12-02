@@ -237,22 +237,36 @@ async function syncOnlineRealtimeV281107(force=false){if(ONLINE_REALTIME_BUSY_V2
 function startOnlineRealtimeV281107(){clearInterval(ONLINE_REALTIME_TIMER_V281107);ONLINE_REALTIME_TIMER_V281107=setInterval(()=>{if(!document.hidden)syncOnlineRealtimeV281107(false)},6000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncOnlineRealtimeV281107(true)});window.addEventListener('pageshow',()=>syncOnlineRealtimeV281107(true))}
 function refreshOnlineRealtimeV281107(){return syncOnlineRealtimeV281107(true)}
 async function initOnline(){
+  const introStarted=Date.now(),introMinMs=2000,freshWaitMs=3200;
+  document.body.classList.add('online-intro-loading');
+  document.body.classList.remove('online-fresh-ready');
   const q=new URLSearchParams(location.search),focus=q.get('draw');
+  const grid=$('#onlineGrid'),japanGrid=$('#japanGrid');
+  if(grid)grid.setAttribute('aria-busy','true');
+  if(japanGrid)japanGrid.setAttribute('aria-busy','true');
+
   const livePromise=syncOnlineRealtimeV281107(true);
-  const first=await firstPaintRaceV281223(livePromise,1750);
+  const first=await firstPaintRaceV281223(livePromise,freshWaitMs);
+
   if(first.timeout||first.error){
-    if(!S.onlineDraws.length&&!S.japanDraws.length){
-      const boot=inlineJson('onlineBootData');
-      if(boot)renderOnline({regular:Array.isArray(boot.regular)?boot.regular:[],japan:Array.isArray(boot.japan)?boot.japan:[]},true);
-      else{
-        try{
-          const snap=await Promise.race([loadOnlineStatic(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('snapshot timeout')),150))]);
-          renderOnline({regular:Array.isArray(snap.regular)?snap.regular:[],japan:Array.isArray(snap.japan)?snap.japan:[]},true);
-        }catch(_){}
-      }
+    console.warn('[online] first fresh sync unavailable; stale boot content will stay hidden');
+    if(!S.onlineDraws.length&&grid){
+      grid.innerHTML='<div class="empty-box">最新賞況同步中，請按「立即更新」重新取得。</div>';
+    }
+    if(!S.japanDraws.length&&japanGrid){
+      japanGrid.innerHTML='<div class="empty-box">最新日本代抽資料同步中，請稍後再試。</div>';
     }
   }
+
+  const introRemain=Math.max(0,introMinMs-(Date.now()-introStarted));
+  if(introRemain)await new Promise(resolve=>setTimeout(resolve,introRemain));
+
+  document.body.classList.remove('online-intro-loading');
   document.body.classList.add('online-fresh-ready');
+  const intro=$('#onlineIntroLoader');if(intro)intro.setAttribute('aria-hidden','true');
+  if(grid)grid.setAttribute('aria-busy','false');
+  if(japanGrid)japanGrid.setAttribute('aria-busy','false');
+
   livePromise.then(()=>document.body.classList.add('online-fresh-ready')).catch(()=>{});
   startOnlineRealtimeV281107();
   if(focus)setTimeout(()=>openDraw(focus),30);
