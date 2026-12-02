@@ -204,6 +204,9 @@ async function fetchShop(reset=true){const token=++S.shopRenderToken,q=shopQuery
 function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}}
 async function initShop(){
   const introStarted=Date.now(),introMinMs=2000;
+  let introProgress=0;
+  const introPct=$('#shopLoaderPercent'),introBar=$('#shopLoaderBar');
+  const introTimer=setInterval(()=>{introProgress=Math.min(94,introProgress+Math.max(1,Math.round((94-introProgress)*.16)));if(introPct)introPct.textContent=introProgress+'%';if(introBar)introBar.style.width=introProgress+'%';},90);
   document.body.classList.add('shop-intro-loading');
   document.body.classList.remove('shop-fresh-ready');
   readQuery();renderShopContext();$('#shopSearch')&&($('#shopSearch').value=S.query);$('#shopSort')&&($('#shopSort').value=S.sort);
@@ -217,9 +220,13 @@ async function initShop(){
   await fetchShop(true);
   const introRemain=Math.max(0,introMinMs-(Date.now()-introStarted));
   if(introRemain)await new Promise(resolve=>setTimeout(resolve,introRemain));
+  clearInterval(introTimer);if(introPct)introPct.textContent='100%';if(introBar)introBar.style.width='100%';
+  await new Promise(resolve=>setTimeout(resolve,120));
+  const intro=$('#shopIntroLoader');if(intro)intro.classList.add('is-leaving');
+  await new Promise(resolve=>setTimeout(resolve,260));
   document.body.classList.remove('shop-intro-loading');
   document.body.classList.add('shop-fresh-ready');
-  const intro=$('#shopIntroLoader');if(intro)intro.setAttribute('aria-hidden','true');
+  if(intro)intro.setAttribute('aria-hidden','true');
   idleTask(()=>loadShopStatic().catch(()=>{}));
 }
 function renderKujiPage(d){const items=Array.isArray(d?.items)?d.items:genericItems(d,['items','kuji','list','sets']),c=d?.counts||{};$('#rateCount')&&($('#rateCount').textContent=c.all??items.length);$('#rateActive')&&($('#rateActive').textContent=c.active??items.filter(x=>Number(x.remaining||1)>0).length);$('#rateMajor')&&($('#rateMajor').textContent=(c.major??items.reduce((a,x)=>a+Number(x.majorRemaining||0),0))||'—');$('#kujiRateGrid')&&($('#kujiRateGrid').innerHTML=items.map(drawCard).join('')||'<div class="empty-box">目前沒有公開一番賞</div>');hidePageLoader()}
