@@ -238,6 +238,9 @@ function startOnlineRealtimeV281107(){clearInterval(ONLINE_REALTIME_TIMER_V28110
 function refreshOnlineRealtimeV281107(){return syncOnlineRealtimeV281107(true)}
 async function initOnline(){
   const introStarted=Date.now(),introMinMs=2000,freshWaitMs=3200;
+  let introProgress=0;
+  const introPct=$('#onlineLoaderPercent'),introBar=$('#onlineLoaderBar');
+  const introTimer=setInterval(()=>{introProgress=Math.min(94,introProgress+Math.max(1,Math.round((94-introProgress)*.16)));if(introPct)introPct.textContent=introProgress+'%';if(introBar)introBar.style.width=introProgress+'%';},90);
   document.body.classList.add('online-intro-loading');
   document.body.classList.remove('online-fresh-ready');
   const q=new URLSearchParams(location.search),focus=q.get('draw');
@@ -261,9 +264,13 @@ async function initOnline(){
   const introRemain=Math.max(0,introMinMs-(Date.now()-introStarted));
   if(introRemain)await new Promise(resolve=>setTimeout(resolve,introRemain));
 
+  clearInterval(introTimer);if(introPct)introPct.textContent='100%';if(introBar)introBar.style.width='100%';
+  await new Promise(resolve=>setTimeout(resolve,120));
+  const intro=$('#onlineIntroLoader');if(intro)intro.classList.add('is-leaving');
+  await new Promise(resolve=>setTimeout(resolve,260));
   document.body.classList.remove('online-intro-loading');
   document.body.classList.add('online-fresh-ready');
-  const intro=$('#onlineIntroLoader');if(intro)intro.setAttribute('aria-hidden','true');
+  if(intro)intro.setAttribute('aria-hidden','true');
   if(grid)grid.setAttribute('aria-busy','false');
   if(japanGrid)japanGrid.setAttribute('aria-busy','false');
 
