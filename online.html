@@ -1174,6 +1174,22 @@ body[data-page="online"].online-intro-loading #onlineIntroLoader:before{
   .wanye-cinema-status{font-size:14px!important;margin-bottom:7px!important}
   .wanye-cinema-note{font-size:9px!important;margin-top:7px!important}
 }
+
+/* 2026-12-02｜手機讀取舞台強制幾何置中，避免 safe-area / Safari 工具列造成視覺偏移 */
+@media (max-width:720px){
+  .wanye-cinema-stage{
+    position:absolute!important;
+    left:50%!important;
+    top:50%!important;
+    right:auto!important;
+    bottom:auto!important;
+    margin:0!important;
+    transform:translate(-50%,-50%)!important;
+  }
+  body[data-page="shop"].shop-intro-loading #shopIntroLoader, body[data-page="online"].online-intro-loading #onlineIntroLoader{
+    padding:0!important;
+  }
+}
 </style></head><body data-page="online" class="online-intro-loading"><header class="site-header"><div class="container inner"><a class="brand" href="./index.html"><img src="./assets/logo.png" class="logo-box" alt="頑夜 TOY" width="48" height="48"><div><div class="name">頑夜 TOY</div><div class="sub">PLAY NIGHT TOY</div></div></a><nav class="nav"><a href="./activities.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#event"></use></svg><span>最新活動</span></a><a href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg><span>線上商城</span></a><a class="active" href="./online.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#draw"></use></svg><span>線上抽賞</span></a><a href="./kuji.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#rate"></use></svg><span>一番賞配率</span></a><a href="./member.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#user"></use></svg><span>會員中心</span></a></nav><div class="head-actions"><button class="icon-btn" data-open-search aria-label="搜尋"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#search"></use></svg></button><button class="icon-btn" data-open-cart aria-label="購物車"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#cart"></use></svg><span class="count-badge hidden" data-cart-count>0</span></button><a class="store-btn" href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg>進入商城</a></div></div></header><main><div class="container"><div id="onlineLiveStatus" class="online-live-bar live"><div class="online-live-state live"><i></i><span id="onlineLiveText">連線中 · 正在取得最新賞況</span></div><button class="online-live-refresh" type="button" onclick="WANYE.refreshOnlineRealtime()">立即更新</button></div><div class="online-center-intro"><div class="online-mode-switch"><button class="online-mode-btn active" type="button" data-mode="regular">🎟 線上抽賞<small>選抽數、選籤號、送出</small></button><button class="online-mode-btn" type="button" data-mode="group">👥 集單抽<small>看進度、登記抽數</small></button><button class="online-mode-btn" type="button" data-mode="japan">🇯🇵 日本代抽<small>查看預約與開抽時間</small></button></div></div><section id="regular" class="section draw-panel online-mode-panel is-active"><div class="draw-section-head"><div><div class="tag">REGULAR ONLINE KUJI</div><h2>線上抽賞</h2><p>剩餘抽數、大賞與進度直接在卡片上看完。</p></div><span class="section-link">直接在本頁查看與抽賞</span></div><div id="onlineIntroLoader" class="wanye-cinema-loader" role="status" aria-live="polite">
   <div class="wanye-cinema-stage">
     <i class="wanye-cinema-spark s1"></i><i class="wanye-cinema-spark s2"></i>
