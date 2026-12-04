@@ -212,12 +212,8 @@ function memberDeviceIdV281106(){return S.deviceId}
 async function memberLoginRpc(lineId,phone){
   localStorage.removeItem('wanye:memberDeviceOverrideV281106');
   try{
-    let r;
-    try{r=await rpcWrite('memberPortalLoginFastV281202',[lineId,phone,S.deviceId])}
-    catch(e){
-      if(!unsupportedMemberRpc(e))throw e;
-      r=await rpcWrite('memberPortalLoginV281040',[lineId,phone,S.deviceId]);
-    }
+    if(!window.WANYE_RPC)throw new Error('RPC 未載入');
+    const r=await WANYE_RPC.write('memberPortalLoginV281040',[lineId,phone,S.deviceId],60000);
     if(!r?.ok||!r.memberToken||!r.data?.profile)throw new Error('會員登入回傳資料不完整，請聯絡頑夜客服。');
     return r;
   }catch(e){
@@ -247,7 +243,8 @@ function attachGroupKujiBackgroundV281129(phone,lineId){
   }).catch(e=>console.warn('[member group-kuji bg]',e));
 }
 async function memberRefreshRpc(){
-  const r=await rpcWrite('memberPortalRefreshV280',[S.memberToken,memberDeviceIdV281106()]);
+  if(!window.WANYE_RPC)throw new Error('RPC 未載入');
+  const r=await WANYE_RPC.write('memberPortalRefreshV280',[S.memberToken,memberDeviceIdV281106()],60000);
   if(!r?.ok||!r.data?.profile)throw new Error('會員資料讀取失敗，請重新登入。');
   return r;
 }
