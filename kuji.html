@@ -912,4 +912,250 @@ body[data-page="kuji"].kuji-fresh-ready #kujiRateGrid::after{display:none}
   body[data-page="member"] .member-side{padding:12px!important}
   body[data-page="member"] .member-summary{gap:6px!important}
 }
-</style></head><body data-page="kuji"><header class="site-header"><div class="container inner"><a class="brand" href="./index.html"><img src="./assets/logo.png" class="logo-box" alt="頑夜 TOY"><div><div class="name">頑夜 TOY</div><div class="sub">PLAY NIGHT TOY</div></div></a><nav class="nav"><a class="" href="./activities.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#event"></use></svg><span>最新活動</span></a><a class="" href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg><span>線上商城</span></a><a class="" href="./online.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#draw"></use></svg><span>線上抽賞</span></a><a class="active" href="./kuji.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#rate"></use></svg><span>一番賞配率</span></a><a class="" href="./member.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#user"></use></svg><span>會員中心</span></a></nav><div class="head-actions"><button class="icon-btn" data-open-search aria-label="搜尋"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#search"></use></svg></button><button class="icon-btn" data-open-cart aria-label="購物車"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#cart"></use></svg><span class="count-badge hidden" data-cart-count>0</span></button><a class="store-btn" href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg>進入商城</a></div></div></header><main><div class="container"><section class="section"><div class="section-head"><div><small>LIVE RATE</small><h2>目前一番賞</h2></div></div><div id="kujiRateGrid" class="kuji-grid"><div class="loading-box">配率載入中…</div></div></section></div></main><footer class="footer"><div class="container"><div class="footer-grid"><div class="footer-brand"><img src="./assets/logo.png" class="logo-box" alt=""><div><div class="footer-title">頑夜 TOY</div><div class="footer-sub">PLAY NIGHT TOY</div></div></div><div class="footer-block"><h4><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#pin"></use></svg>實體門市</h4><p>台北市萬華區漢口街二段88號1樓<br>西門町商圈</p></div><div class="footer-block"><h4><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#clock"></use></svg>營業時間</h4><p>每日 13:00–22:00</p></div><div class="footer-block"><h4>聯絡客服</h4><p><a href="https://lin.ee/sUCSbJV" target="_blank">官方 LINE</a></p></div><div class="footer-block"><h4><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#camera"></use></svg>社群</h4><p>Instagram @playnighttoy<br>YouTube 小夜NIGHT</p></div></div><div class="copyright">© 2026 頑夜 TOY｜PLAY NIGHT TOY · v28.11.29 KUJI CLEAN</div></div></footer><nav class="bottom-nav"><a href="./index.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#home"></use></svg>首頁</a><a href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg>商城</a><a href="./online.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#draw"></use></svg>線上抽</a><a href="./kuji.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#rate"></use></svg>配率</a><a href="./member.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#user"></use></svg>我的</a></nav><script defer src="./config.js?v=2881"></script><script defer src="./gas-bridge.js?v=2890"></script><script defer src="./app-v281127.js?v=281129once"></script></body></html>
+</style><style id="wanye-cinematic-loader-kuji-v281207">
+body[data-page="shop"] #kujiIntroLoader{display:none}
+body[data-page="kuji"].kuji-intro-loading{overflow:hidden}
+body[data-page="kuji"].kuji-intro-loading #kujiIntroLoader{
+  position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;
+  background:rgba(7,8,20,.70);backdrop-filter:blur(12px) saturate(.75) brightness(.58);
+  -webkit-backdrop-filter:blur(12px) saturate(.75) brightness(.58);
+}
+body[data-page="kuji"].kuji-intro-loading #kujiIntroLoader:before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 28% 46%,rgba(126,76,255,.20),transparent 28%),
+    radial-gradient(circle at 72% 50%,rgba(127,63,255,.16),transparent 30%),
+    linear-gradient(180deg,rgba(8,8,22,.18),rgba(8,8,22,.52));
+}
+.wanye-cinema-stage{
+  position:relative;width:min(880px,94vw);min-height:360px;display:grid;
+  grid-template-columns:minmax(300px,.9fr) minmax(330px,1.1fr);align-items:center;gap:34px;
+  padding:42px 46px;border-radius:34px;overflow:hidden;
+  background:linear-gradient(135deg,rgba(17,13,42,.72),rgba(21,17,58,.58));
+  border:1px solid rgba(190,160,255,.20);
+  box-shadow:0 30px 90px rgba(0,0,0,.40),inset 0 0 80px rgba(128,69,255,.08);
+}
+.wanye-cinema-stage:before,.wanye-cinema-stage:after{
+  content:"";position:absolute;border-radius:50%;pointer-events:none;
+  border:2px solid rgba(172,104,255,.72);filter:drop-shadow(0 0 12px rgba(149,76,255,.55))
+}
+.wanye-cinema-stage:before{width:520px;height:240px;left:-130px;top:52px;transform:rotate(-12deg);border-right-color:transparent;border-bottom-color:transparent}
+.wanye-cinema-stage:after{width:470px;height:230px;right:-165px;top:75px;transform:rotate(17deg);border-left-color:transparent;border-bottom-color:transparent}
+.wanye-cinema-spark{position:absolute;width:9px;height:9px;background:#ffd956;transform:rotate(45deg);box-shadow:0 0 14px #ffd956;animation:wanyeSpark281202 1.4s ease-in-out infinite alternate}
+.wanye-cinema-spark.s1{left:28%;top:18%}.wanye-cinema-spark.s2{right:14%;bottom:22%;animation-delay:-.7s}
+.wanye-cinema-left{position:relative;height:260px;display:flex;align-items:flex-end;justify-content:center;z-index:2}
+.wanye-cinema-ground{position:absolute;left:10%;right:6%;bottom:30px;height:10px;border-radius:50%;background:rgba(176,123,255,.28);filter:blur(5px)}
+.wanye-cinema-speed,.wanye-cinema-speed:before,.wanye-cinema-speed:after{
+  position:absolute;content:"";height:4px;border-radius:99px;
+  background:linear-gradient(90deg,transparent,rgba(192,143,255,.92),transparent);
+  animation:wanyeSpeed281202 .72s linear infinite
+}
+.wanye-cinema-speed{width:120px;left:4%;top:87px}.wanye-cinema-speed:before{width:86px;left:48px;top:38px;animation-delay:-.2s}.wanye-cinema-speed:after{width:68px;left:8px;top:75px;animation-delay:-.45s}
+.wanye-big-slime{
+  position:relative;width:190px;height:190px;transform-origin:50% 90%;
+  animation:wanyeBigRun281202 .30s ease-in-out infinite alternate;
+  filter:drop-shadow(0 14px 18px rgba(0,0,0,.30))
+}
+.wanye-big-slime .blob{
+  position:absolute;left:34px;top:48px;width:132px;height:112px;border:7px solid #182d54;
+  border-radius:48% 52% 43% 47%/56% 55% 45% 44%;
+  background:linear-gradient(145deg,#72dcff 0%,#36b7f4 48%,#248bd5 100%);
+  box-shadow:inset 18px 16px 0 rgba(255,255,255,.18),inset -10px -10px 0 rgba(19,86,158,.16);
+  animation:wanyeBlob281202 .30s ease-in-out infinite alternate
+}
+.wanye-big-slime .blob:before{content:"";position:absolute;left:21px;top:19px;width:25px;height:16px;border-radius:50%;background:rgba(255,255,255,.42);transform:rotate(-28deg)}
+.wanye-big-slime .cap{position:absolute;left:33px;top:23px;width:122px;height:60px;z-index:6;animation:wanyeCap281202 .30s ease-in-out infinite alternate}
+.wanye-big-slime .cap:before{content:"";position:absolute;left:21px;top:0;width:78px;height:43px;border:7px solid #142238;border-radius:62% 58% 28% 28%;background:linear-gradient(145deg,#27364f,#101725)}
+.wanye-big-slime .cap:after{content:"";position:absolute;left:2px;top:34px;width:105px;height:18px;border:7px solid #142238;border-radius:60% 35% 55% 42%;background:#172238;transform:rotate(-7deg)}
+.wanye-big-slime .eye{position:absolute;top:45px;width:10px;height:11px;border-radius:50%;background:#17345f;z-index:7}.wanye-big-slime .eye.e1{left:42px}.wanye-big-slime .eye.e2{left:82px}
+.wanye-big-slime .mouth{position:absolute;left:61px;top:65px;width:22px;height:13px;border-bottom:5px solid #17345f;border-radius:0 0 18px 18px;z-index:7}
+.wanye-big-slime .cheek{position:absolute;top:67px;width:17px;height:9px;border-radius:50%;background:rgba(255,132,172,.65);z-index:6}.wanye-big-slime .cheek.c1{left:21px}.wanye-big-slime .cheek.c2{right:22px}
+.wanye-big-slime .moon{position:absolute;right:1px;top:20px;width:37px;height:37px;border-radius:50%;border:8px solid #ffd83d;border-left-color:transparent;transform:rotate(-20deg);filter:drop-shadow(0 0 7px rgba(255,216,61,.45))}
+.wanye-big-slime .arm{position:absolute;top:100px;width:42px;height:25px;border:7px solid #182d54;border-radius:50%;background:#3bb4ed;z-index:2}.wanye-big-slime .arm.a1{left:3px;transform-origin:100% 50%;animation:wanyeArmA281202 .30s linear infinite alternate}.wanye-big-slime .arm.a2{right:0;transform-origin:0 50%;animation:wanyeArmB281202 .30s linear infinite alternate}
+.wanye-big-slime .foot{position:absolute;bottom:13px;width:56px;height:28px;border:7px solid #182d54;border-radius:50%;background:#35a8e1;z-index:3}.wanye-big-slime .foot.f1{left:38px;animation:wanyeFootA281202 .30s linear infinite alternate}.wanye-big-slime .foot.f2{right:13px;animation:wanyeFootB281202 .30s linear infinite alternate}
+.wanye-cinema-right{position:relative;z-index:2;min-width:0}
+.wanye-cinema-brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.wanye-cinema-brand img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 0 16px rgba(169,104,255,.32))}
+.wanye-cinema-brand-copy strong{display:block;font-size:38px;line-height:1;font-weight:1000;font-style:italic;letter-spacing:-2px;color:#fff;text-shadow:0 0 14px rgba(180,101,255,.62)}
+.wanye-cinema-brand-copy small{display:block;margin-top:7px;font-size:11px;letter-spacing:4px;color:#eee9ff;font-weight:850}
+.wanye-cinema-status{font-size:22px;font-weight:1000;color:#fff;margin-bottom:16px}
+.wanye-cinema-progress-row{display:flex;align-items:center;gap:14px}
+.wanye-cinema-bar{position:relative;flex:1;height:15px;padding:3px;border:2px solid rgba(239,229,255,.86);border-radius:999px;overflow:hidden;box-shadow:0 0 16px rgba(152,83,255,.22)}
+.wanye-cinema-bar>i{display:block;width:0%;height:100%;border-radius:inherit;background:repeating-linear-gradient(135deg,#a34cff 0 11px,#d080ff 11px 20px);box-shadow:0 0 12px rgba(180,93,255,.8);transition:width .18s ease}
+.wanye-cinema-percent{min-width:52px;font-size:22px;font-weight:1000;color:#fff}
+.wanye-cinema-note{margin-top:15px;font-size:13px;color:#e9e2f7;font-weight:700;letter-spacing:.4px}
+.wanye-cinema-loader.is-leaving{animation:wanyeLoaderOut281202 .28s ease forwards}
+@keyframes wanyeBigRun281202{from{transform:translate(0,0) rotate(-2deg)}to{transform:translate(8px,-11px) rotate(2deg)}}@keyframes wanyeBlob281202{from{transform:scale(1.04,.94)}to{transform:scale(.97,1.04)}}@keyframes wanyeCap281202{from{transform:translateY(1px) rotate(-4deg)}to{transform:translateY(-6px) rotate(4deg)}}@keyframes wanyeArmA281202{from{transform:rotate(26deg)}to{transform:rotate(-45deg)}}@keyframes wanyeArmB281202{from{transform:rotate(-45deg)}to{transform:rotate(26deg)}}@keyframes wanyeFootA281202{from{transform:translate(22px,-2px) rotate(12deg)}to{transform:translate(-15px,5px) rotate(-17deg)}}@keyframes wanyeFootB281202{from{transform:translate(-17px,5px) rotate(-17deg)}to{transform:translate(22px,-2px) rotate(12deg)}}@keyframes wanyeSpeed281202{from{transform:translateX(145px);opacity:0}35%{opacity:1}to{transform:translateX(-180px);opacity:0}}@keyframes wanyeSpark281202{to{transform:rotate(45deg) scale(1.55);opacity:.45}}@keyframes wanyeLoaderOut281202{to{opacity:0;transform:scale(1.015);visibility:hidden}}
+@media(max-width:720px){
+ body[data-page="kuji"].kuji-intro-loading #kujiIntroLoader{padding:14px}
+ .wanye-cinema-stage{width:min(94vw,520px);min-height:0;grid-template-columns:1fr;gap:2px;padding:24px 18px 28px;border-radius:26px}
+ .wanye-cinema-left{height:180px}.wanye-big-slime{transform:scale(.78);animation-name:wanyeBigRunMobile281202}
+ .wanye-cinema-right{text-align:center}.wanye-cinema-brand{justify-content:center;margin-bottom:12px}.wanye-cinema-brand img{width:42px;height:42px}
+ .wanye-cinema-brand-copy strong{font-size:30px}.wanye-cinema-brand-copy small{font-size:9px;letter-spacing:3px}
+ .wanye-cinema-status{font-size:18px;margin-bottom:12px}.wanye-cinema-note{font-size:11px;margin-top:12px}
+ .wanye-cinema-progress-row{max-width:360px;margin:auto}.wanye-cinema-percent{font-size:18px;min-width:45px}
+}
+@keyframes wanyeBigRunMobile281202{from{transform:scale(.78) translate(0,0) rotate(-2deg)}to{transform:scale(.78) translate(8px,-9px) rotate(2deg)}}
+
+.wanye-mascot-wrap{position:relative;width:280px;height:230px;display:grid;place-items:center;animation:wanyeMascotSprint281202 .32s ease-in-out infinite alternate;filter:drop-shadow(0 16px 20px rgba(0,0,0,.34))}
+.wanye-mascot-art{width:280px;height:230px;overflow:visible}
+.wanye-mascot-cap{transform-box:fill-box;transform-origin:55% 85%;animation:wanyeMascotHat281202 .32s ease-in-out infinite alternate}
+.wanye-mascot-puffs .puff{transform-box:fill-box;transform-origin:center;animation:wanyeMascotPuff281202 .75s ease-out infinite}
+.wanye-mascot-puffs .p2{animation-delay:-.25s}.wanye-mascot-puffs .p3{animation-delay:-.5s}
+@keyframes wanyeMascotSprint281202{from{transform:translate(-7px,2px) rotate(-1.5deg)}to{transform:translate(8px,-10px) rotate(1.5deg)}}
+@keyframes wanyeMascotHat281202{from{transform:rotate(-2deg) translateY(1px)}to{transform:rotate(3deg) translateY(-3px)}}
+@keyframes wanyeMascotPuff281202{0%{transform:translate(15px,0) scale(.65);opacity:0}30%{opacity:.9}100%{transform:translate(-32px,8px) scale(1.25);opacity:0}}
+@media(max-width:720px){.wanye-mascot-wrap{width:235px;height:194px}.wanye-mascot-art{width:235px;height:194px}}
+
+/* 2026-12-02｜手機版讀取畫面專用，不再沿用桌機尺寸 */
+@media (max-width:720px){
+  body[data-page="kuji"].kuji-intro-loading #kujiIntroLoader,
+  body[data-page="online"].online-intro-loading #onlineIntroLoader{
+    width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100svh!important;
+    padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom))!important;
+    align-items:center!important;justify-items:center!important;overflow:hidden!important;
+  }
+  .wanye-cinema-stage{
+    box-sizing:border-box!important;width:min(92vw,410px)!important;
+    max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px)!important;
+    min-height:0!important;grid-template-columns:1fr!important;grid-template-rows:auto auto!important;
+    gap:0!important;padding:18px 16px 20px!important;border-radius:24px!important;
+  }
+  .wanye-cinema-stage:before{width:330px!important;height:150px!important;left:-120px!important;top:38px!important}
+  .wanye-cinema-stage:after{width:300px!important;height:145px!important;right:-125px!important;top:54px!important}
+  .wanye-cinema-left{height:154px!important;align-items:center!important}
+  .wanye-cinema-ground{left:20%!important;right:18%!important;bottom:11px!important;height:8px!important}
+  .wanye-cinema-speed{top:51px!important;left:3%!important;transform:scale(.78)!important}
+  .wanye-mascot-wrap{width:190px!important;height:156px!important;transform-origin:center!important}
+  .wanye-mascot-art{width:190px!important;height:156px!important}
+  .wanye-cinema-right{text-align:center!important;min-width:0!important}
+  .wanye-cinema-brand{justify-content:center!important;gap:8px!important;margin:2px 0 9px!important}
+  .wanye-cinema-brand img{width:34px!important;height:34px!important}
+  .wanye-cinema-brand-copy strong{font-size:25px!important;line-height:1!important;letter-spacing:-1px!important;white-space:nowrap!important}
+  .wanye-cinema-brand-copy small{margin-top:4px!important;font-size:7px!important;letter-spacing:2.5px!important;white-space:nowrap!important}
+  .wanye-cinema-status{margin-bottom:9px!important;font-size:16px!important;line-height:1.25!important}
+  .wanye-cinema-progress-row{width:min(100%,310px)!important;max-width:none!important;margin:0 auto!important;gap:9px!important}
+  .wanye-cinema-bar{height:12px!important;padding:2px!important}
+  .wanye-cinema-percent{min-width:40px!important;font-size:15px!important;line-height:1!important}
+  .wanye-cinema-note{max-width:310px!important;margin:9px auto 0!important;font-size:10px!important;line-height:1.45!important;white-space:normal!important}
+}
+@media (max-width:390px){
+  .wanye-cinema-stage{width:94vw!important;padding-left:13px!important;padding-right:13px!important}
+  .wanye-cinema-left{height:146px!important}
+  .wanye-mascot-wrap{width:178px!important;height:146px!important}
+  .wanye-mascot-art{width:178px!important;height:146px!important}
+  .wanye-cinema-brand-copy strong{font-size:23px!important}
+  .wanye-cinema-status{font-size:15px!important}
+}
+@media (max-width:720px) and (max-height:650px){
+  .wanye-cinema-stage{padding-top:10px!important;padding-bottom:12px!important}
+  .wanye-cinema-left{height:118px!important}
+  .wanye-mascot-wrap{width:150px!important;height:123px!important}
+  .wanye-mascot-art{width:150px!important;height:123px!important}
+  .wanye-cinema-brand{margin-top:0!important;margin-bottom:6px!important}
+  .wanye-cinema-brand img{width:29px!important;height:29px!important}
+  .wanye-cinema-brand-copy strong{font-size:21px!important}
+  .wanye-cinema-brand-copy small{font-size:6px!important;letter-spacing:2px!important}
+  .wanye-cinema-status{font-size:14px!important;margin-bottom:7px!important}
+  .wanye-cinema-note{font-size:9px!important;margin-top:7px!important}
+}
+
+/* 2026-12-02｜手機讀取舞台強制幾何置中，避免 safe-area / Safari 工具列造成視覺偏移 */
+@media (max-width:720px){
+  .wanye-cinema-stage{
+    position:absolute!important;
+    left:50%!important;
+    top:50%!important;
+    right:auto!important;
+    bottom:auto!important;
+    margin:0!important;
+    transform:translate(-50%,-50%)!important;
+  }
+  body[data-page="kuji"].kuji-intro-loading #kujiIntroLoader, body[data-page="online"].online-intro-loading #onlineIntroLoader{
+    padding:0!important;
+  }
+}
+
+/* 2026-12-02｜讀取層提升到 body 第一層後，強制全屏最上層 */
+body[data-page="kuji"].kuji-intro-loading #kujiIntroLoader{
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100vh!important;
+  height:100dvh!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  z-index:2147483647!important;
+  overflow:hidden!important;
+  isolation:isolate!important;
+  transform:none!important;
+}
+body[data-page="kuji"].kuji-intro-loading>header,
+body[data-page="kuji"].kuji-intro-loading>main,
+body[data-page="kuji"].kuji-intro-loading>footer{
+  pointer-events:none!important;
+}
+@media(max-width:720px){
+  body[data-page="kuji"].kuji-intro-loading #kujiIntroLoader{
+    display:block!important;
+  }
+  body[data-page="kuji"].kuji-intro-loading #kujiIntroLoader .wanye-cinema-stage{
+    position:absolute!important;
+    left:50%!important;
+    top:50%!important;
+    transform:translate(-50%,-50%)!important;
+    margin:0!important;
+  }
+}
+</style><style id="kuji-split-ui-v281207">
+/* v28.12.7｜一番賞配率：集單 / 店內 / 官方 / 自製 分流 */
+.kuji-public-section{padding-top:20px!important}
+.kuji-public-section .section-head{align-items:flex-start}
+.kuji-public-section .section-head p{margin-top:6px;max-width:720px}
+.kuji-control-shell{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 16px;padding:10px;border:1px solid #e0e7f5;border-radius:18px;background:#f8faff}
+.kuji-main-tabs,.kuji-sub-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.kuji-main-tabs button,.kuji-sub-tabs button{border:1px solid #d9e3f5;background:#fff;color:#526995;border-radius:999px;min-height:42px;padding:9px 14px;font-weight:950;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.kuji-main-tabs button.on{background:#405fc2;color:#fff;border-color:#405fc2;box-shadow:0 7px 18px rgba(64,95,194,.18)}
+.kuji-sub-tabs button.on{background:#6c54b5;color:#fff;border-color:#6c54b5}
+.kuji-main-tabs button span,.kuji-sub-tabs button span{min-width:22px;height:22px;padding:0 6px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:rgba(116,137,188,.12);font-size:10px}
+.kuji-main-tabs button.on span,.kuji-sub-tabs button.on span{background:rgba(255,255,255,.2)}
+.kuji-view-note{margin:-5px 0 13px;color:#7c8cad;font-size:11px;font-weight:800}
+.kuji-grid .draw-card{min-width:0}
+@media(max-width:620px){
+  .kuji-public-section{padding-top:10px!important}
+  .kuji-control-shell{display:block;padding:8px;border-radius:15px;margin-bottom:12px}
+  .kuji-main-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .kuji-main-tabs button{width:100%;justify-content:center;min-height:44px;padding:8px 7px;font-size:11px}
+  .kuji-sub-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+  .kuji-sub-tabs button{width:100%;justify-content:center;min-height:40px;padding:7px;font-size:10px}
+}
+</style></head><body data-page="kuji" class="kuji-intro-loading"><div id="kujiIntroLoader" class="wanye-cinema-loader" role="status" aria-live="polite">
+  <div class="wanye-cinema-stage">
+    <i class="wanye-cinema-spark s1"></i><i class="wanye-cinema-spark s2"></i>
+    <div class="wanye-cinema-left" aria-hidden="true">
+      <div class="wanye-cinema-ground"></div><i class="wanye-cinema-speed"></i>
+      <div class="wanye-mascot-wrap" aria-hidden="true">
+<svg class="wanye-mascot-art" viewBox="0 0 280 230" role="img">
+ <defs>
+  <linearGradient id="moonGKuji" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff45f"/><stop offset=".48" stop-color="#ffd31e"/><stop offset="1" stop-color="#ffad08"/></linearGradient>
+  <linearGradient id="slimeGKuji" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8be8ff"/><stop offset=".48" stop-color="#3fc2ff"/><stop offset="1" stop-color="#218fdc"/></linearGradient>
+  <linearGradient id="capGKuji" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c465e"/><stop offset="1" stop-color="#111827"/></linearGradient>
+  <filter id="glowKuji" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ </defs>
+ <g class="wanye-mascot-puffs"><circle class="puff p1" cx="24" cy="174" r="10" fill="#fff" opacity=".92"/><circle class="puff p2" cx="11" cy="184" r="7" fill="#fff" opacity=".75"/><circle class="puff p3" cx="34" cy="190" r="6" fill="#fff" opacity=".64"/></g>
+ <g class="wanye-mascot-moon"><circle cx="111" cy="116" r="88" fill="url(#moonGKuji)" stroke="#fff" stroke-width="10"/><circle cx="151" cy="82" r="72" fill="#171238" stroke="#fff" stroke-width="7"/><path d="M58 63c-12 18-17 38-16 59" fill="none" stroke="#fff9a4" stroke-width="8" stroke-linecap="round" opacity=".9"/><path d="M48 78c-4 8-6 16-6 23" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".95"/></g>
+ <g class="wanye-mascot-body"><path d="M103 96C111 69 138 57 171 59c33 2 58 22 62 51 5 36-18 61-60 64-40 3-70-17-74-48-2-12 0-22 4-30Z" fill="url(#slimeGKuji)" stroke="#fff" stroke-width="15" stroke-linejoin="round"/><path d="M103 96C111 69 138 57 171 59c33 2 58 22 62 51 5 36-18 61-60 64-40 3-70-17-74-48-2-12 0-22 4-30Z" fill="url(#slimeGKuji)" stroke="#152540" stroke-width="8" stroke-linejoin="round"/><ellipse cx="133" cy="94" rx="13" ry="18" fill="#fff" opacity=".45" transform="rotate(28 133 94)"/><circle cx="141" cy="112" r="6" fill="#fff" opacity=".68"/><ellipse cx="149" cy="121" rx="4" ry="5" fill="#fff" opacity=".55"/><ellipse cx="166" cy="118" rx="6" ry="7" fill="#10233e"/><ellipse cx="207" cy="116" rx="6" ry="7" fill="#10233e"/><path d="M180 129h15" stroke="#10233e" stroke-width="6" stroke-linecap="round"/></g>
+ <g class="wanye-mascot-cap"><path d="M107 80c8-30 31-44 61-42 28 1 47 14 54 36-29-11-74-10-115 6Z" fill="url(#capGKuji)" stroke="#fff" stroke-width="14" stroke-linejoin="round"/><path d="M107 80c8-30 31-44 61-42 28 1 47 14 54 36-29-11-74-10-115 6Z" fill="url(#capGKuji)" stroke="#101827" stroke-width="8" stroke-linejoin="round"/><path d="M104 78c-12 2-24 8-30 15 9 8 26 10 42 4 18-7 34-17 53-22-25-3-45-2-65 3Z" fill="#171f30" stroke="#fff" stroke-width="13" stroke-linejoin="round"/><path d="M104 78c-12 2-24 8-30 15 9 8 26 10 42 4 18-7 34-17 53-22-25-3-45-2-65 3Z" fill="#171f30" stroke="#101827" stroke-width="7" stroke-linejoin="round"/></g>
+ <g filter="url(#glowKuji)"><path d="M243 46l5 11 11 5-11 5-5 11-5-11-11-5 11-5 5-11Z" fill="#ffe052"/><circle cx="247" cy="175" r="4" fill="#d995ff"/></g>
+</svg></div>
+    </div>
+    <div class="wanye-cinema-right">
+      <div class="wanye-cinema-brand"><img src="./assets/logo.png" alt=""><div class="wanye-cinema-brand-copy"><strong>頑夜 TOY</strong><small>PLAY NIGHT TOY</small></div></div>
+      <div class="wanye-cinema-status">一番賞配率載入中...</div>
+      <div class="wanye-cinema-progress-row"><div class="wanye-cinema-bar"><i id="kujiLoaderBar"></i></div><span id="kujiLoaderPercent" class="wanye-cinema-percent">0%</span></div>
+      <div class="wanye-cinema-note">正在同步集單與店內最新配率...</div>
+    </div>
+  </div>
+</div><header class="site-header"><div class="container inner"><a class="brand" href="./index.html"><img src="./assets/logo.png" class="logo-box" alt="頑夜 TOY"><div><div class="name">頑夜 TOY</div><div class="sub">PLAY NIGHT TOY</div></div></a><nav class="nav"><a class="" href="./activities.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#event"></use></svg><span>最新活動</span></a><a class="" href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg><span>線上商城</span></a><a class="" href="./online.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#draw"></use></svg><span>線上抽賞</span></a><a class="active" href="./kuji.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#rate"></use></svg><span>一番賞配率</span></a><a class="" href="./member.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#user"></use></svg><span>會員中心</span></a></nav><div class="head-actions"><button class="icon-btn" data-open-search aria-label="搜尋"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#search"></use></svg></button><button class="icon-btn" data-open-cart aria-label="購物車"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#cart"></use></svg><span class="count-badge hidden" data-cart-count>0</span></button><a class="store-btn" href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg>進入商城</a></div></div></header><main><div class="container"><section class="section kuji-public-section"><div class="section-head"><div><small>LIVE KUJI</small><h2>一番賞專區</h2><p>集單抽與店內配率分開顯示；店內配率再依官方套、自製套分類。</p></div></div><div class="kuji-control-shell"><div class="kuji-main-tabs"><button type="button" data-kuji-view="group">集單抽 <span id="kujiGroupCount">0</span></button><button type="button" class="on" data-kuji-view="store">店內一番賞配率 <span id="kujiStoreCount">0</span></button></div><div id="kujiStoreTabs" class="kuji-sub-tabs"><button type="button" class="on" data-kuji-store-category="official">官方套 <span id="kujiOfficialCount">0</span></button><button type="button" data-kuji-store-category="custom">自製套 <span id="kujiCustomCount">0</span></button></div></div><div id="kujiViewNote" class="kuji-view-note">店內配率｜官方套</div><div id="kujiRateGrid" class="kuji-grid"><div class="loading-box">配率載入中…</div></div></section></div></main><footer class="footer"><div class="container"><div class="footer-grid"><div class="footer-brand"><img src="./assets/logo.png" class="logo-box" alt=""><div><div class="footer-title">頑夜 TOY</div><div class="footer-sub">PLAY NIGHT TOY</div></div></div><div class="footer-block"><h4><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#pin"></use></svg>實體門市</h4><p>台北市萬華區漢口街二段88號1樓<br>西門町商圈</p></div><div class="footer-block"><h4><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#clock"></use></svg>營業時間</h4><p>每日 13:00–22:00</p></div><div class="footer-block"><h4>聯絡客服</h4><p><a href="https://lin.ee/sUCSbJV" target="_blank">官方 LINE</a></p></div><div class="footer-block"><h4><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#camera"></use></svg>社群</h4><p>Instagram @playnighttoy<br>YouTube 小夜NIGHT</p></div></div><div class="copyright">© 2026 頑夜 TOY｜PLAY NIGHT TOY · v28.12.7 KUJI FAST SPLIT</div></div></footer><nav class="bottom-nav"><a href="./index.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#home"></use></svg>首頁</a><a href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg>商城</a><a href="./online.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#draw"></use></svg>線上抽</a><a href="./kuji.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#rate"></use></svg>配率</a><a href="./member.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#user"></use></svg>我的</a></nav><script defer src="./config.js?v=2881"></script><script defer src="./gas-bridge.js?v=2890"></script><script defer src="./app-v281127.js?v=281207fastsplit1"></script></body></html>
