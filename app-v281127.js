@@ -307,16 +307,27 @@ function kujiPrizeCardV281207(p,lastPrizeGiven){
     </div>
   </article>`;
 }
+function kujiPrizeOrderV281207(p){
+  p=p||{};
+  const grade=String(p.grade||'').trim(),upper=grade.toUpperCase().replace(/\s+/g,'');
+  if(p.lastPrize||/最後賞|LAST(?:ONE)?(?:賞)?|ラストワン/.test(upper))return [90,0,upper];
+  const letter=upper.match(/^([A-Z])(?:賞|PRIZE)?(?:[-_ ]?\d+)?$/);
+  if(letter)return [10,letter[1].charCodeAt(0)-65,upper];
+  const num=upper.match(/^(\d+)(?:賞|PRIZE)?/);
+  if(num)return [20,Number(num[1]),upper];
+  if(/^(?:小賞|一般賞|普通賞|普賞|末賞)$/.test(grade))return [80,0,upper];
+  return [60,0,upper];
+}
+function kujiPrizeSortV281207(a,b){
+  const ak=kujiPrizeOrderV281207(a),bk=kujiPrizeOrderV281207(b);
+  if(ak[0]!==bk[0])return ak[0]-bk[0];
+  if(ak[1]!==bk[1])return ak[1]-bk[1];
+  return String(ak[2]||'').localeCompare(String(bk[2]||''),'zh-Hant',{numeric:true,sensitivity:'base'});
+}
 function kujiPrizeGalleryV281207(prizes,lastPrizeGiven){
   prizes=Array.isArray(prizes)?prizes:[];
-  const available=prizes.filter(p=>kujiPrizeAvailableV281207(p,lastPrizeGiven));
-  const gone=prizes.filter(p=>!kujiPrizeAvailableV281207(p,lastPrizeGiven));
-  const sortFn=(a,b)=>{
-    const al=a?.lastPrize?2:(a?.major?0:1),bl=b?.lastPrize?2:(b?.major?0:1);
-    if(al!==bl)return al-bl;
-    return String(a?.grade||'').localeCompare(String(b?.grade||''),'zh-Hant');
-  };
-  available.sort(sortFn);gone.sort(sortFn);
+  const available=prizes.filter(p=>kujiPrizeAvailableV281207(p,lastPrizeGiven)).slice().sort(kujiPrizeSortV281207);
+  const gone=prizes.filter(p=>!kujiPrizeAvailableV281207(p,lastPrizeGiven)).slice().sort(kujiPrizeSortV281207);
   return `<div class="kuji-prize-gallery">
     <div class="kuji-prize-section-head">
       <div><h3>現在還抽得到</h3></div>
