@@ -225,9 +225,9 @@ function kujiApplySettingV281207(x){
   if(!x.groupDescription&&s.groupDescription)x.groupDescription=s.groupDescription;
   if(!x.plannedLaunchDate&&s.plannedLaunchDate)x.plannedLaunchDate=s.plannedLaunchDate;
   const id=String(x.id||x.kujiId||''),direct=KUJI_DISPLAY_META_V281207[id]||{},meta=kujiParseFrontMetaV281207(x.groupDescription||'');
-  if(!x.edition)x.edition=String(direct.edition||meta.edition||'');
-  if(!x.campaignType)x.campaignType=String(direct.campaignType||meta.campaignType||'');
-  if(!x.promoText)x.promoText=String(direct.promoText||meta.promoText||'');
+  if(!x.edition)x.edition=String(meta.edition||direct.edition||'');
+  if(!x.campaignType)x.campaignType=String(meta.campaignType||direct.campaignType||'');
+  if(!x.promoText)x.promoText=String(meta.promoText||direct.promoText||'');
   x.groupDescription=meta.description;
   return x;
 }
