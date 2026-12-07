@@ -1109,27 +1109,67 @@ body[data-page="kuji"].kuji-intro-loading>footer{
     margin:0!important;
   }
 }
-</style><style id="kuji-split-ui-v281207">
-/* v28.12.7｜一番賞配率：集單 / 店內 / 官方 / 自製 分流 */
+</style><style id="kuji-overview-ui-v281207">
 .kuji-public-section{padding-top:20px!important}
 .kuji-public-section .section-head{align-items:flex-start}
-.kuji-public-section .section-head p{margin-top:6px;max-width:720px}
-.kuji-control-shell{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 16px;padding:10px;border:1px solid #e0e7f5;border-radius:18px;background:#f8faff}
-.kuji-main-tabs,.kuji-sub-tabs{display:flex;gap:8px;flex-wrap:wrap}
-.kuji-main-tabs button,.kuji-sub-tabs button{border:1px solid #d9e3f5;background:#fff;color:#526995;border-radius:999px;min-height:42px;padding:9px 14px;font-weight:950;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
-.kuji-main-tabs button.on{background:#405fc2;color:#fff;border-color:#405fc2;box-shadow:0 7px 18px rgba(64,95,194,.18)}
-.kuji-sub-tabs button.on{background:#6c54b5;color:#fff;border-color:#6c54b5}
-.kuji-main-tabs button span,.kuji-sub-tabs button span{min-width:22px;height:22px;padding:0 6px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:rgba(116,137,188,.12);font-size:10px}
-.kuji-main-tabs button.on span,.kuji-sub-tabs button.on span{background:rgba(255,255,255,.2)}
-.kuji-view-note{margin:-5px 0 13px;color:#7c8cad;font-size:11px;font-weight:800}
-.kuji-grid .draw-card{min-width:0}
+.kuji-public-section .section-head p{margin-top:6px;max-width:760px}
+.kuji-overview-nav{
+  position:sticky;top:76px;z-index:24;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;margin:4px 0 12px;padding:9px;border:1px solid #dfe6f3;border-radius:18px;
+  background:rgba(248,250,255,.96);backdrop-filter:blur(12px);box-shadow:0 8px 22px rgba(43,65,112,.07)
+}
+.kuji-overview-nav button{
+  border:1px solid #d7e0f1;background:#fff;color:#435779;border-radius:14px;min-height:48px;padding:9px 10px;
+  font-weight:950;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px
+}
+.kuji-overview-nav button:nth-child(1){border-color:#d8c5ff;background:#faf7ff;color:#7251b5}
+.kuji-overview-nav button:nth-child(2){border-color:#bfd8ff;background:#f5f9ff;color:#3563a8}
+.kuji-overview-nav button:nth-child(3){border-color:#ffd0df;background:#fff7fa;color:#a84d70}
+.kuji-overview-nav button span{
+  min-width:24px;height:24px;padding:0 7px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(78,96,140,.10);font-size:10px
+}
+.kuji-overview-summary{margin:0 0 18px;color:#71809d;font-size:12px;font-weight:800}
+.kuji-overview{display:block!important;min-height:220px}
+.kuji-overview-block{scroll-margin-top:145px;margin:0 0 34px;padding:16px;border-radius:22px;border:1px solid #e2e8f3;background:#fff}
+.kuji-overview-block.group{background:linear-gradient(180deg,#fbf9ff 0,#fff 26%);border-color:#e6dbff}
+.kuji-overview-block.official{background:linear-gradient(180deg,#f7fbff 0,#fff 26%);border-color:#d9e8ff}
+.kuji-overview-block.custom{background:linear-gradient(180deg,#fff8fb 0,#fff 26%);border-color:#f4dbe5}
+.kuji-overview-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:13px}
+.kuji-overview-head h3{margin:2px 0 0;font-size:21px;line-height:1.2}
+.kuji-overview-head small{font-size:10px;font-weight:950;letter-spacing:1.3px;color:#8390aa}
+.kuji-overview-head p{margin:5px 0 0;color:#75839d;font-size:12px;font-weight:750}
+.kuji-section-count{flex:0 0 auto;border-radius:999px;padding:7px 10px;background:#eef3fb;color:#526887;font-size:11px;font-weight:950}
+.kuji-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kuji-card-summary{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 7px;padding:8px 10px;border-radius:12px;
+  background:#f6f8fc;color:#65738d;font-size:11px;font-weight:850
+}
+.kuji-card-summary b{color:#334665;font-size:12px}
+.kuji-info-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0}
+.kuji-info-cell{min-width:0;padding:9px 7px;border-radius:12px;background:#f7f9fd;border:1px solid #edf1f7;text-align:center}
+.kuji-info-cell small{display:block;color:#8490a8;font-size:9px;font-weight:900;white-space:nowrap}
+.kuji-info-cell strong{display:inline-block;margin-top:3px;color:#273956;font-size:18px;line-height:1}
+.kuji-info-cell span{margin-left:2px;color:#8490a8;font-size:9px;font-weight:800}
+.kuji-card-detail{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+.kuji-detail-pill{display:inline-flex;align-items:center;min-height:26px;padding:5px 8px;border-radius:999px;background:#f1f4f9;color:#68758d;font-size:10px;font-weight:850}
+.kuji-detail-pill.good{background:#edf9f2;color:#308255}
+.kuji-detail-pill.hot{background:#fff1f5;color:#b2496a}
+.kuji-card-updated{margin-top:8px;color:#98a2b5;font-size:9px;font-weight:750}
+.kuji-overview-block .empty-box{grid-column:1/-1;margin:0}
+@media(max-width:980px){.kuji-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){
   .kuji-public-section{padding-top:10px!important}
-  .kuji-control-shell{display:block;padding:8px;border-radius:15px;margin-bottom:12px}
-  .kuji-main-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  .kuji-main-tabs button{width:100%;justify-content:center;min-height:44px;padding:8px 7px;font-size:11px}
-  .kuji-sub-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
-  .kuji-sub-tabs button{width:100%;justify-content:center;min-height:40px;padding:7px;font-size:10px}
+  .kuji-overview-nav{top:64px;gap:5px;padding:6px;border-radius:14px;margin-bottom:10px}
+  .kuji-overview-nav button{min-height:44px;padding:7px 4px;border-radius:11px;font-size:10.5px;gap:4px}
+  .kuji-overview-nav button span{min-width:21px;height:21px;padding:0 5px;font-size:9px}
+  .kuji-overview-block{scroll-margin-top:125px;margin-bottom:24px;padding:12px 9px;border-radius:17px}
+  .kuji-overview-head{align-items:flex-start;margin-bottom:10px}
+  .kuji-overview-head h3{font-size:18px}
+  .kuji-overview-head p{font-size:10.5px;line-height:1.45}
+  .kuji-overview-grid{grid-template-columns:1fr;gap:11px}
+  .kuji-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kuji-info-cell strong{font-size:17px}
 }
 </style></head><body data-page="kuji" class="kuji-intro-loading"><div id="kujiIntroLoader" class="wanye-cinema-loader" role="status" aria-live="polite">
   <div class="wanye-cinema-stage">
@@ -1158,4 +1198,4 @@ body[data-page="kuji"].kuji-intro-loading>footer{
       <div class="wanye-cinema-note">正在同步集單與店內最新配率...</div>
     </div>
   </div>
-</div><header class="site-header"><div class="container inner"><a class="brand" href="./index.html"><img src="./assets/logo.png" class="logo-box" alt="頑夜 TOY"><div><div class="name">頑夜 TOY</div><div class="sub">PLAY NIGHT TOY</div></div></a><nav class="nav"><a class="" href="./activities.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#event"></use></svg><span>最新活動</span></a><a class="" href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg><span>線上商城</span></a><a class="" href="./online.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#draw"></use></svg><span>線上抽賞</span></a><a class="active" href="./kuji.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#rate"></use></svg><span>一番賞配率</span></a><a class="" href="./member.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#user"></use></svg><span>會員中心</span></a></nav><div class="head-actions"><button class="icon-btn" data-open-search aria-label="搜尋"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#search"></use></svg></button><button class="icon-btn" data-open-cart aria-label="購物車"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#cart"></use></svg><span class="count-badge hidden" data-cart-count>0</span></button><a class="store-btn" href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg>進入商城</a></div></div></header><main><div class="container"><section class="section kuji-public-section"><div class="section-head"><div><small>LIVE KUJI</small><h2>一番賞專區</h2><p>集單抽與店內配率分開顯示；店內配率再依官方套、自製套分類。</p></div></div><div class="kuji-control-shell"><div class="kuji-main-tabs"><button type="button" data-kuji-view="group">集單抽 <span id="kujiGroupCount">0</span></button><button type="button" class="on" data-kuji-view="store">店內一番賞配率 <span id="kujiStoreCount">0</span></button></div><div id="kujiStoreTabs" class="kuji-sub-tabs"><button type="button" class="on" data-kuji-store-category="official">官方套 <span id="kujiOfficialCount">0</span></button><button type="button" data-kuji-store-category="custom">自製套 <span id="kujiCustomCount">0</span></button></div></div><div id="kujiViewNote" class="kuji-view-note">店內配率｜官方套</div><div id="kujiRateGrid" class="kuji-grid"><div class="loading-box">配率載入中…</div></div></section></div></main><footer class="footer"><div class="container"><div class="footer-grid"><div class="footer-brand"><img src="./assets/logo.png" class="logo-box" alt=""><div><div class="footer-title">頑夜 TOY</div><div class="footer-sub">PLAY NIGHT TOY</div></div></div><div class="footer-block"><h4><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#pin"></use></svg>實體門市</h4><p>台北市萬華區漢口街二段88號1樓<br>西門町商圈</p></div><div class="footer-block"><h4><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#clock"></use></svg>營業時間</h4><p>每日 13:00–22:00</p></div><div class="footer-block"><h4>聯絡客服</h4><p><a href="https://lin.ee/sUCSbJV" target="_blank">官方 LINE</a></p></div><div class="footer-block"><h4><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#camera"></use></svg>社群</h4><p>Instagram @playnighttoy<br>YouTube 小夜NIGHT</p></div></div><div class="copyright">© 2026 頑夜 TOY｜PLAY NIGHT TOY · v28.12.7 KUJI FAST SPLIT</div></div></footer><nav class="bottom-nav"><a href="./index.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#home"></use></svg>首頁</a><a href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg>商城</a><a href="./online.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#draw"></use></svg>線上抽</a><a href="./kuji.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#rate"></use></svg>配率</a><a href="./member.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#user"></use></svg>我的</a></nav><script defer src="./config.js?v=2881"></script><script defer src="./gas-bridge.js?v=2890"></script><script defer src="./app-v281127.js?v=281207ratefix3"></script></body></html>
+</div><header class="site-header"><div class="container inner"><a class="brand" href="./index.html"><img src="./assets/logo.png" class="logo-box" alt="頑夜 TOY"><div><div class="name">頑夜 TOY</div><div class="sub">PLAY NIGHT TOY</div></div></a><nav class="nav"><a class="" href="./activities.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#event"></use></svg><span>最新活動</span></a><a class="" href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg><span>線上商城</span></a><a class="" href="./online.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#draw"></use></svg><span>線上抽賞</span></a><a class="active" href="./kuji.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#rate"></use></svg><span>一番賞配率</span></a><a class="" href="./member.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#user"></use></svg><span>會員中心</span></a></nav><div class="head-actions"><button class="icon-btn" data-open-search aria-label="搜尋"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#search"></use></svg></button><button class="icon-btn" data-open-cart aria-label="購物車"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#cart"></use></svg><span class="count-badge hidden" data-cart-count>0</span></button><a class="store-btn" href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg>進入商城</a></div></div></header><main><div class="container"><section class="section kuji-public-section"><div class="section-head"><div><small>LIVE KUJI OVERVIEW</small><h2>一番賞總覽</h2><p>不用切換分類，集單抽、官方套、自製套全部直接展開；上方按鈕可快速跳到指定區域。</p></div></div><div class="kuji-overview-nav"><button type="button" data-kuji-jump="group">① 集單抽 <span id="kujiGroupCount">0</span></button><button type="button" data-kuji-jump="official">② 官方套 <span id="kujiOfficialCount">0</span></button><button type="button" data-kuji-jump="custom">③ 自製套 <span id="kujiCustomCount">0</span></button></div><div id="kujiOverviewSummary" class="kuji-overview-summary">正在整理目前公開的一番賞資訊…</div><div id="kujiRateGrid" class="kuji-overview"><div class="loading-box">配率載入中…</div></div></section></div></main><footer class="footer"><div class="container"><div class="footer-grid"><div class="footer-brand"><img src="./assets/logo.png" class="logo-box" alt=""><div><div class="footer-title">頑夜 TOY</div><div class="footer-sub">PLAY NIGHT TOY</div></div></div><div class="footer-block"><h4><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#pin"></use></svg>實體門市</h4><p>台北市萬華區漢口街二段88號1樓<br>西門町商圈</p></div><div class="footer-block"><h4><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#clock"></use></svg>營業時間</h4><p>每日 13:00–22:00</p></div><div class="footer-block"><h4>聯絡客服</h4><p><a href="https://lin.ee/sUCSbJV" target="_blank">官方 LINE</a></p></div><div class="footer-block"><h4><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#camera"></use></svg>社群</h4><p>Instagram @playnighttoy<br>YouTube 小夜NIGHT</p></div></div><div class="copyright">© 2026 頑夜 TOY｜PLAY NIGHT TOY · v28.12.7 KUJI OVERVIEW</div></div></footer><nav class="bottom-nav"><a href="./index.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#home"></use></svg>首頁</a><a href="./shop.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#shop"></use></svg>商城</a><a href="./online.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#draw"></use></svg>線上抽</a><a href="./kuji.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#rate"></use></svg>配率</a><a href="./member.html"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#user"></use></svg>我的</a></nav><script defer src="./config.js?v=2881"></script><script defer src="./gas-bridge.js?v=2890"></script><script defer src="./app-v281127.js?v=281207overview1"></script></body></html>
