@@ -582,6 +582,30 @@ function kujiMergePublicDataV281207(full,lite){
   const items=Array.from(byId.values());
   return {ok:true,items,counts:{all:items.length,active:items.filter(x=>!x.closed).length,major:items.reduce((a,x)=>a+Number(x.majorRemaining||0),0)}};
 }
+async function kujiHydratePriorityRemainingV281207(d){
+  const priorityIds=new Set(['KUJI-85BDB1320496']);
+  const items=Array.isArray(d?.items)?d.items:[];
+  for(const item of items){
+    if(!priorityIds.has(String(item?.id||item?.kujiId||'')))continue;
+    try{
+      let code=String(item.publicCode||'');
+      if(!code)code=await kujiResolveDetailCodeV281207(item);
+      if(!code)continue;
+      const detail=await rpcRead('getPublicKuji',[code]);
+      if(!detail)continue;
+      const prizes=Array.isArray(detail.prizes)?detail.prizes:(Array.isArray(item.prizes)?item.prizes:[]);
+      Object.assign(item,detail,{publicCode:code,prizes});
+      const remain=kujiPrizeRemainingTotalV281207(item);
+      const major=kujiPrizeMajorRemainingV281207(item);
+      if(remain!==null)item.remainingDraws=remain;
+      if(major!==null)item.majorRemaining=major;
+      if(Number(item.totalDraws||0)>0&&remain!==null)item.soldDraws=Math.max(0,Number(item.totalDraws)-remain);
+    }catch(e){
+      console.warn('[kuji] priority remaining refresh failed',item?.id,e);
+    }
+  }
+  return d;
+}
 async function kujiFetchLiveV281207(hasCache){
   // Fresh-first: the uncached/full public list owns mutable draw counts.
   // The lite endpoint is only supplemental metadata/group data and must never delay first paint.
@@ -591,6 +615,7 @@ async function kujiFetchLiveV281207(hasCache){
   if(full){
     let d=kujiMergePublicDataV281207(full,null);
     if(d?.items?.length){
+      await kujiHydratePriorityRemainingV281207(d);
       d.fetchedAt=Date.now();
       persistentSet('wanye:v281207:kuji-full-fix3',d);
       renderKujiPage(d);
