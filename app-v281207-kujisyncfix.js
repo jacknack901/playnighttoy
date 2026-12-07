@@ -248,11 +248,43 @@ function kujiOverviewSectionV281207(key,title,kicker,desc,items,empty){
     <div class="kuji-overview-grid">${items.map(kujiPublicCardV281127).join('')||`<div class="empty-box">${esc(empty)}</div>`}</div>
   </section>`;
 }
+function kujiPrizeRemainingTotalV281207(x){
+  const prizes=Array.isArray(x?.prizes)?x.prizes:[];
+  if(!prizes.length)return null;
+  let seen=false,total=0;
+  for(const p of prizes){
+    if(!p||p.lastPrize)continue;
+    const n=Number(p.remainingQty);
+    if(Number.isFinite(n)){seen=true;total+=Math.max(0,n)}
+  }
+  return seen?total:null;
+}
+function kujiPrizeMajorRemainingV281207(x){
+  const prizes=Array.isArray(x?.prizes)?x.prizes:[];
+  if(!prizes.length)return null;
+  let seen=false,total=0;
+  for(const p of prizes){
+    if(!p||p.lastPrize||!p.major)continue;
+    const n=Number(p.remainingQty);
+    if(Number.isFinite(n)){seen=true;total+=Math.max(0,n)}
+  }
+  return seen?total:null;
+}
+function kujiCorrectRemainingV281207(x){
+  const prizeTotal=kujiPrizeRemainingTotalV281207(x);
+  if(prizeTotal!==null)return prizeTotal;
+  return Math.max(0,Number(x?.remainingDraws??x?.remaining??x?.remainingCount??x?.left??x?.totalRemaining??0));
+}
+function kujiCorrectMajorRemainingV281207(x){
+  const prizeTotal=kujiPrizeMajorRemainingV281207(x);
+  if(prizeTotal!==null)return prizeTotal;
+  return Math.max(0,Number(x?.majorRemaining??x?.topPrizeRemaining??x?.major??x?.aRemaining??0));
+}
 function kujiPublicCardV281127(raw){
   const x=kujiApplySettingV281207(raw),mode=String(x.publicMode||'normal'),id=String(x.id||''),name=x.name||x.title||'一番賞',img=imageMarkup(x,520),badges=kujiFrontBadgesV281207(x),promoNote=kujiPromoNoteV281207(x);
-  const remainRaw=x.remainingDraws??x.remaining??x.remainingCount??x.left??x.totalRemaining,totalRaw=x.totalDraws??x.total??x.totalCount??x.initialCount,majorRaw=x.majorRemaining??x.topPrizeRemaining??x.major??x.aRemaining;
+  const prizeRemain=kujiPrizeRemainingTotalV281207(x),prizeMajor=kujiPrizeMajorRemainingV281207(x),remainRaw=prizeRemain!==null?prizeRemain:(x.remainingDraws??x.remaining??x.remainingCount??x.left??x.totalRemaining),totalRaw=x.totalDraws??x.total??x.totalCount??x.initialCount,majorRaw=prizeMajor!==null?prizeMajor:(x.majorRemaining??x.topPrizeRemaining??x.major??x.aRemaining);
   const remain=Number(remainRaw),total=Number(totalRaw),major=Number(majorRaw),hasRemain=remainRaw!==undefined&&remainRaw!==null&&Number.isFinite(remain),hasTotal=totalRaw!==undefined&&totalRaw!==null&&Number.isFinite(total),hasMajor=majorRaw!==undefined&&majorRaw!==null&&Number.isFinite(major);
-  const soldRaw=x.soldDraws??(hasTotal&&hasRemain?Math.max(0,total-remain):null),sold=Number(soldRaw),hasSold=soldRaw!==undefined&&soldRaw!==null&&Number.isFinite(sold),pct=hasTotal&&total>0&&hasSold?Math.max(0,Math.min(100,sold/total*100)):0;
+  const soldRaw=hasTotal&&hasRemain?Math.max(0,total-remain):(x.soldDraws??null),sold=Number(soldRaw),hasSold=soldRaw!==undefined&&soldRaw!==null&&Number.isFinite(sold),pct=hasTotal&&total>0&&hasSold?Math.max(0,Math.min(100,sold/total*100)):0;
   const majorRate=Number(x.majorRate||0),lastText=kujiIsRedPacketV281207(x)?(x.lastPrizeGiven?'最後賞已送出':'最後賞仍在'):(x.lastPrizeExists?(x.lastPrizeGiven?'最後賞已送出':'最後賞仍在'):'');
   if(kujiIsRedPacketV281207(x)){
     return `<article class="draw-card kuji-redpacket-card" data-kuji-category="redpacket">
@@ -404,7 +436,7 @@ function kujiPrizeGalleryV281207(prizes,lastPrizeGiven){
 }
 function renderKujiRateDetailV281207(modal,x,d){
   const merged=kujiApplySettingV281207(Object.assign({},x||{},d||{})),prizes=Array.isArray(d?.prizes)?d.prizes:(Array.isArray(x?.prizes)?x.prizes:[]);
-  const remaining=Number(d?.remainingDraws??x?.remainingDraws??0),total=Number(d?.totalDraws??x?.totalDraws??0),sold=Number(d?.soldDraws??x?.soldDraws??Math.max(0,total-remaining)),major=Number(d?.majorRemaining??x?.majorRemaining??0),majorRate=Number(d?.majorRate??x?.majorRate??0);
+  const prizeSource={prizes},prizeRemain=kujiPrizeRemainingTotalV281207(prizeSource),prizeMajor=kujiPrizeMajorRemainingV281207(prizeSource),remaining=prizeRemain!==null?prizeRemain:Number(d?.remainingDraws??x?.remainingDraws??0),total=Number(d?.totalDraws??x?.totalDraws??0),sold=total>0?Math.max(0,total-remaining):Number(d?.soldDraws??x?.soldDraws??0),major=prizeMajor!==null?prizeMajor:Number(d?.majorRemaining??x?.majorRemaining??0),majorRate=remaining>0?(major/remaining*100):0;
   const pct=total>0?Math.max(0,Math.min(100,sold/total*100)):0,promo=Array.isArray(d?.promotions)?d.promotions:(Array.isArray(x?.promotions)?x.promotions:[]),redpacket=kujiIsRedPacketV281207(merged);
   const lastExists=!!(d?.lastPrizeExists??x?.lastPrizeExists),lastGiven=!!(d?.lastPrizeGiven??x?.lastPrizeGiven),lastText=redpacket?(lastGiven?'最後賞已送出':'最後賞還在'):(lastExists?(lastGiven?'最後賞已送出':'最後賞還在'):'');
   const badges=kujiFrontBadgesV281207(merged),promoNote=kujiPromoNoteV281207(merged);
@@ -518,9 +550,9 @@ function kujiMergePublicDataV281207(full,lite){
     v=kujiApplySettingV281207(v);
     const id=String(v?.id||v?.kujiId||'');if(!id)return;
     byId.set(id,Object.assign({},v,{
-      remainingDraws:Number(v.remainingDraws??v.remaining??v.remainingCount??v.left??v.totalRemaining??0),
+      remainingDraws:kujiCorrectRemainingV281207(v),
       totalDraws:Number(v.totalDraws??v.total??v.totalCount??v.initialCount??0),
-      majorRemaining:Number(v.majorRemaining??v.topPrizeRemaining??v.major??v.aRemaining??0),
+      majorRemaining:kujiCorrectMajorRemainingV281207(v),
       publicMode:String(v.publicMode||'normal'),
       siteCategory:String(v.siteCategory||v.rateCategory||'official')
     }));
@@ -539,9 +571,9 @@ function kujiMergePublicDataV281207(full,lite){
       byId.set(id,base);
     }else{
       byId.set(id,Object.assign({},v,{
-        remainingDraws:Number(v.remainingDraws??v.remaining??v.remainingCount??v.left??v.totalRemaining??0),
+        remainingDraws:kujiCorrectRemainingV281207(v),
         totalDraws:Number(v.totalDraws??v.total??v.totalCount??v.initialCount??0),
-        majorRemaining:Number(v.majorRemaining??v.topPrizeRemaining??v.major??v.aRemaining??0),
+        majorRemaining:kujiCorrectMajorRemainingV281207(v),
         publicMode:String(v.publicMode||'normal'),
         siteCategory:String(v.siteCategory||'official')
       }));
