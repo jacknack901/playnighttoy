@@ -3,7 +3,7 @@
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 let groups=[],active=null,qty=1,delivery='門市取貨',loading=false,selected=new Set();
 const GROUP_CACHE_KEY='wanye:group-kuji:v281219';
-const GROUP_CACHE_TTL=2*60*1000;
+const GROUP_CACHE_TTL=15*1000;
 let lastLoadedAt=0;
 function readGroupCache(){
   try{
@@ -80,21 +80,25 @@ window.WANYE_SWITCH_ONLINE_MODE=switchMode;
 
 async function loadGroups(force){
   const grid=$('#groupGrid');
-  const hadCache=groups.length?true:useGroupCache();
-  const cacheFresh=hadCache && (Date.now()-lastLoadedAt<GROUP_CACHE_TTL);
-  if(!force&&cacheFresh)return;
+  const fallback=readGroupCache();
   if(loading)return;
+  if(!force&&lastLoadedAt&&Date.now()-lastLoadedAt<GROUP_CACHE_TTL)return;
   loading=true;
-  if(grid&&!hadCache&&!groups.length)grid.innerHTML='<div class="group-empty group-loading-fast"><b>正在取得最新集單</b><small>第一次載入後，下次會直接顯示快照。</small></div>';
+  if(grid&&!groups.length)grid.innerHTML='<div class="group-empty group-loading-fast"><b>正在取得最新集單</b><small>正在同步目前剩餘與已集抽數。</small></div>';
   try{
     const data=await rpcRead('getPublicV283KujiLite',[]);
     const fresh=groupItems(data);
-    groups=fresh; lastLoadedAt=Date.now(); writeGroupCache(fresh); renderGroups();
+    groups=fresh;lastLoadedAt=Date.now();writeGroupCache(fresh);renderGroups();
     const c=$('#groupCount');if(c)c.textContent=String(groups.length);
     const wanted=new URLSearchParams(location.search).get('group');
     if(wanted&&groups.some(x=>String(x.id)===String(wanted))&&!active)setTimeout(()=>openGroup(wanted),40);
   }catch(e){
-    if(!groups.length&&grid)grid.innerHTML='<div class="group-empty"><b>集單抽目前讀取失敗</b><br><small>'+esc(e&&e.message||e)+'</small></div>';
+    if(!groups.length&&fallback&&Array.isArray(fallback.items)&&fallback.items.length){
+      groups=fallback.items;lastLoadedAt=Number(fallback.ts||0);renderGroups();
+      const c=$('#groupCount');if(c)c.textContent=String(groups.length);
+    }else if(!groups.length&&grid){
+      grid.innerHTML='<div class="group-empty"><b>集單抽目前讀取失敗</b><br><small>'+esc(e&&e.message||e)+'</small></div>';
+    }
   }finally{loading=false}
 }
 window.WANYE_LOAD_GROUP_KUJI=()=>loadGroups(true);
@@ -246,10 +250,9 @@ window.addEventListener('DOMContentLoaded',()=>{
     requestAnimationFrame(()=>{try{window.scrollTo({top:0,left:0,behavior:'auto'})}catch(e){window.scrollTo(0,0)}});
     setTimeout(()=>{try{window.scrollTo({top:0,left:0,behavior:'auto'})}catch(e){window.scrollTo(0,0)}},80);
   }
-  useGroupCache();
   switchMode(mode,false);
-  if(mode==='group')loadGroups(false);
-  else if('requestIdleCallback' in window)requestIdleCallback(()=>loadGroups(false),{timeout:1800});
-  else setTimeout(()=>loadGroups(false),900);
+  loadGroups(true);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadGroups(true)});
+  window.addEventListener('pageshow',()=>loadGroups(true));
 });
 })();
