@@ -162,14 +162,35 @@ async function fetchShop(reset=true){const token=++S.shopRenderToken,q=shopQuery
 function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}}
 async function initShop(){readQuery();renderShopContext();$('#shopSearch')&&($('#shopSearch').value=S.query);const boot=inlineJson('shopBootData'),defaultView=!S.query&&!S.ip&&!S.cat&&S.mode==='all'&&S.sort==='new';if(boot){S.products=normalizeProducts(boot);S.total=Number(boot.total||S.products.length);S.nextOffset=Number(boot.nextOffset||S.products.length);S.hasMore=!!boot.hasMore;S.counts=boot.counts||{};S.categories=boot.categories||[];S.ips=boot.ips||[];renderChips(true);$('#shopMore')&&($('#shopMore').style.display=S.hasMore?'inline-flex':'none');hidePageLoader()}const schedule=(reset=true)=>{renderChips();const grid=$('#shopGrid');if(grid)grid.setAttribute('aria-busy','true');requestAnimationFrame(()=>fetchShop(reset))};$('#shopSearch')?.addEventListener('input',debounce(e=>{S.query=e.target.value;S.nextOffset=0;schedule(true)},120));$('#shopSort')?.addEventListener('change',e=>{S.sort=e.target.value;S.nextOffset=0;schedule(true)});document.addEventListener('click',e=>{const m=e.target.closest('[data-shop-mode]');if(m){S.mode=m.dataset.shopMode;S.nextOffset=0;renderShopContext();renderChips();schedule(true);return}const ip=e.target.closest('[data-ip]');if(ip){S.ip=S.ip===ip.dataset.ip?'':ip.dataset.ip;S.nextOffset=0;renderShopContext();renderChips();schedule(true);return}const c=e.target.closest('[data-cat]');if(c){S.cat=S.cat===c.dataset.cat?'':c.dataset.cat;S.nextOffset=0;renderShopContext();renderChips();schedule(true)}});loadShopStatic().then(()=>{const idx=S.shopIndex;S.categories=idx.categories;S.ips=idx.ips;S.counts=idx.counts;renderShopContext();renderChips(true);requestAnimationFrame(()=>applyShopData(staticShopData(shopQuery(0)),true))}).catch(()=>{});if(S.focus)addRecent(S.focus);setTimeout(()=>{fetchShop(true).catch(()=>{})},180)}
 let KUJI_PUBLIC_ITEMS_V281127=[];
+let KUJI_VIEW_V281207='store';
+let KUJI_STORE_CATEGORY_V281207='official';
+
+function kujiSiteCategoryV281207(x){
+  const raw=String(x?.siteCategory||x?.rateCategory||x?.kujiCategory||x?.setCategory||'').trim().toLowerCase();
+  if(/custom|自製|自制|house|original/.test(raw))return 'custom';
+  return 'official';
+}
+function kujiIsGroupV281207(x){return String(x?.publicMode||'normal').toLowerCase()==='group'}
+function kujiCountsV281207(items){
+  items=Array.isArray(items)?items:[];
+  const group=items.filter(kujiIsGroupV281207);
+  const store=items.filter(x=>!kujiIsGroupV281207(x));
+  const official=store.filter(x=>kujiSiteCategoryV281207(x)==='official');
+  const custom=store.filter(x=>kujiSiteCategoryV281207(x)==='custom');
+  return {group:group.length,store:store.length,official:official.length,custom:custom.length};
+}
+function kujiVisibleItemsV281207(){
+  if(KUJI_VIEW_V281207==='group')return KUJI_PUBLIC_ITEMS_V281127.filter(kujiIsGroupV281207);
+  return KUJI_PUBLIC_ITEMS_V281127.filter(x=>!kujiIsGroupV281207(x)&&kujiSiteCategoryV281207(x)===KUJI_STORE_CATEGORY_V281207);
+}
 function kujiPublicCardV281127(x){
   x=x||{};const mode=String(x.publicMode||'normal'),id=String(x.id||''),name=x.name||x.title||'一番賞',img=imageMarkup(x,520);
   if(mode==='group'){
     const target=Math.max(0,Number(x.groupTargetQty||x.totalDraws||x.total||0)),reserved=Math.max(0,Number(x.groupReservedQty||0)),confirmed=Math.max(0,Number(x.groupConfirmedQty||0)),remain=Math.max(0,target-reserved),pct=target?Math.min(100,reserved/target*100):0,closed=!!x.closed||remain<=0;
     return `<article class="draw-card"><div class="draw-card-media">${img}<span class="draw-status ${closed?'closed':''}">${closed?'集單截止':'集單中'}</span></div><div class="draw-card-body"><div class="draw-kicker">GROUP KUJI</div><h3>${esc(name)}</h3><div class="draw-price">${money(x.price)} <small>/ 抽</small></div><div class="draw-metrics"><div><small>已登記</small><strong>${reserved}</strong><span>抽</span></div><div><small>已收款</small><strong>${confirmed}</strong><span>抽</span></div><div><small>目標</small><strong>${target||'—'}</strong><span>抽</span></div></div><div class="draw-progress"><i style="width:${pct}%"></i></div>${x.groupCloseDate?`<div class="hint" style="margin-top:8px">集單截止：${esc(x.groupCloseDate)}</div>`:''}${x.groupDescription?`<div class="hint" style="margin-top:5px">${esc(x.groupDescription)}</div>`:''}<button class="draw-cta" type="button" data-kuji-group-open="${esc(id)}" ${closed?'disabled':''}>${closed?'集單已截止':'我要跟單 →'}</button></div></article>`;
   }
-  const remain=Number(x.remaining??0),total=Number(x.totalDraws??x.total??0),major=Number(x.majorRemaining||0),pct=total?Math.max(0,Math.min(100,(total-remain)/total*100)):0;
-  return `<article class="draw-card"><div class="draw-card-media">${img}<span class="draw-status ${x.closed?'closed':''}">${x.closed?'已結束':'配率公開'}</span></div><div class="draw-card-body"><div class="draw-kicker">ICHIBAN KUJI RATE</div><h3>${esc(name)}</h3>${x.price?`<div class="draw-price">${money(x.price)} <small>/ 抽</small></div>`:''}<div class="draw-metrics"><div><small>剩餘</small><strong>${remain||'—'}</strong><span>抽</span></div><div><small>總抽數</small><strong>${total||'—'}</strong><span>抽</span></div><div><small>大賞剩餘</small><strong>${major||0}</strong><span>個</span></div></div><div class="draw-progress"><i style="width:${pct}%"></i></div><button class="draw-cta" type="button" data-kuji-rate-open="${esc(id)}">查看目前配率 →</button></div></article>`;
+  const remain=Number(x.remaining??0),total=Number(x.totalDraws??x.total??0),major=Number(x.majorRemaining||0),pct=total?Math.max(0,Math.min(100,(total-remain)/total*100)):0,cat=kujiSiteCategoryV281207(x),kicker=cat==='custom'?'PLAY NIGHT CUSTOM KUJI':'OFFICIAL ICHIBAN KUJI';
+  return `<article class="draw-card" data-kuji-category="${cat}"><div class="draw-card-media">${img}<span class="draw-status ${x.closed?'closed':''}">${x.closed?'已結束':(cat==='custom'?'自製套':'官方套')}</span></div><div class="draw-card-body"><div class="draw-kicker">${kicker}</div><h3>${esc(name)}</h3>${x.price?`<div class="draw-price">${money(x.price)} <small>/ 抽</small></div>`:''}<div class="draw-metrics"><div><small>剩餘</small><strong>${remain||'—'}</strong><span>抽</span></div><div><small>總抽數</small><strong>${total||'—'}</strong><span>抽</span></div><div><small>大賞剩餘</small><strong>${major||0}</strong><span>個</span></div></div><div class="draw-progress"><i style="width:${pct}%"></i></div><button class="draw-cta" type="button" data-kuji-rate-open="${esc(id)}">查看目前配率 →</button></div></article>`;
 }
 function findPublicKujiV281127(id){return KUJI_PUBLIC_ITEMS_V281127.find(x=>String(x.id||'')===String(id||''))||null}
 function openKujiGroupV281127(id){
@@ -194,12 +215,62 @@ async function openKujiRateV281127(id){
   const x=findPublicKujiV281127(id);if(!x)return toast('配率資料尚未載入');addGlobalUi();const modal=$('#productModal');modal.innerHTML='<div class="online-modal-shell"><button class="product-modal-close" type="button" data-close-ui>×</button><div class="empty-box">配率讀取中…</div></div>';modal.classList.remove('hidden');$('.backdrop')?.classList.remove('hidden');document.body.classList.add('modal-open');
   try{const d=await rpcRead('getPublicKuji',[x.publicCode||x.id]),prizes=Array.isArray(d?.prizes)?d.prizes:[];modal.innerHTML=`<div class="online-modal-shell"><button class="product-modal-close" type="button" data-close-ui>×</button><div class="online-modal-head"><div class="online-modal-cover">${imageMarkup(Object.assign({},x,d||{}),900,'',true)}</div><div class="online-modal-summary"><div class="draw-kicker">ICHIBAN KUJI RATE</div><h2>${esc(d?.name||x.name||'一番賞')}</h2><div class="online-modal-stats"><span><b>${Number(d?.remainingDraws??x.remaining??0)}</b> 剩餘</span><span><b>${Number(d?.totalDraws??x.total??0)}</b> 總抽數</span><span><b>${Number(d?.majorRemaining??x.majorRemaining??0)}</b> 大賞剩餘</span></div></div></div><div class="online-modal-prizes"><div class="online-modal-subhead"><b>目前配率</b><span>以後台最新紀錄為準</span></div><div class="online-prize-grid">${prizes.map(p=>`<div class="online-prize-card"><div><b>${esc(p.grade||'')}</b><span>${esc(p.name||'')}</span></div><strong>${Number(p.remainingQty||0)} / ${Number(p.originalQty||0)}</strong></div>`).join('')||'<div class="empty-box">目前沒有獎項資料</div>'}</div></div></div>`}catch(e){modal.innerHTML=`<div class="online-modal-shell"><button class="product-modal-close" type="button" data-close-ui>×</button><div class="empty-box">${esc(e.message||'配率讀取失敗')}</div></div>`}
 }
+function kujiRenderFilteredV281207(){
+  const counts=kujiCountsV281207(KUJI_PUBLIC_ITEMS_V281127),items=kujiVisibleItemsV281207(),grid=$('#kujiRateGrid');
+  $('#kujiGroupCount')&&($('#kujiGroupCount').textContent=counts.group);
+  $('#kujiStoreCount')&&($('#kujiStoreCount').textContent=counts.store);
+  $('#kujiOfficialCount')&&($('#kujiOfficialCount').textContent=counts.official);
+  $('#kujiCustomCount')&&($('#kujiCustomCount').textContent=counts.custom);
+  $$('#kujiStoreTabs [data-kuji-store-category]').forEach(b=>b.classList.toggle('on',b.dataset.kujiStoreCategory===KUJI_STORE_CATEGORY_V281207));
+  $$('[data-kuji-view]').forEach(b=>b.classList.toggle('on',b.dataset.kujiView===KUJI_VIEW_V281207));
+  $('#kujiStoreTabs')?.classList.toggle('hidden',KUJI_VIEW_V281207!=='store');
+  const note=$('#kujiViewNote');if(note)note.textContent=KUJI_VIEW_V281207==='group'?'集單抽｜公開中的跟單套組':('店內配率｜'+(KUJI_STORE_CATEGORY_V281207==='custom'?'自製套':'官方套'));
+  if(grid)grid.innerHTML=items.map(kujiPublicCardV281127).join('')||`<div class="empty-box">${KUJI_VIEW_V281207==='group'?'目前沒有公開中的集單抽':('目前沒有'+(KUJI_STORE_CATEGORY_V281207==='custom'?'自製套':'官方套')+'配率')}</div>`;
+}
 function bindKujiPublicV281127(){
   if(document.body.dataset.kujiBind281127==='1')return;document.body.dataset.kujiBind281127='1';
-  document.addEventListener('click',e=>{const g=e.target.closest('[data-kuji-group-open]'),r=e.target.closest('[data-kuji-rate-open]'),s=e.target.closest('[data-kuji-group-submit]');if(g){e.preventDefault();openKujiGroupV281127(g.dataset.kujiGroupOpen);setTimeout(()=>{$('#productModal')?.setAttribute('data-kuji-id',g.dataset.kujiGroupOpen)},0)}if(r){e.preventDefault();openKujiRateV281127(r.dataset.kujiRateOpen)}if(s){e.preventDefault();submitKujiGroupV281127()}});
+  document.addEventListener('click',e=>{
+    const view=e.target.closest('[data-kuji-view]'),cat=e.target.closest('[data-kuji-store-category]'),g=e.target.closest('[data-kuji-group-open]'),r=e.target.closest('[data-kuji-rate-open]'),s=e.target.closest('[data-kuji-group-submit]');
+    if(view){e.preventDefault();KUJI_VIEW_V281207=view.dataset.kujiView==='group'?'group':'store';kujiRenderFilteredV281207();return}
+    if(cat){e.preventDefault();KUJI_VIEW_V281207='store';KUJI_STORE_CATEGORY_V281207=cat.dataset.kujiStoreCategory==='custom'?'custom':'official';kujiRenderFilteredV281207();return}
+    if(g){e.preventDefault();openKujiGroupV281127(g.dataset.kujiGroupOpen);setTimeout(()=>{$('#productModal')?.setAttribute('data-kuji-id',g.dataset.kujiGroupOpen)},0);return}
+    if(r){e.preventDefault();openKujiRateV281127(r.dataset.kujiRateOpen);return}
+    if(s){e.preventDefault();submitKujiGroupV281127()}
+  });
 }
-function renderKujiPage(d){const items=Array.isArray(d?.items)?d.items:genericItems(d,['items','kuji','list','sets']),c=d?.counts||{};KUJI_PUBLIC_ITEMS_V281127=items;$('#rateCount')&&($('#rateCount').textContent=c.all??items.length);$('#rateActive')&&($('#rateActive').textContent=c.active??items.filter(x=>!x.closed).length);$('#rateMajor')&&($('#rateMajor').textContent=(c.major??items.reduce((a,x)=>a+Number(x.majorRemaining||0),0))||'—');$('#kujiRateGrid')&&($('#kujiRateGrid').innerHTML=items.map(kujiPublicCardV281127).join('')||'<div class="empty-box">目前沒有公開一番賞</div>');hidePageLoader()}
-async function initKuji(){bindKujiPublicV281127();const grid=$('#kujiRateGrid');document.body.classList.remove('kuji-fresh-ready');if(grid){grid.innerHTML='<div class="shop-fresh-loader" role="status" aria-live="polite"><div class="shop-fresh-loader-head"><span class="shop-fresh-spinner" aria-hidden="true"></span><div><strong>正在同步最新配率</strong><small>確認目前公開套組與剩餘狀況</small></div></div><div class="shop-fresh-skeletons" aria-hidden="true">'+Array.from({length:4},()=>'<i></i>').join('')+'</div></div>'}try{let d=null;try{d=await rpcRead('getPublicV283KujiLite',[])}catch(e){d=await rpcRead('getPublicKujiList',[])}persistentSet('wanye:v281127:kuji',d);renderKujiPage(d);document.body.classList.add('kuji-fresh-ready')}catch(e){console.warn('[kuji] live sync unavailable; fallback only now',e);const stale=persistentGet('wanye:v281127:kuji',86400000);if(stale){renderKujiPage(stale);document.body.classList.add('kuji-fresh-ready')}else if(grid){grid.innerHTML='<div class="empty-box">一番賞配率暫時無法同步，請稍後重新整理</div>';hidePageLoader()}}}
+function kujiIntroProgressV281207(p){
+  p=Math.max(0,Math.min(100,Math.round(Number(p||0))));
+  const bar=$('#kujiLoaderBar'),pct=$('#kujiLoaderPercent');if(bar)bar.style.width=p+'%';if(pct)pct.textContent=p+'%';
+}
+function kujiIntroDoneV281207(){
+  kujiIntroProgressV281207(100);const loader=$('#kujiIntroLoader');document.body.classList.remove('kuji-intro-loading');
+  if(loader){loader.classList.add('is-leaving');setTimeout(()=>loader.remove(),280)}
+}
+function renderKujiPage(d){
+  const items=Array.isArray(d?.items)?d.items:genericItems(d,['items','kuji','list','sets']),c=d?.counts||{};KUJI_PUBLIC_ITEMS_V281127=items;
+  $('#rateCount')&&($('#rateCount').textContent=c.all??items.length);$('#rateActive')&&($('#rateActive').textContent=c.active??items.filter(x=>!x.closed).length);$('#rateMajor')&&($('#rateMajor').textContent=(c.major??items.reduce((a,x)=>a+Number(x.majorRemaining||0),0))||'—');
+  kujiRenderFilteredV281207();hidePageLoader()
+}
+async function kujiFetchLiveV281207(hasCache){
+  let d=null;
+  try{d=await rpcRead('getPublicV283KujiLite',[])}
+  catch(e){if(hasCache)throw e;d=await rpcRead('getPublicKujiList',[])}
+  if(d){persistentSet('wanye:v281127:kuji',d);renderKujiPage(d);document.body.classList.add('kuji-fresh-ready')}
+  return d;
+}
+async function initKuji(){
+  bindKujiPublicV281127();const grid=$('#kujiRateGrid'),key='wanye:v281127:kuji';document.body.classList.remove('kuji-fresh-ready');kujiIntroProgressV281207(18);
+  const cached=persistentGet(key,604800000);
+  if(cached){
+    renderKujiPage(cached);document.body.classList.add('kuji-fresh-ready');kujiIntroProgressV281207(82);requestAnimationFrame(()=>kujiIntroDoneV281207());
+    setTimeout(()=>{kujiFetchLiveV281207(true).catch(e=>console.warn('[kuji] background refresh unavailable',e))},40);
+    return;
+  }
+  if(grid)grid.innerHTML='<div class="shop-fresh-loader" role="status" aria-live="polite"><div class="shop-fresh-loader-head"><span class="shop-fresh-spinner" aria-hidden="true"></span><div><strong>正在同步最新配率</strong><small>第一次載入會同步公開套組；之後將快取秒開</small></div></div><div class="shop-fresh-skeletons" aria-hidden="true">'+Array.from({length:4},()=>'<i></i>').join('')+'</div></div>';
+  kujiIntroProgressV281207(42);
+  try{await kujiFetchLiveV281207(false);kujiIntroProgressV281207(92);kujiIntroDoneV281207()}
+  catch(e){console.warn('[kuji] live sync unavailable',e);const stale=persistentGet(key,2592000000);if(stale){renderKujiPage(stale);document.body.classList.add('kuji-fresh-ready');kujiIntroDoneV281207()}else if(grid){grid.innerHTML='<div class="empty-box">一番賞配率暫時無法同步，請稍後重新整理</div>';hidePageLoader();kujiIntroDoneV281207()}}
+}
 function renderOnline(d){let regular=Array.isArray(d?.regular)?d.regular:[],japan=Array.isArray(d?.japan)?d.japan:[];if(!regular.length&&d?.fallbackRegular)regular=d.fallbackRegular;if(!japan.length&&d?.fallbackJapan)japan=d.fallbackJapan;if(regular.length)S.onlineDraws=regular;if(japan.length||Array.isArray(d?.japan))S.japanDraws=japan;$('#onlineCount')&&($('#onlineCount').textContent=regular.length);$('#japanCount')&&($('#japanCount').textContent=japan.length);$('#onlineGrid')&&($('#onlineGrid').innerHTML=regular.map(drawCard).join('')||'<div class="empty-box">目前沒有線上抽賞</div>');$('#japanGrid')&&($('#japanGrid').innerHTML=japan.map(proxyCard).join('')||'<div class="empty-box">目前沒有開放中的日本官方代抽</div>');hidePageLoader()}
 async function initOnline(){const boot=inlineJson('onlineBootData');if(boot){applyOnlineState(boot);renderOnline(boot)}const snap=await loadOnlineStatic();applyOnlineState(snap);renderOnline(snap);const q=new URLSearchParams(location.search),focus=q.get('draw');if(focus)setTimeout(()=>openDraw(focus),30);idleTask(async()=>{try{const full=await rpcRead('getPublicOnlineKujiListV27180',[]),items=genericItems(full,['items','kuji','list','sets']);if(items.length){const d={regular:items,japan:S.japanDraws};applyOnlineState(d);renderOnline(d)}}catch(e){}})}
 let ACTIVITY_MODE='all';
@@ -233,5 +304,5 @@ async function shopMore(){if(!S.hasMore)return;$('#shopMore').disabled=true;$('#
 function initFollow(){const e=$('#homeFollow');if(e)e.innerHTML=['寶可夢','航海王','戰鬥陀螺','三麗鷗'].map(x=>`<a class="chip" href="./shop.html?ip=${encodeURIComponent(x)}">＋ ${x}</a>`).join('')}
 async function registerSW(){try{if('serviceWorker'in navigator){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.unregister().catch(()=>false)))}if('caches'in window){const keys=await caches.keys();await Promise.all(keys.filter(k=>/^wanye-static-/.test(k)).map(k=>caches.delete(k)))}}catch(e){}}
 window.WANYE={memberLogin,memberRegister,showAuth,memberLogout,memberTab,openWish,submitWish,shopMore,openSearch,openCart,openProduct,openDraw,submitOnlineOrder,openActivitySignup,submitActivitySignup};
-document.addEventListener('DOMContentLoaded',()=>{bindGlobal();initFollow();registerSW();const p=document.body.dataset.page,immediate=(p==='shop'&&$('#shopGrid .product-card'))||(p==='online'&&$('#onlineGrid .draw-card'))||(p==='home'&&($('#homeKujiGrid .draw-card')||$('#homeEvents .activity-card')))||(p==='member'&&!!S.member);if(!immediate)showPageLoader(p);else hidePageLoader();const run=p==='home'?initHome:p==='shop'?initShop:p==='kuji'?initKuji:p==='online'?initOnline:p==='activities'?initActivities:p==='member'?initMember:null;const done=()=>{hidePageLoader();idleTask(warmShopCache);setTimeout(()=>showDailyKujiIfNeeded(false),420)};if(run)Promise.resolve(run()).catch(e=>{console.error(e);if(!(p==='shop'&&$('#shopGrid .product-card')))toast('部分資料載入失敗')}).finally(done);else done();syncCounts()});
+document.addEventListener('DOMContentLoaded',()=>{bindGlobal();initFollow();registerSW();const p=document.body.dataset.page,immediate=(p==='shop'&&$('#shopGrid .product-card'))||(p==='online'&&$('#onlineGrid .draw-card'))||(p==='home'&&($('#homeKujiGrid .draw-card')||$('#homeEvents .activity-card')))||(p==='member'&&!!S.member)||(p==='kuji'&&!!$('#kujiIntroLoader'));if(!immediate)showPageLoader(p);else hidePageLoader();const run=p==='home'?initHome:p==='shop'?initShop:p==='kuji'?initKuji:p==='online'?initOnline:p==='activities'?initActivities:p==='member'?initMember:null;const done=()=>{hidePageLoader();idleTask(warmShopCache);setTimeout(()=>showDailyKujiIfNeeded(false),420)};if(run)Promise.resolve(run()).catch(e=>{console.error(e);if(!(p==='shop'&&$('#shopGrid .product-card')))toast('部分資料載入失敗')}).finally(done);else done();syncCounts()});
 })();
