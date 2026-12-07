@@ -560,12 +560,12 @@ async function kujiFetchLiveV281207(hasCache){
     full=await rpcRead('getPublicKujiList',[]);
   }
   const d=kujiMergePublicDataV281207(full,lite);
-  if(d?.items?.length){d.fetchedAt=Date.now();persistentSet('wanye:v281207:kuji-full',d);renderKujiPage(d);document.body.classList.add('kuji-fresh-ready')}
+  if(d?.items?.length){d.fetchedAt=Date.now();persistentSet('wanye:v281207:kuji-full-fix1',d);renderKujiPage(d);document.body.classList.add('kuji-fresh-ready')}
   return d;
 }
 async function initKuji(){
   bindKujiPublicV281127();
-  const key='wanye:v281207:kuji-full',boot=inlineJson('kujiBootData'),cached=persistentGet(key,604800000);
+  const key='wanye:v281207:kuji-full-fix1',boot=inlineJson('kujiBootData'),cached=persistentGet(key,604800000);
   document.body.classList.remove('kuji-fresh-ready');
   if(boot?.items?.length)renderKujiPage(boot);
   if(cached?.items?.length&&Number(cached.fetchedAt||0)>Number(boot?.generatedAt||0))renderKujiPage(cached);
