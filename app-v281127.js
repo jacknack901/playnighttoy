@@ -253,7 +253,7 @@ function kujiPublicCardV281127(raw){
   const remainRaw=x.remainingDraws??x.remaining??x.remainingCount??x.left??x.totalRemaining,totalRaw=x.totalDraws??x.total??x.totalCount??x.initialCount,majorRaw=x.majorRemaining??x.topPrizeRemaining??x.major??x.aRemaining;
   const remain=Number(remainRaw),total=Number(totalRaw),major=Number(majorRaw),hasRemain=remainRaw!==undefined&&remainRaw!==null&&Number.isFinite(remain),hasTotal=totalRaw!==undefined&&totalRaw!==null&&Number.isFinite(total),hasMajor=majorRaw!==undefined&&majorRaw!==null&&Number.isFinite(major);
   const soldRaw=x.soldDraws??(hasTotal&&hasRemain?Math.max(0,total-remain):null),sold=Number(soldRaw),hasSold=soldRaw!==undefined&&soldRaw!==null&&Number.isFinite(sold),pct=hasTotal&&total>0&&hasSold?Math.max(0,Math.min(100,sold/total*100)):0;
-  const majorRate=Number(x.majorRate||0),lastText=x.lastPrizeExists?(x.lastPrizeGiven?'最後賞已送出':'最後賞仍在'):'最後賞資料未設定';
+  const majorRate=Number(x.majorRate||0),lastText=kujiIsRedPacketV281207(x)?(x.lastPrizeGiven?'最後賞已送出':'最後賞仍在'):(x.lastPrizeExists?(x.lastPrizeGiven?'最後賞已送出':'最後賞仍在'):'');
   if(kujiIsRedPacketV281207(x)){
     return `<article class="draw-card kuji-redpacket-card" data-kuji-category="redpacket">
       <div class="draw-card-media">${img}<span class="draw-status redpacket ${x.closed?'closed':''}">${x.closed?'活動已結束':'紅包活動'}</span></div>
@@ -406,7 +406,7 @@ function renderKujiRateDetailV281207(modal,x,d){
   const merged=kujiApplySettingV281207(Object.assign({},x||{},d||{})),prizes=Array.isArray(d?.prizes)?d.prizes:(Array.isArray(x?.prizes)?x.prizes:[]);
   const remaining=Number(d?.remainingDraws??x?.remainingDraws??0),total=Number(d?.totalDraws??x?.totalDraws??0),sold=Number(d?.soldDraws??x?.soldDraws??Math.max(0,total-remaining)),major=Number(d?.majorRemaining??x?.majorRemaining??0),majorRate=Number(d?.majorRate??x?.majorRate??0);
   const pct=total>0?Math.max(0,Math.min(100,sold/total*100)):0,promo=Array.isArray(d?.promotions)?d.promotions:(Array.isArray(x?.promotions)?x.promotions:[]),redpacket=kujiIsRedPacketV281207(merged);
-  const lastExists=!!(d?.lastPrizeExists??x?.lastPrizeExists),lastGiven=!!(d?.lastPrizeGiven??x?.lastPrizeGiven),lastText=lastExists?(lastGiven?'最後賞已送出':'最後賞還在'):(redpacket?'最後賞資料未設定':'');
+  const lastExists=!!(d?.lastPrizeExists??x?.lastPrizeExists),lastGiven=!!(d?.lastPrizeGiven??x?.lastPrizeGiven),lastText=redpacket?(lastGiven?'最後賞已送出':'最後賞還在'):(lastExists?(lastGiven?'最後賞已送出':'最後賞還在'):'');
   const badges=kujiFrontBadgesV281207(merged),promoNote=kujiPromoNoteV281207(merged);
   modal.innerHTML=`<div class="online-modal-shell kuji-rate-modal-v281207 ${redpacket?'kuji-redpacket-modal':''}">
     <button class="product-modal-close" type="button" data-close-ui>×</button>
@@ -426,7 +426,7 @@ function renderKujiRateDetailV281207(modal,x,d){
         <div class="draw-progress ${redpacket?'redpacket':''}"><i style="width:${pct}%"></i></div>
         <div class="kuji-rate-pills">
           ${majorRate>0?`<span class="hot">${redpacket?'目前大賞率':'大賞率'} ${majorRate.toFixed(2)}%</span>`:''}
-          ${lastText?`<span class="${lastExists&&!lastGiven?'last':''}">${esc(lastText)}</span>`:''}
+          ${lastText?`<span class="${!lastGiven&&(redpacket||lastExists)?'last':''}">${esc(lastText)}</span>`:''}
         </div>
         ${!redpacket&&promo.length?`<div class="kuji-rate-promo"><b>多抽優惠</b><span>${promo.map(p=>Number(p.qty||0)+'抽 '+money(p.totalPrice)).join('　')}</span></div>`:''}
       </div>
