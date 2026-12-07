@@ -189,8 +189,9 @@ function kujiPublicCardV281127(x){
     const target=Math.max(0,Number(x.groupTargetQty||x.totalDraws||x.total||0)),reserved=Math.max(0,Number(x.groupReservedQty||0)),confirmed=Math.max(0,Number(x.groupConfirmedQty||0)),remain=Math.max(0,target-reserved),pct=target?Math.min(100,reserved/target*100):0,closed=!!x.closed||remain<=0;
     return `<article class="draw-card"><div class="draw-card-media">${img}<span class="draw-status ${closed?'closed':''}">${closed?'集單截止':'集單中'}</span></div><div class="draw-card-body"><div class="draw-kicker">GROUP KUJI</div><h3>${esc(name)}</h3><div class="draw-price">${money(x.price)} <small>/ 抽</small></div><div class="draw-metrics"><div><small>已登記</small><strong>${reserved}</strong><span>抽</span></div><div><small>已收款</small><strong>${confirmed}</strong><span>抽</span></div><div><small>目標</small><strong>${target||'—'}</strong><span>抽</span></div></div><div class="draw-progress"><i style="width:${pct}%"></i></div>${x.groupCloseDate?`<div class="hint" style="margin-top:8px">集單截止：${esc(x.groupCloseDate)}</div>`:''}${x.groupDescription?`<div class="hint" style="margin-top:5px">${esc(x.groupDescription)}</div>`:''}<button class="draw-cta" type="button" data-kuji-group-open="${esc(id)}" ${closed?'disabled':''}>${closed?'集單已截止':'我要跟單 →'}</button></div></article>`;
   }
-  const remain=Number(x.remainingDraws??x.remaining??x.remainingCount??x.left??x.totalRemaining??0),total=Number(x.totalDraws??x.total??x.totalCount??x.initialCount??0),major=Number(x.majorRemaining??x.topPrizeRemaining??x.major??x.aRemaining??0),pct=total?Math.max(0,Math.min(100,(total-remain)/total*100)):0,cat=kujiSiteCategoryV281207(x),kicker=cat==='custom'?'PLAY NIGHT CUSTOM KUJI':'OFFICIAL ICHIBAN KUJI';
-  return `<article class="draw-card" data-kuji-category="${cat}"><div class="draw-card-media">${img}<span class="draw-status ${x.closed?'closed':''}">${x.closed?'已結束':(cat==='custom'?'自製套':'官方套')}</span></div><div class="draw-card-body"><div class="draw-kicker">${kicker}</div><h3>${esc(name)}</h3>${x.price?`<div class="draw-price">${money(x.price)} <small>/ 抽</small></div>`:''}<div class="draw-metrics"><div><small>剩餘</small><strong>${remain||'—'}</strong><span>抽</span></div><div><small>總抽數</small><strong>${total||'—'}</strong><span>抽</span></div><div><small>大賞剩餘</small><strong>${major||0}</strong><span>個</span></div></div><div class="draw-progress"><i style="width:${pct}%"></i></div><button class="draw-cta" type="button" data-kuji-rate-open="${esc(id)}">查看目前配率 →</button></div></article>`;
+  const remainRaw=x.remainingDraws??x.remaining??x.remainingCount??x.left??x.totalRemaining,totalRaw=x.totalDraws??x.total??x.totalCount??x.initialCount,majorRaw=x.majorRemaining??x.topPrizeRemaining??x.major??x.aRemaining;
+  const remain=Number(remainRaw),total=Number(totalRaw),major=Number(majorRaw),hasRemain=remainRaw!==undefined&&remainRaw!==null&&Number.isFinite(remain),hasTotal=totalRaw!==undefined&&totalRaw!==null&&Number.isFinite(total),hasMajor=majorRaw!==undefined&&majorRaw!==null&&Number.isFinite(major),pct=hasTotal&&total>0&&hasRemain?Math.max(0,Math.min(100,(total-remain)/total*100)):0,cat=kujiSiteCategoryV281207(x),kicker=cat==='custom'?'PLAY NIGHT CUSTOM KUJI':'OFFICIAL ICHIBAN KUJI';
+  return `<article class="draw-card" data-kuji-category="${cat}"><div class="draw-card-media">${img}<span class="draw-status ${x.closed?'closed':''}">${x.closed?'已結束':(cat==='custom'?'自製套':'官方套')}</span></div><div class="draw-card-body"><div class="draw-kicker">${kicker}</div><h3>${esc(name)}</h3>${x.price?`<div class="draw-price">${money(x.price)} <small>/ 抽</small></div>`:''}<div class="draw-metrics"><div><small>剩餘</small><strong>${hasRemain?remain:'—'}</strong><span>抽</span></div><div><small>總抽數</small><strong>${hasTotal?total:'—'}</strong><span>抽</span></div><div><small>大賞剩餘</small><strong>${hasMajor?major:'—'}</strong><span>個</span></div></div><div class="draw-progress"><i style="width:${pct}%"></i></div><button class="draw-cta" type="button" data-kuji-rate-open="${esc(id)}">查看目前配率 →</button></div></article>`;
 }
 function findPublicKujiV281127(id){return KUJI_PUBLIC_ITEMS_V281127.find(x=>String(x.id||'')===String(id||''))||null}
 function openKujiGroupV281127(id){
@@ -293,7 +294,14 @@ function kujiMergePublicDataV281207(full,lite){
     const id=String(v?.id||v?.kujiId||'');if(!id)return;
     if(String(v.publicMode||'').toLowerCase()==='group'){
       byId.set(id,Object.assign({},byId.get(id)||{},v,{publicMode:'group',siteCategory:String(v.siteCategory||'official')}));
-    }else if(!byId.has(id)){
+    }else if(byId.has(id)){
+      const base=byId.get(id);
+      if(v.publicCode&&!base.publicCode)base.publicCode=v.publicCode;
+      if(v.publicMode)base.publicMode=v.publicMode;
+      if(v.siteCategory)base.siteCategory=v.siteCategory;
+      if(v.price!=null&&!base.price)base.price=v.price;
+      byId.set(id,base);
+    }else{
       byId.set(id,Object.assign({},v,{
         remainingDraws:Number(v.remainingDraws??v.remaining??v.remainingCount??v.left??v.totalRemaining??0),
         totalDraws:Number(v.totalDraws??v.total??v.totalCount??v.initialCount??0),
