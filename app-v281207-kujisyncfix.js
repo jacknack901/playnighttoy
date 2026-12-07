@@ -754,16 +754,7 @@ async function initKuji(){
   window.addEventListener('pageshow',()=>refresh(true));
   window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});
 
-  idleTask(async()=>{
-    const normal=(KUJI_PUBLIC_ITEMS_V281127||[]).filter(x=>x.publicMode!=='group'&&x.publicCode);
-    for(const x of normal.slice(0,8)){
-      if(Array.isArray(x.prizes)&&x.prizes.length)continue;
-      try{
-        const d=await rpcRead('getPublicKuji',[x.publicCode]);
-        if(d){Object.assign(x,d,{publicCode:x.publicCode});persistentSet('wanye:kuji:detail:'+x.publicCode,{fetchedAt:Date.now(),data:d})}
-      }catch(_){}
-    }
-  });
+  idleTask(()=>bindKujiDetailPrefetchV281208());
 }
 function renderOnline(d){let regular=Array.isArray(d?.regular)?d.regular:[],japan=Array.isArray(d?.japan)?d.japan:[];if(!regular.length&&d?.fallbackRegular)regular=d.fallbackRegular;if(!japan.length&&d?.fallbackJapan)japan=d.fallbackJapan;if(regular.length)S.onlineDraws=regular;if(japan.length||Array.isArray(d?.japan))S.japanDraws=japan;$('#onlineCount')&&($('#onlineCount').textContent=regular.length);$('#japanCount')&&($('#japanCount').textContent=japan.length);$('#onlineGrid')&&($('#onlineGrid').innerHTML=regular.map(drawCard).join('')||'<div class="empty-box">目前沒有線上抽賞</div>');$('#japanGrid')&&($('#japanGrid').innerHTML=japan.map(proxyCard).join('')||'<div class="empty-box">目前沒有開放中的日本官方代抽</div>');hidePageLoader()}
 async function initOnline(){const boot=inlineJson('onlineBootData');if(boot){applyOnlineState(boot);renderOnline(boot)}const snap=await loadOnlineStatic();applyOnlineState(snap);renderOnline(snap);const q=new URLSearchParams(location.search),focus=q.get('draw');if(focus)setTimeout(()=>openDraw(focus),30);idleTask(async()=>{try{const full=await rpcRead('getPublicOnlineKujiListV27180',[]),items=genericItems(full,['items','kuji','list','sets']);if(items.length){const d={regular:items,japan:S.japanDraws};applyOnlineState(d);renderOnline(d)}}catch(e){}})}
