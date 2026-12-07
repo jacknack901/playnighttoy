@@ -17,10 +17,36 @@ function rows(raw){
     return true;
   });
 }
+function remainingFromPrizes(x){
+  const prizes=Array.isArray(x?.prizes)?x.prizes:[];
+  if(prizes.length){
+    let seen=false,total=0;
+    for(const p of prizes){
+      if(!p||p.lastPrize)continue;
+      const n=Number(p.remainingQty);
+      if(Number.isFinite(n)){seen=true;total+=Math.max(0,n)}
+    }
+    if(seen)return total;
+  }
+  return Math.max(0,Number(x?.remainingDraws??x?.remaining??x?.remainingCount??x?.left??x?.totalRemaining??0));
+}
+function majorFromPrizes(x){
+  const prizes=Array.isArray(x?.prizes)?x.prizes:[];
+  if(prizes.length){
+    let seen=false,total=0;
+    for(const p of prizes){
+      if(!p||p.lastPrize||!p.major)continue;
+      const n=Number(p.remainingQty);
+      if(Number.isFinite(n)){seen=true;total+=Math.max(0,n)}
+    }
+    if(seen)return total;
+  }
+  return Math.max(0,Number(x?.majorRemaining??0));
+}
 function card(x){
   const total=Math.max(0,Number(x.totalDraws??x.total??x.initialCount??0));
-  const remain=Math.max(0,Number(x.remaining??x.remainingCount??total));
-  const major=Math.max(0,Number(x.majorRemaining??0));
+  const remain=remainingFromPrizes(x);
+  const major=majorFromPrizes(x);
   const pct=total?Math.max(0,Math.min(100,Math.round((total-remain)/total*100))):0;
   const img=x.imageUrl?'<img loading="lazy" decoding="async" src="'+esc(x.imageUrl)+'" alt="'+esc(x.name||x.title||'')+'">':'';
   const id=String(x.id||x.settingId||'');
