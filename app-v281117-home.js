@@ -293,17 +293,17 @@ async function initHome(){
 
   const q={offset:0,limit:16,sort:'new',mode:'all',q:'',category:'',ip:''};
   const liveProducts=catFetchV281117(q);
-  const productFirst=firstPaintRaceV281223(liveProducts,1750).then(r=>{
-    if(!r.timeout&&!r.error&&r.value){catHomeApplyV281117(r.value)}
-    else{
-      const fallback=catCacheV281117(q)||inlineJson('homeShopBootData');
-      if(fallback)catHomeApplyV281117(Object.assign({ok:true,total:Number(fallback.total??fallback.counts?.all??fallback.items?.length??0)},fallback));
-    }
+  const productFirst=liveProducts.then(d=>{
+    if(d)catHomeApplyV281117(d);
     document.body.classList.add('home-fresh-products-ready');
+    return d;
+  }).catch(e=>{
+    console.warn('[home] live catalogue sync failed; fallback only now',e);
+    const fallback=catCacheV281117(q)||inlineJson('homeShopBootData');
+    if(fallback)catHomeApplyV281117(Object.assign({ok:true,total:Number(fallback.total??fallback.counts?.all??fallback.items?.length??0)},fallback));
+    document.body.classList.add('home-fresh-products-ready');
+    return fallback||null;
   });
-  liveProducts.then(d=>{
-    if(d){catHomeApplyV281117(d);document.body.classList.add('home-fresh-products-ready')}
-  }).catch(e=>console.warn('[home] background catalogue sync failed',e));
 
   const liveKuji=(async()=>{try{return await rpcRead('getPublicV281107OnlineRealtime',[])}catch(e){return await rpcRead('getPublicOnlineKujiListV27180',[])}})();
   const applyKuji=(live)=>{
@@ -316,16 +316,18 @@ async function initHome(){
     $('#homeKuji')&&($('#homeKuji').textContent=items.length);
     if(Array.isArray(live?.japan))$('#homeJapan')&&($('#homeJapan').textContent=live.japan.length);
   };
-  const kujiFirst=firstPaintRaceV281223(liveKuji,1750).then(r=>{
-    if(!r.timeout&&!r.error)applyKuji(r.value);
-    else{
-      const boot=inlineJson('onlineBootData');
-      if(boot){applyOnlineState(boot);$('#homeKujiGrid')&&($('#homeKujiGrid').innerHTML=S.onlineDraws.slice(0,3).map(homeDrawCardV281109).join(''))}
-    }
+  const kujiFirst=liveKuji.then(d=>{
+    applyKuji(d);
     document.body.classList.add('home-fresh-kuji-ready');
+    return d;
+  }).catch(e=>{
+    console.warn('[home] live kuji sync failed; fallback only now',e);
+    const boot=inlineJson('onlineBootData');
+    if(boot){applyOnlineState(boot);$('#homeKujiGrid')&&($('#homeKujiGrid').innerHTML=S.onlineDraws.slice(0,3).map(homeDrawCardV281109).join(''))}
+    document.body.classList.add('home-fresh-kuji-ready');
+    return boot||null;
   });
-  liveKuji.then(d=>{applyKuji(d);document.body.classList.add('home-fresh-kuji-ready')}).catch(e=>console.warn('[home] background kuji sync failed',e));
-  const homeOnlinePollV281129=setInterval(async()=>{if(document.hidden)return;try{let d=null;try{d=await rpcRead('getPublicV281107OnlineRealtime',[])}catch(e){d=await rpcRead('getPublicOnlineKujiListV27180',[])}applyKuji(d)}catch(e){}},20000);window.addEventListener('pagehide',()=>clearInterval(homeOnlinePollV281129),{once:true});
+  const homeOnlinePollV281129=setInterval(async()=>{if(document.hidden)return;try{let d=null;try{d=await rpcRead('getPublicV281107OnlineRealtime',[])}catch(e){d=await rpcRead('getPublicOnlineKujiListV27180',[])}applyKuji(d)}catch(e){}},10000);window.addEventListener('pagehide',()=>clearInterval(homeOnlinePollV281129),{once:true});
 
   const activityBoot=inlineJson('activitiesBootData');
   const homeEvents=$('#homeEvents');if(homeEvents)homeEvents.innerHTML='<div class="loading-box">正在同步最新活動…</div>';
