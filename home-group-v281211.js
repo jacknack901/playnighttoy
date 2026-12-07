@@ -43,5 +43,5 @@ async function load(){
     section.hidden=true;grid.innerHTML='';
   }
 }
-window.addEventListener('DOMContentLoaded',()=>{setTimeout(load,250);const t=setInterval(()=>{if(!document.hidden)load()},20000);window.addEventListener('pagehide',()=>clearInterval(t),{once:true})});
+window.addEventListener('DOMContentLoaded',()=>{load();const t=setInterval(()=>{if(!document.hidden)load()},12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});window.addEventListener('pageshow',load);window.addEventListener('pagehide',()=>clearInterval(t),{once:true})});
 })();
