@@ -290,20 +290,104 @@ async function kujiResolveDetailCodeV281207(x){
   }catch(e){console.warn('[kuji] resolve publicCode failed',e)}
   return '';
 }
+function kujiPrizeAvailableV281207(p,lastPrizeGiven){
+  if(p?.lastPrize)return !lastPrizeGiven;
+  return Number(p?.remainingQty||0)>0;
+}
+function kujiPrizeCardV281207(p,lastPrizeGiven){
+  p=p||{};const grade=String(p.grade||'獎項'),name=String(p.name||grade),isLast=!!p.lastPrize,isMajor=!!p.major;
+  const original=Math.max(0,Number(p.originalQty||0)),remain=isLast?(lastPrizeGiven?0:1):Math.max(0,Number(p.remainingQty||0));
+  const available=kujiPrizeAvailableV281207(p,lastPrizeGiven),prob=Number(p.probability||0),img=String(p.imageUrl||'').trim();
+  const badge=isLast?(available?'最後賞還在':'最後賞已送出'):(available?('剩 '+remain+' 個'):'已抽完');
+  const tone=isLast?'last':(isMajor?'major':'normal');
+  return `<article class="kuji-prize-visual-card ${available?'available':'soldout'} ${tone}">
+    <button class="kuji-prize-visual-media" type="button" ${img?`data-image-zoom="${esc(img)}" data-image-title="${esc(grade+' '+name)}"`:''} ${img?'':'disabled'}>
+      ${img?`<img src="${esc(thumbUrl(img,520))}" alt="${esc(grade+' '+name)}" loading="lazy" decoding="async">`:`<div class="kuji-prize-noimage"><strong>${esc(grade)}</strong><span>尚未設定獎項圖片</span></div>`}
+      <span class="kuji-prize-grade">${esc(grade)}</span>
+      <span class="kuji-prize-stock-badge">${esc(badge)}</span>
+    </button>
+    <div class="kuji-prize-visual-body">
+      <h4>${esc(name)}</h4>
+      <div class="kuji-prize-meta">
+        ${isLast?`<span><b>${available?'還在':'已送出'}</b> 最後賞</span>`:`<span><b>${remain}</b> / ${original} 個</span>`}
+        ${!isLast&&available&&prob>0?`<span>目前機率 <b>${prob.toFixed(2)}%</b></span>`:''}
+      </div>
+      <div class="kuji-prize-tags">
+        ${isMajor?'<span class="major">大賞</span>':''}
+        ${isLast?'<span class="last">最後賞</span>':''}
+        ${!available?'<span class="gone">已抽完</span>':''}
+      </div>
+    </div>
+  </article>`;
+}
+function kujiPrizeGalleryV281207(prizes,lastPrizeGiven){
+  prizes=Array.isArray(prizes)?prizes:[];
+  const available=prizes.filter(p=>kujiPrizeAvailableV281207(p,lastPrizeGiven));
+  const gone=prizes.filter(p=>!kujiPrizeAvailableV281207(p,lastPrizeGiven));
+  const sortFn=(a,b)=>{
+    const al=a?.lastPrize?2:(a?.major?0:1),bl=b?.lastPrize?2:(b?.major?0:1);
+    if(al!==bl)return al-bl;
+    return String(a?.grade||'').localeCompare(String(b?.grade||''),'zh-Hant');
+  };
+  available.sort(sortFn);gone.sort(sortFn);
+  return `<div class="kuji-prize-gallery">
+    <div class="kuji-prize-section-head">
+      <div><small>AVAILABLE NOW</small><h3>現在還抽得到</h3><p>剩餘獎項優先顯示，點圖片可放大查看。</p></div>
+      <span>${available.length} 種還有獎</span>
+    </div>
+    <div class="kuji-prize-visual-grid">${available.map(p=>kujiPrizeCardV281207(p,lastPrizeGiven)).join('')||'<div class="empty-box">目前沒有剩餘獎項</div>'}</div>
+    ${gone.length?`<details class="kuji-prize-gone-wrap"><summary>查看已抽完獎項（${gone.length}）</summary><div class="kuji-prize-visual-grid gone">${gone.map(p=>kujiPrizeCardV281207(p,lastPrizeGiven)).join('')}</div></details>`:''}
+  </div>`;
+}
 async function openKujiRateV281127(id){
-  const x=findPublicKujiV281127(id);if(!x)return toast('配率資料尚未載入');addGlobalUi();const modal=$('#productModal');modal.innerHTML='<div class="online-modal-shell"><button class="product-modal-close" type="button" data-close-ui>×</button><div class="empty-box">配率讀取中…</div></div>';modal.classList.remove('hidden');$('.backdrop')?.classList.remove('hidden');document.body.classList.add('modal-open');
+  const x=findPublicKujiV281127(id);if(!x)return toast('配率資料尚未載入');addGlobalUi();const modal=$('#productModal');modal.innerHTML='<div class="online-modal-shell kuji-rate-modal-v281207"><button class="product-modal-close" type="button" data-close-ui>×</button><div class="empty-box">配率讀取中…</div></div>';modal.classList.remove('hidden');$('.backdrop')?.classList.remove('hidden');document.body.classList.add('modal-open');
   try{
     const code=await kujiResolveDetailCodeV281207(x);
-    if(!code)throw new Error('這套一番賞缺少公開代碼，已停止使用錯誤的內部 ID 查詢。請重新整理後再試。');
+    if(!code)throw new Error('這套一番賞缺少公開代碼，請重新整理後再試。');
     const d=await rpcRead('getPublicKuji',[code]),prizes=Array.isArray(d?.prizes)?d.prizes:[];
     Object.assign(x,{
       publicCode:code,
       remainingDraws:Number(d?.remainingDraws??x.remainingDraws??x.remaining??0),
       totalDraws:Number(d?.totalDraws??x.totalDraws??x.total??0),
-      majorRemaining:Number(d?.majorRemaining??x.majorRemaining??0)
+      soldDraws:Number(d?.soldDraws??x.soldDraws??0),
+      majorRemaining:Number(d?.majorRemaining??x.majorRemaining??0),
+      majorRate:Number(d?.majorRate??x.majorRate??0),
+      lastPrizeExists:!!d?.lastPrizeExists,
+      lastPrizeGiven:!!d?.lastPrizeGiven
     });
-    modal.innerHTML=`<div class="online-modal-shell"><button class="product-modal-close" type="button" data-close-ui>×</button><div class="online-modal-head"><div class="online-modal-cover">${imageMarkup(Object.assign({},x,d||{}),900,'',true)}</div><div class="online-modal-summary"><div class="draw-kicker">ICHIBAN KUJI RATE</div><h2>${esc(d?.name||x.name||'一番賞')}</h2><div class="online-modal-stats"><span><b>${Number(d?.remainingDraws??x.remainingDraws??0)}</b> 剩餘</span><span><b>${Number(d?.totalDraws??x.totalDraws??0)}</b> 總抽數</span><span><b>${Number(d?.majorRemaining??x.majorRemaining??0)}</b> 大賞剩餘</span></div></div></div><div class="online-modal-prizes"><div class="online-modal-subhead"><b>目前配率</b><span>以後台最新紀錄為準</span></div><div class="online-prize-grid">${prizes.map(p=>`<div class="online-prize-card"><div><b>${esc(p.grade||'')}</b><span>${esc(p.name||'')}</span></div><strong>${Number(p.remainingQty||0)} / ${Number(p.originalQty||0)}</strong></div>`).join('')||'<div class="empty-box">目前沒有獎項資料</div>'}</div></div></div>`;
-  }catch(e){modal.innerHTML=`<div class="online-modal-shell"><button class="product-modal-close" type="button" data-close-ui>×</button><div class="empty-box">${esc(e.message||'配率讀取失敗')}</div></div>`}
+    const remaining=Number(d?.remainingDraws??x.remainingDraws??0),total=Number(d?.totalDraws??x.totalDraws??0),sold=Number(d?.soldDraws??x.soldDraws??Math.max(0,total-remaining)),major=Number(d?.majorRemaining??x.majorRemaining??0),majorRate=Number(d?.majorRate??x.majorRate??0);
+    const pct=total>0?Math.max(0,Math.min(100,sold/total*100)):0;
+    const promo=Array.isArray(d?.promotions)?d.promotions:[];
+    const lastText=d?.lastPrizeExists?(d?.lastPrizeGiven?'最後賞已送出':'最後賞還在'):'無最後賞';
+    modal.innerHTML=`<div class="online-modal-shell kuji-rate-modal-v281207">
+      <button class="product-modal-close" type="button" data-close-ui>×</button>
+      <div class="kuji-rate-hero">
+        <button class="kuji-rate-cover" type="button" ${d?.imageUrl||x.imageUrl?`data-image-zoom="${esc(d?.imageUrl||x.imageUrl)}" data-image-title="${esc(d?.name||x.name||'一番賞')}"`:''}>
+          ${imageMarkup(Object.assign({},x,d||{}),1000,'',true)}
+        </button>
+        <div class="kuji-rate-summary">
+          <div class="draw-kicker">LIVE ICHIBAN KUJI RATE</div>
+          <h2>${esc(d?.name||x.name||'一番賞')}</h2>
+          ${d?.price||x.price?`<div class="kuji-rate-price">${money(d?.price||x.price)} <small>/ 抽</small></div>`:''}
+          <div class="kuji-rate-main-stats">
+            <div><small>剩餘</small><strong>${remaining}</strong><span>抽</span></div>
+            <div><small>已抽</small><strong>${sold}</strong><span>抽</span></div>
+            <div><small>總抽數</small><strong>${total}</strong><span>抽</span></div>
+            <div><small>大賞剩餘</small><strong>${major}</strong><span>個</span></div>
+          </div>
+          <div class="kuji-rate-progress-row"><div><span>目前已抽進度</span><b>${Math.round(pct)}%</b></div><div class="draw-progress"><i style="width:${pct}%"></i></div></div>
+          <div class="kuji-rate-pills">
+            <span class="${major>0?'hot':''}">大賞率 ${majorRate.toFixed(2)}%</span>
+            <span class="${d?.lastPrizeExists&&!d?.lastPrizeGiven?'last':''}">${esc(lastText)}</span>
+            <span>${esc(d?.status||'配率公開中')}</span>
+          </div>
+          ${promo.length?`<div class="kuji-rate-promo"><b>多抽優惠</b><span>${promo.map(p=>Number(p.qty||0)+'抽 '+money(p.totalPrice)).join('　')}</span></div>`:''}
+          <div class="kuji-rate-updated">最後更新：${esc(String(d?.updatedAt||x.updatedAt||'—'))}</div>
+        </div>
+      </div>
+      ${kujiPrizeGalleryV281207(prizes,!!d?.lastPrizeGiven)}
+    </div>`;
+  }catch(e){modal.innerHTML=`<div class="online-modal-shell kuji-rate-modal-v281207"><button class="product-modal-close" type="button" data-close-ui>×</button><div class="empty-box">${esc(e.message||'配率讀取失敗')}</div></div>`}
 }
 function kujiRenderFilteredV281207(){
   const all=KUJI_PUBLIC_ITEMS_V281127.map(kujiApplySettingV281207),counts=kujiCountsV281207(all),grid=$('#kujiRateGrid');
