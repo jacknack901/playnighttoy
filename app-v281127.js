@@ -163,6 +163,45 @@ function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f
 async function initShop(){readQuery();renderShopContext();$('#shopSearch')&&($('#shopSearch').value=S.query);const boot=inlineJson('shopBootData'),defaultView=!S.query&&!S.ip&&!S.cat&&S.mode==='all'&&S.sort==='new';if(boot){S.products=normalizeProducts(boot);S.total=Number(boot.total||S.products.length);S.nextOffset=Number(boot.nextOffset||S.products.length);S.hasMore=!!boot.hasMore;S.counts=boot.counts||{};S.categories=boot.categories||[];S.ips=boot.ips||[];renderChips(true);$('#shopMore')&&($('#shopMore').style.display=S.hasMore?'inline-flex':'none');hidePageLoader()}const schedule=(reset=true)=>{renderChips();const grid=$('#shopGrid');if(grid)grid.setAttribute('aria-busy','true');requestAnimationFrame(()=>fetchShop(reset))};$('#shopSearch')?.addEventListener('input',debounce(e=>{S.query=e.target.value;S.nextOffset=0;schedule(true)},120));$('#shopSort')?.addEventListener('change',e=>{S.sort=e.target.value;S.nextOffset=0;schedule(true)});document.addEventListener('click',e=>{const m=e.target.closest('[data-shop-mode]');if(m){S.mode=m.dataset.shopMode;S.nextOffset=0;renderShopContext();renderChips();schedule(true);return}const ip=e.target.closest('[data-ip]');if(ip){S.ip=S.ip===ip.dataset.ip?'':ip.dataset.ip;S.nextOffset=0;renderShopContext();renderChips();schedule(true);return}const c=e.target.closest('[data-cat]');if(c){S.cat=S.cat===c.dataset.cat?'':c.dataset.cat;S.nextOffset=0;renderShopContext();renderChips();schedule(true)}});loadShopStatic().then(()=>{const idx=S.shopIndex;S.categories=idx.categories;S.ips=idx.ips;S.counts=idx.counts;renderShopContext();renderChips(true);requestAnimationFrame(()=>applyShopData(staticShopData(shopQuery(0)),true))}).catch(()=>{});if(S.focus)addRecent(S.focus);setTimeout(()=>{fetchShop(true).catch(()=>{})},180)}
 let KUJI_PUBLIC_ITEMS_V281127=[];
 const KUJI_SITE_SETTINGS_V281207={"KUJI-155C81C63796":{"publicMode":"group","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":80,"groupDescription":"","siteCategory":""},"KUJI-A46ED74DB0AA":{"publicMode":"coming","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":""},"KUJI-38CA54CF3E80":{"publicMode":"coming","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":""},"KUJI-2FEA8D937CF9":{"publicMode":"coming","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":""},"KUJI-4D953255D949":{"publicMode":"coming","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":""},"KUJI-55E56CAACBB6":{"publicMode":"coming","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":""},"KUJI-A04B94D979D6":{"publicMode":"coming","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":80,"groupDescription":"獎賞參考 https://1kuji.com/products/bleach8","siteCategory":"official"},"KUJI-C2F9209169BF":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"custom"},"KUJI-3DCB10601F24":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"official"},"KUJI-0E3B2C6C360F":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"official"},"KUJI-A000AA123010":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"custom"},"KUJI-323DFFACCBD5":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"custom"},"KUJI-DE381B738A43":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"custom"},"KUJI-52FB0E5577A5":{"publicMode":"sold","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"official"},"KUJI-4B782FBC8284":{"publicMode":"coming","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":70,"groupDescription":"到貨後依照下單順序抽取","siteCategory":"official"},"KUJI-E670D045C32F":{"publicMode":"coming","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"official"},"KUJI-3EEA272D6188":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"official"},"KUJI-618429C99F79":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"custom"},"KUJI-620787EC80A1":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"custom"},"KUJI-AD87BE95C73E":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"official"},"KUJI-E618B22F918F":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"official"},"KUJI-47D6B3F596FB":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"official"},"KUJI-5F1E61345703":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"official"},"KUJI-2C3B236B2FB3":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"official"},"KUJI-6050B61FA3D2":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"custom"},"KUJI-AB7699DD25EC":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"custom"},"KUJI-B0BAB4318DD0":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"custom"},"KUJI-89B144F27F39":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"official"},"KUJI-1B1F6606BC47":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"official"},"KUJI-759027FEFABE":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"custom"},"KUJI-97C99F9C5815":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"custom"},"KUJI-CAE543B3E7B1":{"publicMode":"group","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":22,"groupDescription":"","siteCategory":"custom"},"KUJI-4DE19835B546":{"publicMode":"group","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":71,"groupDescription":"","siteCategory":"official"},"KUJI-AE5579F7B51A":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"official"},"KUJI-4F7A43099795":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"custom"},"KUJI-50EDD39024EA":{"publicMode":"normal","plannedLaunchDate":"","groupCloseDate":"","groupTargetQty":0,"groupDescription":"","siteCategory":"custom"}};
+const KUJI_DISPLAY_META_V281207={
+  "KUJI-1FC085B9BAAE":{campaignType:"redpacket"},
+  "KUJI-3E8999473584":{campaignType:"redpacket"},
+  "KUJI-B09DF6EFB0D4":{campaignType:"redpacket"},
+  "KUJI-2CEFB571362E":{campaignType:"redpacket"},
+  "KUJI-D4E9367D6C64":{campaignType:"redpacket"},
+  "KUJI-4A201980040D":{campaignType:"redpacket"},
+  "KUJI-515AEE8BC33A":{campaignType:"redpacket"}
+};
+function kujiParseFrontMetaV281207(raw){
+  raw=String(raw||'');
+  const m=raw.match(/^\s*\[\[PNMETA:(\{.*?\})\]\]\s*/);
+  let meta={},description=raw;
+  if(m){try{meta=JSON.parse(m[1])||{}}catch(e){}description=raw.slice(m[0].length);}
+  return {edition:String(meta.edition||''),campaignType:String(meta.campaignType||meta.campaign||''),promoText:String(meta.promoText||meta.promo||''),description};
+}
+function kujiEditionV281207(x){
+  const raw=String(x?.edition||'').trim().toLowerCase();
+  if(raw==='jp'||raw==='japan'||raw==='日版')return '日版';
+  if(raw==='agent'||raw==='tw'||raw==='代理版')return '代理版';
+  const name=String(x?.name||'').trim();
+  if(/^日版(?:\s|$)/.test(name))return '日版';
+  if(/^代理版(?:\s|$)/.test(name))return '代理版';
+  return '';
+}
+function kujiIsRedPacketV281207(x){
+  const v=String(x?.campaignType||'').trim().toLowerCase();
+  return v==='redpacket'||v==='紅包'||v==='red-envelope';
+}
+function kujiFrontBadgesV281207(x){
+  const tags=[],edition=kujiEditionV281207(x);
+  if(edition)tags.push(`<span class="kuji-front-badge edition">${esc(edition)}</span>`);
+  if(kujiIsRedPacketV281207(x))tags.push('<span class="kuji-front-badge redpacket">🧧 紅包一番賞</span>');
+  return tags.length?`<div class="kuji-front-badges">${tags.join('')}</div>`:'';
+}
+function kujiPromoNoteV281207(x){
+  const t=String(x?.promoText||'').trim();
+  return t?`<div class="kuji-front-promo-note">${esc(t)}</div>`:'';
+}
 function kujiSettingV281207(x){return KUJI_SITE_SETTINGS_V281207[String(x?.id||x?.kujiId||'')]||{}}
 function kujiSiteCategoryV281207(x){
   const s=kujiSettingV281207(x);
@@ -185,53 +224,78 @@ function kujiApplySettingV281207(x){
   if(!x.groupTargetQty&&s.groupTargetQty)x.groupTargetQty=s.groupTargetQty;
   if(!x.groupDescription&&s.groupDescription)x.groupDescription=s.groupDescription;
   if(!x.plannedLaunchDate&&s.plannedLaunchDate)x.plannedLaunchDate=s.plannedLaunchDate;
+  const id=String(x.id||x.kujiId||''),direct=KUJI_DISPLAY_META_V281207[id]||{},meta=kujiParseFrontMetaV281207(x.groupDescription||'');
+  if(!x.edition)x.edition=String(direct.edition||meta.edition||'');
+  if(!x.campaignType)x.campaignType=String(direct.campaignType||meta.campaignType||'');
+  if(!x.promoText)x.promoText=String(direct.promoText||meta.promoText||'');
+  x.groupDescription=meta.description;
   return x;
 }
 function kujiCountsV281207(items){
-  items=Array.isArray(items)?items:[];
-  const group=items.filter(kujiIsGroupV281207);
-  const store=items.filter(x=>!kujiIsGroupV281207(x));
+  items=Array.isArray(items)?items.map(kujiApplySettingV281207):[];
+  const redpacket=items.filter(kujiIsRedPacketV281207);
+  const rest=items.filter(x=>!kujiIsRedPacketV281207(x));
+  const group=rest.filter(kujiIsGroupV281207);
+  const store=rest.filter(x=>!kujiIsGroupV281207(x));
   const official=store.filter(x=>kujiSiteCategoryV281207(x)==='official');
   const custom=store.filter(x=>kujiSiteCategoryV281207(x)==='custom');
-  return {group:group.length,store:store.length,official:official.length,custom:custom.length};
+  return {redpacket:redpacket.length,group:group.length,store:store.length,official:official.length,custom:custom.length};
 }
 function kujiOverviewSectionV281207(key,title,kicker,desc,items,empty){
-  const icon=key==='group'?'kuji-group':(key==='official'?'kuji-official':'kuji-custom');
+  const icon=key==='redpacket'?'draw':(key==='group'?'kuji-group':(key==='official'?'kuji-official':'kuji-custom'));
   return `<section id="kuji-section-${key}" class="kuji-overview-block ${key}">
     <div class="kuji-overview-head"><div class="kuji-section-title"><span class="kuji-section-icon"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#${icon}"></use></svg></span><h3>${esc(title)}</h3></div><span class="kuji-section-count">${items.length}</span></div>
     <div class="kuji-overview-grid">${items.map(kujiPublicCardV281127).join('')||`<div class="empty-box">${esc(empty)}</div>`}</div>
   </section>`;
 }
 function kujiPublicCardV281127(raw){
-  const x=kujiApplySettingV281207(raw),mode=String(x.publicMode||'normal'),id=String(x.id||''),name=x.name||x.title||'一番賞',img=imageMarkup(x,520);
+  const x=kujiApplySettingV281207(raw),mode=String(x.publicMode||'normal'),id=String(x.id||''),name=x.name||x.title||'一番賞',img=imageMarkup(x,520),badges=kujiFrontBadgesV281207(x),promoNote=kujiPromoNoteV281207(x);
+  const remainRaw=x.remainingDraws??x.remaining??x.remainingCount??x.left??x.totalRemaining,totalRaw=x.totalDraws??x.total??x.totalCount??x.initialCount,majorRaw=x.majorRemaining??x.topPrizeRemaining??x.major??x.aRemaining;
+  const remain=Number(remainRaw),total=Number(totalRaw),major=Number(majorRaw),hasRemain=remainRaw!==undefined&&remainRaw!==null&&Number.isFinite(remain),hasTotal=totalRaw!==undefined&&totalRaw!==null&&Number.isFinite(total),hasMajor=majorRaw!==undefined&&majorRaw!==null&&Number.isFinite(major);
+  const soldRaw=x.soldDraws??(hasTotal&&hasRemain?Math.max(0,total-remain):null),sold=Number(soldRaw),hasSold=soldRaw!==undefined&&soldRaw!==null&&Number.isFinite(sold),pct=hasTotal&&total>0&&hasSold?Math.max(0,Math.min(100,sold/total*100)):0;
+  const majorRate=Number(x.majorRate||0),lastText=x.lastPrizeExists?(x.lastPrizeGiven?'最後賞已送出':'最後賞仍在'):'最後賞資料未設定';
+  if(kujiIsRedPacketV281207(x)){
+    return `<article class="draw-card kuji-redpacket-card" data-kuji-category="redpacket">
+      <div class="draw-card-media">${img}<span class="draw-status redpacket ${x.closed?'closed':''}">${x.closed?'活動已結束':'紅包活動'}</span></div>
+      <div class="draw-card-body">
+        ${badges}<h3>${esc(name)}</h3>${promoNote}
+        <div class="kuji-info-grid kuji-redpacket-stats">
+          <div class="kuji-info-cell"><small>剩餘紅包</small><strong>${hasRemain?remain:'—'}</strong><span>包</span></div>
+          <div class="kuji-info-cell"><small>紅包總數</small><strong>${hasTotal?total:'—'}</strong><span>包</span></div>
+          <div class="kuji-info-cell"><small>大賞剩餘</small><strong>${hasMajor?major:'—'}</strong><span>個</span></div>
+          <div class="kuji-info-cell"><small>目前大賞率</small><strong>${majorRate.toFixed(2)}</strong><span>%</span></div>
+        </div>
+        <div class="draw-progress redpacket"><i style="width:${pct}%"></i></div>
+        <div class="kuji-card-detail"><span class="kuji-detail-pill ${x.lastPrizeExists&&!x.lastPrizeGiven?'last':''}">${esc(lastText)}</span></div>
+        <button class="draw-cta redpacket" type="button" data-kuji-rate-open="${esc(id)}">查看目前配率與獎項 →</button>
+      </div>
+    </article>`;
+  }
   if(mode==='group'){
-    const target=Math.max(0,Number(x.groupTargetQty||x.totalDraws||x.total||0)),reserved=Math.max(0,Number(x.groupReservedQty||0)),confirmed=Math.max(0,Number(x.groupConfirmedQty||0)),remain=Math.max(0,target-reserved),pct=target?Math.min(100,reserved/target*100):0,closed=!!x.closed||remain<=0;
-    const cat=kujiSiteCategoryV281207(x),catText=cat==='custom'?'自製套集單':'官方套集單';
+    const target=Math.max(0,Number(x.groupTargetQty||x.totalDraws||x.total||0)),reserved=Math.max(0,Number(x.groupReservedQty||0)),confirmed=Math.max(0,Number(x.groupConfirmedQty||0)),remainGroup=Math.max(0,target-reserved),pctGroup=target?Math.min(100,reserved/target*100):0,closed=!!x.closed||remainGroup<=0;
+    const cat=kujiSiteCategoryV281207(x);
     return `<article class="draw-card" data-kuji-category="${cat}">
       <div class="draw-card-media">${img}<span class="draw-status ${closed?'closed':''}">${closed?'集單截止':'集單中'}</span></div>
       <div class="draw-card-body">
-        <h3>${esc(name)}</h3>
+        ${badges}<h3>${esc(name)}</h3>${promoNote}
         <div class="draw-price">${money(x.price)} <small>/ 抽</small></div>
         <div class="kuji-info-grid">
           <div class="kuji-info-cell"><small>已登記</small><strong>${reserved}</strong><span>抽</span></div>
-          <div class="kuji-info-cell"><small>剩餘名額</small><strong>${remain}</strong><span>抽</span></div>
+          <div class="kuji-info-cell"><small>剩餘名額</small><strong>${remainGroup}</strong><span>抽</span></div>
           <div class="kuji-info-cell"><small>已收款</small><strong>${confirmed}</strong><span>抽</span></div>
           <div class="kuji-info-cell"><small>目標</small><strong>${target||'—'}</strong><span>抽</span></div>
         </div>
-        <div class="draw-progress"><i style="width:${pct}%"></i></div>
+        <div class="draw-progress"><i style="width:${pctGroup}%"></i></div>
         ${x.groupCloseDate?`<div class="kuji-card-detail"><span class="kuji-detail-pill">截止 ${esc(x.groupCloseDate)}</span></div>`:''}
         <button class="draw-cta" type="button" data-kuji-group-open="${esc(id)}" ${closed?'disabled':''}>${closed?'集單已截止':'查看集單／我要跟單 →'}</button>
       </div>
     </article>`;
   }
-  const remainRaw=x.remainingDraws??x.remaining??x.remainingCount??x.left??x.totalRemaining,totalRaw=x.totalDraws??x.total??x.totalCount??x.initialCount,majorRaw=x.majorRemaining??x.topPrizeRemaining??x.major??x.aRemaining;
-  const remain=Number(remainRaw),total=Number(totalRaw),major=Number(majorRaw),hasRemain=remainRaw!==undefined&&remainRaw!==null&&Number.isFinite(remain),hasTotal=totalRaw!==undefined&&totalRaw!==null&&Number.isFinite(total),hasMajor=majorRaw!==undefined&&majorRaw!==null&&Number.isFinite(major);
-  const soldRaw=x.soldDraws??(hasTotal&&hasRemain?Math.max(0,total-remain):null),sold=Number(soldRaw),hasSold=soldRaw!==undefined&&soldRaw!==null&&Number.isFinite(sold),pct=hasTotal&&total>0&&hasSold?Math.max(0,Math.min(100,sold/total*100)):0,cat=kujiSiteCategoryV281207(x),kicker=cat==='custom'?'PLAY NIGHT CUSTOM KUJI':'OFFICIAL ICHIBAN KUJI';
-  const majorRate=Number(x.majorRate||0),promos=Array.isArray(x.promotions)?x.promotions:[],lastText=x.lastPrizeExists?(x.lastPrizeGiven?'最後賞已送出':'最後賞仍在'):'';
+  const cat=kujiSiteCategoryV281207(x),promos=Array.isArray(x.promotions)?x.promotions:[],normalLastText=x.lastPrizeExists?(x.lastPrizeGiven?'最後賞已送出':'最後賞仍在'):'';
   return `<article class="draw-card" data-kuji-category="${cat}">
     <div class="draw-card-media">${img}<span class="draw-status ${x.closed?'closed':''}">${x.closed?'已結束':(cat==='custom'?'自製套':'官方套')}</span></div>
     <div class="draw-card-body">
-      <h3>${esc(name)}</h3>
+      ${badges}<h3>${esc(name)}</h3>${promoNote}
       ${x.price?`<div class="draw-price">${money(x.price)} <small>/ 抽</small></div>`:''}
       <div class="kuji-info-grid">
         <div class="kuji-info-cell"><small>剩餘</small><strong>${hasRemain?remain:'—'}</strong><span>抽</span></div>
@@ -240,7 +304,8 @@ function kujiPublicCardV281127(raw){
         <div class="kuji-info-cell"><small>大賞剩餘</small><strong>${hasMajor?major:'—'}</strong><span>個</span></div>
       </div>
       <div class="draw-progress"><i style="width:${pct}%"></i></div>
-      ${lastText?`<div class="kuji-card-detail"><span class="kuji-detail-pill">${lastText}</span></div>`:''}
+      ${normalLastText?`<div class="kuji-card-detail"><span class="kuji-detail-pill">${normalLastText}</span></div>`:''}
+      ${promos.length?`<div class="kuji-card-detail"><span class="kuji-detail-pill">${promos.map(p=>Number(p.qty||0)+'抽 '+money(p.totalPrice)).join('　')}</span></div>`:''}
       <button class="draw-cta" type="button" data-kuji-rate-open="${esc(id)}">查看完整獎項配率 →</button>
     </div>
   </article>`;
@@ -338,31 +403,32 @@ function kujiPrizeGalleryV281207(prizes,lastPrizeGiven){
   </div>`;
 }
 function renderKujiRateDetailV281207(modal,x,d){
-  d=d||x||{};const prizes=Array.isArray(d?.prizes)?d.prizes:(Array.isArray(x?.prizes)?x.prizes:[]);
+  const merged=kujiApplySettingV281207(Object.assign({},x||{},d||{})),prizes=Array.isArray(d?.prizes)?d.prizes:(Array.isArray(x?.prizes)?x.prizes:[]);
   const remaining=Number(d?.remainingDraws??x?.remainingDraws??0),total=Number(d?.totalDraws??x?.totalDraws??0),sold=Number(d?.soldDraws??x?.soldDraws??Math.max(0,total-remaining)),major=Number(d?.majorRemaining??x?.majorRemaining??0),majorRate=Number(d?.majorRate??x?.majorRate??0);
-  const pct=total>0?Math.max(0,Math.min(100,sold/total*100)):0,promo=Array.isArray(d?.promotions)?d.promotions:(Array.isArray(x?.promotions)?x.promotions:[]);
-  const lastExists=!!(d?.lastPrizeExists??x?.lastPrizeExists),lastGiven=!!(d?.lastPrizeGiven??x?.lastPrizeGiven),lastText=lastExists?(lastGiven?'最後賞已送出':'最後賞還在'):'';
-  modal.innerHTML=`<div class="online-modal-shell kuji-rate-modal-v281207">
+  const pct=total>0?Math.max(0,Math.min(100,sold/total*100)):0,promo=Array.isArray(d?.promotions)?d.promotions:(Array.isArray(x?.promotions)?x.promotions:[]),redpacket=kujiIsRedPacketV281207(merged);
+  const lastExists=!!(d?.lastPrizeExists??x?.lastPrizeExists),lastGiven=!!(d?.lastPrizeGiven??x?.lastPrizeGiven),lastText=lastExists?(lastGiven?'最後賞已送出':'最後賞還在'):(redpacket?'最後賞資料未設定':'');
+  const badges=kujiFrontBadgesV281207(merged),promoNote=kujiPromoNoteV281207(merged);
+  modal.innerHTML=`<div class="online-modal-shell kuji-rate-modal-v281207 ${redpacket?'kuji-redpacket-modal':''}">
     <button class="product-modal-close" type="button" data-close-ui>×</button>
     <div class="kuji-rate-hero">
-      <button class="kuji-rate-cover" type="button" ${d?.imageUrl||x?.imageUrl?`data-image-zoom="${esc(d?.imageUrl||x?.imageUrl)}" data-image-title="${esc(d?.name||x?.name||'一番賞')}"`:''}>
-        ${imageMarkup(Object.assign({},x||{},d||{}),1000,'',true)}
+      <button class="kuji-rate-cover" type="button" ${merged.imageUrl?`data-image-zoom="${esc(merged.imageUrl)}" data-image-title="${esc(merged.name||'一番賞')}"`:''}>
+        ${imageMarkup(merged,1000,'',true)}
       </button>
       <div class="kuji-rate-summary">
-        <h2>${esc(d?.name||x?.name||'一番賞')}</h2>
-        ${d?.price||x?.price?`<div class="kuji-rate-price">${money(d?.price||x?.price)} <small>/ 抽</small></div>`:''}
+        ${badges}<h2>${esc(merged.name||'一番賞')}</h2>${promoNote}
+        ${!redpacket&&merged.price?`<div class="kuji-rate-price">${money(merged.price)} <small>/ 抽</small></div>`:''}
         <div class="kuji-rate-main-stats">
-          <div><small>剩餘</small><strong>${remaining}</strong><span>抽</span></div>
-          <div><small>已抽</small><strong>${sold}</strong><span>抽</span></div>
-          <div><small>總抽數</small><strong>${total}</strong><span>抽</span></div>
+          <div><small>${redpacket?'剩餘紅包':'剩餘'}</small><strong>${remaining}</strong><span>${redpacket?'包':'抽'}</span></div>
+          <div><small>${redpacket?'已抽紅包':'已抽'}</small><strong>${sold}</strong><span>${redpacket?'包':'抽'}</span></div>
+          <div><small>${redpacket?'紅包總數':'總抽數'}</small><strong>${total}</strong><span>${redpacket?'包':'抽'}</span></div>
           <div><small>大賞剩餘</small><strong>${major}</strong><span>個</span></div>
         </div>
-        <div class="draw-progress"><i style="width:${pct}%"></i></div>
+        <div class="draw-progress ${redpacket?'redpacket':''}"><i style="width:${pct}%"></i></div>
         <div class="kuji-rate-pills">
-          ${majorRate>0?`<span class="hot">大賞率 ${majorRate.toFixed(2)}%</span>`:''}
+          ${majorRate>0?`<span class="hot">${redpacket?'目前大賞率':'大賞率'} ${majorRate.toFixed(2)}%</span>`:''}
           ${lastText?`<span class="${lastExists&&!lastGiven?'last':''}">${esc(lastText)}</span>`:''}
         </div>
-        ${promo.length?`<div class="kuji-rate-promo"><b>多抽優惠</b><span>${promo.map(p=>Number(p.qty||0)+'抽 '+money(p.totalPrice)).join('　')}</span></div>`:''}
+        ${!redpacket&&promo.length?`<div class="kuji-rate-promo"><b>多抽優惠</b><span>${promo.map(p=>Number(p.qty||0)+'抽 '+money(p.totalPrice)).join('　')}</span></div>`:''}
       </div>
     </div>
     ${kujiPrizeGalleryV281207(prizes,lastGiven)}
@@ -395,15 +461,18 @@ async function openKujiRateV281127(id){
   }
 }
 function kujiRenderFilteredV281207(){
-  const all=KUJI_PUBLIC_ITEMS_V281127.map(kujiApplySettingV281207),counts=kujiCountsV281207(all),grid=$('#kujiRateGrid');
-  const group=all.filter(kujiIsGroupV281207);
-  const store=all.filter(x=>!kujiIsGroupV281207(x));
+  const all=KUJI_PUBLIC_ITEMS_V281127.map(kujiApplySettingV281207),grid=$('#kujiRateGrid');
+  const redpacket=all.filter(kujiIsRedPacketV281207);
+  const rest=all.filter(x=>!kujiIsRedPacketV281207(x));
+  const group=rest.filter(kujiIsGroupV281207);
+  const store=rest.filter(x=>!kujiIsGroupV281207(x));
   const official=store.filter(x=>kujiSiteCategoryV281207(x)==='official');
   const custom=store.filter(x=>kujiSiteCategoryV281207(x)==='custom');
   $('#kujiGroupCount')&&($('#kujiGroupCount').textContent=group.length);
   $('#kujiOfficialCount')&&($('#kujiOfficialCount').textContent=official.length);
   $('#kujiCustomCount')&&($('#kujiCustomCount').textContent=custom.length);
   if(grid)grid.innerHTML=
+    (redpacket.length?kujiOverviewSectionV281207('redpacket','紅包一番賞','RED ENVELOPE KUJI','紅包活動專區，不公開單抽金額，只顯示即時配率與紅包總數。',redpacket,''):'')+
     kujiOverviewSectionV281207('group','集單抽','GROUP KUJI','目前開放跟單的套組，直接查看價格、名額與集單進度。',group,'目前沒有公開中的集單抽')+
     kujiOverviewSectionV281207('official','官方套','OFFICIAL ICHIBAN KUJI','官方一番賞配率，直接查看剩餘抽數、已抽數與大賞狀況。',official,'目前沒有公開中的官方套')+
     kujiOverviewSectionV281207('custom','自製套','PLAY NIGHT CUSTOM KUJI','自製套／工作室套配率，與官方套分開顯示。',custom,'目前沒有公開中的自製套');
