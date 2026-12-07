@@ -197,7 +197,7 @@ function kujiCountsV281207(items){
 }
 function kujiOverviewSectionV281207(key,title,kicker,desc,items,empty){
   return `<section id="kuji-section-${key}" class="kuji-overview-block ${key}">
-    <div class="kuji-overview-head"><div><small>${esc(kicker)}</small><h3>${esc(title)}</h3><p>${esc(desc)}</p></div><span class="kuji-section-count">${items.length} 套</span></div>
+    <div class="kuji-overview-head"><div><h3>${esc(title)}</h3></div><span class="kuji-section-count">${items.length}</span></div>
     <div class="kuji-overview-grid">${items.map(kujiPublicCardV281127).join('')||`<div class="empty-box">${esc(empty)}</div>`}</div>
   </section>`;
 }
@@ -209,7 +209,7 @@ function kujiPublicCardV281127(raw){
     return `<article class="draw-card" data-kuji-category="${cat}">
       <div class="draw-card-media">${img}<span class="draw-status ${closed?'closed':''}">${closed?'集單截止':'集單中'}</span></div>
       <div class="draw-card-body">
-        <div class="draw-kicker">GROUP KUJI · ${catText}</div><h3>${esc(name)}</h3>
+        <h3>${esc(name)}</h3>
         <div class="draw-price">${money(x.price)} <small>/ 抽</small></div>
         <div class="kuji-info-grid">
           <div class="kuji-info-cell"><small>已登記</small><strong>${reserved}</strong><span>抽</span></div>
@@ -217,14 +217,8 @@ function kujiPublicCardV281127(raw){
           <div class="kuji-info-cell"><small>已收款</small><strong>${confirmed}</strong><span>抽</span></div>
           <div class="kuji-info-cell"><small>目標</small><strong>${target||'—'}</strong><span>抽</span></div>
         </div>
-        <div class="kuji-card-summary"><span>集單進度</span><b>${Math.round(pct)}%</b></div>
         <div class="draw-progress"><i style="width:${pct}%"></i></div>
-        <div class="kuji-card-detail">
-          <span class="kuji-detail-pill ${closed?'':'good'}">${closed?'已截止':'可跟單'}</span>
-          ${x.groupCloseDate?`<span class="kuji-detail-pill">截止 ${esc(x.groupCloseDate)}</span>`:''}
-          <span class="kuji-detail-pill">${catText}</span>
-        </div>
-        ${x.groupDescription?`<div class="hint" style="margin-top:8px">${esc(x.groupDescription)}</div>`:''}
+        ${x.groupCloseDate?`<div class="kuji-card-detail"><span class="kuji-detail-pill">截止 ${esc(x.groupCloseDate)}</span></div>`:''}
         <button class="draw-cta" type="button" data-kuji-group-open="${esc(id)}" ${closed?'disabled':''}>${closed?'集單已截止':'查看集單／我要跟單 →'}</button>
       </div>
     </article>`;
@@ -236,7 +230,7 @@ function kujiPublicCardV281127(raw){
   return `<article class="draw-card" data-kuji-category="${cat}">
     <div class="draw-card-media">${img}<span class="draw-status ${x.closed?'closed':''}">${x.closed?'已結束':(cat==='custom'?'自製套':'官方套')}</span></div>
     <div class="draw-card-body">
-      <div class="draw-kicker">${kicker}</div><h3>${esc(name)}</h3>
+      <h3>${esc(name)}</h3>
       ${x.price?`<div class="draw-price">${money(x.price)} <small>/ 抽</small></div>`:''}
       <div class="kuji-info-grid">
         <div class="kuji-info-cell"><small>剩餘</small><strong>${hasRemain?remain:'—'}</strong><span>抽</span></div>
@@ -244,16 +238,8 @@ function kujiPublicCardV281127(raw){
         <div class="kuji-info-cell"><small>已抽</small><strong>${hasSold?sold:'—'}</strong><span>抽</span></div>
         <div class="kuji-info-cell"><small>大賞剩餘</small><strong>${hasMajor?major:'—'}</strong><span>個</span></div>
       </div>
-      <div class="kuji-card-summary"><span>目前已抽進度</span><b>${hasTotal&&hasSold?Math.round(pct)+'%':'—'}</b></div>
       <div class="draw-progress"><i style="width:${pct}%"></i></div>
-      <div class="kuji-card-detail">
-        <span class="kuji-detail-pill ${x.closed?'':'good'}">${x.closed?'已結束':'配率公開中'}</span>
-        <span class="kuji-detail-pill">${cat==='custom'?'自製套':'官方套'}</span>
-        ${majorRate>0?`<span class="kuji-detail-pill hot">大賞率 ${majorRate.toFixed(2)}%</span>`:''}
-        ${lastText?`<span class="kuji-detail-pill">${lastText}</span>`:''}
-      </div>
-      ${promos.length?`<div class="hint" style="margin-top:8px">優惠：${promos.map(p=>Number(p.qty||0)+'抽 '+money(p.totalPrice)).join('、')}</div>`:''}
-      ${x.updatedAt?`<div class="kuji-card-updated">配率更新：${esc(String(x.updatedAt))}</div>`:''}
+      ${lastText?`<div class="kuji-card-detail"><span class="kuji-detail-pill">${lastText}</span></div>`:''}
       <button class="draw-cta" type="button" data-kuji-rate-open="${esc(id)}">查看完整獎項配率 →</button>
     </div>
   </article>`;
@@ -332,7 +318,7 @@ function kujiPrizeGalleryV281207(prizes,lastPrizeGiven){
   available.sort(sortFn);gone.sort(sortFn);
   return `<div class="kuji-prize-gallery">
     <div class="kuji-prize-section-head">
-      <div><small>AVAILABLE NOW</small><h3>現在還抽得到</h3><p>剩餘獎項優先顯示，點圖片可放大查看。</p></div>
+      <div><h3>現在還抽得到</h3></div>
       <span>${available.length} 種還有獎</span>
     </div>
     <div class="kuji-prize-visual-grid">${available.map(p=>kujiPrizeCardV281207(p,lastPrizeGiven)).join('')||'<div class="empty-box">目前沒有剩餘獎項</div>'}</div>
@@ -366,7 +352,6 @@ async function openKujiRateV281127(id){
           ${imageMarkup(Object.assign({},x,d||{}),1000,'',true)}
         </button>
         <div class="kuji-rate-summary">
-          <div class="draw-kicker">LIVE ICHIBAN KUJI RATE</div>
           <h2>${esc(d?.name||x.name||'一番賞')}</h2>
           ${d?.price||x.price?`<div class="kuji-rate-price">${money(d?.price||x.price)} <small>/ 抽</small></div>`:''}
           <div class="kuji-rate-main-stats">
@@ -382,7 +367,7 @@ async function openKujiRateV281127(id){
             <span>${esc(d?.status||'配率公開中')}</span>
           </div>
           ${promo.length?`<div class="kuji-rate-promo"><b>多抽優惠</b><span>${promo.map(p=>Number(p.qty||0)+'抽 '+money(p.totalPrice)).join('　')}</span></div>`:''}
-          <div class="kuji-rate-updated">最後更新：${esc(String(d?.updatedAt||x.updatedAt||'—'))}</div>
+          
         </div>
       </div>
       ${kujiPrizeGalleryV281207(prizes,!!d?.lastPrizeGiven)}
@@ -398,7 +383,6 @@ function kujiRenderFilteredV281207(){
   $('#kujiGroupCount')&&($('#kujiGroupCount').textContent=group.length);
   $('#kujiOfficialCount')&&($('#kujiOfficialCount').textContent=official.length);
   $('#kujiCustomCount')&&($('#kujiCustomCount').textContent=custom.length);
-  const sum=$('#kujiOverviewSummary');if(sum)sum.textContent=`目前共 ${all.length} 套公開資訊｜集單抽 ${group.length}｜官方套 ${official.length}｜自製套 ${custom.length}。以下全部展開顯示。`;
   if(grid)grid.innerHTML=
     kujiOverviewSectionV281207('group','① 集單抽','GROUP KUJI','目前開放跟單的套組，直接查看價格、名額與集單進度。',group,'目前沒有公開中的集單抽')+
     kujiOverviewSectionV281207('official','② 官方套','OFFICIAL ICHIBAN KUJI','官方一番賞配率，直接查看剩餘抽數、已抽數與大賞狀況。',official,'目前沒有公開中的官方套')+
@@ -485,17 +469,14 @@ async function kujiFetchLiveV281207(hasCache){
   return d;
 }
 async function initKuji(){
-  bindKujiPublicV281127();const grid=$('#kujiRateGrid'),key='wanye:v281207:kuji-full';document.body.classList.remove('kuji-fresh-ready');kujiIntroProgressV281207(18);
-  const cached=persistentGet(key,604800000);
-  if(cached){
-    renderKujiPage(cached);document.body.classList.add('kuji-fresh-ready');kujiIntroProgressV281207(82);requestAnimationFrame(()=>kujiIntroDoneV281207());
-    setTimeout(()=>{kujiFetchLiveV281207(true).catch(e=>console.warn('[kuji] background refresh unavailable',e))},40);
-    return;
-  }
-  if(grid)grid.innerHTML='<div class="shop-fresh-loader" role="status" aria-live="polite"><div class="shop-fresh-loader-head"><span class="shop-fresh-spinner" aria-hidden="true"></span><div><strong>正在同步最新配率</strong><small>第一次載入會同步公開套組；之後將快取秒開</small></div></div><div class="shop-fresh-skeletons" aria-hidden="true">'+Array.from({length:4},()=>'<i></i>').join('')+'</div></div>';
-  kujiIntroProgressV281207(42);
-  try{await kujiFetchLiveV281207(false);kujiIntroProgressV281207(92);kujiIntroDoneV281207()}
-  catch(e){console.warn('[kuji] live sync unavailable',e);const stale=persistentGet(key,2592000000);if(stale){renderKujiPage(stale);document.body.classList.add('kuji-fresh-ready');kujiIntroDoneV281207()}else if(grid){grid.innerHTML='<div class="empty-box">一番賞配率暫時無法同步，請稍後重新整理</div>';hidePageLoader();kujiIntroDoneV281207()}}
+  bindKujiPublicV281127();
+  const key='wanye:v281207:kuji-full',boot=inlineJson('kujiBootData'),cached=persistentGet(key,604800000);
+  document.body.classList.remove('kuji-fresh-ready');
+  if(boot?.items?.length)renderKujiPage(boot);
+  if(cached?.items?.length)renderKujiPage(cached);
+  document.body.classList.add('kuji-fresh-ready');
+  kujiIntroDoneV281207();
+  idleTask(()=>kujiFetchLiveV281207(true).catch(e=>console.warn('[kuji] background refresh unavailable',e)));
 }
 function renderOnline(d){let regular=Array.isArray(d?.regular)?d.regular:[],japan=Array.isArray(d?.japan)?d.japan:[];if(!regular.length&&d?.fallbackRegular)regular=d.fallbackRegular;if(!japan.length&&d?.fallbackJapan)japan=d.fallbackJapan;if(regular.length)S.onlineDraws=regular;if(japan.length||Array.isArray(d?.japan))S.japanDraws=japan;$('#onlineCount')&&($('#onlineCount').textContent=regular.length);$('#japanCount')&&($('#japanCount').textContent=japan.length);$('#onlineGrid')&&($('#onlineGrid').innerHTML=regular.map(drawCard).join('')||'<div class="empty-box">目前沒有線上抽賞</div>');$('#japanGrid')&&($('#japanGrid').innerHTML=japan.map(proxyCard).join('')||'<div class="empty-box">目前沒有開放中的日本官方代抽</div>');hidePageLoader()}
 async function initOnline(){const boot=inlineJson('onlineBootData');if(boot){applyOnlineState(boot);renderOnline(boot)}const snap=await loadOnlineStatic();applyOnlineState(snap);renderOnline(snap);const q=new URLSearchParams(location.search),focus=q.get('draw');if(focus)setTimeout(()=>openDraw(focus),30);idleTask(async()=>{try{const full=await rpcRead('getPublicOnlineKujiListV27180',[]),items=genericItems(full,['items','kuji','list','sets']);if(items.length){const d={regular:items,japan:S.japanDraws};applyOnlineState(d);renderOnline(d)}}catch(e){}})}
