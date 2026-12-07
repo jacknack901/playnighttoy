@@ -196,8 +196,9 @@ function kujiCountsV281207(items){
   return {group:group.length,store:store.length,official:official.length,custom:custom.length};
 }
 function kujiOverviewSectionV281207(key,title,kicker,desc,items,empty){
+  const icon=key==='group'?'kuji-group':(key==='official'?'kuji-official':'kuji-custom');
   return `<section id="kuji-section-${key}" class="kuji-overview-block ${key}">
-    <div class="kuji-overview-head"><div><h3>${esc(title)}</h3></div><span class="kuji-section-count">${items.length}</span></div>
+    <div class="kuji-overview-head"><div class="kuji-section-title"><span class="kuji-section-icon"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#${icon}"></use></svg></span><h3>${esc(title)}</h3></div><span class="kuji-section-count">${items.length}</span></div>
     <div class="kuji-overview-grid">${items.map(kujiPublicCardV281127).join('')||`<div class="empty-box">${esc(empty)}</div>`}</div>
   </section>`;
 }
@@ -392,9 +393,9 @@ function kujiRenderFilteredV281207(){
   $('#kujiOfficialCount')&&($('#kujiOfficialCount').textContent=official.length);
   $('#kujiCustomCount')&&($('#kujiCustomCount').textContent=custom.length);
   if(grid)grid.innerHTML=
-    kujiOverviewSectionV281207('group','① 集單抽','GROUP KUJI','目前開放跟單的套組，直接查看價格、名額與集單進度。',group,'目前沒有公開中的集單抽')+
-    kujiOverviewSectionV281207('official','② 官方套','OFFICIAL ICHIBAN KUJI','官方一番賞配率，直接查看剩餘抽數、已抽數與大賞狀況。',official,'目前沒有公開中的官方套')+
-    kujiOverviewSectionV281207('custom','③ 自製套','PLAY NIGHT CUSTOM KUJI','自製套／工作室套配率，與官方套分開顯示。',custom,'目前沒有公開中的自製套');
+    kujiOverviewSectionV281207('group','集單抽','GROUP KUJI','目前開放跟單的套組，直接查看價格、名額與集單進度。',group,'目前沒有公開中的集單抽')+
+    kujiOverviewSectionV281207('official','官方套','OFFICIAL ICHIBAN KUJI','官方一番賞配率，直接查看剩餘抽數、已抽數與大賞狀況。',official,'目前沒有公開中的官方套')+
+    kujiOverviewSectionV281207('custom','自製套','PLAY NIGHT CUSTOM KUJI','自製套／工作室套配率，與官方套分開顯示。',custom,'目前沒有公開中的自製套');
 }
 function bindKujiPublicV281127(){
   if(document.body.dataset.kujiBind281127==='1')return;document.body.dataset.kujiBind281127='1';
