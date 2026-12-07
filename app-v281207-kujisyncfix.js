@@ -551,28 +551,86 @@ function kujiMergePublicDataV281207(full,lite){
   return {ok:true,items,counts:{all:items.length,active:items.filter(x=>!x.closed).length,major:items.reduce((a,x)=>a+Number(x.majorRemaining||0),0)}};
 }
 async function kujiFetchLiveV281207(hasCache){
-  const reqFull=rpcRead('getPublicKujiList',[]);
-  const reqLite=rpcRead('getPublicV283KujiLite',[]).catch(()=>null);
-  let full=null,lite=null;
-  try{[full,lite]=await Promise.all([reqFull,reqLite])}
-  catch(e){
-    if(hasCache)throw e;
-    full=await rpcRead('getPublicKujiList',[]);
+  // Fresh-first: the uncached/full public list owns mutable draw counts.
+  // The lite endpoint is only supplemental metadata/group data and must never delay first paint.
+  let full=null,lite=null,fullError=null;
+  const litePromise=rpcRead('getPublicV283KujiLite',[]).catch(()=>null);
+  try{full=await rpcRead('getPublicKujiList',[])}catch(e){fullError=e}
+  if(full){
+    let d=kujiMergePublicDataV281207(full,null);
+    if(d?.items?.length){
+      d.fetchedAt=Date.now();
+      persistentSet('wanye:v281207:kuji-full-fix3',d);
+      renderKujiPage(d);
+      document.body.classList.add('kuji-fresh-ready');
+    }
+    lite=await litePromise;
+    if(lite){
+      d=kujiMergePublicDataV281207(full,lite);
+      if(d?.items?.length){
+        d.fetchedAt=Date.now();
+        persistentSet('wanye:v281207:kuji-full-fix3',d);
+        renderKujiPage(d);
+      }
+    }
+    return d;
   }
-  const d=kujiMergePublicDataV281207(full,lite);
-  if(d?.items?.length){d.fetchedAt=Date.now();persistentSet('wanye:v281207:kuji-full-fix2',d);renderKujiPage(d);document.body.classList.add('kuji-fresh-ready')}
-  return d;
+  lite=await litePromise;
+  if(lite){
+    const d=kujiMergePublicDataV281207(null,lite);
+    if(d?.items?.length){
+      d.fetchedAt=Date.now();
+      persistentSet('wanye:v281207:kuji-full-fix3',d);
+      renderKujiPage(d);
+      document.body.classList.add('kuji-fresh-ready');
+      return d;
+    }
+  }
+  if(fullError)throw fullError;
+  throw new Error('一番賞最新資料沒有回傳');
 }
 async function initKuji(){
   bindKujiPublicV281127();
-  const key='wanye:v281207:kuji-full-fix2',boot=inlineJson('kujiBootData'),cached=persistentGet(key,120000);
+  const key='wanye:v281207:kuji-full-fix3',boot=inlineJson('kujiBootData'),cached=persistentGet(key,120000);
+  const grid=$('#kujiRateGrid');
   document.body.classList.remove('kuji-fresh-ready');
-  if(boot?.items?.length)renderKujiPage(boot);
-  if(cached?.items?.length&&Number(cached.fetchedAt||0)>Number(boot?.generatedAt||0))renderKujiPage(cached);
-  document.body.classList.add('kuji-fresh-ready');
-  kujiIntroDoneV281207();
+  if(grid){grid.setAttribute('aria-busy','true');grid.innerHTML='<div class="loading-box">正在同步最新抽數與配率…</div>'}
+  $('#rateCount')&&($('#rateCount').textContent='—');
+  $('#rateActive')&&($('#rateActive').textContent='—');
+  $('#rateMajor')&&($('#rateMajor').textContent='—');
+
+  let liveOk=false,busy=false,lastSync=0;
+  const refresh=async(force=false)=>{
+    if(busy||document.hidden)return null;
+    if(!force&&Date.now()-lastSync<5000)return null;
+    busy=true;
+    try{
+      const d=await kujiFetchLiveV281207(false);
+      liveOk=!!(d?.items?.length);lastSync=Date.now();
+      return d;
+    }catch(e){
+      console.warn('[kuji] live refresh unavailable',e);
+      if(!liveOk){
+        const fallback=(cached?.items?.length?cached:(boot?.items?.length?boot:null));
+        if(fallback){renderKujiPage(fallback);document.body.classList.add('kuji-fresh-ready')}
+        else if(grid)grid.innerHTML='<div class="empty-box">目前無法取得最新一番賞資料，請稍後重新整理。</div>';
+      }
+      return null;
+    }finally{
+      busy=false;
+      if(grid)grid.setAttribute('aria-busy','false');
+      kujiIntroDoneV281207();
+    }
+  };
+  window.WANYE_REFRESH_KUJI_V281207=()=>refresh(true);
+  await refresh(true);
+
+  const timer=setInterval(()=>{if(!document.hidden)refresh(false)},12000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true)});
+  window.addEventListener('pageshow',()=>refresh(true));
+  window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});
+
   idleTask(async()=>{
-    try{await kujiFetchLiveV281207(true)}catch(e){console.warn('[kuji] background refresh unavailable',e)}
     const normal=(KUJI_PUBLIC_ITEMS_V281127||[]).filter(x=>x.publicMode!=='group'&&x.publicCode);
     for(const x of normal.slice(0,8)){
       if(Array.isArray(x.prizes)&&x.prizes.length)continue;
