@@ -241,10 +241,33 @@ function kujiCountsV281207(items){
   const custom=store.filter(x=>kujiSiteCategoryV281207(x)==='custom');
   return {redpacket:redpacket.length,group:group.length,store:store.length,official:official.length,custom:custom.length};
 }
+function kujiRedPacketPoolSummaryV281208(items){
+  items=Array.isArray(items)?items:[];
+  let remaining=0,total=0,major=0;
+  items.forEach(raw=>{
+    const x=kujiApplySettingV281207(raw);
+    remaining+=kujiCorrectRemainingV281207(x);
+    total+=Math.max(0,Number(x.totalDraws??x.total??x.totalCount??x.initialCount??0));
+    major+=kujiCorrectMajorRemainingV281207(x);
+  });
+  const sold=Math.max(0,total-remaining),pct=total>0?Math.max(0,Math.min(100,sold/total*100)):0;
+  return {remaining,total,sold,major,pct};
+}
 function kujiOverviewSectionV281207(key,title,kicker,desc,items,empty){
   const icon=key==='redpacket'?'draw':(key==='group'?'kuji-group':(key==='official'?'kuji-official':'kuji-custom'));
+  const pool=key==='redpacket'?kujiRedPacketPoolSummaryV281208(items):null;
+  const poolHtml=pool?`<div class="kuji-redpacket-pool">
+    <div class="kuji-redpacket-pool-title"><span>🧧 共用紅包池</span><small>所有紅包一番賞合併計算</small></div>
+    <div class="kuji-redpacket-pool-stats">
+      <div><small>目前剩餘紅包</small><strong>${pool.remaining}</strong><span>包</span></div>
+      <div><small>活動總紅包</small><strong>${pool.total}</strong><span>包</span></div>
+      <div><small>已抽紅包</small><strong>${pool.sold}</strong><span>包</span></div>
+    </div>
+    <div class="draw-progress redpacket kuji-redpacket-pool-progress"><i style="width:${pool.pct}%"></i></div>
+  </div>`:'';
   return `<section id="kuji-section-${key}" class="kuji-overview-block ${key}">
     <div class="kuji-overview-head"><div class="kuji-section-title"><span class="kuji-section-icon"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#${icon}"></use></svg></span><h3>${esc(title)}</h3></div><span class="kuji-section-count">${items.length}</span></div>
+    ${poolHtml}
     <div class="kuji-overview-grid">${items.map(kujiPublicCardV281127).join('')||`<div class="empty-box">${esc(empty)}</div>`}</div>
   </section>`;
 }
@@ -287,17 +310,15 @@ function kujiPublicCardV281127(raw){
   const soldRaw=hasTotal&&hasRemain?Math.max(0,total-remain):(x.soldDraws??null),sold=Number(soldRaw),hasSold=soldRaw!==undefined&&soldRaw!==null&&Number.isFinite(sold),pct=hasTotal&&total>0&&hasSold?Math.max(0,Math.min(100,sold/total*100)):0;
   const majorRate=Number(x.majorRate||0),lastText=kujiIsRedPacketV281207(x)?(x.lastPrizeGiven?'最後賞已送出':'最後賞仍在'):(x.lastPrizeExists?(x.lastPrizeGiven?'最後賞已送出':'最後賞仍在'):'');
   if(kujiIsRedPacketV281207(x)){
+    const liveMajorRate=hasRemain&&remain>0&&hasMajor?(major/remain*100):majorRate;
     return `<article class="draw-card kuji-redpacket-card" data-kuji-category="redpacket">
       <div class="draw-card-media">${img}<span class="draw-status redpacket ${x.closed?'closed':''}">${x.closed?'活動已結束':'紅包活動'}</span></div>
       <div class="draw-card-body">
         ${badges}<h3>${esc(name)}</h3>${promoNote}
-        <div class="kuji-info-grid kuji-redpacket-stats">
-          <div class="kuji-info-cell"><small>剩餘紅包</small><strong>${hasRemain?remain:'—'}</strong><span>包</span></div>
-          <div class="kuji-info-cell"><small>紅包總數</small><strong>${hasTotal?total:'—'}</strong><span>包</span></div>
+        <div class="kuji-info-grid kuji-redpacket-prize-stats">
           <div class="kuji-info-cell"><small>大賞剩餘</small><strong>${hasMajor?major:'—'}</strong><span>個</span></div>
-          <div class="kuji-info-cell"><small>目前大賞率</small><strong>${majorRate.toFixed(2)}</strong><span>%</span></div>
+          <div class="kuji-info-cell"><small>目前大賞率</small><strong>${Number(liveMajorRate||0).toFixed(2)}</strong><span>%</span></div>
         </div>
-        <div class="draw-progress redpacket"><i style="width:${pct}%"></i></div>
         <div class="kuji-card-detail"><span class="kuji-detail-pill ${x.lastPrizeExists&&!x.lastPrizeGiven?'last':''}">${esc(lastText)}</span></div>
         <button class="draw-cta redpacket" type="button" data-kuji-rate-open="${esc(id)}">查看目前配率與獎項 →</button>
       </div>
@@ -450,9 +471,9 @@ function renderKujiRateDetailV281207(modal,x,d){
         ${badges}<h2>${esc(merged.name||'一番賞')}</h2>${promoNote}
         ${!redpacket&&merged.price?`<div class="kuji-rate-price">${money(merged.price)} <small>/ 抽</small></div>`:''}
         <div class="kuji-rate-main-stats">
-          <div><small>${redpacket?'剩餘紅包':'剩餘'}</small><strong>${remaining}</strong><span>${redpacket?'包':'抽'}</span></div>
-          <div><small>${redpacket?'已抽紅包':'已抽'}</small><strong>${sold}</strong><span>${redpacket?'包':'抽'}</span></div>
-          <div><small>${redpacket?'紅包總數':'總抽數'}</small><strong>${total}</strong><span>${redpacket?'包':'抽'}</span></div>
+          <div><small>剩餘抽數</small><strong>${remaining}</strong><span>抽</span></div>
+          <div><small>已抽</small><strong>${sold}</strong><span>抽</span></div>
+          <div><small>總抽數</small><strong>${total}</strong><span>抽</span></div>
           <div><small>大賞剩餘</small><strong>${major}</strong><span>個</span></div>
         </div>
         <div class="draw-progress ${redpacket?'redpacket':''}"><i style="width:${pct}%"></i></div>
