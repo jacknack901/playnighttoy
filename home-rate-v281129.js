@@ -37,7 +37,7 @@ function card(x){
 async function load(){
   const section=$('#homeRateSection'),grid=$('#homeRateGrid');if(!section||!grid)return;
   try{
-    let data=null;try{data=await rpc('getPublicV283KujiLite',[])}catch(e){data=await rpc('getPublicKujiList',[])}
+    let data=null;try{data=await rpc('getPublicKujiList',[])}catch(e){data=await rpc('getPublicV283KujiLite',[])}
     const all=rows(data),list=all.slice(0,3);
     section.hidden=!all.length;
     grid.innerHTML=all.length?list.map(card).join(''):'';
@@ -45,5 +45,5 @@ async function load(){
     section.hidden=true;grid.innerHTML='';
   }
 }
-window.addEventListener('DOMContentLoaded',()=>{setTimeout(load,300);const t=setInterval(()=>{if(!document.hidden)load()},20000);window.addEventListener('pagehide',()=>clearInterval(t),{once:true})});
+window.addEventListener('DOMContentLoaded',()=>{load();const t=setInterval(()=>{if(!document.hidden)load()},12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});window.addEventListener('pageshow',load);window.addEventListener('pagehide',()=>clearInterval(t),{once:true})});
 })();
