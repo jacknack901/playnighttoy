@@ -354,7 +354,7 @@ async function fetchShop(reset=true){
 }
 function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}}
 async function initShop(){
-  const introStarted=Date.now(),introMinMs=2000;
+  const introStarted=Date.now(),introMinMs=0;
   let introProgress=0;
   const introPct=$('#shopLoaderPercent'),introBar=$('#shopLoaderBar');
   const introTimer=setInterval(()=>{introProgress=Math.min(94,introProgress+Math.max(1,Math.round((94-introProgress)*.16)));if(introPct)introPct.textContent=introProgress+'%';if(introBar)introBar.style.width=introProgress+'%';},90);
@@ -372,13 +372,17 @@ async function initShop(){
   const introRemain=Math.max(0,introMinMs-(Date.now()-introStarted));
   if(introRemain)await new Promise(resolve=>setTimeout(resolve,introRemain));
   clearInterval(introTimer);if(introPct)introPct.textContent='100%';if(introBar)introBar.style.width='100%';
-  await new Promise(resolve=>setTimeout(resolve,120));
+  await new Promise(resolve=>setTimeout(resolve,30));
   const intro=$('#shopIntroLoader');if(intro)intro.classList.add('is-leaving');
-  await new Promise(resolve=>setTimeout(resolve,260));
+  await new Promise(resolve=>setTimeout(resolve,80));
   document.body.classList.remove('shop-intro-loading');
   document.body.classList.add('shop-fresh-ready');
   if(intro)intro.setAttribute('aria-hidden','true');
   idleTask(()=>loadShopStatic().catch(()=>{}));
+  let shopVisibleRefreshAt=Date.now();
+  const refreshVisibleShop=()=>{if(document.hidden||Date.now()-shopVisibleRefreshAt<3000)return;shopVisibleRefreshAt=Date.now();fetchShop(true).catch(()=>{})};
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshVisibleShop()});
+  window.addEventListener('pageshow',refreshVisibleShop);
 }
 function renderKujiPage(d){const items=Array.isArray(d?.items)?d.items:genericItems(d,['items','kuji','list','sets']),c=d?.counts||{};$('#rateCount')&&($('#rateCount').textContent=c.all??items.length);$('#rateActive')&&($('#rateActive').textContent=c.active??items.filter(x=>Number(x.remaining||1)>0).length);$('#rateMajor')&&($('#rateMajor').textContent=(c.major??items.reduce((a,x)=>a+Number(x.majorRemaining||0),0))||'—');$('#kujiRateGrid')&&($('#kujiRateGrid').innerHTML=items.map(drawCard).join('')||'<div class="empty-box">目前沒有公開一番賞</div>');hidePageLoader()}
 async function initKuji(){await swr('wanye:v283:kuji',renderKujiPage,async()=>{try{return await rpcRead('getPublicV283KujiLite',[])}catch(e){return await rpcRead('getPublicKujiList',[])}},21600000)}
