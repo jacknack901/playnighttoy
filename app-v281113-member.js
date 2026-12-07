@@ -449,6 +449,10 @@ async function initMember(){
     refreshMember({silent:true,keepCached:true}).catch(()=>{});
     return;
   }
+  let memberVisibleRefreshAt=0;
+  const refreshVisibleMember=()=>{if(!S.memberToken||document.hidden||Date.now()-memberVisibleRefreshAt<3000)return;memberVisibleRefreshAt=Date.now();refreshMember({silent:true}).catch(()=>{})};
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshVisibleMember()});
+  window.addEventListener('pageshow',refreshVisibleMember);
   if(S.memberToken){
     const b=$('#memberLoginBtn'),rb=$('#memberRegisterBtn');
     if(b){b.disabled=true;b.textContent='恢復會員中…'}if(rb)rb.disabled=true;
