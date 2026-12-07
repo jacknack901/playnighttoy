@@ -466,26 +466,87 @@ function renderKujiRateDetailV281207(modal,x,d){
     ${kujiPrizeGalleryV281207(prizes,lastGiven)}
   </div>`;
 }
+function kujiDetailCacheGetV281208(code,maxAge=300000){
+  if(!code)return null;
+  try{
+    const cached=persistentGet('wanye:kuji:detail:'+code,maxAge);
+    if(!cached)return null;
+    return cached.data&&typeof cached.data==='object'?cached.data:cached;
+  }catch(e){return null}
+}
+function kujiApplyDetailV281208(x,d,code){
+  if(!x||!d)return x;
+  const prizes=Array.isArray(d.prizes)?d.prizes:(Array.isArray(x.prizes)?x.prizes:[]);
+  Object.assign(x,d,{publicCode:code||x.publicCode||'',prizes});
+  const remain=kujiPrizeRemainingTotalV281207(x),major=kujiPrizeMajorRemainingV281207(x);
+  if(remain!==null)x.remainingDraws=remain;
+  if(major!==null)x.majorRemaining=major;
+  if(Number(x.totalDraws||0)>0&&remain!==null)x.soldDraws=Math.max(0,Number(x.totalDraws)-remain);
+  return x;
+}
+const KUJI_DETAIL_PREFETCHING_V281208=new Map();
+async function prefetchKujiDetailV281208(x,force=false){
+  if(!x||String(x.publicMode||'normal')==='group')return null;
+  let code=String(x.publicCode||'');
+  if(!code)code=await kujiResolveDetailCodeV281207(x);
+  if(!code)return null;
+  if(!force){
+    const cached=kujiDetailCacheGetV281208(code,45000);
+    if(cached){kujiApplyDetailV281208(x,cached,code);return cached}
+  }
+  if(KUJI_DETAIL_PREFETCHING_V281208.has(code))return KUJI_DETAIL_PREFETCHING_V281208.get(code);
+  const task=(async()=>{
+    const d=await rpcRead('getPublicKuji',[code]);
+    kujiApplyDetailV281208(x,d,code);
+    try{persistentSet('wanye:kuji:detail:'+code,{fetchedAt:Date.now(),data:d})}catch(_){}
+    return d;
+  })().finally(()=>KUJI_DETAIL_PREFETCHING_V281208.delete(code));
+  KUJI_DETAIL_PREFETCHING_V281208.set(code,task);
+  return task;
+}
+let KUJI_PREFETCH_OBSERVER_V281208=null;
+function bindKujiDetailPrefetchV281208(){
+  const buttons=$('[data-kuji-rate-open]');
+  if(!buttons.length)return;
+  const warm=btn=>{
+    const id=btn?.dataset?.kujiRateOpen,x=findPublicKujiV281127(id);
+    if(x)prefetchKujiDetailV281208(x,false).catch(()=>{});
+  };
+  if('IntersectionObserver'in window){
+    if(KUJI_PREFETCH_OBSERVER_V281208)KUJI_PREFETCH_OBSERVER_V281208.disconnect();
+    KUJI_PREFETCH_OBSERVER_V281208=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{if(entry.isIntersecting){warm(entry.target);KUJI_PREFETCH_OBSERVER_V281208?.unobserve(entry.target)}})
+    },{rootMargin:'700px 0px'});
+    buttons.forEach(b=>KUJI_PREFETCH_OBSERVER_V281208.observe(b));
+  }else{
+    buttons.slice(0,10).forEach(warm);
+  }
+  buttons.forEach(b=>{
+    if(b.dataset.prefetch281208==='1')return;
+    b.dataset.prefetch281208='1';
+    b.addEventListener('pointerenter',()=>warm(b),{passive:true});
+    b.addEventListener('touchstart',()=>warm(b),{passive:true,once:true});
+  });
+}
 async function openKujiRateV281127(id){
   const x=findPublicKujiV281127(id);if(!x)return toast('配率資料尚未載入');
   addGlobalUi();const modal=$('#productModal');modal.dataset.kujiDetailId=String(id);
   modal.classList.remove('hidden');$('.backdrop')?.classList.remove('hidden');document.body.classList.add('modal-open');
 
+  let code=String(x.publicCode||''),cached=code?kujiDetailCacheGetV281208(code,300000):null;
+  if(cached)kujiApplyDetailV281208(x,cached,code);
   const hasSnapshot=Array.isArray(x.prizes)&&x.prizes.length>0;
-  if(hasSnapshot)renderKujiRateDetailV281207(modal,x,x);
+  if(hasSnapshot)renderKujiRateDetailV281207(modal,x,cached||x);
   else modal.innerHTML='<div class="online-modal-shell kuji-rate-modal-v281207"><button class="product-modal-close" type="button" data-close-ui>×</button><div class="empty-box">配率讀取中…</div></div>';
 
   try{
-    let code=String(x.publicCode||'');
     if(!code)code=await kujiResolveDetailCodeV281207(x);
     if(!code){if(!hasSnapshot)throw new Error('找不到公開配率');return}
-    const d=await rpcRead('getPublicKuji',[code]);
+    const d=await prefetchKujiDetailV281208(x,true);
     if(String(modal.dataset.kujiDetailId||'')!==String(id))return;
-    Object.assign(x,d||{},{publicCode:code,prizes:Array.isArray(d?.prizes)?d.prizes:x.prizes});
-    try{persistentSet('wanye:kuji:detail:'+code,{fetchedAt:Date.now(),data:d})}catch(_){}
-    renderKujiRateDetailV281207(modal,x,d);
+    renderKujiRateDetailV281207(modal,x,d||x);
   }catch(e){
-    if(!hasSnapshot&&String(modal.dataset.kujiDetailId||'')===String(id)){
+    if(!hasSnapshot&&!cached&&String(modal.dataset.kujiDetailId||'')===String(id)){
       modal.innerHTML=`<div class="online-modal-shell kuji-rate-modal-v281207"><button class="product-modal-close" type="button" data-close-ui>×</button><div class="empty-box">${esc(e.message||'配率讀取失敗')}</div></div>`;
     }else{
       console.warn('[kuji] detail background refresh unavailable',e);
@@ -540,7 +601,7 @@ function renderKujiPage(d){
     return x;
   });
   const shown=KUJI_PUBLIC_ITEMS_V281127;$('#rateCount')&&($('#rateCount').textContent=c.all??shown.length);$('#rateActive')&&($('#rateActive').textContent=c.active??shown.filter(x=>!x.closed).length);$('#rateMajor')&&($('#rateMajor').textContent=(c.major??shown.reduce((a,x)=>a+Number(x.majorRemaining||0),0))||'—');
-  kujiRenderFilteredV281207();hidePageLoader()
+  kujiRenderFilteredV281207();bindKujiDetailPrefetchV281208();hidePageLoader()
 }
 function kujiMergePublicDataV281207(full,lite){
   const fullItems=Array.isArray(full?.items)?full.items:genericItems(full,['items','kuji','list','sets']);
@@ -615,11 +676,17 @@ async function kujiFetchLiveV281207(hasCache){
   if(full){
     let d=kujiMergePublicDataV281207(full,null);
     if(d?.items?.length){
-      await kujiHydratePriorityRemainingV281207(d);
       d.fetchedAt=Date.now();
       persistentSet('wanye:v281207:kuji-full-fix3',d);
       renderKujiPage(d);
       document.body.classList.add('kuji-fresh-ready');
+      kujiHydratePriorityRemainingV281207(d).then(updated=>{
+        if(updated?.items?.length){
+          updated.fetchedAt=Date.now();
+          persistentSet('wanye:v281207:kuji-full-fix3',updated);
+          renderKujiPage(updated);
+        }
+      }).catch(()=>{});
     }
     lite=await litePromise;
     if(lite){
