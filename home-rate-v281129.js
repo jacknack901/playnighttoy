@@ -60,11 +60,27 @@ function card(x){
       '<a class="home-group-cta" href="./kuji.html'+(id?'?id='+encodeURIComponent(id):'')+'">查看完整配率 →</a>'+
     '</div></article>';
 }
+async function correctPriorityRemaining(items){
+  for(const x of (Array.isArray(items)?items:[])){
+    if(String(x?.id||x?.kujiId||'')!=='KUJI-85BDB1320496')continue;
+    try{
+      const code=String(x.publicCode||'');
+      if(!code)continue;
+      const d=await rpc('getPublicKuji',[code]);
+      if(!d)continue;
+      Object.assign(x,d,{publicCode:code,prizes:Array.isArray(d.prizes)?d.prizes:x.prizes});
+      x.remainingDraws=remainingFromPrizes(x);
+      x.majorRemaining=majorFromPrizes(x);
+      if(Number(x.totalDraws||0)>0)x.soldDraws=Math.max(0,Number(x.totalDraws)-Number(x.remainingDraws||0));
+    }catch(e){console.warn('[home-rate] priority remaining refresh failed',e)}
+  }
+  return items;
+}
 async function load(){
   const section=$('#homeRateSection'),grid=$('#homeRateGrid');if(!section||!grid)return;
   try{
     let data=null;try{data=await rpc('getPublicKujiList',[])}catch(e){data=await rpc('getPublicV283KujiLite',[])}
-    const all=rows(data),list=all.slice(0,3);
+    const all=rows(data);await correctPriorityRemaining(all);const list=all.slice(0,3);
     section.hidden=!all.length;
     grid.innerHTML=all.length?list.map(card).join(''):'';
   }catch(e){
