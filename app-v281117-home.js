@@ -28,8 +28,28 @@ const PINNED_HOME_BANNER_KUJI_V281129={
   desktopImage:'https://i.meee.com.tw/08MmNBA.png',
   mobileImage:'https://i.meee.com.tw/08MmNBA.png'
 };
+const PINNED_HOME_BANNER_SHIDEN_V281208={
+  sort:3,
+  type:'廣告',
+  title:'紫電華麗收藏獎賞宣傳',
+  subtitle:'',
+  buttonText:'查看配率',
+  buttonUrl:'./kuji.html',
+  desktopImage:'https://drive.google.com/thumbnail?id=1NIJWyQdiOZEiv5zMzCNyZ-dqst1XuPsn&sz=w1920',
+  mobileImage:'https://drive.google.com/thumbnail?id=1NIJWyQdiOZEiv5zMzCNyZ-dqst1XuPsn&sz=w1920'
+};
+const PINNED_HOME_BANNER_NARUTO_V281208={
+  sort:4,
+  type:'廣告',
+  title:'火影忍者豪華手辦宣傳海報',
+  subtitle:'',
+  buttonText:'查看配率',
+  buttonUrl:'./kuji.html',
+  desktopImage:'https://drive.google.com/thumbnail?id=1GOQIJ1rsLSeOZaAUwBGVhhP-ahAErgGr&sz=w1920',
+  mobileImage:'https://drive.google.com/thumbnail?id=1GOQIJ1rsLSeOZaAUwBGVhhP-ahAErgGr&sz=w1920'
+};
 function withPinnedHomeBannerV281019(items){
-  const pinned=[PINNED_HOME_BANNER_V281019,PINNED_HOME_BANNER_KUJI_V281129];
+  const pinned=[PINNED_HOME_BANNER_V281019,PINNED_HOME_BANNER_KUJI_V281129,PINNED_HOME_BANNER_SHIDEN_V281208,PINNED_HOME_BANNER_NARUTO_V281208];
   const arr=(Array.isArray(items)?items:[]).filter(x=>{
     if(!x)return false;
     return !pinned.some(p=>String(x.buttonUrl||'')===p.buttonUrl||String(x.desktopImage||'')===p.desktopImage);
