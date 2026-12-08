@@ -522,7 +522,7 @@ async function prefetchKujiDetailV281208(x,force=false){
 }
 let KUJI_PREFETCH_OBSERVER_V281208=null;
 function bindKujiDetailPrefetchV281208(){
-  const buttons=$('[data-kuji-rate-open]');
+  const buttons=$$('[data-kuji-rate-open]');
   if(!buttons.length)return;
   const warm=btn=>{
     const id=btn?.dataset?.kujiRateOpen,x=findPublicKujiV281127(id);
