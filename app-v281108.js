@@ -230,6 +230,7 @@ async function initShop(){readQuery();renderShopContext();$('#shopSearch')&&($('
 function renderKujiPage(d){const items=Array.isArray(d?.items)?d.items:genericItems(d,['items','kuji','list','sets']),c=d?.counts||{};$('#rateCount')&&($('#rateCount').textContent=c.all??items.length);$('#rateActive')&&($('#rateActive').textContent=c.active??items.filter(x=>Number(x.remaining||1)>0).length);$('#rateMajor')&&($('#rateMajor').textContent=(c.major??items.reduce((a,x)=>a+Number(x.majorRemaining||0),0))||'—');$('#kujiRateGrid')&&($('#kujiRateGrid').innerHTML=items.map(drawCard).join('')||'<div class="empty-box">目前沒有公開一番賞</div>');hidePageLoader()}
 async function initKuji(){await swr('wanye:v283:kuji',renderKujiPage,async()=>{try{return await rpcRead('getPublicV283KujiLite',[])}catch(e){return await rpcRead('getPublicKujiList',[])}},21600000)}
 let ONLINE_REALTIME_SIG_V281107='',ONLINE_REALTIME_BUSY_V281107=false,ONLINE_REALTIME_TIMER_V281107=0,ONLINE_REALTIME_LAST_V281107=0;
+const ONLINE_FAST_CACHE_KEY_V281208='wanye:v281208:online-live';
 function onlineRealtimeSignatureV281107(regular,japan){const r=(regular||[]).map(x=>[x.id||x.settingId,Number(x.remaining??x.remainingCount??0),Number(x.majorRemaining??0),String(x.status||''),!!x.canOrder,!!x.hardBlocked,(x.board||[]).map(b=>[b.number,b.status,b.grade]).join('~'),(x.prizes||[]).map(p=>[p.id||p.grade,p.remainingQty]).join('~')]);const j=(japan||[]).map(x=>[x.id||x.settingId,Number(x.reserved??x.reservedCount??0),Number(x.remaining??0),!!x.reservationOpen,!!x.reservationClosed,String(x.reservationStatus||x.status||'')]);return JSON.stringify([r,j])}
 function onlineLiveStatusV281107(state,text){const box=$('#onlineLiveStatus'),label=$('#onlineLiveText');if(box){box.classList.remove('syncing','error','live');box.classList.add(state||'live')}if(label)label.textContent=text||''}
 function renderOnline(d,force=false){d=d||{};const hasRegular=Array.isArray(d.regular),hasJapan=Array.isArray(d.japan),regular=hasRegular?d.regular:S.onlineDraws,japan=hasJapan?d.japan:S.japanDraws;if(hasRegular)S.onlineDraws=regular;if(hasJapan)S.japanDraws=japan;$('#onlineCount')&&($('#onlineCount').textContent=regular.length);$('#japanCount')&&($('#japanCount').textContent=japan.length);const sig=onlineRealtimeSignatureV281107(regular,japan),changed=force||sig!==ONLINE_REALTIME_SIG_V281107;if(changed){ONLINE_REALTIME_SIG_V281107=sig;$('#onlineGrid')&&($('#onlineGrid').innerHTML=regular.map(drawCard).join('')||'<div class="empty-box">目前沒有線上抽賞</div>');$('#japanGrid')&&($('#japanGrid').innerHTML=japan.map(proxyCard).join('')||'<div class="empty-box">目前沒有開放中的日本官方代抽</div>')}ONLINE_REALTIME_LAST_V281107=Date.now();const t=new Date(ONLINE_REALTIME_LAST_V281107).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});onlineLiveStatusV281107('live','即時同步 · '+t+' · 每 6 秒更新');hidePageLoader()}
@@ -253,17 +254,24 @@ async function syncOnlineRealtimeV281107(force=false){
     }
     const regular=Array.isArray(d?.regular)?d.regular:genericItems(d,['items','kuji','list','sets']);
     const japan=Array.isArray(d?.japan)?d.japan:genericItems(d,['japan','items','list']);
-    renderOnline({regular:regular||[],japan:japan||[]},force);
+    const fresh={regular:regular||[],japan:japan||[],fetchedAt:Date.now()};
+    try{persistentSet(ONLINE_FAST_CACHE_KEY_V281208,fresh)}catch(_){}
+    renderOnline(fresh,force);
   }catch(e){
     console.warn('[online] realtime sync failed',e);
     const t=ONLINE_REALTIME_LAST_V281107?new Date(ONLINE_REALTIME_LAST_V281107).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}):'';
     onlineLiveStatusV281107('error',t?'同步暫時失敗 · 保留 '+t+' 賞況':'同步暫時失敗 · 可按重新整理');
   }finally{ONLINE_REALTIME_BUSY_V281107=false}
 }
-function startOnlineRealtimeV281107(){clearInterval(ONLINE_REALTIME_TIMER_V281107);ONLINE_REALTIME_TIMER_V281107=setInterval(()=>{if(!document.hidden)syncOnlineRealtimeV281107(false)},6000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncOnlineRealtimeV281107(true)});window.addEventListener('pageshow',()=>syncOnlineRealtimeV281107(true))}
+function startOnlineRealtimeV281107(){
+  clearInterval(ONLINE_REALTIME_TIMER_V281107);
+  ONLINE_REALTIME_TIMER_V281107=setInterval(()=>{if(!document.hidden)syncOnlineRealtimeV281107(false)},6000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-ONLINE_REALTIME_LAST_V281107>1500)syncOnlineRealtimeV281107(true)});
+  window.addEventListener('pageshow',()=>{if(Date.now()-ONLINE_REALTIME_LAST_V281107>1500)syncOnlineRealtimeV281107(true)});
+}
 function refreshOnlineRealtimeV281107(){return syncOnlineRealtimeV281107(true)}
 async function initOnline(){
-  const introStarted=Date.now(),introMinMs=0,freshWaitMs=1500;
+  const introStarted=Date.now(),introMinMs=0,freshWaitMs=800;
   let introProgress=0;
   const introPct=$('#onlineLoaderPercent'),introBar=$('#onlineLoaderBar');
   const introTimer=setInterval(()=>{introProgress=Math.min(94,introProgress+Math.max(1,Math.round((94-introProgress)*.16)));if(introPct)introPct.textContent=introProgress+'%';if(introBar)introBar.style.width=introProgress+'%';},90);
@@ -274,16 +282,22 @@ async function initOnline(){
   if(grid)grid.setAttribute('aria-busy','true');
   if(japanGrid)japanGrid.setAttribute('aria-busy','true');
 
-  const livePromise=syncOnlineRealtimeV281107(true);
-  const first=await firstPaintRaceV281223(livePromise,freshWaitMs);
+  let recent=null,recentShown=false;
+  try{recent=persistentGet(ONLINE_FAST_CACHE_KEY_V281208,8000)}catch(_){}
+  if(recent&&(Array.isArray(recent.regular)||Array.isArray(recent.japan))){
+    renderOnline(recent,true);
+    recentShown=true;
+    document.body.classList.add('online-fresh-ready');
+    onlineLiveStatusV281107('syncing','顯示剛剛賞況 · 正在同步最新資料…');
+  }
 
-  if(first.timeout||first.error){
-    console.warn('[online] first fresh sync unavailable; stale boot content will stay hidden');
-    if(!S.onlineDraws.length&&grid){
-      grid.innerHTML='<div class="empty-box">最新賞況同步中，請按「立即更新」重新取得。</div>';
-    }
-    if(!S.japanDraws.length&&japanGrid){
-      japanGrid.innerHTML='<div class="empty-box">最新日本代抽資料同步中，請稍後再試。</div>';
+  const livePromise=syncOnlineRealtimeV281107(true);
+  if(!recentShown){
+    const first=await firstPaintRaceV281223(livePromise,freshWaitMs);
+    if(first.timeout||first.error){
+      console.warn('[online] first fresh sync is still running');
+      if(!S.onlineDraws.length&&grid)grid.innerHTML='<div class="empty-box">最新賞況同步中…</div>';
+      if(!S.japanDraws.length&&japanGrid)japanGrid.innerHTML='<div class="empty-box">日本代抽資料同步中…</div>';
     }
   }
 
@@ -291,9 +305,9 @@ async function initOnline(){
   if(introRemain)await new Promise(resolve=>setTimeout(resolve,introRemain));
 
   clearInterval(introTimer);if(introPct)introPct.textContent='100%';if(introBar)introBar.style.width='100%';
-  await new Promise(resolve=>setTimeout(resolve,30));
+  await new Promise(resolve=>setTimeout(resolve,20));
   const intro=$('#onlineIntroLoader');if(intro)intro.classList.add('is-leaving');
-  await new Promise(resolve=>setTimeout(resolve,80));
+  await new Promise(resolve=>setTimeout(resolve,60));
   document.body.classList.remove('online-intro-loading');
   document.body.classList.add('online-fresh-ready');
   if(intro)intro.setAttribute('aria-hidden','true');
