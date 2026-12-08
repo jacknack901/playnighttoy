@@ -528,19 +528,12 @@ function bindKujiDetailPrefetchV281208(){
     const id=btn?.dataset?.kujiRateOpen,x=findPublicKujiV281127(id);
     if(x)prefetchKujiDetailV281208(x,false).catch(()=>{});
   };
-  if('IntersectionObserver'in window){
-    if(KUJI_PREFETCH_OBSERVER_V281208)KUJI_PREFETCH_OBSERVER_V281208.disconnect();
-    KUJI_PREFETCH_OBSERVER_V281208=new IntersectionObserver(entries=>{
-      entries.forEach(entry=>{if(entry.isIntersecting){warm(entry.target);KUJI_PREFETCH_OBSERVER_V281208?.unobserve(entry.target)}})
-    },{rootMargin:'700px 0px'});
-    buttons.forEach(b=>KUJI_PREFETCH_OBSERVER_V281208.observe(b));
-  }else{
-    buttons.slice(0,10).forEach(warm);
-  }
+  // 不再用 viewport 自動預抓全部卡片，避免一進頁就同時打多支 getPublicKuji。
   buttons.forEach(b=>{
     if(b.dataset.prefetch281208==='1')return;
     b.dataset.prefetch281208='1';
     b.addEventListener('pointerenter',()=>warm(b),{passive:true});
+    b.addEventListener('focus',()=>warm(b),{passive:true});
     b.addEventListener('touchstart',()=>warm(b),{passive:true,once:true});
   });
 }
@@ -558,6 +551,12 @@ async function openKujiRateV281127(id){
   try{
     if(!code)code=await kujiResolveDetailCodeV281207(x);
     if(!code){if(!hasSnapshot)throw new Error('找不到公開配率');return}
+    if(hasSnapshot||cached){
+      prefetchKujiDetailV281208(x,true).then(d=>{
+        if(String(modal.dataset.kujiDetailId||'')===String(id))renderKujiRateDetailV281207(modal,x,d||x);
+      }).catch(e=>console.warn('[kuji] detail background refresh unavailable',e));
+      return;
+    }
     const d=await prefetchKujiDetailV281208(x,true);
     if(String(modal.dataset.kujiDetailId||'')!==String(id))return;
     renderKujiRateDetailV281207(modal,x,d||x);
@@ -659,7 +658,10 @@ function kujiMergePublicDataV281207(full,lite){
   const items=Array.from(byId.values());
   return {ok:true,items,counts:{all:items.length,active:items.filter(x=>!x.closed).length,major:items.reduce((a,x)=>a+Number(x.majorRemaining||0),0)}};
 }
+let KUJI_LITE_META_V281208=null,KUJI_LITE_META_AT_V281208=0,KUJI_PRIORITY_HYDRATE_AT_V281208=0;
 async function kujiHydratePriorityRemainingV281207(d){
+  if(Date.now()-KUJI_PRIORITY_HYDRATE_AT_V281208<60000)return d;
+  KUJI_PRIORITY_HYDRATE_AT_V281208=Date.now();
   const priorityIds=new Set(['KUJI-85BDB1320496']);
   const items=Array.isArray(d?.items)?d.items:[];
   for(const item of items){
@@ -684,13 +686,11 @@ async function kujiHydratePriorityRemainingV281207(d){
   return d;
 }
 async function kujiFetchLiveV281207(hasCache){
-  // Fresh-first: the uncached/full public list owns mutable draw counts.
-  // The lite endpoint is only supplemental metadata/group data and must never delay first paint.
-  let full=null,lite=null,fullError=null;
-  const litePromise=rpcRead('getPublicV283KujiLite',[]).catch(()=>null);
+  // 只讓完整即時清單負責第一階段，避免 full + lite 同時在 GAS 冷快取時各跑一次重查詢。
+  let full=null,fullError=null;
   try{full=await rpcRead('getPublicKujiList',[])}catch(e){fullError=e}
   if(full){
-    let d=kujiMergePublicDataV281207(full,null);
+    let d=kujiMergePublicDataV281207(full,KUJI_LITE_META_V281208);
     if(d?.items?.length){
       d.fetchedAt=Date.now();
       persistentSet('wanye:v281207:kuji-full-fix3',d);
@@ -704,23 +704,28 @@ async function kujiFetchLiveV281207(hasCache){
         }
       }).catch(()=>{});
     }
-    lite=await litePromise;
-    if(lite){
-      d=kujiMergePublicDataV281207(full,lite);
-      if(d?.items?.length){
-        d.fetchedAt=Date.now();
-        persistentSet('wanye:v281207:kuji-full-fix3',d);
-        renderKujiPage(d);
-      }
+    if(!KUJI_LITE_META_V281208||Date.now()-KUJI_LITE_META_AT_V281208>120000){
+      setTimeout(async()=>{
+        try{
+          const lite=await rpcRead('getPublicV283KujiLite',[]);
+          if(!lite)return;
+          KUJI_LITE_META_V281208=lite;KUJI_LITE_META_AT_V281208=Date.now();
+          try{persistentSet('wanye:v281208:kuji-lite-meta',{fetchedAt:KUJI_LITE_META_AT_V281208,data:lite})}catch(_){}
+          const merged=kujiMergePublicDataV281207(full,lite);
+          if(merged?.items?.length){
+            merged.fetchedAt=Date.now();
+            persistentSet('wanye:v281207:kuji-full-fix3',merged);
+            renderKujiPage(merged);
+          }
+        }catch(e){console.warn('[kuji] supplemental lite metadata skipped',e)}
+      },1800);
     }
     return d;
   }
-  lite=await litePromise;
-  if(lite){
-    const d=kujiMergePublicDataV281207(null,lite);
+  if(KUJI_LITE_META_V281208){
+    const d=kujiMergePublicDataV281207(null,KUJI_LITE_META_V281208);
     if(d?.items?.length){
       d.fetchedAt=Date.now();
-      persistentSet('wanye:v281207:kuji-full-fix3',d);
       renderKujiPage(d);
       document.body.classList.add('kuji-fresh-ready');
       return d;
@@ -732,14 +737,25 @@ async function kujiFetchLiveV281207(hasCache){
 async function initKuji(){
   bindKujiPublicV281127();
   const key='wanye:v281207:kuji-full-fix3',boot=inlineJson('kujiBootData'),cached=persistentGet(key,120000);
+  const liteCached=persistentGet('wanye:v281208:kuji-lite-meta',300000);
+  if(liteCached?.data){KUJI_LITE_META_V281208=liteCached.data;KUJI_LITE_META_AT_V281208=Number(liteCached.fetchedAt||0)}
   const grid=$('#kujiRateGrid');
+  const cacheAge=cached?.fetchedAt?Date.now()-Number(cached.fetchedAt):Infinity;
+  const instantCache=!!(cached?.items?.length&&cacheAge>=0&&cacheAge<=30000);
   document.body.classList.remove('kuji-fresh-ready');
-  if(grid){grid.setAttribute('aria-busy','true');grid.innerHTML='<div class="loading-box">正在同步最新抽數與配率…</div>'}
-  $('#rateCount')&&($('#rateCount').textContent='—');
-  $('#rateActive')&&($('#rateActive').textContent='—');
-  $('#rateMajor')&&($('#rateMajor').textContent='—');
+  if(instantCache){
+    renderKujiPage(cached);
+    document.body.classList.add('kuji-fresh-ready');
+    if(grid)grid.setAttribute('aria-busy','true');
+    kujiIntroDoneV281207();
+  }else{
+    if(grid){grid.setAttribute('aria-busy','true');grid.innerHTML='<div class="loading-box">正在同步最新抽數與配率…</div>'}
+    $('#rateCount')&&($('#rateCount').textContent='—');
+    $('#rateActive')&&($('#rateActive').textContent='—');
+    $('#rateMajor')&&($('#rateMajor').textContent='—');
+  }
 
-  let liveOk=false,busy=false,lastSync=0;
+  let liveOk=instantCache,busy=false,lastSync=instantCache?Number(cached.fetchedAt||0):0;
   const refresh=async(force=false)=>{
     if(busy||document.hidden)return null;
     if(!force&&Date.now()-lastSync<5000)return null;
@@ -763,11 +779,12 @@ async function initKuji(){
     }
   };
   window.WANYE_REFRESH_KUJI_V281207=()=>refresh(true);
-  await refresh(true);
+  const firstRefresh=refresh(true);
+  if(!instantCache)await firstRefresh;else firstRefresh.catch(()=>{});
 
   const timer=setInterval(()=>{if(!document.hidden)refresh(false)},12000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true)});
-  window.addEventListener('pageshow',()=>refresh(true));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastSync>1500)refresh(true)});
+  window.addEventListener('pageshow',()=>{if(Date.now()-lastSync>1500)refresh(true)});
   window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});
 
   idleTask(()=>bindKujiDetailPrefetchV281208());
