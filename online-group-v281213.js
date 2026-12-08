@@ -251,8 +251,8 @@ window.addEventListener('DOMContentLoaded',()=>{
     setTimeout(()=>{try{window.scrollTo({top:0,left:0,behavior:'auto'})}catch(e){window.scrollTo(0,0)}},80);
   }
   switchMode(mode,false);
-  loadGroups(true);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadGroups(true)});
-  window.addEventListener('pageshow',()=>loadGroups(true));
+  const groupModeActive=()=>document.getElementById('group')?.classList.contains('is-active');
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&groupModeActive())loadGroups(true)});
+  window.addEventListener('pageshow',()=>{if(groupModeActive())loadGroups(true)});
 });
 })();
