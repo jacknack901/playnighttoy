@@ -29,12 +29,14 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK
+      - name: Install Android SDK packages
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          SDKMANAGER=/usr/local/lib/android/sdk/cmdline-tools/16.0/bin/sdkmanager
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -42,9 +44,17 @@ jobs:
 
       - name: Build APK
         working-directory: /tmp/raster-src/PlayNight_Raster_Printer_v1.5.4
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
           gradle --no-daemon clean assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk /tmp/PlayNight_Raster_Printer_v1.5.4.apk
+
+      - name: Verify APK
+        run: |
+          test -s /tmp/PlayNight_Raster_Printer_v1.5.4.apk
+          sha256sum /tmp/PlayNight_Raster_Printer_v1.5.4.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
