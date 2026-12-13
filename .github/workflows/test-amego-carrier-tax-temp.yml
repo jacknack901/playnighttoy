@@ -1,0 +1,68 @@
+name: Test Amego Carrier and Tax ID
+
+on:
+  push:
+    branches:
+      - build-raster-v158-20261213
+    paths:
+      - '.github/workflows/test-amego-carrier-tax-temp.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test official Amego sandbox
+        run: |
+          python - <<'PY'
+          import json, time, hashlib, urllib.parse, urllib.request, re
+
+          example=urllib.request.urlopen('https://invoice.amego.tw/api_doc/example',timeout=30).read().decode('utf-8','ignore')
+          m_invoice=re.search(r"\\\$sInvoice\\s*=\\s*['\"](\\d{8})['\"]",example)
+          m_key=re.search(r"\\\$sApp_Key\\s*=\\s*['\"]([^'\"]+)['\"]",example)
+          if not m_invoice or not m_key:
+              raise SystemExit('Could not read official Amego sandbox credentials from documentation')
+          INVOICE=m_invoice.group(1)
+          KEY=m_key.group(1)
+          URL='https://invoice-api.amego.tw/json/f0401'
+
+          def call(label,data):
+              ts=int(time.time())
+              raw=json.dumps(data,ensure_ascii=False,separators=(',',':'))
+              sign=hashlib.md5((raw+str(ts)+KEY).encode()).hexdigest()
+              body=urllib.parse.urlencode({'invoice':INVOICE,'data':raw,'time':str(ts),'sign':sign}).encode()
+              req=urllib.request.Request(URL,data=body,headers={'Content-Type':'application/x-www-form-urlencoded'})
+              with urllib.request.urlopen(req,timeout=30) as resp:
+                  result=json.loads(resp.read().decode())
+              safe={k:result.get(k) for k in ('code','msg','invoice_number','invoice_time','random_number') if k in result}
+              print(label+': '+json.dumps(safe,ensure_ascii=False))
+              if int(result.get('code',-1)) != 0 or not result.get('invoice_number'):
+                  raise SystemExit(label+' failed: '+json.dumps(result,ensure_ascii=False))
+              return result
+
+          suffix=str(int(time.time()))[-9:]
+          carrier={
+            'OrderId':'PN-CARRIER-'+suffix,'BuyerIdentifier':'0000000000','BuyerName':'客人',
+            'BuyerAddress':'','BuyerTelephoneNumber':'','BuyerEmailAddress':'','MainRemark':'PlayNight carrier integration test',
+            'CarrierType':'3J0002','CarrierId1':'/TRM+O+P','CarrierId2':'/TRM+O+P','PrintMark':'N','NPOBAN':'',
+            'ProductItem':[{'Description':'載具測試商品','Quantity':1,'UnitPrice':1,'Amount':1,'Remark':'','TaxType':1}],
+            'SalesAmount':1,'FreeTaxSalesAmount':0,'ZeroTaxSalesAmount':0,'TaxType':1,'TaxRate':'0.05','TaxAmount':0,'TotalAmount':1,
+            'DetailVat':1,'DetailAmountRound':1
+          }
+          tax={
+            'OrderId':'PN-TAX-'+suffix,'BuyerIdentifier':'28080623','BuyerName':'光貿科技股份有限公司',
+            'BuyerAddress':'','BuyerTelephoneNumber':'','BuyerEmailAddress':'','MainRemark':'PlayNight tax-id integration test',
+            'CarrierType':'','CarrierId1':'','CarrierId2':'','PrintMark':'Y','NPOBAN':'',
+            'ProductItem':[{'Description':'統編測試商品','Quantity':1,'UnitPrice':699,'Amount':699,'Remark':'','TaxType':1}],
+            'SalesAmount':666,'FreeTaxSalesAmount':0,'ZeroTaxSalesAmount':0,'TaxType':1,'TaxRate':'0.05','TaxAmount':33,'TotalAmount':699,
+            'DetailVat':1,'DetailAmountRound':1
+          }
+          c=call('CARRIER',carrier)
+          time.sleep(1)
+          t=call('TAX_ID',tax)
+          print('RESULT=PASS')
+          print('CARRIER_INVOICE='+str(c.get('invoice_number','')))
+          print('TAX_ID_INVOICE='+str(t.get('invoice_number','')))
+          PY
