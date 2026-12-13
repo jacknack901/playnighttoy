@@ -1,0 +1,62 @@
+name: Build Raster v1.5.7 AutoCut APK
+on:
+  push:
+    branches:
+      - chatgpt/raster-apk-build-157-20261213
+    paths:
+      - ".chatgpt_build/raster157/TRIGGER*"
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild source
+        run: |
+          mkdir -p /tmp/src
+          cat .chatgpt_build/raster155fix/chunk1.b64 .chatgpt_build/raster155fix/chunk2.b64 .chatgpt_build/raster155fix/chunk3.b64 .chatgpt_build/raster155fix/chunk4.b64 .chatgpt_build/raster155fix/chunk5.b64 .chatgpt_build/raster155fix/chunk6.b64 | base64 -d > /tmp/source.zip
+          echo "b5b63a636aa723b4e7640e1aa20810c7c852178057ab005f41d23e0cf283a6b0  /tmp/source.zip" | sha256sum -c -
+          unzip -q /tmp/source.zip -d /tmp/src
+          python3 .chatgpt_build/raster156/patch.py
+          python3 .chatgpt_build/raster157/patch_autocut.py
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install Android SDK
+        env:
+          ANDROID_HOME: /home/runner/android-sdk
+          ANDROID_SDK_ROOT: /home/runner/android-sdk
+        run: |
+          set -eux
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fL --retry 3 -o /tmp/tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          mkdir -p /tmp/tools
+          unzip -q /tmp/tools.zip -d /tmp/tools
+          mv /tmp/tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Build APK
+        working-directory: /tmp/src/PlayNight_Raster_Printer_v1.5.5
+        env:
+          ANDROID_HOME: /home/runner/android-sdk
+          ANDROID_SDK_ROOT: /home/runner/android-sdk
+        run: |
+          gradle --no-daemon clean assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk /tmp/PlayNight_Raster_Printer_v1.5.7_AutoCut.apk
+      - name: Verify APK
+        run: |
+          test -s /tmp/PlayNight_Raster_Printer_v1.5.7_AutoCut.apk
+          unzip -t /tmp/PlayNight_Raster_Printer_v1.5.7_AutoCut.apk
+          sha256sum /tmp/PlayNight_Raster_Printer_v1.5.7_AutoCut.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PlayNight_Raster_Printer_v1.5.7_AutoCut
+          path: /tmp/PlayNight_Raster_Printer_v1.5.7_AutoCut.apk
+          retention-days: 7
