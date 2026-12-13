@@ -258,7 +258,7 @@ function kujiOverviewSectionV281207(key,title,kicker,desc,items,empty){
   const pool=key==='redpacket'?kujiRedPacketPoolSummaryV281208(items):null;
   const poolHtml=pool?`<div class="kuji-redpacket-pool">
     <div class="kuji-redpacket-pool-title"><span>🧧 共用紅包池</span><small>活動紅包數量</small></div>
-    <div class="kuji-redpacket-pool-pending-text"><strong>6 包</strong><span>目前紅包數量</span></div>
+    <div class="kuji-redpacket-pool-pending-text"><strong>96 包</strong><span>目前紅包數量</span></div>
   </div>`:'';
   return `<section id="kuji-section-${key}" class="kuji-overview-block ${key}">
     <div class="kuji-overview-head"><div class="kuji-section-title"><span class="kuji-section-icon"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#${icon}"></use></svg></span><h3>${esc(title)}</h3></div><span class="kuji-section-count">${items.length}</span></div>
