@@ -19,9 +19,12 @@ jobs:
           python - <<'PY'
           import json, time, hashlib, urllib.parse, urllib.request, re
 
+          import html
           example=urllib.request.urlopen('https://invoice.amego.tw/api_doc/example',timeout=30).read().decode('utf-8','ignore')
-          m_invoice=re.search(r"\\\$sInvoice\\s*=\\s*['\"](\\d{8})['\"]",example)
-          m_key=re.search(r"\\\$sApp_Key\\s*=\\s*['\"]([^'\"]+)['\"]",example)
+          plain=html.unescape(re.sub(r'<[^>]+>',' ',example))
+          plain=re.sub(r'\\s+',' ',plain)
+          m_invoice=re.search(r"sInvoice\\s*=\\s*['\"]?(\\d{8})",plain)
+          m_key=re.search(r"sApp_Key\\s*=\\s*['\"]?([A-Za-z0-9]{16,64})",plain)
           if not m_invoice or not m_key:
               raise SystemExit('Could not read official Amego sandbox credentials from documentation')
           INVOICE=m_invoice.group(1)
