@@ -11,7 +11,7 @@ jobs:
     steps:
       - name: Download source
         run: |
-          curl -fL 'https://sdmntprnznorth.oaiusercontent.com/files/00000000-e898-820b-8518-f6b561f40ac8/raw?se=2026-12-13T11%3A29%3A10Z&sp=r&sv=2026-06-06&sr=b&scid=9f0e72f2-b75c-54d7-8c8d-8d16a17811ef&skoid=697dc613-6c29-4a76-87a7-d1b783c6d43f&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-13T11%3A20%3A16Z&ske=2026-12-14T11%3A20%3A16Z&sks=b&skv=2026-06-06&sig=vKBTxSHETg2K9WTN/4TTqeBxiOmjS2eHwgkWgSoeAZw%3D' -o source.zip
+          curl -fL 'https://sdmntprnznorth.oaiusercontent.com/files/00000000-2754-820b-9e0d-33401c4b31f6/raw?se=2026-12-13T11%3A33%3A09Z&sp=r&sv=2026-06-06&sr=b&scid=e86ee99c-a688-5057-8b9f-0bc25795afcf&skoid=697dc613-6c29-4a76-87a7-d1b783c6d43f&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-13T10%3A52%3A13Z&ske=2026-12-14T10%3A52%3A13Z&sks=b&skv=2026-06-06&sig=PsRveLloc29p4UR7RxgZEx2Ma80mt%2Bu5ik67MiDbXF0%3D' -o source.zip
           unzip -q source.zip
 
       - uses: actions/setup-java@v4
