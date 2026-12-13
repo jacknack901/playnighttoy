@@ -1,0 +1,41 @@
+name: Build Raster v1.5.8 LargeBrand
+
+on:
+  push:
+    branches:
+      - build-raster-v158-20261213
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download source
+        run: |
+          curl -fL 'https://sdmntprnznorth.oaiusercontent.com/files/00000000-e898-820b-8518-f6b561f40ac8/raw?se=2026-12-13T11%3A29%3A10Z&sp=r&sv=2026-06-06&sr=b&scid=9f0e72f2-b75c-54d7-8c8d-8d16a17811ef&skoid=697dc613-6c29-4a76-87a7-d1b783c6d43f&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-13T11%3A20%3A16Z&ske=2026-12-14T11%3A20%3A16Z&sks=b&skv=2026-06-06&sig=vKBTxSHETg2K9WTN/4TTqeBxiOmjS2eHwgkWgSoeAZw%3D' -o source.zip
+          unzip -q source.zip
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        working-directory: PlayNight_Raster_Printer_v1.5.8_LargeBrand_AutoCut
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: Rename APK
+        run: cp PlayNight_Raster_Printer_v1.5.8_LargeBrand_AutoCut/app/build/outputs/apk/debug/app-debug.apk PlayNight_Raster_Printer_v1.5.8_LargeBrand_AutoCut.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PlayNight_Raster_Printer_v1.5.8_LargeBrand_AutoCut
+          path: PlayNight_Raster_Printer_v1.5.8_LargeBrand_AutoCut.apk
