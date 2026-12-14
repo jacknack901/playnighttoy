@@ -81,7 +81,7 @@ function prepareFreshCategoryV28121415(){
   S.hasMore=false;
   const grid=$('#shopGrid');
   if(grid){
-    grid.innerHTML=shopFreshLoadingMarkup().replace('正在同步最新商品','正在讀取最新分類商品').replace('確認最新上架與庫存狀態','不顯示舊商品，完成後一次更新');
+    grid.innerHTML=shopFreshLoadingMarkup().replace('正在同步最新商品','正在讀取最新分類商品').replace('確認最新上架與庫存狀態','');
     grid.setAttribute('aria-busy','true');
     requestAnimationFrame(()=>grid.scrollIntoView({behavior:'auto',block:'start'}));
   }
