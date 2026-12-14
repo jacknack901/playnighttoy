@@ -4,7 +4,7 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.quer
 const MOBILE=matchMedia('(max-width:820px)').matches;
 const PAGE_SIZE=MOBILE?12:16;
 const PREVIEW=location.protocol==='file:'||['localhost','127.0.0.1'].includes(location.hostname);
-const SHOP_CLOSED_LAST_VERSION='28.12.14.13-instant-category-search-only';
+const SHOP_CLOSED_LAST_VERSION='28.12.14.14-instant-category-lite-fetch';
 const VERSION='28.11.5';
 function readJson(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v==null?fallback:v}catch(e){return fallback}}
 const S={products:[],fastPool:[],total:0,nextOffset:0,hasMore:false,counts:{},categories:[],ips:[],requestSeq:0,mode:'all',ip:'',cat:'',smart:'',sort:'new',query:'',focus:'',activities:[],onlineDraws:[],japanDraws:[],shopStatic:null,shopIndex:null,shopStaticDegraded:false,shopRenderToken:0,homeShopAuthoritative:false,onlineStatic:null,drawSelection:null,activitySelection:null,favorites:new Set(readJson('wanye:favs',[])),recent:readJson('wanye:recent',[]),cart:readJson('wanye:cart',[]),cartItems:readJson('wanye:cartItems',{}),viewStats:readJson('wanye:viewStats',{}),member:readJson('wanye:memberCache',null),memberToken:localStorage.getItem('wanye:memberToken')||'',deviceId:localStorage.getItem('wanye:deviceId')||''};if(!S.memberToken)S.member=null;
@@ -75,7 +75,27 @@ function shopInstantMatchesV28121413(p){
 }
 function showInstantCategoryV28121413(){
   const grid=$('#shopGrid');
-  if(grid)requestAnimationFrame(()=>grid.scrollIntoView({behavior:'smooth',block:'start'}));
+  if(grid)requestAnimationFrame(()=>grid.scrollIntoView({behavior:'auto',block:'start'}));
+
+  // 完整靜態商城若已在背景載好，直接在瀏覽器本機分類，不等待 Apps Script。
+  if(S.shopIndex&&S.shopStatic){
+    try{
+      const snap=staticShopData(shopQuery(0));
+      const items=normalizeProducts(snap);
+      if(items.length){
+        S.products=items;
+        S.total=Number(snap.total||items.length);
+        S.nextOffset=Number(snap.nextOffset||items.length);
+        S.hasMore=!!snap.hasMore;
+        renderShop(true,items);
+        if($('#shopResult'))$('#shopResult').textContent=`共 ${Number(S.total||items.length).toLocaleString()} 件商品｜同步最新資料中…`;
+        document.body.classList.add('shop-fresh-ready');
+        return true;
+      }
+    }catch(e){}
+  }
+
+  // 靜態全量尚未載完時，先用首屏已抓到的 96 筆立即切換。
   const pool=Array.isArray(S.fastPool)?S.fastPool:[];
   if(!pool.length||S.mode==='closing'){
     if($('#shopResult'))$('#shopResult').textContent='正在切換分類…';
@@ -92,7 +112,7 @@ function showInstantCategoryV28121413(){
   S.nextOffset=page.length;
   S.hasMore=false;
   renderShop(true,page);
-  if($('#shopResult'))$('#shopResult').textContent=`先顯示 ${items.length.toLocaleString()} 件｜正在同步完整結果…`;
+  if($('#shopResult'))$('#shopResult').textContent=`先顯示 ${items.length.toLocaleString()} 件｜同步完整結果中…`;
   document.body.classList.add('shop-fresh-ready');
   return true;
 }
@@ -454,7 +474,8 @@ async function fetchShop(reset=true){
   try{
     // First paint requests two pages in one fast call. Only page 1 is rendered;
     // page 2 stays in memory so the first "load more" can be instant.
-    const requestQ=reset?Object.assign({},q,{limit:((q.sort||'new')==='new'?Math.max(PAGE_SIZE*6,96):PAGE_SIZE*2)}):q;
+    const isInitialFastBoot=reset&&!S.fastPool.length&&!S.query&&!S.smart&&!S.ip&&!S.cat&&S.mode==='all'&&S.sort==='new';
+    const requestQ=reset?Object.assign({},q,{limit:isInitialFastBoot?Math.max(PAGE_SIZE*6,96):PAGE_SIZE}):q;
     const live=await fetchNewestShopFirstV281037(requestQ);
     if(token!==S.shopRenderToken)return;
     if(!live)throw new Error('最新商品資料沒有回傳');
@@ -579,7 +600,7 @@ async function initShop(){
   document.body.classList.remove('shop-intro-loading');
   document.body.classList.add('shop-fresh-ready');
   if(intro)intro.setAttribute('aria-hidden','true');
-  idleTask(()=>loadShopStatic().catch(()=>{}));
+  setTimeout(()=>loadShopStatic().catch(()=>{}),0);
   let shopVisibleRefreshAt=Date.now();
   const refreshVisibleShop=()=>{if(document.hidden||Date.now()-shopVisibleRefreshAt<3000)return;shopVisibleRefreshAt=Date.now();fetchShop(true).catch(()=>{})};
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshVisibleShop()});
