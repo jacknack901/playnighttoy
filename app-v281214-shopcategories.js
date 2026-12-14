@@ -350,7 +350,90 @@ function renderCart(){const el=$('#cartList');if(!el)return;const items=cartProd
 function openCart(){addGlobalUi();renderCart();document.body.classList.add('cart-open');$('.backdrop').classList.remove('hidden');$('.cart-drawer').classList.remove('hidden')}
 function openCartCheckout(){const items=cartProducts(),elig=cartEligibility(items),box=$('#cartCheckout');if(!box)return;if(!elig.ok){box.innerHTML=`<div class="cart-checkout-error"><b>請先處理以下商品</b><span>${elig.problems.map(esc).join('<br>')}</span></div>`;toast('購物車內有不能結帳的商品');return}const p=cartProfile(),total=cartExpected(items,'deposit'),points=memberAvailablePointsV281129(),maxPoints=Math.min(points,Math.floor(total));box.innerHTML=`<div class="cart-checkout-shell"><div class="cart-checkout-head"><div><small>CHECKOUT</small><b>確認結帳資料</b></div><button type="button" data-cart-checkout-close>收起</button></div><div class="cart-plan"><label><input type="radio" name="cartPaymentPlan" value="deposit" checked><span><b>支付訂金</b><small>本次先付 70%，尾款後續支付</small></span></label><label><input type="radio" name="cartPaymentPlan" value="full"><span><b>一次付清</b><small>本次直接支付商品全額</small></span></label></div>${S.memberToken?`<div class="cart-points-box"><div class="cart-points-head"><div><small>MEMBER POINTS</small><b>會員點數折抵</b></div><span>可用 <strong id="cartPointsAvailable">${points.toLocaleString()}</strong> 點</span></div><div class="cart-points-row"><label><span>使用點數（1 點折 NT$1）</span><input id="cartPointsUse" type="number" min="0" max="${maxPoints}" step="1" inputmode="numeric" value="0"></label><button type="button" data-cart-points-max>全部折抵</button></div><div id="cartPointsStatus" class="cart-points-status">最多可折抵本次應付金額，點數會在訂單建立時由後端再次驗證。</div></div>`:`<div class="cart-points-login"><b>會員可用點數折抵</b><span>登入會員後即可使用，1 點折 NT$1。</span><a href="./member.html">登入會員 →</a></div>`}<div class="cart-pay-breakdown"><div><span>原應付</span><b id="cartGrossPayAmount">${money(total)}</b></div><div><span>點數折抵</span><b id="cartPointDiscount">- NT$ 0</b></div></div><div class="cart-pay-summary"><span id="cartPayLabel">折抵後應付訂金</span><strong id="cartPayAmount">${money(total)}</strong></div><div class="cart-checkout-note">請依「折抵後應付金額」完成匯款，再填寫帳號後五碼送出訂單。</div><div class="cart-checkout-form"><label><span>姓名 *</span><input id="cartCustomerName" maxlength="40" value="${esc(p.name||'')}" autocomplete="name"></label><label><span>手機 *</span><input id="cartCustomerPhone" inputmode="tel" maxlength="20" value="${esc(p.phone||'')}" autocomplete="tel"></label><label><span>LINE ID *</span><input id="cartCustomerLine" maxlength="80" value="${esc(p.lineId||'')}"></label><label><span>匯款帳號後五碼 *</span><input id="cartBankLast5" inputmode="numeric" maxlength="5" autocomplete="off"></label><label class="full"><span>實際匯款總額 *</span><input id="cartPaidTotal" type="number" min="0" step="1" inputmode="numeric" value="${Math.round(total)}"></label><label class="full"><span>備註</span><textarea id="cartOrderNote" maxlength="250" placeholder="整筆購物車備註（選填）"></textarea></label></div><div id="cartCheckoutMsg" class="cart-checkout-msg"></div><button class="cart-submit-order" type="button" data-cart-submit>我已匯款，確認送出訂單</button></div>`;box.scrollIntoView({behavior:'smooth',block:'nearest'});updateCartCheckoutTotal();if(S.memberToken)refreshCartMemberPointsV281129()}
 function updateCartCheckoutTotal(){const items=cartProducts(),plan=cartPlan(),gross=cartExpected(items,plan),points=cartPointsUseV281129(),total=Math.max(0,Math.round((gross-points)*100)/100),amount=$('#cartPayAmount'),grossEl=$('#cartGrossPayAmount'),disc=$('#cartPointDiscount'),label=$('#cartPayLabel'),paid=$('#cartPaidTotal'),input=$('#cartPointsUse');if(input)input.max=String(Math.min(memberAvailablePointsV281129(),Math.floor(gross)));if(grossEl)grossEl.textContent=money(gross);if(disc)disc.textContent='- '+money(points);if(amount)amount.textContent=money(total);if(label)label.textContent=plan==='full'?'折抵後應付全額':'折抵後應付訂金';if(paid&&!paid.dataset.touched)paid.value=Math.round(total)}
-async function submitCartCheckout(){const items=cartProducts(),elig=cartEligibility(items),msg=$('#cartCheckoutMsg'),btn=$('[data-cart-submit]');if(!elig.ok){if(msg){msg.className='cart-checkout-msg error';msg.textContent=elig.problems.join('；')}return}const plan=cartPlan(),name=$('#cartCustomerName')?.value.trim()||'',phone=$('#cartCustomerPhone')?.value.trim()||'',lineId=$('#cartCustomerLine')?.value.trim()||'',bankLast5=($('#cartBankLast5')?.value||'').replace(/\D/g,''),note=$('#cartOrderNote')?.value.trim()||'',grossExpected=cartExpected(items,plan),pointsToUse=cartPointsUseV281129(),expected=Math.max(0,Math.round((grossExpected-pointsToUse)*100)/100),totalPaid=Number($('#cartPaidTotal')?.value||0);const fail=t=>{if(msg){msg.className='cart-checkout-msg error';msg.textContent=t}toast(t)};if(!name)return fail('請填寫姓名');if(!/^09\d{8}$/.test(phone.replace(/[\s-]/g,'')))return fail('請填寫正確的手機號碼');if(!lineId)return fail('請填寫 LINE ID');if(!/^\d{5}$/.test(bankLast5))return fail('請填寫匯款帳號後五碼');if(Math.abs(totalPaid-expected)>.009)return fail('實際匯款總額需等於 '+money(expected));if(pointsToUse>0&&!S.memberToken)return fail('請先登入會員後才能使用點數折抵');const cid='CART-'+Date.now()+'-'+Math.random().toString(36).slice(2,9),payload={cartRequestId:cid,name,phone:phone.replace(/[\s-]/g,''),lineId,bankLast5,note,paymentPlan:plan,totalPaid,pointsToUse,items:items.map(p=>({productId:productId(p),qty:1,variantName:'',paidAmount:plan==='full'?Number(p.price||0):cartDeposit(Number(p.price||0))}))};saveCartProfile({name,phone:payload.phone,lineId});if(btn){btn.disabled=true;btn.textContent='送出中…'}if(msg){msg.className='cart-checkout-msg';msg.textContent='正在建立訂單…'}try{const r=await rpcWrite(pointsToUse>0?'submitShopCartWithPointsV281129':'submitShopCartV27136',pointsToUse>0?[payload,S.memberToken,S.deviceId]:[payload])||{};if(pointsToUse>0&&r?.remainingPoints!=null&&S.member?.data){S.member.data.profile=S.member.data.profile||{};S.member.data.profile.points=Math.max(0,Math.floor(Number(r.remainingPoints)||0));S.member.data.pointStatus=Object.assign({},S.member.data.pointStatus||{},{availablePoints:S.member.data.profile.points});try{localStorage.setItem('wanye:memberCache',JSON.stringify(S.member))}catch(e){}}const successIdx={};(r.successes||[]).forEach(x=>successIdx[Number(x.index)]=true);if(Number(r.successCount||0)>0){S.cart=S.cart.filter((_,i)=>!successIdx[i]);Object.keys(successIdx).forEach(i=>{const p=items[Number(i)];if(p&&S.cartItems)delete S.cartItems[productId(p)]});saveCart()}if(Number(r.failureCount||0)>0){if(msg){msg.className='cart-checkout-msg error';msg.textContent=(r.message||'部分商品送出失敗')+'\n'+(r.failures||[]).map(x=>'・'+(x.error||'送出失敗')).join('\n')}renderCart()}else{S.cart=[];S.cartItems={};saveCart();if(msg){msg.className='cart-checkout-msg success';msg.textContent=(r.message||'訂單已送出')+'\n購物車編號：'+esc(r.cartId||cid)+(Number(r.pointsUsed||0)>0?'\n已使用 '+Number(r.pointsUsed).toLocaleString()+' 點，折抵 '+money(r.pointDiscount||r.pointsUsed):'')}toast(Number(r.pointsUsed||0)>0?'訂單已送出，點數折抵完成':'訂單已送出');renderCart();setTimeout(()=>{if($('#cartCheckout'))$('#cartCheckout').innerHTML=''},1800)}}catch(e){if(msg){msg.className='cart-checkout-msg error';msg.textContent=e.message||'送出失敗'}toast(e.message||'送出失敗')}finally{if(btn){btn.disabled=false;btn.textContent='我已匯款，確認送出訂單'}}}
+const CART_PENDING_KEY_V281214='wanye:cartCheckoutPendingV281214';
+let CART_CHECKOUT_SUBMITTING_V281214=false;
+function cartCheckoutHashV281214(text){
+  text=String(text||'');let h=2166136261;
+  for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619)}
+  return (h>>>0).toString(36);
+}
+function cartCheckoutFingerprintV281214(payload){
+  const sig={
+    items:(payload.items||[]).map(x=>[String(x.productId||''),Number(x.qty||1),String(x.variantName||''),Number(x.paidAmount||0)]),
+    paymentPlan:String(payload.paymentPlan||''),name:String(payload.name||'').trim(),
+    phone:String(payload.phone||'').replace(/\D/g,''),lineId:String(payload.lineId||'').trim().toLowerCase(),
+    bankLast5:String(payload.bankLast5||''),totalPaid:Number(payload.totalPaid||0),
+    pointsToUse:Number(payload.pointsToUse||0),note:String(payload.note||'').trim()
+  };
+  return cartCheckoutHashV281214(JSON.stringify(sig));
+}
+function cartStableRequestIdV281214(payload){
+  const fingerprint=cartCheckoutFingerprintV281214(payload),now=Date.now();
+  let old=null;try{old=JSON.parse(localStorage.getItem(CART_PENDING_KEY_V281214)||'null')}catch(e){}
+  if(old&&old.fingerprint===fingerprint&&old.cartRequestId&&now-Number(old.createdAt||0)<30*60*1000){
+    return String(old.cartRequestId);
+  }
+  const id='CART-'+now+'-'+fingerprint.slice(0,10);
+  try{localStorage.setItem(CART_PENDING_KEY_V281214,JSON.stringify({fingerprint,cartRequestId:id,createdAt:now}))}catch(e){}
+  return id;
+}
+function clearCartPendingV281214(cartRequestId){
+  try{
+    const old=JSON.parse(localStorage.getItem(CART_PENDING_KEY_V281214)||'null');
+    if(!cartRequestId||!old||String(old.cartRequestId||'')===String(cartRequestId))localStorage.removeItem(CART_PENDING_KEY_V281214);
+  }catch(e){try{localStorage.removeItem(CART_PENDING_KEY_V281214)}catch(_){}}
+}
+async function submitCartCheckout(){
+  const items=cartProducts(),elig=cartEligibility(items),msg=$('#cartCheckoutMsg'),btn=$('[data-cart-submit]');
+  const fail=t=>{if(msg){msg.className='cart-checkout-msg error';msg.textContent=t}toast(t)};
+  if(CART_CHECKOUT_SUBMITTING_V281214)return fail('訂單正在處理中，請勿重複點擊。');
+  if(!elig.ok){if(msg){msg.className='cart-checkout-msg error';msg.textContent=elig.problems.join('；')}return}
+  const plan=cartPlan(),name=$('#cartCustomerName')?.value.trim()||'',phone=$('#cartCustomerPhone')?.value.trim()||'',lineId=$('#cartCustomerLine')?.value.trim()||'',bankLast5=($('#cartBankLast5')?.value||'').replace(/\D/g,''),note=$('#cartOrderNote')?.value.trim()||'',grossExpected=cartExpected(items,plan),pointsToUse=cartPointsUseV281129(),expected=Math.max(0,Math.round((grossExpected-pointsToUse)*100)/100),totalPaid=Number($('#cartPaidTotal')?.value||0);
+  if(!name)return fail('請填寫姓名');
+  if(!/^09\d{8}$/.test(phone.replace(/[\s-]/g,'')))return fail('請填寫正確的手機號碼');
+  if(!lineId)return fail('請填寫 LINE ID');
+  if(!/^\d{5}$/.test(bankLast5))return fail('請填寫匯款帳號後五碼');
+  if(Math.abs(totalPaid-expected)>.009)return fail('實際匯款總額需等於 '+money(expected));
+  if(pointsToUse>0&&!S.memberToken)return fail('請先登入會員後才能使用點數折抵');
+  const payload={name,phone:phone.replace(/[\s-]/g,''),lineId,bankLast5,note,paymentPlan:plan,totalPaid,pointsToUse,items:items.map(p=>({productId:productId(p),qty:1,variantName:'',paidAmount:plan==='full'?Number(p.price||0):cartDeposit(Number(p.price||0))}))};
+  payload.cartRequestId=cartStableRequestIdV281214(payload);
+  const cid=payload.cartRequestId;
+  saveCartProfile({name,phone:payload.phone,lineId});
+  CART_CHECKOUT_SUBMITTING_V281214=true;
+  if(btn){btn.disabled=true;btn.textContent='訂單處理中，請勿重複點擊…'}
+  if(msg){msg.className='cart-checkout-msg';msg.textContent='正在建立訂單…\n若網路較慢請保持此頁，系統會自動防止重複下單。'}
+  try{
+    const r=await rpcWrite(pointsToUse>0?'submitShopCartWithPointsV281129':'submitShopCartSafeV281214',pointsToUse>0?[payload,S.memberToken,S.deviceId]:[payload],35000)||{};
+    if(pointsToUse>0&&r?.remainingPoints!=null&&S.member?.data){
+      S.member.data.profile=S.member.data.profile||{};
+      S.member.data.profile.points=Math.max(0,Math.floor(Number(r.remainingPoints)||0));
+      S.member.data.pointStatus=Object.assign({},S.member.data.pointStatus||{},{availablePoints:S.member.data.profile.points});
+      try{localStorage.setItem('wanye:memberCache',JSON.stringify(S.member))}catch(e){}
+    }
+    const successIdx={};(r.successes||[]).forEach(x=>successIdx[Number(x.index)]=true);
+    if(Number(r.successCount||0)>0){
+      S.cart=S.cart.filter((_,i)=>!successIdx[i]);
+      Object.keys(successIdx).forEach(i=>{const p=items[Number(i)];if(p&&S.cartItems)delete S.cartItems[productId(p)]});
+      saveCart();
+    }
+    if(Number(r.failureCount||0)>0){
+      if(msg){msg.className='cart-checkout-msg error';msg.textContent=(r.message||'部分商品送出失敗')+'\n'+(r.failures||[]).map(x=>'・'+(x.error||'送出失敗')).join('\n')}
+      renderCart();
+    }else{
+      clearCartPendingV281214(cid);
+      S.cart=[];S.cartItems={};saveCart();
+      if(msg){msg.className='cart-checkout-msg success';msg.textContent=(r.replayed?'訂單已確認存在，未重複建立。':(r.message||'訂單已送出'))+'\n購物車編號：'+esc(r.cartId||cid)+(Number(r.pointsUsed||0)>0?'\n已使用 '+Number(r.pointsUsed).toLocaleString()+' 點，折抵 '+money(r.pointDiscount||r.pointsUsed):'')}
+      toast(r.replayed?'已確認原訂單，沒有重複下單':(Number(r.pointsUsed||0)>0?'訂單已送出，點數折抵完成':'訂單已送出'));
+      renderCart();setTimeout(()=>{if($('#cartCheckout'))$('#cartCheckout').innerHTML=''},1800);
+    }
+  }catch(e){
+    if(msg){msg.className='cart-checkout-msg error';msg.textContent=(e.message||'送出失敗')+'\n本次購物車編號已保留；重新按送出會沿用同一編號，不會建立第二筆訂單。'}
+    toast(e.message||'送出失敗');
+  }finally{
+    CART_CHECKOUT_SUBMITTING_V281214=false;
+    if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent='重新確認送出（防重複）'}
+  }
+}
 function toggleFav(id){id=String(id);S.favorites.has(id)?S.favorites.delete(id):S.favorites.add(id);saveFav();$$(`[data-fav="${CSS.escape(id)}"]`).forEach(b=>{const on=S.favorites.has(id);b.classList.toggle('on',on);b.textContent=b.classList.contains('modal-fav-btn')?(on?'♥ 已收藏':'♡ 收藏商品'):(on?'♥':'♡')});if(S.memberToken)rpcWrite('savePublicV28MemberPreference',[S.memberToken,S.deviceId,{type:'favorite',targetId:id,targetName:(S.products.find(p=>productId(p)===id)||{}).name||id,enabled:S.favorites.has(id)}]).catch(()=>{})}
 function addRecent(id){id=String(id);S.recent=[id,...S.recent.filter(x=>String(x)!==id)].slice(0,30);S.viewStats[id]=Number(S.viewStats[id]||0)+1;localStorage.setItem('wanye:viewStats',JSON.stringify(S.viewStats));saveRecent()}
 function galleryUrls(p){let a=[];if(Array.isArray(p?.galleryUrls))a=p.galleryUrls.slice();else if(typeof p?.galleryUrls==='string'){try{const j=JSON.parse(p.galleryUrls);if(Array.isArray(j))a=j}catch(e){}}const main=rawImg(p);if(main&&!a.includes(main))a.unshift(main);return [...new Set(a.filter(Boolean))]}
