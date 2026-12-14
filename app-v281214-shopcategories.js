@@ -618,8 +618,9 @@ async function initShop(){
     }
   });
   if(S.focus)addRecent(S.focus);
-  await localReady;
-  await renderLocalShopV28121416(true);
+  // 首屏只等快速尾端 API；完整 5,323 筆分類索引在背景預載。
+  await fetchShop(true);
+  localReady.catch(()=>{});
   const introRemain=Math.max(0,introMinMs-(Date.now()-introStarted));
   if(introRemain)await new Promise(resolve=>setTimeout(resolve,introRemain));
   clearInterval(introTimer);if(introPct)introPct.textContent='100%';if(introBar)introBar.style.width='100%';
