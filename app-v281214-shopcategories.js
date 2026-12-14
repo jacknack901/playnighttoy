@@ -403,7 +403,15 @@ async function submitCartCheckout(){
   if(btn){btn.disabled=true;btn.textContent='訂單處理中，請勿重複點擊…'}
   if(msg){msg.className='cart-checkout-msg';msg.textContent='正在建立訂單…\n若網路較慢請保持此頁，系統會自動防止重複下單。'}
   try{
-    const r=await rpcWrite(pointsToUse>0?'submitShopCartWithPointsV281129':'submitShopCartSafeV281214',pointsToUse>0?[payload,S.memberToken,S.deviceId]:[payload],35000)||{};
+    let r;
+    try{
+      r=await rpcWrite(pointsToUse>0?'submitShopCartWithPointsV281129':'submitShopCartSafeV281214',pointsToUse>0?[payload,S.memberToken,S.deviceId]:[payload],35000);
+    }catch(apiErr){
+      if(pointsToUse===0&&/不支援的公開 API/.test(String(apiErr?.message||apiErr))){
+        r=await rpcWrite('submitShopCartV27136',[payload],35000);
+      }else throw apiErr;
+    }
+    r=r||{};
     if(pointsToUse>0&&r?.remainingPoints!=null&&S.member?.data){
       S.member.data.profile=S.member.data.profile||{};
       S.member.data.profile.points=Math.max(0,Math.floor(Number(r.remainingPoints)||0));
