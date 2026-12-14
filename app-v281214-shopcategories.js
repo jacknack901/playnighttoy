@@ -4,7 +4,7 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.quer
 const MOBILE=matchMedia('(max-width:820px)').matches;
 const PAGE_SIZE=MOBILE?12:16;
 const PREVIEW=location.protocol==='file:'||['localhost','127.0.0.1'].includes(location.hostname);
-const SHOP_CLOSED_LAST_VERSION='28.12.14.14-instant-category-lite-fetch';
+const SHOP_CLOSED_LAST_VERSION='28.12.14.15-fresh-only-no-stale';
 const VERSION='28.11.5';
 function readJson(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v==null?fallback:v}catch(e){return fallback}}
 const S={products:[],fastPool:[],total:0,nextOffset:0,hasMore:false,counts:{},categories:[],ips:[],requestSeq:0,mode:'all',ip:'',cat:'',smart:'',sort:'new',query:'',focus:'',activities:[],onlineDraws:[],japanDraws:[],shopStatic:null,shopIndex:null,shopStaticDegraded:false,shopRenderToken:0,homeShopAuthoritative:false,onlineStatic:null,drawSelection:null,activitySelection:null,favorites:new Set(readJson('wanye:favs',[])),recent:readJson('wanye:recent',[]),cart:readJson('wanye:cart',[]),cartItems:readJson('wanye:cartItems',{}),viewStats:readJson('wanye:viewStats',{}),member:readJson('wanye:memberCache',null),memberToken:localStorage.getItem('wanye:memberToken')||'',deviceId:localStorage.getItem('wanye:deviceId')||''};if(!S.memberToken)S.member=null;
@@ -73,49 +73,24 @@ function shopInstantMatchesV28121413(p){
   }
   return true;
 }
-function showInstantCategoryV28121413(){
-  const grid=$('#shopGrid');
-  if(grid)requestAnimationFrame(()=>grid.scrollIntoView({behavior:'auto',block:'start'}));
-
-  // 完整靜態商城若已在背景載好，直接在瀏覽器本機分類，不等待 Apps Script。
-  if(S.shopIndex&&S.shopStatic){
-    try{
-      const snap=staticShopData(shopQuery(0));
-      const items=normalizeProducts(snap);
-      if(items.length){
-        S.products=items;
-        S.total=Number(snap.total||items.length);
-        S.nextOffset=Number(snap.nextOffset||items.length);
-        S.hasMore=!!snap.hasMore;
-        renderShop(true,items);
-        if($('#shopResult'))$('#shopResult').textContent=`共 ${Number(S.total||items.length).toLocaleString()} 件商品｜同步最新資料中…`;
-        document.body.classList.add('shop-fresh-ready');
-        return true;
-      }
-    }catch(e){}
-  }
-
-  // 靜態全量尚未載完時，先用首屏已抓到的 96 筆立即切換。
-  const pool=Array.isArray(S.fastPool)?S.fastPool:[];
-  if(!pool.length||S.mode==='closing'){
-    if($('#shopResult'))$('#shopResult').textContent='正在切換分類…';
-    return false;
-  }
-  const items=localProductSort(pool.filter(shopInstantMatchesV28121413),S.sort||'new');
-  if(!items.length){
-    if($('#shopResult'))$('#shopResult').textContent='正在切換分類…';
-    return false;
-  }
-  const page=items.slice(0,PAGE_SIZE);
-  S.products=page;
-  S.total=items.length;
-  S.nextOffset=page.length;
+function prepareFreshCategoryV28121415(){
+  clearShopMorePrefetchV281202();
+  S.products=[];
+  S.total=0;
+  S.nextOffset=0;
   S.hasMore=false;
-  renderShop(true,page);
-  if($('#shopResult'))$('#shopResult').textContent=`先顯示 ${items.length.toLocaleString()} 件｜同步完整結果中…`;
-  document.body.classList.add('shop-fresh-ready');
-  return true;
+  const grid=$('#shopGrid');
+  if(grid){
+    grid.innerHTML=shopFreshLoadingMarkup().replace('正在同步最新商品','正在讀取最新分類商品').replace('確認最新上架與庫存狀態','不顯示舊商品，完成後一次更新');
+    grid.setAttribute('aria-busy','true');
+    requestAnimationFrame(()=>grid.scrollIntoView({behavior:'auto',block:'start'}));
+  }
+  const result=$('#shopResult');
+  if(result)result.textContent='正在讀取最新商品…';
+  const more=$('#shopMore');
+  if(more)more.style.display='none';
 }
+
 const SHOP_MORE_PREFETCH_V281202={key:'',offset:-1,data:null,promise:null,seq:0};
 function shopMoreContextKeyV281202(){
   return JSON.stringify({q:String(S.query||''),smart:String(S.smart||''),ip:String(S.ip||''),cat:String(S.cat||''),mode:String(S.mode||'all'),sort:String(S.sort||'new')});
@@ -474,14 +449,13 @@ async function fetchShop(reset=true){
   try{
     // First paint requests two pages in one fast call. Only page 1 is rendered;
     // page 2 stays in memory so the first "load more" can be instant.
-    const isInitialFastBoot=reset&&!S.fastPool.length&&!S.query&&!S.smart&&!S.ip&&!S.cat&&S.mode==='all'&&S.sort==='new';
-    const requestQ=reset?Object.assign({},q,{limit:isInitialFastBoot?Math.max(PAGE_SIZE*6,96):PAGE_SIZE}):q;
-    const live=await fetchNewestShopFirstV281037(requestQ);
+    const isInitialFastBoot=reset&&!S.query&&!S.smart&&!S.ip&&!S.cat&&S.mode==='all'&&S.sort==='new';
+    const requestQ=reset?Object.assign({},q,{limit:isInitialFastBoot?PAGE_SIZE*2:PAGE_SIZE}):q;
+    const live=await fetchNewestShopWindowV281038(requestQ);
     if(token!==S.shopRenderToken)return;
     if(!live)throw new Error('最新商品資料沒有回傳');
 
     const liveItems=localProductSort(markLiveOnlyNewestV281038(normalizeProducts(live)),S.sort||'new');
-    if(reset&&!S.query&&!S.smart&&!S.ip&&!S.cat&&S.mode==='all'&&S.sort==='new'&&liveItems.length)S.fastPool=liveItems.slice();
 
     if(reset){
       const firstItems=liveItems.slice(0,PAGE_SIZE);
@@ -511,7 +485,7 @@ async function fetchShop(reset=true){
       }
 
       // Reconcile only the visible first page, never replace the prefetched page.
-      reconcileNewestShopWindowV281037(Object.assign({},q,{limit:PAGE_SIZE}),firstData,token).catch(()=>{});
+      // v28.12.14.15 fresh-only：首屏已在 render 前完成 newest window 核對，不再二次換卡。
     }else{
       const d=Object.assign({},live,{items:liveItems});
       applyShopData(d,false);
@@ -522,16 +496,17 @@ async function fetchShop(reset=true){
     if(token!==S.shopRenderToken)return;
     if(reset&&!S.products.length){
       try{
-        let snap=null;
         const simple=!S.query&&!S.smart&&!S.ip&&!S.cat&&S.mode==='all'&&S.sort==='new';
-        if(simple){const head=await loadShopHeadV281105();snap=headShopPageV281105(head,q)}
-        else{await loadShopStatic();snap=staticShopData(q)}
-        if(token!==S.shopRenderToken)return;
-        if(snap&&normalizeProducts(snap).length){
-          applyShopData(snap,true);document.body.classList.add('shop-fresh-ready');
-          if(S.hasMore)idleTask(()=>prefetchNextShopPageV281202());
+        if(simple){
+          const head=await loadShopHeadV281105(),snap=headShopPageV281105(head,q);
+          if(token!==S.shopRenderToken)return;
+          if(snap&&normalizeProducts(snap).length){
+            applyShopData(snap,true);document.body.classList.add('shop-fresh-ready');
+            if(S.hasMore)idleTask(()=>prefetchNextShopPageV281202());
+          }else if(grid)grid.innerHTML='<div class="empty-box">商城目前沒有可顯示商品</div>';
         }else if(grid){
-          grid.innerHTML='<div class="empty-box">商城目前沒有可顯示商品</div>';
+          grid.innerHTML='<div class="empty-box">最新商品同步失敗，請再按一次分類</div>';
+          $('#shopResult')&&($('#shopResult').textContent='最新資料同步失敗');
         }
       }catch(_){
         if(grid){grid.innerHTML='<div class="empty-box">商城暫時無法同步，請稍後重新整理</div>';$('#shopResult')&&($('#shopResult').textContent='同步失敗')}
@@ -553,10 +528,10 @@ async function initShop(){
   S.products=[];S.total=0;S.nextOffset=0;S.hasMore=false;S.categories=[];S.ips=[];
   showShopFreshLoading();
   const schedule=(reset=true)=>{renderChips();if(reset){clearShopMorePrefetchV281202();S.closingPool=S.mode==='closing'?S.closingPool:null;if(!S.products.length)showShopFreshLoading();else{$('#shopResult')&&($('#shopResult').textContent='正在同步最新資料…');document.body.classList.add('shop-soft-refresh')}}requestAnimationFrame(()=>fetchShop(reset).finally(()=>document.body.classList.remove('shop-soft-refresh')))};
-  $('#shopSearch')?.addEventListener('input',debounce(e=>{S.query=e.target.value;if(S.query&&S.smart)S.smart='';S.nextOffset=0;renderChips();schedule(true)},160));
+  $('#shopSearch')?.addEventListener('input',debounce(e=>{S.query=e.target.value;if(S.query&&S.smart)S.smart='';S.nextOffset=0;renderChips();prepareFreshCategoryV28121415();fetchShop(true)},160));
   $('#shopSort')?.addEventListener('change',e=>{S.sort=e.target.value;S.nextOffset=0;schedule(true)});
   document.addEventListener('click',e=>{
-    const applyCategory=()=>{S.nextOffset=0;renderShopContext();renderChips();showInstantCategoryV28121413();schedule(true)};
+    const applyCategory=()=>{S.nextOffset=0;renderShopContext();renderChips();prepareFreshCategoryV28121415();requestAnimationFrame(()=>fetchShop(true).finally(()=>document.body.classList.remove('shop-soft-refresh')))};
     const m=e.target.closest('[data-shop-mode]');
     if(m){
       if(m.hasAttribute('data-shop-category-tile')){
