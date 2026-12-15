@@ -211,11 +211,54 @@ function memberPreorderCategoryV2812121(x){
 }
 function memberPreorderStatusLabelV2812121(x){
   x=x||{};
-  if(x.displayStatus)return String(x.displayStatus);
+  if(x.displayStatus)return String(x.displayStatus)==='已取貨'?'已領貨':String(x.displayStatus);
   const c=memberPreorderCategoryV2812121(x),s=String(x.status||'').trim();
   if(c==='cancelled')return '已取消';
-  if(c==='completed')return s==='已取貨'?'已取貨':'已完成';
+  if(c==='completed')return s==='已取貨'?'已領貨':'已完成';
   return s||'預購中';
+}
+function memberCanConfirmPreorderPickupV28121510(x){
+  x=x||{};
+  const d=S.member?.data||{};
+  return d.memberPreorderPickupEnabled===true &&
+    x.canMemberConfirmPickup===true &&
+    memberPreorderCategoryV2812121(x)==='active' &&
+    String(x.rawStatus||x.status||'').trim()==='已通知' &&
+    Number(x.balance||0)<=0 &&
+    !!String(x.rawId||'').trim();
+}
+function memberPreorderPickupActionHtmlV28121510(x){
+  x=x||{};
+  const enabled=(S.member?.data||{}).memberPreorderPickupEnabled===true;
+  if(!enabled)return '';
+  const raw=String(x.rawStatus||x.status||'').trim(),balance=Math.max(0,Number(x.balance||0));
+  if(memberCanConfirmPreorderPickupV28121510(x)){
+    return `<div class="member-preorder-pickup-v28121510"><div><b>已經拿到商品了嗎？</b><small>確認後訂單會標記為已領貨，預購消費會正式計入會員點數。</small></div><button type="button" data-preorder-id="${esc(x.rawId||'')}" onclick="WANYE.memberConfirmPreorderPickup(this)">✓ 我已領貨，完成訂單</button></div>`;
+  }
+  if(raw==='已通知'&&balance>0){
+    return `<div class="member-preorder-pickup-note-v28121510">尚有尾款 ${money(balance)}，完成付款後才可自行確認領貨。</div>`;
+  }
+  return '';
+}
+async function memberConfirmPreorderPickupV28121510(btn){
+  const preorderId=String(btn?.dataset?.preorderId||'').trim();
+  if(!preorderId)return toast('找不到這筆預購資料');
+  if(!S.memberToken)return toast('會員登入已失效，請重新登入');
+  if(!confirm('確定已經拿到這筆預購商品嗎？\n\n確認後訂單會完成，消費金額會正式計入會員點數。'))return;
+  const oldText=btn.textContent;
+  btn.disabled=true;btn.textContent='確認領貨中…';
+  try{
+    const r=await rpcWrite('memberConfirmPreorderPickupV28121510',[S.memberToken,memberDeviceIdV281106(),preorderId]);
+    const pts=Math.trunc(Number(r?.pointsAdded||r?.sale?.memberPointDelta||0));
+    MEMBER_PREORDER_FILTER_V2812121='completed';
+    await refreshMember({silent:true});
+    renderMember('preorders');
+    toast(pts>0?`已完成領貨，會員點數 +${pts}`:'已完成領貨，消費金額已加入點數累積');
+  }catch(e){
+    if(unsupportedMemberRpc(e))toast('會員自助領貨功能後端尚未更新');
+    else toast(e?.message||'確認領貨失敗，請再試一次');
+    btn.disabled=false;btn.textContent=oldText;
+  }
 }
 function memberPreorderCountsV2812121(list){
   const c={all:0,active:0,completed:0,cancelled:0};
@@ -240,11 +283,11 @@ function renderMemberPreordersV2812121(list){
       <button class="member-preorder-filter-v2812121 cancelled ${filter==='cancelled'?'on':''}" type="button" onclick="WANYE.memberPreorderFilter('cancelled')"><span>已取消</span><b>${counts.cancelled}</b></button>
       <button class="member-preorder-filter-v2812121 all ${filter==='all'?'on':''}" type="button" onclick="WANYE.memberPreorderFilter('all')"><span>全部</span><b>${counts.all}</b></button>
     </div>
-    <div class="member-preorder-filter-note-v2812121">目前查看：<b>${labels[filter]}</b>。已取消訂單會保留在歷史紀錄，不再混在進行中。</div>
+    <div class="member-preorder-filter-note-v2812121">目前查看：<b>${labels[filter]}</b>。已取消訂單會保留在歷史紀錄；已通知且完成付款的預購，在實際拿到商品後可自行確認已領貨。</div>
     <div class="record-list">${filtered.length?filtered.map(x=>memberRecordHtml('preorders',x)).join(''):`<div class="empty-box">${empty[filter]}</div>`}</div>`;
 }
 function memberRecords(type){const d=S.member?.data||{},map={preorders:d.preorders,shop:d.shopOrders||d.orders,purchases:d.purchases||d.sales,points:d.pointHistory||d.pointLedger||d.points,kuji:d.onlineKujiOrders||d.onlineKuji||d.kujiOrders,japan:d.japanProxyReservations||d.japanProxy||d.japanReservations,activities:d.activityRegistrations||d.activities||d.activitySignups};return Array.isArray(map[type])?map[type]:[]}
-function memberRecordHtml(type,x){x=x||{};if(type==='preorders'){const cat=memberPreorderCategoryV2812121(x),label=memberPreorderStatusLabelV2812121(x);return `<div class="record member-record preorder-${cat}-v2812121"><div class="member-record-main"><b>${esc(x.productName||x.name||'預購商品')}</b><small>${esc(x.createdAt||'')}${x.expectedDate?' · 預計 '+esc(x.expectedDate):''}</small><div class="member-record-meta"><span>數量 ${Number(x.qty||1)}</span><span>總額 ${money(x.total)}</span><span>已付 ${money(x.paid)}</span><span>尾款 ${money(x.balance)}</span></div></div><span class="tag preorder-tag-${cat}-v2812121">${esc(label)}</span></div>`;}
+function memberRecordHtml(type,x){x=x||{};if(type==='preorders'){const cat=memberPreorderCategoryV2812121(x),label=memberPreorderStatusLabelV2812121(x),action=memberPreorderPickupActionHtmlV28121510(x),selfClass=action?' member-preorder-self-pickup-v28121510':'';return `<div class="record member-record preorder-${cat}-v2812121${selfClass}"><div class="member-record-main"><b>${esc(x.productName||x.name||'預購商品')}</b><small>${esc(x.createdAt||'')}${x.expectedDate?' · 預計 '+esc(x.expectedDate):''}</small><div class="member-record-meta"><span>數量 ${Number(x.qty||1)}</span><span>總額 ${money(x.total)}</span><span>已付 ${money(x.paid)}</span><span>尾款 ${money(x.balance)}</span></div></div><span class="tag preorder-tag-${cat}-v2812121">${esc(label)}</span>${action}</div>`;}
 if(type==='shop')return `<div class="record member-record"><div class="member-record-main"><b>${esc(x.productName||x.name||'商城訂單')}</b><small>${esc(x.createdAt||'')}${x.spec?' · '+esc(x.spec):''}</small><div class="member-record-meta"><span>數量 ${Number(x.qty||1)}</span><span>${money(x.total)}</span>${x.pickupMethod?'<span>'+esc(x.pickupMethod)+'</span>':''}</div><div class="member-record-status"><span>付款：${esc(x.paymentStatus||'待確認')}</span><span>訂單：${esc(x.orderStatus||'待確認')}</span>${x.productStatus?'<span>商品：'+esc(x.productStatus)+'</span>':''}</div></div></div>`;
 if(type==='purchases')return `<div class="record member-record"><div class="member-record-main"><b>門市消費 ${esc(x.orderId||'')}</b><small>${esc(x.dateTime||x.dateKey||'')}</small><div class="member-record-meta"><span>${Number(x.effectiveQty||x.originalQty||0)} 件</span><span>${money(x.effectiveAmount||x.originalAmount||0)}</span></div></div><span class="tag">${esc(x.status||'完成')}</span></div>`;
 if(type==='points'){const delta=Number(x.pointDelta||0);return `<div class="record member-record"><div class="member-record-main"><b>${esc(x.label||x.type||'點數異動')}</b><small>${esc(x.dateTime||'')}${x.reason?' · '+esc(x.reason):''}</small><div class="member-record-meta"><span>消費異動 ${money(x.spendDelta||0)}</span><span>異動後 ${Number(x.afterPoints||0).toLocaleString()} 點</span></div></div><strong class="member-point-delta ${delta>=0?'plus':'minus'}">${delta>=0?'+':''}${delta}</strong></div>`}
@@ -511,6 +554,6 @@ async function submitWish(){if(!S.memberToken){toast('請先登入會員後再�
 async function shopMore(){if(!S.hasMore)return;$('#shopMore').disabled=true;$('#shopMore').textContent='載入中…';await fetchShop(false)}
 function initFollow(){const e=$('#homeFollow');if(e)e.innerHTML=['寶可夢','航海王','戰鬥陀螺','三麗鷗'].map(x=>`<a class="chip" href="./shop.html?ip=${encodeURIComponent(x)}">＋ ${x}</a>`).join('')}
 async function registerSW(){try{if('serviceWorker'in navigator){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.unregister().catch(()=>false)))}if('caches'in window){const keys=await caches.keys();await Promise.all(keys.filter(k=>/^wanye-static-/.test(k)).map(k=>caches.delete(k)))}}catch(e){}}
-window.WANYE={memberLogin,memberRegister,showAuth,memberLogout,memberTab,memberPreorderFilter:setMemberPreorderFilterV2812121,openWish,submitWish,shopMore,openSearch,openCart,openProduct,openDraw,submitOnlineOrder,openActivitySignup,submitActivitySignup,openJapanProxyReservation,submitJapanProxyReservation,updateJapanProxyEstimate:updateJapanProxyEstimateV281039};
+window.WANYE={memberLogin,memberRegister,showAuth,memberLogout,memberTab,memberPreorderFilter:setMemberPreorderFilterV2812121,memberConfirmPreorderPickup:memberConfirmPreorderPickupV28121510,openWish,submitWish,shopMore,openSearch,openCart,openProduct,openDraw,submitOnlineOrder,openActivitySignup,submitActivitySignup,openJapanProxyReservation,submitJapanProxyReservation,updateJapanProxyEstimate:updateJapanProxyEstimateV281039};
 document.addEventListener('DOMContentLoaded',()=>{bindGlobal();initFollow();registerSW();const p=document.body.dataset.page,immediate=(p==='online'&&$('#onlineGrid .draw-card'))||(p==='home'&&($('#homeKujiGrid .draw-card')||$('#homeEvents .activity-card')))||(p==='member'&&!!S.member);if(!immediate&&p!=='shop')showPageLoader(p);else hidePageLoader();const run=p==='home'?initHome:p==='shop'?initShop:p==='kuji'?initKuji:p==='online'?initOnline:p==='activities'?initActivities:p==='member'?initMember:null;const done=()=>{hidePageLoader();idleTask(warmShopCache);setTimeout(()=>showDailyKujiIfNeeded(false),420)};if(run)Promise.resolve(run()).catch(e=>{console.error(e);if(!(p==='shop'&&$('#shopGrid .product-card')))toast('部分資料載入失敗')}).finally(done);else done();syncCounts()});
 })();
