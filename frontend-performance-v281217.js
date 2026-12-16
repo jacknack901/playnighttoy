@@ -3,6 +3,28 @@
 var D=document,W=window;
 var idle=W.requestIdleCallback||function(fn){return setTimeout(function(){fn({timeRemaining:function(){return 0},didTimeout:true})},350)};
 var seenPrefetch=new Set();
+var routeAssets={
+  'index.html':[
+    ['./ui-v281114.css?v=281114','style'],['./ui-home-group-v281211.css?v=281211','style'],['./ui-group-fix-v281213.css?v=281213','style'],
+    ['./app-v281117-home.js?v=281213fukusold6','script'],['./home-group-v281211.js?v=281207freshsync1','script'],['./home-rate-v281129.js?v=281207remainfix2','script']
+  ],
+  'shop.html':[
+    ['./ui-v281105.css?v=281129p','style'],['./app-v281214-shopcategories.js?v=281217pokemoncat1','script']
+  ],
+  'member.html':[
+    ['./ui-v281105.css?v=281105','style'],['./member-v281212.css?v=28121510','style'],['./app-v281212-member.js?v=28121510','script']
+  ],
+  'online.html':[
+    ['./ui-v281108.css?v=281108','style'],['./ui-online-clean-v281210.css?v=281129c','style'],['./ui-group-fix-v281213.css?v=281219','style'],
+    ['./app-v281108.js?v=281208fastkuji1','script'],['./online-group-v281213.js?v=281208fastkuji1','script']
+  ],
+  'activities.html':[
+    ['./ui-v281029.css?v=281029','style'],['./app-v281029.js?v=281129live','script']
+  ],
+  'kuji.html':[
+    ['./ui-v281029.css?v=281029','style'],['./app-v281207-kujisyncfix.js?v=281214redpacket94','script']
+  ]
+};
 
 function isLocalHtml(a){
   if(!a||!a.href)return null;
@@ -13,17 +35,27 @@ function isLocalHtml(a){
     return u.href;
   }catch(e){return null}
 }
-function prefetchUrl(url){
-  if(!url||seenPrefetch.has(url))return;
-  seenPrefetch.add(url);
+function prefetchUrl(url,as){
+  if(!url)return;
+  var key=String(as||'document')+'|'+url;
+  if(seenPrefetch.has(key))return;
+  seenPrefetch.add(key);
   var l=D.createElement('link');
-  l.rel='prefetch';l.as='document';l.href=url;
+  l.rel='prefetch';l.as=as||'document';l.href=url;
   D.head.appendChild(l);
+}
+function prefetchRoute(url){
+  if(!url)return;
+  prefetchUrl(url,'document');
+  try{
+    var u=new URL(url,location.href),name=u.pathname.split('/').pop()||'index.html';
+    (routeAssets[name]||[]).forEach(function(x){prefetchUrl(new URL(x[0],location.href).href,x[1])});
+  }catch(e){}
 }
 function intentPrefetch(e){
   var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;
   var u=isLocalHtml(a);
-  if(u)prefetchUrl(u);
+  if(u)prefetchRoute(u);
 }
 function optimizeImages(root){
   var imgs=(root&&root.querySelectorAll?root:D).querySelectorAll('img:not([data-perf-image])');
@@ -69,9 +101,17 @@ function idleRoutePrefetch(){
     'member.html':['./shop.html'],
     'activities.html':['./index.html','./shop.html']
   };
-  (map[p]||[]).forEach(function(h){try{prefetchUrl(new URL(h,location.href).href)}catch(e){}});
+  (map[p]||[]).forEach(function(h){try{prefetchRoute(new URL(h,location.href).href)}catch(e){}});
+}
+function registerFastCache(){
+  try{
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.register('./sw-v281217.js?v=281217speed3').catch(function(e){console.warn('[perf] service worker skipped',e)});
+    }
+  }catch(e){}
 }
 function init(){
+  registerFastCache();
   D.addEventListener('pointerover',intentPrefetch,{passive:true,capture:true});
   D.addEventListener('touchstart',intentPrefetch,{passive:true,capture:true});
   optimizeImages(D);
