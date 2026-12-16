@@ -1,0 +1,98 @@
+
+/* v28.11.29｜手機核心樣式保險層：即使外部 CSS 延遲/快取異常也維持正常 UI */
+@media (max-width:1024px), (hover:none) and (pointer:coarse){
+  :root{--ink:#11275c;--line:#dbe4f5;--muted:#6d7da4}
+  html{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{
+    margin:0!important;width:100%!important;max-width:100%!important;overflow-x:hidden!important;
+    background:#fff!important;color:#11275c!important;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",Arial,sans-serif!important;
+  }
+  *,*:before,*:after{box-sizing:border-box!important}
+  a,a:visited,a:hover,a:active{color:inherit!important;text-decoration:none!important}
+  button,input,select,textarea{font:inherit!important}
+  .hidden{display:none!important}
+  img,svg,video,canvas{max-width:100%}
+  .container{width:calc(100% - 16px)!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important}
+
+  /* 手機頁首：不依賴外部 style.css */
+  .site-header{
+    position:sticky!important;top:0!important;left:0!important;right:0!important;z-index:90!important;
+    width:100%!important;background:rgba(255,255,255,.98)!important;
+    border-bottom:1px solid #edf1f7!important;backdrop-filter:blur(12px)!important;
+  }
+  .site-header .inner{
+    width:calc(100% - 16px)!important;height:60px!important;min-height:60px!important;
+    margin:0 auto!important;padding:0!important;
+    display:flex!important;align-items:center!important;justify-content:space-between!important;
+    gap:8px!important;overflow:visible!important;
+  }
+  .brand{
+    min-width:0!important;max-width:calc(100% - 98px)!important;
+    display:flex!important;align-items:center!important;gap:7px!important;
+    flex:1 1 auto!important;color:#11275c!important;text-decoration:none!important;white-space:nowrap!important;
+  }
+  .brand>div{min-width:0!important;display:block!important}
+  .brand .logo-box,.site-header .logo-box{
+    display:block!important;width:40px!important;height:40px!important;min-width:40px!important;max-width:40px!important;
+    flex:0 0 40px!important;object-fit:contain!important;
+  }
+  .brand .name{
+    display:block!important;margin:0!important;font-size:15px!important;line-height:1.1!important;
+    font-weight:950!important;letter-spacing:.2px!important;color:#11275c!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+  }
+  .brand .sub{display:none!important}
+  .site-header .nav,.nav{display:none!important}
+  .head-actions{
+    margin-left:auto!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;
+    gap:6px!important;flex:0 0 auto!important;
+  }
+  .head-actions .icon-btn{
+    position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
+    margin:0!important;padding:0!important;border:1px solid #dce5f6!important;border-radius:12px!important;
+    background:#fff!important;color:#1c3773!important;text-decoration:none!important;
+  }
+  .head-actions .icon-btn:first-child{display:none!important}
+  .head-actions .ui-icon{display:block!important;width:22px!important;height:22px!important}
+  .head-actions .store-btn,.store-btn{display:none!important}
+  .count-badge{
+    position:absolute!important;right:-4px!important;top:-5px!important;z-index:3!important;
+    min-width:18px!important;height:18px!important;padding:0 4px!important;border-radius:9px!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    background:#5e79d9!important;color:#fff!important;font-size:10px!important;font-weight:950!important;
+  }
+
+  /* 主內容保證不橫向爆版 */
+  main{display:block!important;width:100%!important;max-width:100%!important;overflow-x:hidden!important}
+  main>.container{width:calc(100% - 16px)!important;max-width:none!important;margin:0 auto!important}
+  section,.section,.card-section{max-width:100%!important;min-width:0!important}
+  h1,h2,h3,p{max-width:100%;overflow-wrap:anywhere}
+  .btn{min-height:44px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;text-decoration:none!important}
+  
+  /* 手機底部導覽保險 */
+  .bottom-nav{
+    position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:100!important;
+    display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    width:100%!important;margin:0!important;
+    padding:3px 4px max(6px,env(safe-area-inset-bottom))!important;
+    background:rgba(255,255,255,.98)!important;border-top:1px solid #dfe6f3!important;
+    box-shadow:0 -8px 24px rgba(31,52,100,.07)!important;backdrop-filter:blur(14px)!important;
+  }
+  .bottom-nav a{
+    min-width:0!important;height:56px!important;display:flex!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;gap:1px!important;padding:5px 2px!important;
+    color:#697ba3!important;text-decoration:none!important;font-size:9.5px!important;font-weight:850!important;
+    line-height:1.1!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;
+  }
+  .bottom-nav .ui-icon{display:block!important;width:20px!important;height:20px!important;margin:0 auto 2px!important}
+  body{padding-bottom:calc(70px + env(safe-area-inset-bottom))!important}
+  body.cart-open,body.modal-open{padding-bottom:0!important}
+}
+@media (max-width:390px){
+  .container,.site-header .inner,main>.container{width:calc(100% - 12px)!important}
+  .brand .logo-box,.site-header .logo-box{width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;flex-basis:38px!important}
+  .brand .name{font-size:14px!important}
+  .head-actions .icon-btn{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important}
+}
