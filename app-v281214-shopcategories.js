@@ -34,8 +34,8 @@ const SHOP_SUBTYPE_FILTERS_V2812148=[
   {key:'bag',label:'包包',value:'包包'},
   {key:'cup',label:'杯具',value:'杯'}
 ];
-const SHOP_CATEGORY_ORDER_V2812148=['一番賞','景品','PVC','GK','盲盒','扭蛋','卡牌','周邊','其他'];
-const SHOP_CATEGORY_LABEL_V2812148={'一番賞':'🎟 一番賞','景品':'🏆 景品','PVC':'🗿 PVC','GK':'🔥 GK','盲盒':'🎁 盲盒','扭蛋':'⚪ 扭蛋','卡牌':'🃏 卡牌','周邊':'✨ 周邊','其他':'📦 其他'};
+const SHOP_CATEGORY_ORDER_V2812148=['寶可夢','一番賞','景品','PVC','GK','盲盒','扭蛋','卡牌','周邊','其他'];
+const SHOP_CATEGORY_LABEL_V2812148={'寶可夢':'⚡ 寶可夢','一番賞':'🎟 一番賞','景品':'🏆 景品','PVC':'🗿 PVC','GK':'🔥 GK','盲盒':'🎁 盲盒','扭蛋':'⚪ 扭蛋','卡牌':'🃏 卡牌','周邊':'✨ 周邊','其他':'📦 其他'};
 function shopSmartAllV2812148(){return SHOP_SPECIAL_FILTERS_V2812148.concat(SHOP_EXTRA_IP_FILTERS_V2812148,SHOP_SUBTYPE_FILTERS_V2812148)}
 function shopSmartDefV2812148(key){return shopSmartAllV2812148().find(x=>x.key===String(key||''))||null}
 function shopSmartNeedleV2812148(){const x=shopSmartDefV2812148(S.smart);return x?String(x.value||''):''}
@@ -203,7 +203,32 @@ function productReleaseInfoV28121418(p){const raw=String(p?.estimatedRelease||p?
 function productReleaseMarkupV28121418(p,detail=false){const x=productReleaseInfoV28121418(p);const pending=!!x.pending;return detail?'<div class="product-release-detail'+(pending?' pending':'')+'" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 2px;padding:12px 14px;border-radius:12px;background:'+(pending?'#faf8f3':'#f4f7fb')+';border:1px solid '+(pending?'#eadfca':'#dde5ef')+'"><span style="font-size:13px;color:#65758b">預計上市日期</span><strong style="font-size:15px;color:'+(pending?'#9a7b42':'#172033')+'">'+esc(x.long)+'</strong></div>':'<div class="product-release'+(pending?' pending':'')+'" style="display:flex;align-items:center;gap:6px;margin-top:7px;font-size:12px;color:#53657d"><span aria-hidden="true">📅</span><span>預計上市</span><strong style="color:'+(pending?'#9a7b42':'#24364f')+'">'+esc(x.short)+'</strong></div>'}
 
 function getIp(p){if(p?.ip)return p.ip;const t=((p?.tags||'')+' '+(p?.name||'')).toLowerCase();const pairs=[['寶可夢',['寶可夢','pokemon','pokémon','皮卡丘']],['航海王',['航海王','海賊王','one piece','魯夫','索隆','香吉士']],['七龍珠',['七龍珠','dragon ball','悟空']],['三麗鷗',['三麗鷗','sanrio','大耳狗','酷洛米']],['戰鬥陀螺',['beyblade','戰鬥陀螺']],['Re:ZERO',['re:zero','從零開始']]];for(const [n,ks] of pairs)if(ks.some(k=>t.includes(k.toLowerCase())))return n;return ''}
-function normalizeProducts(d){const c=d&&d.commerce?d.commerce:d||{};for(const k of ['items','products','featured','latest'])if(Array.isArray(c[k]))return c[k].filter(x=>x&&x.name);return Array.isArray(d)?d.filter(x=>x&&x.name):[]}
+function isPokemonSourceV281217(p){
+  if(!p)return false;
+  const id=String(p.id||p.productId||p.sku||'');
+  if(/^SHOP-PC-/i.test(id))return true;
+  const text=[
+    p.sourceUrl,p.sourceURL,p.url,p.productUrl,p.originalUrl,p.importUrl,
+    p.source,p.sourceName,p.marketplaceSource,p.importKey,p.tags,p.tag,p.note
+  ].filter(Boolean).join(' ').toLowerCase();
+  return /pokemoncenter-online\.com|pokemon\s*center|pokémon\s*center|寶可夢中心/.test(text);
+}
+function normalizePokemonCategoryV281217(p){
+  if(!p||!isPokemonSourceV281217(p))return p;
+  if(p.category==='寶可夢'&&p.ip==='寶可夢')return p;
+  return Object.assign({},p,{
+    category:'寶可夢',
+    ip:p.ip||'寶可夢',
+    originalCategory:p.originalCategory||p.category||''
+  });
+}
+function normalizeProducts(d){
+  const c=d&&d.commerce?d.commerce:d||{};
+  for(const k of ['items','products','featured','latest']){
+    if(Array.isArray(c[k]))return c[k].filter(x=>x&&x.name).map(normalizePokemonCategoryV281217);
+  }
+  return Array.isArray(d)?d.filter(x=>x&&x.name).map(normalizePokemonCategoryV281217):[];
+}
 function genericItems(data,keys){if(Array.isArray(data))return data;data=data||{};for(const k of keys)if(Array.isArray(data[k]))return data[k];if(data.overview)return genericItems(data.overview,keys);return[]}
 function toast(msg){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}t.textContent=msg;t.classList.remove('hidden');clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.add('hidden'),2200)}
 function syncCounts(){$$('[data-fav-count]').forEach(e=>e.textContent=S.favorites.size);$$('[data-recent-count]').forEach(e=>e.textContent=S.recent.length);$$('[data-cart-count]').forEach(e=>{e.textContent=S.cart.length;e.classList.toggle('hidden',!S.cart.length)})}
