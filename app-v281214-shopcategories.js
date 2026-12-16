@@ -179,10 +179,11 @@ function dateText(v){if(!v)return'';const d=new Date(v);return isNaN(d)?String(v
 function dateTimeText(v){if(!v)return'';const d=new Date(v);return isNaN(d)?String(v):d.toLocaleString('zh-TW',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}
 function isNoDeadlineProductV281029(p){const s=[p?.ip,p?.tags,p?.source,p?.platform,p?.name,p?.title,p?.type].filter(Boolean).join(' ').toLowerCase();return /寶可夢|pokemon|pokémon|ポケモン/.test(s)||/淘寶|淘宝|taobao/.test(s)}
 function isFrontendClosedV281029(p){
-  if(!p||isNoDeadlineProductV281029(p))return false;
+  if(!p)return false;
   const state=String(p?.status||'');
   if(p?.enabled===false||/已結單|下架|關閉|停售|售完/.test(state))return true;
   if(!!p?.isClosed)return true;
+  if(isNoDeadlineProductV281029(p))return false;
   if(p?.isLongTerm||/現貨|直購|長期/.test(String(p?.type||'')+' '+String(p?.tags||'')))return false;
   const raw=p?.closeDate||p?.deadline||p?.orderCloseDate||'';
   if(!raw)return false;
@@ -247,8 +248,8 @@ function activityItemsFromPublic(raw){const a=Array.isArray(raw?.announcements)?
 async function loadClosingBootstrap(offset=0){const d=await loadStaticJson('./closing-products-v2851.json?v=2874');const all=Array.isArray(d?.items)?d.items.filter(isClosing):[];const items=all.slice(offset,offset+PAGE_SIZE);const cats=[...new Set(all.map(x=>x.category).filter(Boolean))].sort();const ips=[...new Set(all.map(getIp).filter(Boolean))].sort();return {ok:true,items,total:all.length,nextOffset:offset+items.length,hasMore:offset+items.length<all.length,categories:cats,ips,counts:{all:Number(d?.publicCount||all.length),closing:all.length,new:all.filter(x=>x.isNew).length}}}
 function inlineJson(id){try{const e=document.getElementById(id);return e?JSON.parse(e.textContent||'null'):null}catch(e){return null}}
 function buildShopIndex(items){const all=Array.isArray(items)?items:[],byCat=new Map(),byIp=new Map(),modes={new:[],closing:[],direct:[],long:[]},cats=new Set(),ips=new Set();all.forEach(p=>{p._hay=[p.name,p.tags,p.category,p.type,p.ip].filter(Boolean).join(' ').toLowerCase();if(p.category){cats.add(p.category);if(!byCat.has(p.category))byCat.set(p.category,[]);byCat.get(p.category).push(p)}const ip=getIp(p);if(ip){p.ip=ip;ips.add(ip);if(!byIp.has(ip))byIp.set(ip,[]);byIp.get(ip).push(p)}if(p.isNew)modes.new.push(p);if(isClosing(p))modes.closing.push(p);if(/現貨|直購/.test(String(p.type||'')))modes.direct.push(p);if(p.isLongTerm)modes.long.push(p)});return{all,byCat,byIp,modes,categories:[...cats].sort(),ips:[...ips].sort(),counts:{all:all.length,new:modes.new.length,closing:modes.closing.length,direct:modes.direct.length,long:modes.long.length}}}
-async function loadShopHeadV281105(){if(S.shopHead&&Array.isArray(S.shopHead.items)&&S.shopHead.items.length)return S.shopHead;let d=await loadStaticJson('./shop-head-v281105.json?v=28121504');if(!d||!Array.isArray(d.items)||!d.items.length){const boot=inlineJson(document.body.dataset.page==='home'?'homeShopBootData':'shopBootData');d=boot&&Array.isArray(boot.items)?boot:{items:[],counts:{}}}S.shopHead=d;return d}
-async function loadShopStatic(){if(S.shopStatic&&S.shopStatic.tier==='full'&&S.shopIndex)return S.shopIndex;let d=await loadStaticJson('./shop-full-v281105.json?v=28121504');if(!d||!Array.isArray(d.items)||!d.items.length){d=await loadShopHeadV281105()}S.shopStatic=d;S.shopStaticDegraded=d?.tier!=='full';S.shopIndex=buildShopIndex(d.items||[]);return S.shopIndex}
+async function loadShopHeadV281105(){if(S.shopHead&&Array.isArray(S.shopHead.items)&&S.shopHead.items.length)return S.shopHead;let d=await loadStaticJson('./shop-head-v281105.json?v=281216pcfix7');if(!d||!Array.isArray(d.items)||!d.items.length){const boot=inlineJson(document.body.dataset.page==='home'?'homeShopBootData':'shopBootData');d=boot&&Array.isArray(boot.items)?boot:{items:[],counts:{}}}S.shopHead=d;return d}
+async function loadShopStatic(){if(S.shopStatic&&S.shopStatic.tier==='full'&&S.shopIndex)return S.shopIndex;let d=await loadStaticJson('./shop-full-v281105.json?v=281216pcfix7');if(!d||!Array.isArray(d.items)||!d.items.length){d=await loadShopHeadV281105()}S.shopStatic=d;S.shopStaticDegraded=d?.tier!=='full';S.shopIndex=buildShopIndex(d.items||[]);return S.shopIndex}
 let SHOP_LOCAL_READY_V28121418=null;
 async function ensureShopLocalReadyV28121418(forceHead=false){
   if(SHOP_LOCAL_READY_V28121418&&!forceHead)return SHOP_LOCAL_READY_V28121418;
@@ -291,6 +292,17 @@ async function applyLocalShopSelectionV28121418(){
   S.nextOffset=0;
   renderShopContext();
   renderChips();
+  // v28.12.16.7: Pokemon Center pricing must always prefer the live catalog.
+  // Static JSON is fallback only, so stale snapshots can never override corrected prices.
+  if(S.smart==='pokemoncenter'){
+    prepareFreshCategoryV28121415();
+    try{
+      await fetchShop(true);
+      return;
+    }catch(e){
+      console.warn('[shop] Pokemon Center live sync failed; static fallback',e);
+    }
+  }
   if(!S.shopIndex)prepareFreshCategoryV28121415();
   try{
     await renderLocalShopV28121418(true);
