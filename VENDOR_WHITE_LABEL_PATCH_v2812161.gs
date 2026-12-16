@@ -3,7 +3,7 @@
  * 安裝方式：追加到 2026-12-16 最新正式 Code.gs 最底部。
  * 不覆蓋原商城、POS、會員、一番賞、LINE Pay、發票與既有廠商結算。
  */
-const WHITE_LABEL_VERSION_V2812161 = '28.12.16.1-white-label-v1';
+const WHITE_LABEL_VERSION_V2812161 = '28.12.16.2-white-label-v1';
 const WL_STORE_SHEET_V2812161 = '下游商城設定';
 const WL_RULE_SHEET_V2812161 = '下游價格規則';
 const WL_OVERRIDE_SHEET_V2812161 = '下游商品覆寫';
@@ -51,6 +51,12 @@ function wlHexV2812161_(v, fallback){
 function wlSafeLayoutV2812161_(v){ v=wlTextV2812161_(v).toLowerCase(); return ['minimal','dark','pop'].indexOf(v)>=0?v:'minimal'; }
 function wlRoundUnitV2812161_(v){ var n=Math.max(1,Math.floor(wlNumV2812161_(v,10))); return [1,10,50,100].indexOf(n)>=0?n:10; }
 function wlRoundUpV2812161_(v, unit){ unit=wlRoundUnitV2812161_(unit); return Math.ceil(Number(v||0)/unit)*unit; }
+function wlIsClosedProductV2812161_(p){
+  if(!p)return true;
+  var status=wlTextV2812161_(p.status);
+  if(/已結單|下架|關閉|停售|售完/.test(status))return true;
+  return !!p.isClosed&&!p.isLongTerm;
+}
 function wlIdV2812161_(prefix){ return prefix+'-'+Utilities.getUuid().replace(/-/g,'').slice(0,12).toUpperCase(); }
 
 function wlEnsureSheetV2812161_(ss,name,headers){
@@ -127,15 +133,17 @@ function wlResolvePriceV2812161_(store,p,rules,override){
 }
 function wlHiddenCatMapV2812161_(store){var m={};wlTextV2812161_(store.hiddenCategories).split(/[,，|\n]/).map(function(x){return x.trim();}).filter(Boolean).forEach(function(x){m[x.toLowerCase()]=1;});return m;}
 function wlProductPublicV2812161_(p,priceInfo,override){
-  return {id:p.id,productId:p.id,createdAt:p.createdAt,updatedAt:p.updatedAt,type:p.type,category:p.category,name:p.name,price:priceInfo.price,closeDate:p.closeDate,imageUrl:p.imageUrl,tags:p.tags,status:p.status,availableStock:p.availableStock,isNew:!!p.isNew,isLongTerm:!!p.isLongTerm,isClosed:!!p.isClosed,ip:p.ip,featured:!!(override&&override.featured),sort:Number((override&&override.sort)||p.sort||0),rowOrder:p.rowOrder};
+  return {id:p.id,productId:p.id,createdAt:p.createdAt,updatedAt:p.updatedAt,type:p.type,category:p.category,name:p.name,price:priceInfo.price,closeDate:p.closeDate,imageUrl:p.imageUrl,tags:p.tags,status:p.status,availableStock:p.availableStock,isNew:!!p.isNew,isLongTerm:!!p.isLongTerm,isClosed:wlIsClosedProductV2812161_(p),ip:p.ip,featured:!!(override&&override.featured),sort:Number((override&&override.sort)||p.sort||0),rowOrder:p.rowOrder};
 }
 function wlBuildCatalogV2812161_(store,query){
   query=query||{};
   var all=v282LoadPublicProducts_(),rules=wlRulesForStoreV2812161_(store.id),overrides=wlOverridesForStoreV2812161_(store.id),hidden=wlHiddenCatMapV2812161_(store),out=[];
+  var ids=Array.isArray(query.ids)?query.ids.map(function(x){return wlTextV2812161_(x);}).filter(Boolean):[],idMap=null;
+  if(ids.length){idMap={};ids.slice(0,48).forEach(function(x){idMap[x]=1;});}
   all.forEach(function(p){
     if(hidden[wlTextV2812161_(p.category).toLowerCase()])return;
-    var o=overrides[p.id]||null,pr=wlResolvePriceV2812161_(store,p,rules,o);if(!pr)return;
-    var q=Object.assign({},query);if(!v282ProductMatches_(p,q,null))return;
+    var o=overrides[p.id]||null,pr=wlResolvePriceV2812161_(store,p,rules,o);if(!pr||pr.base<=0||pr.price<=0)return;
+    var q=Object.assign({},query);if(!v282ProductMatches_(p,q,idMap))return;
     out.push(wlProductPublicV2812161_(p,pr,o));
   });
   out=v282SortProducts_(out,query.sort||'new');
@@ -166,13 +174,13 @@ function wlOrderReplayV2812161_(requestId,storeId){
 function submitVendorCartV2812161(slug,payload){
   payload=payload||{};var store=wlGetStoreBySlugV2812161_(slug,false);if(!store)throw new Error('商城不存在或尚未啟用。');
   var name=wlTextV2812161_(payload.name),phone=wlTextV2812161_(payload.phone).replace(/[^0-9]/g,''),lineId=wlTextV2812161_(payload.lineId),paymentMethod=wlTextV2812161_(payload.paymentMethod)||'銀行轉帳',bankLast5=wlTextV2812161_(payload.bankLast5).replace(/[^0-9]/g,''),note=wlTextV2812161_(payload.note),requestId=wlTextV2812161_(payload.requestId).replace(/[^0-9A-Za-z_-]/g,'').slice(0,120);
-  if(!name)throw new Error('請填寫姓名。');if(!/^09\d{8}$/.test(phone))throw new Error('請填寫正確的手機號碼。');if(!lineId)throw new Error('請填寫 LINE ID。');if(paymentMethod==='銀行轉帳'&&!/^\d{5}$/.test(bankLast5))throw new Error('銀行轉帳請填寫帳號後五碼。');
+  if(!name)throw new Error('請填寫姓名。');if(!/^09\d{8}$/.test(phone))throw new Error('請填寫正確的手機號碼。');if(!lineId)throw new Error('請填寫 LINE ID。');if(paymentMethod==='銀行轉帳'&&!/^\d{5}$/.test(bankLast5))throw new Error('銀行轉帳請填寫帳號後五碼。');if(!requestId)throw new Error('缺少訂單請求編號，請重新整理後再送出。');
   var items=Array.isArray(payload.items)?payload.items:[];if(!items.length)throw new Error('購物車是空的。');if(items.length>20)throw new Error('一次最多 20 個品項。');
   var lock=LockService.getScriptLock();lock.waitLock(15000);try{
     var replay=wlOrderReplayV2812161_(requestId,store.id);if(replay)return replay;
-    var products=v282LoadPublicProducts_(),map={};products.forEach(function(p){map[p.id]=p;});var rules=wlRulesForStoreV2812161_(store.id),ovs=wlOverridesForStoreV2812161_(store.id),resolved=[],grand=0,baseTotal=0;
-    items.forEach(function(it){var id=wlTextV2812161_(it.productId),qty=Math.max(1,Math.min(20,Math.floor(Number(it.qty||1)))),p=map[id];if(!p)throw new Error('商品不存在或已下架：'+id);if(p.isClosed&&!p.isLongTerm)throw new Error('商品已結單：'+p.name);if(p.availableStock!==null&&Number(p.availableStock)<qty)throw new Error('商品庫存不足：'+p.name);var pr=wlResolvePriceV2812161_(store,p,rules,ovs[id]||null);if(!pr)throw new Error('此商城目前未販售：'+p.name);var line=pr.price*qty,baseLine=pr.base*qty;grand+=line;baseTotal+=baseLine;resolved.push({p:p,qty:qty,pr:pr,total:line,baseTotal:baseLine,variant:wlTextV2812161_(it.variantName)});});
-    var declared=Number(payload.totalPaid||0);if(declared&&Math.abs(declared-grand)>.009)throw new Error('訂單總額已更新，請重新整理後再送出。正確金額為 NT$ '+grand.toLocaleString());
+    var products=v282LoadPublicProducts_(),map={};products.forEach(function(p){map[p.id]=p;});var rules=wlRulesForStoreV2812161_(store.id),ovs=wlOverridesForStoreV2812161_(store.id),resolved=[],grand=0,baseTotal=0,seen={};
+    items.forEach(function(it){var id=wlTextV2812161_(it.productId),qty=Math.max(1,Math.min(20,Math.floor(Number(it.qty||1)))),p=map[id];if(!id||seen[id])throw new Error('購物車商品資料重複或無效，請重新整理後再送出。');seen[id]=1;if(!p)throw new Error('商品不存在或已下架：'+id);if(wlIsClosedProductV2812161_(p))throw new Error('商品已結單：'+p.name);if(p.availableStock!==null&&Number(p.availableStock)<qty)throw new Error('商品庫存不足：'+p.name);var pr=wlResolvePriceV2812161_(store,p,rules,ovs[id]||null);if(!pr)throw new Error('此商城目前未販售：'+p.name);if(pr.base<=0||pr.price<=0)throw new Error('此商品尚未設定可販售價格：'+p.name);var line=pr.price*qty,baseLine=pr.base*qty;grand+=line;baseTotal+=baseLine;resolved.push({p:p,qty:qty,pr:pr,total:line,baseTotal:baseLine,variant:wlTextV2812161_(it.variantName)});});
+    var declared=Number(payload.totalPaid);if(!Number.isFinite(declared)||Math.abs(declared-grand)>.009)throw new Error('訂單總額已更新，請重新整理後再送出。正確金額為 NT$ '+grand.toLocaleString());
     var sh=ensureWhiteLabelSheetsV2812161_().order,now=new Date(),cartId='WLCART-'+Utilities.formatDate(now,(CONFIG&&CONFIG.TIMEZONE)||'Asia/Taipei','yyyyMMddHHmmss')+'-'+Utilities.getUuid().replace(/-/g,'').slice(0,6).toUpperCase(),rows=[],ids=[];
     resolved.forEach(function(x,idx){var oid='WLORD-'+Utilities.formatDate(now,(CONFIG&&CONFIG.TIMEZONE)||'Asia/Taipei','yyyyMMddHHmmss')+'-'+Utilities.getUuid().replace(/-/g,'').slice(0,8).toUpperCase();ids.push(oid);rows.push([oid,cartId,store.id,store.vendorId,now,x.p.id,x.p.name,x.pr.base,x.pr.price,x.qty,x.total,name,phone,lineId,paymentMethod,bankLast5,grand,'待確認','新訂單',x.p.closeDate||'',x.variant,note,'','客戶',now,'未結算',x.baseTotal,x.total-x.baseTotal,requestId]);});
     var start=sh.getLastRow()+1;sh.getRange(start,1,rows.length,29).setValues(rows);
@@ -193,13 +201,14 @@ function vendorWhiteLabelRefreshV2812161(sessionToken,storeId){
   var rules=wlRulesForStoreV2812161_(store.id),ovs=wlOverridesForStoreV2812161_(store.id),sh=ensureWhiteLabelSheetsV2812161_().order,orders=[];
   if(sh.getLastRow()>=2){wlRowsV2812161_(sh,29).forEach(function(x){var o=wlOrderObjV2812161_(x.values);if(o.vendorId===session.vendorId&&o.storeId===store.id)orders.push(o);});}
   orders.sort(function(a,b){return String(b.createdAt).localeCompare(String(a.createdAt));});orders=orders.slice(0,500);
-  var summary=orders.reduce(function(s,o){s.orderLines++;s.sales+=o.total;s.wanye+=o.wanyeReceivable;s.margin+=o.vendorMargin;if(o.orderStatus==='新訂單')s.newOrders++;return s;},{orderLines:0,sales:0,wanye:0,margin:0,newOrders:0});
+  var activeOrders=orders.filter(function(o){return o.orderStatus!=='已取消'&&o.paymentStatus!=='已退款';}),newCarts={};
+  var summary=activeOrders.reduce(function(s,o){s.orderLines++;s.sales+=o.total;s.wanye+=o.wanyeReceivable;s.margin+=o.vendorMargin;if(o.orderStatus==='新訂單')newCarts[o.cartId||o.id]=1;return s;},{orderLines:0,sales:0,wanye:0,margin:0,newOrders:0});summary.newOrders=Object.keys(newCarts).length;
   return {ok:true,version:WHITE_LABEL_VERSION_V2812161,vendor:{id:session.vendorId,name:session.vendorName},stores:stores.map(function(x){return Object.assign({},wlPublicStoreV2812161_(x),{enabled:x.enabled,defaultMarkup:x.defaultMarkup,roundUnit:x.roundUnit,hiddenCategories:x.hiddenCategories});}),store:Object.assign({},wlPublicStoreV2812161_(store),{enabled:store.enabled,defaultMarkup:store.defaultMarkup,roundUnit:store.roundUnit,hiddenCategories:store.hiddenCategories}),rules:rules,overrides:Object.keys(ovs).map(function(k){return ovs[k];}),orders:orders,summary:summary};
 }
 
 function vendorWhiteLabelProductsV2812161(sessionToken,storeId,query){
   var session=requireVendorSession_(sessionToken),store=wlAssertVendorStoreV2812161_(session,storeId),q=query||{},offset=Math.max(0,Math.floor(Number(q.offset||0))),limit=Math.max(1,Math.min(48,Math.floor(Number(q.limit||24)))),all=v282LoadPublicProducts_(),rules=wlRulesForStoreV2812161_(store.id),ovs=wlOverridesForStoreV2812161_(store.id),hidden=wlHiddenCatMapV2812161_(store),items=[];
-  all.forEach(function(p){if(hidden[wlTextV2812161_(p.category).toLowerCase()])return;if(!v282ProductMatches_(p,q,null))return;var o=ovs[p.id]||null,pr=wlResolvePriceV2812161_(store,p,rules,o);if(!pr)return;items.push({id:p.id,name:p.name,category:p.category,ip:p.ip,type:p.type,imageUrl:p.imageUrl,closeDate:p.closeDate,isClosed:!!p.isClosed,basePrice:pr.base,sellPrice:pr.price,override:o?{sell:o.sell,customPrice:o.customPrice,markup:o.markup,fixed:o.fixed,featured:o.featured,sort:o.sort}:null});});
+  all.forEach(function(p){if(hidden[wlTextV2812161_(p.category).toLowerCase()])return;if(!v282ProductMatches_(p,q,null))return;var o=ovs[p.id]||null,pr=wlResolvePriceV2812161_(store,p,rules,o);if(!pr||pr.base<=0||pr.price<=0)return;items.push({id:p.id,name:p.name,category:p.category,ip:p.ip,type:p.type,imageUrl:p.imageUrl,closeDate:p.closeDate,isClosed:wlIsClosedProductV2812161_(p),createdAt:p.createdAt,updatedAt:p.updatedAt,rowOrder:p.rowOrder,basePrice:pr.base,sellPrice:pr.price,override:o?{sell:o.sell,customPrice:o.customPrice,markup:o.markup,fixed:o.fixed,featured:o.featured,sort:o.sort}:null});});
   items=v282SortProducts_(items.map(function(x){return Object.assign({price:x.sellPrice,sort:(x.override&&x.override.sort)||0},x);}),q.sort||'new');
   var page=items.slice(offset,offset+limit);return {ok:true,items:page,total:items.length,offset:offset,limit:limit,nextOffset:offset+page.length,hasMore:offset+page.length<items.length};
 }
