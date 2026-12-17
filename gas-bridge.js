@@ -29,10 +29,18 @@
         err?reject(err):resolve(data);}
       try{window.dispatchEvent(new CustomEvent('wanye:rpc-write-start',{detail:{action:String(action||''),requestId:requestId}}))}catch(e){}
       form.submit();
-      // v28.12.17: every ack poll is a full Apps Script execution competing with the write
-      // that is still running, so firing one immediately after submit only slowed the write
-      // down. Wait for the server to have a chance to finish, then poll on a widening gap.
-      function nextGap(elapsed){ return elapsed<6000?700:(elapsed<14000?1100:1800); }
+      // v28.12.18: every ack poll is a full Apps Script execution competing with the write
+      // that is still running, so polling hard throughout only slows the write down. But a
+      // flat 1.1s delay before the first poll punished quick writes - a member login that
+      // the server answers in 300ms still waited over a second. Start soon, then widen:
+      // a quick write is seen almost at once, a slow one stops hammering the backend.
+      function nextGap(elapsed){
+        if(elapsed<900)return 400;
+        if(elapsed<2500)return 650;
+        if(elapsed<6000)return 1000;
+        if(elapsed<14000)return 1400;
+        return 1800;
+      }
       function poll(){
         if(done)return;
         if(Date.now()-started>max){finish(new Error('送出逾時，請再試一次'));return;}
@@ -41,7 +49,7 @@
           else setTimeout(poll,nextGap(Date.now()-started));
         }).catch(()=>setTimeout(poll,nextGap(Date.now()-started)));
       }
-      setTimeout(poll,1100);
+      setTimeout(poll,260);
     });
   }
   // v28.12.18: reads used to go straight to the network every time, so a page that wanted
