@@ -5,24 +5,24 @@ var idle=W.requestIdleCallback||function(fn){return setTimeout(function(){fn({ti
 var seenPrefetch=new Set();
 var routeAssets={
   'index.html':[
-    ['./ui-v281114.css?v=281217fix4','style'],['./ui-home-group-v281211.css?v=281211','style'],['./ui-group-fix-v281213.css?v=281219','style'],
-    ['./app-v281117-home.js?v=281217fix4','script'],['./home-group-v281211.js?v=281207freshsync1','script'],['./home-rate-v281129.js?v=281207remainfix2','script']
+    ['./ui-v281114.css?v=281217fix5','style'],['./ui-home-group-v281211.css?v=281211','style'],['./ui-group-fix-v281213.css?v=281219','style'],
+    ['./app-v281117-home.js?v=281217fix5','script'],['./home-group-v281211.js?v=281207freshsync1','script'],['./home-rate-v281129.js?v=281207remainfix2','script']
   ],
   'shop.html':[
-    ['./ui-v281114.css?v=281217fix4','style'],['./app-v281214-shopcategories.js?v=281217fix4','script']
+    ['./ui-v281114.css?v=281217fix5','style'],['./app-v281214-shopcategories.js?v=281217fix5','script']
   ],
   'member.html':[
-    ['./ui-v281114.css?v=281217fix4','style'],['./member-v281212.css?v=28121510','style'],['./app-v281212-member.js?v=281217fix4','script']
+    ['./ui-v281114.css?v=281217fix5','style'],['./member-v281212.css?v=28121510','style'],['./app-v281212-member.js?v=281217fix5','script']
   ],
   'online.html':[
-    ['./ui-v281114.css?v=281217fix4','style'],['./ui-online-clean-v281210.css?v=281129c','style'],['./ui-group-fix-v281213.css?v=281219','style'],
-    ['./app-v281108.js?v=281217fix4','script'],['./online-group-v281213.js?v=281208fastkuji1','script']
+    ['./ui-v281114.css?v=281217fix5','style'],['./ui-online-clean-v281210.css?v=281129c','style'],['./ui-group-fix-v281213.css?v=281219','style'],
+    ['./app-v281108.js?v=281217fix5','script'],['./online-group-v281213.js?v=281208fastkuji1','script']
   ],
   'activities.html':[
-    ['./ui-v281114.css?v=281217fix4','style'],['./app-v281029.js?v=281217fix4','script']
+    ['./ui-v281114.css?v=281217fix5','style'],['./app-v281029.js?v=281217fix5','script']
   ],
   'kuji.html':[
-    ['./ui-v281114.css?v=281217fix4','style'],['./app-v281207-kujisyncfix.js?v=281217fix4','script']
+    ['./ui-v281114.css?v=281217fix5','style'],['./app-v281207-kujisyncfix.js?v=281217fix5','script']
   ]
 };
 
@@ -44,9 +44,14 @@ function prefetchUrl(url,as){
   l.rel='prefetch';l.as=as||'document';l.href=url;
   D.head.appendChild(l);
 }
-function prefetchRoute(url){
+// v28.12.17: this used to pull the next two pages' whole script and style sets on idle,
+// so every shop visitor downloaded member's and home's bundles whether or not they ever
+// opened them (~90KB gzipped). Idle now warms the document only; the page-specific assets
+// are fetched when the visitor actually reaches for a link.
+function prefetchRoute(url,withAssets){
   if(!url)return;
   prefetchUrl(url,'document');
+  if(!withAssets)return;
   try{
     var u=new URL(url,location.href),name=u.pathname.split('/').pop()||'index.html';
     (routeAssets[name]||[]).forEach(function(x){prefetchUrl(new URL(x[0],location.href).href,x[1])});
@@ -55,7 +60,7 @@ function prefetchRoute(url){
 function intentPrefetch(e){
   var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;
   var u=isLocalHtml(a);
-  if(u)prefetchRoute(u);
+  if(u)prefetchRoute(u,true);
 }
 function optimizeImages(root){
   var imgs=(root&&root.querySelectorAll?root:D).querySelectorAll('img:not([data-perf-image])');
@@ -101,12 +106,12 @@ function idleRoutePrefetch(){
     'member.html':['./shop.html'],
     'activities.html':['./index.html','./shop.html']
   };
-  (map[p]||[]).forEach(function(h){try{prefetchRoute(new URL(h,location.href).href)}catch(e){}});
+  (map[p]||[]).forEach(function(h){try{prefetchRoute(new URL(h,location.href).href,false)}catch(e){}});
 }
 function registerFastCache(){
   try{
     if('serviceWorker' in navigator){
-      navigator.serviceWorker.register('./sw-v281217.js?v=281217fix4').catch(function(e){console.warn('[perf] service worker skipped',e)});
+      navigator.serviceWorker.register('./sw-v281217.js?v=281217fix5').catch(function(e){console.warn('[perf] service worker skipped',e)});
     }
   }catch(e){}
 }
