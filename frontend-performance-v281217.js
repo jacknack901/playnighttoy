@@ -5,24 +5,24 @@ var idle=W.requestIdleCallback||function(fn){return setTimeout(function(){fn({ti
 var seenPrefetch=new Set();
 var routeAssets={
   'index.html':[
-    ['./ui-v281114.css?v=281114','style'],['./ui-home-group-v281211.css?v=281211','style'],['./ui-group-fix-v281213.css?v=281219','style'],
-    ['./app-v281117-home.js?v=281217fix3','script'],['./home-group-v281211.js?v=281207freshsync1','script'],['./home-rate-v281129.js?v=281207remainfix2','script']
+    ['./ui-v281114.css?v=281217fix4','style'],['./ui-home-group-v281211.css?v=281211','style'],['./ui-group-fix-v281213.css?v=281219','style'],
+    ['./app-v281117-home.js?v=281217fix4','script'],['./home-group-v281211.js?v=281207freshsync1','script'],['./home-rate-v281129.js?v=281207remainfix2','script']
   ],
   'shop.html':[
-    ['./ui-v281105.css?v=281129p','style'],['./app-v281214-shopcategories.js?v=281217fix3','script']
+    ['./ui-v281114.css?v=281217fix4','style'],['./app-v281214-shopcategories.js?v=281217fix4','script']
   ],
   'member.html':[
-    ['./ui-v281105.css?v=281129p','style'],['./member-v281212.css?v=28121510','style'],['./app-v281212-member.js?v=281217fix3','script']
+    ['./ui-v281114.css?v=281217fix4','style'],['./member-v281212.css?v=28121510','style'],['./app-v281212-member.js?v=281217fix4','script']
   ],
   'online.html':[
-    ['./ui-v281108.css?v=281108','style'],['./ui-online-clean-v281210.css?v=281129c','style'],['./ui-group-fix-v281213.css?v=281219','style'],
-    ['./app-v281108.js?v=281217fix3','script'],['./online-group-v281213.js?v=281208fastkuji1','script']
+    ['./ui-v281114.css?v=281217fix4','style'],['./ui-online-clean-v281210.css?v=281129c','style'],['./ui-group-fix-v281213.css?v=281219','style'],
+    ['./app-v281108.js?v=281217fix4','script'],['./online-group-v281213.js?v=281208fastkuji1','script']
   ],
   'activities.html':[
-    ['./ui-v281029.css?v=281029','style'],['./app-v281029.js?v=281217fix3','script']
+    ['./ui-v281114.css?v=281217fix4','style'],['./app-v281029.js?v=281217fix4','script']
   ],
   'kuji.html':[
-    ['./ui-v281029.css?v=281029','style'],['./app-v281207-kujisyncfix.js?v=281217fix3','script']
+    ['./ui-v281114.css?v=281217fix4','style'],['./app-v281207-kujisyncfix.js?v=281217fix4','script']
   ]
 };
 
@@ -106,7 +106,7 @@ function idleRoutePrefetch(){
 function registerFastCache(){
   try{
     if('serviceWorker' in navigator){
-      navigator.serviceWorker.register('./sw-v281217.js?v=281217fix3').catch(function(e){console.warn('[perf] service worker skipped',e)});
+      navigator.serviceWorker.register('./sw-v281217.js?v=281217fix4').catch(function(e){console.warn('[perf] service worker skipped',e)});
     }
   }catch(e){}
 }
