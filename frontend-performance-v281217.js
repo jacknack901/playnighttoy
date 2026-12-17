@@ -6,23 +6,23 @@ var seenPrefetch=new Set();
 var routeAssets={
   'index.html':[
     ['./ui-v281114.css?v=281114','style'],['./ui-home-group-v281211.css?v=281211','style'],['./ui-group-fix-v281213.css?v=281219','style'],
-    ['./app-v281117-home.js?v=281217fix2','script'],['./home-group-v281211.js?v=281207freshsync1','script'],['./home-rate-v281129.js?v=281207remainfix2','script']
+    ['./app-v281117-home.js?v=281217fix3','script'],['./home-group-v281211.js?v=281207freshsync1','script'],['./home-rate-v281129.js?v=281207remainfix2','script']
   ],
   'shop.html':[
-    ['./ui-v281105.css?v=281129p','style'],['./app-v281214-shopcategories.js?v=281217sync6','script']
+    ['./ui-v281105.css?v=281129p','style'],['./app-v281214-shopcategories.js?v=281217fix3','script']
   ],
   'member.html':[
-    ['./ui-v281105.css?v=281129p','style'],['./member-v281212.css?v=28121510','style'],['./app-v281212-member.js?v=281217fix2','script']
+    ['./ui-v281105.css?v=281129p','style'],['./member-v281212.css?v=28121510','style'],['./app-v281212-member.js?v=281217fix3','script']
   ],
   'online.html':[
     ['./ui-v281108.css?v=281108','style'],['./ui-online-clean-v281210.css?v=281129c','style'],['./ui-group-fix-v281213.css?v=281219','style'],
-    ['./app-v281108.js?v=281217fix2','script'],['./online-group-v281213.js?v=281208fastkuji1','script']
+    ['./app-v281108.js?v=281217fix3','script'],['./online-group-v281213.js?v=281208fastkuji1','script']
   ],
   'activities.html':[
-    ['./ui-v281029.css?v=281029','style'],['./app-v281029.js?v=281217fix2','script']
+    ['./ui-v281029.css?v=281029','style'],['./app-v281029.js?v=281217fix3','script']
   ],
   'kuji.html':[
-    ['./ui-v281029.css?v=281029','style'],['./app-v281207-kujisyncfix.js?v=281217fix2','script']
+    ['./ui-v281029.css?v=281029','style'],['./app-v281207-kujisyncfix.js?v=281217fix3','script']
   ]
 };
 
@@ -106,7 +106,7 @@ function idleRoutePrefetch(){
 function registerFastCache(){
   try{
     if('serviceWorker' in navigator){
-      navigator.serviceWorker.register('./sw-v281217.js?v=281217fix2').catch(function(e){console.warn('[perf] service worker skipped',e)});
+      navigator.serviceWorker.register('./sw-v281217.js?v=281217fix3').catch(function(e){console.warn('[perf] service worker skipped',e)});
     }
   }catch(e){}
 }
@@ -117,6 +117,7 @@ function visible(el){
 // v28.12.17: Esc closes whatever overlay is open, by triggering the page's own close control.
 function closeTopOverlay(e){
   if(e.key!=='Escape'&&e.key!=='Esc')return;
+  if(orderWrites>0)return;   // an order is being created: do not let Esc disturb the page
   var kuji=D.querySelector('#dailyKujiOverlay [data-daily-kuji-close]');
   if(visible(kuji)){kuji.click();e.preventDefault();return}
   var sels=['.product-modal:not(.hidden) [data-close-ui]','.online-modal:not(.hidden) [data-close-ui]',
@@ -127,8 +128,57 @@ function closeTopOverlay(e){
     if(el&&(visible(el)||el.classList.contains('backdrop'))){el.click();e.preventDefault();return}
   }
 }
+// v28.12.17: orders go out through a hidden form and can take several seconds on a slow
+// connection. Nothing used to cover the page while that happened, so an impatient customer
+// could press送出 again or reload and create a second order. This blocks the page for the
+// whole write, counts the seconds so it visibly looks alive, and warns before a reload.
+var ORDER_WRITE=/^(submitShopCart|submitOnlineKuji|submitKujiGroup|submitActivity|submitMemberPreorder|submitGroupKuji)/i;
+var orderWrites=0,orderOverlay=null,orderTimer=null,orderStartedAt=0;
+function orderOverlayShow(){
+  if(orderOverlay)return;
+  orderStartedAt=Date.now();
+  orderOverlay=D.createElement('div');
+  orderOverlay.setAttribute('role','alertdialog');
+  orderOverlay.setAttribute('aria-live','assertive');
+  orderOverlay.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,18,40,.72);backdrop-filter:blur(3px)';
+  orderOverlay.innerHTML='<div style="background:#fff;border-radius:18px;padding:26px 24px;max-width:320px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.3);font-family:inherit">'
+    +'<div class="wanye-order-spin" style="width:38px;height:38px;margin:0 auto 16px;border:3px solid #e3e9f4;border-top-color:#2f5bff;border-radius:50%"></div>'
+    +'<div style="font-size:16px;font-weight:800;color:#11275c;line-height:1.5">訂單處理中</div>'
+    +'<div style="font-size:13px;color:#5b6b89;margin-top:8px;line-height:1.7">請不要關閉或重新整理這個頁面。<br>系統正在建立訂單，完成後會自動顯示結果。</div>'
+    +'<div data-order-elapsed style="font-size:12px;color:#8794ad;margin-top:12px;font-variant-numeric:tabular-nums">已等候 0 秒</div></div>';
+  D.body.appendChild(orderOverlay);
+  if(!D.getElementById('wanye-order-spin-css')){
+    var st=D.createElement('style');st.id='wanye-order-spin-css';
+    st.textContent='@keyframes wanyeOrderSpin{to{transform:rotate(360deg)}}.wanye-order-spin{animation:wanyeOrderSpin .9s linear infinite}@media (prefers-reduced-motion:reduce){.wanye-order-spin{animation-duration:2.4s}}';
+    D.head.appendChild(st);
+  }
+  orderTimer=setInterval(function(){
+    var el=orderOverlay&&orderOverlay.querySelector('[data-order-elapsed]');
+    if(el)el.textContent='已等候 '+Math.round((Date.now()-orderStartedAt)/1000)+' 秒';
+  },1000);
+}
+function orderOverlayHide(){
+  if(orderTimer){clearInterval(orderTimer);orderTimer=null}
+  if(orderOverlay&&orderOverlay.parentNode)orderOverlay.parentNode.removeChild(orderOverlay);
+  orderOverlay=null;
+}
+function initOrderGuard(){
+  window.addEventListener('wanye:rpc-write-start',function(e){
+    if(!ORDER_WRITE.test(String(e&&e.detail&&e.detail.action||'')))return;
+    orderWrites++;orderOverlayShow();
+  });
+  window.addEventListener('wanye:rpc-write-end',function(e){
+    if(!ORDER_WRITE.test(String(e&&e.detail&&e.detail.action||'')))return;
+    orderWrites=Math.max(0,orderWrites-1);
+    if(!orderWrites)orderOverlayHide();
+  });
+  window.addEventListener('beforeunload',function(e){
+    if(orderWrites>0){e.preventDefault();e.returnValue='訂單還在處理中，離開可能造成重複下單。'}
+  });
+}
 function init(){
   registerFastCache();
+  initOrderGuard();
   D.addEventListener('keydown',closeTopOverlay);
   D.addEventListener('pointerover',intentPrefetch,{passive:true,capture:true});
   D.addEventListener('touchstart',intentPrefetch,{passive:true,capture:true});

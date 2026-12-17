@@ -24,9 +24,24 @@
       const fields={bridge:'form',action:String(action||''),args:JSON.stringify(Array.isArray(args)?args:[]),requestId:requestId};
       Object.keys(fields).forEach(k=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=fields[k];form.appendChild(i)}); document.body.appendChild(form);
       let done=false; const max=timeout||22000; const started=Date.now();
-      function finish(err,data){if(done)return;done=true;try{form.remove();iframe.remove()}catch(e){};err?reject(err):resolve(data);}
+      function finish(err,data){if(done)return;done=true;try{form.remove();iframe.remove()}catch(e){};
+        try{window.dispatchEvent(new CustomEvent('wanye:rpc-write-end',{detail:{action:String(action||'')}}))}catch(e){}
+        err?reject(err):resolve(data);}
+      try{window.dispatchEvent(new CustomEvent('wanye:rpc-write-start',{detail:{action:String(action||''),requestId:requestId}}))}catch(e){}
       form.submit();
-      (function poll(){ if(Date.now()-started>max){finish(new Error('送出逾時，請再試一次'));return;} jsonp('getPublicFormRpcAckV271210',[requestId],6000).then(r=>{if(r&&r.ready){const p=r.payload||{};if(p.ok)finish(null,p.data);else finish(new Error(p.error||'送出失敗'));}else setTimeout(poll,550);}).catch(()=>setTimeout(poll,700)); })();
+      // v28.12.17: every ack poll is a full Apps Script execution competing with the write
+      // that is still running, so firing one immediately after submit only slowed the write
+      // down. Wait for the server to have a chance to finish, then poll on a widening gap.
+      function nextGap(elapsed){ return elapsed<6000?700:(elapsed<14000?1100:1800); }
+      function poll(){
+        if(done)return;
+        if(Date.now()-started>max){finish(new Error('送出逾時，請再試一次'));return;}
+        jsonp('getPublicFormRpcAckV271210',[requestId],6000).then(r=>{
+          if(r&&r.ready){const p=r.payload||{};if(p.ok)finish(null,p.data);else finish(new Error(p.error||'送出失敗'));}
+          else setTimeout(poll,nextGap(Date.now()-started));
+        }).catch(()=>setTimeout(poll,nextGap(Date.now()-started)));
+      }
+      setTimeout(poll,1100);
     });
   }
   window.WANYE_RPC={read:jsonp,write:write};
