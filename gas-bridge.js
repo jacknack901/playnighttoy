@@ -44,5 +44,31 @@
       setTimeout(poll,1100);
     });
   }
-  window.WANYE_RPC={read:jsonp,write:write};
+  // v28.12.18: reads used to go straight to the network every time, so a page that wanted
+  // the same list twice during start-up paid for it twice, and anything early-rpc had
+  // already fetched was fetched again. Collapse identical reads: hand back an early result
+  // if one is waiting, share a request that is already in flight, and reuse a result for a
+  // few seconds so one burst of start-up code cannot ask the same question repeatedly.
+  var READ_TTL=6000;
+  var inflight={},cache={};
+  function keyOf(action,args){return String(action||'')+'|'+JSON.stringify(Array.isArray(args)?args:[]);}
+  function remember(key,data){cache[key]={at:Date.now(),data:data};return data;}
+  function read(action,args,timeout){
+    var key=keyOf(action,args),p;
+    var early=window.WANYE_EARLY&&window.WANYE_EARLY[key];
+    if(early){
+      try{delete window.WANYE_EARLY[key]}catch(e){}
+      p=early.then(function(d){return remember(key,d)},function(){return jsonp(action,args,timeout).then(function(d){return remember(key,d)})});
+    }else if(inflight[key]){
+      return inflight[key];
+    }else{
+      var hit=cache[key];
+      if(hit&&Date.now()-hit.at<READ_TTL)return Promise.resolve(hit.data);
+      p=jsonp(action,args,timeout).then(function(d){return remember(key,d)});
+    }
+    inflight[key]=p;
+    p.then(function(){delete inflight[key]},function(){delete inflight[key];delete cache[key]});
+    return p;
+  }
+  window.WANYE_RPC={read:read,write:write,raw:jsonp};
 })();
