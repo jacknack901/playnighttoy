@@ -9,7 +9,7 @@ var routeAssets={
     ['./app-v281117-home.js?v=281217fix6','script'],['./home-group-v281211.js?v=281207freshsync1','script'],['./home-rate-v281129.js?v=281207remainfix2','script']
   ],
   'shop.html':[
-    ['./ui-v281114.css?v=281217fix6','style'],['./app-v281214-shopcategories.js?v=281217fix6','script']
+    ['./ui-v281114.css?v=281217fix6','style'],['./app-v281214-shopcategories.js?v=281218sync1','script']
   ],
   'member.html':[
     ['./ui-v281114.css?v=281217fix6','style'],['./member-v281212.css?v=28121510','style'],['./app-v281212-member.js?v=281217fix6','script']
