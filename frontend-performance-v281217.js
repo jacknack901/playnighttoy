@@ -110,8 +110,26 @@ function registerFastCache(){
     }
   }catch(e){}
 }
+function visible(el){
+  if(!el)return false;
+  try{var r=el.getBoundingClientRect();return r.width>0&&r.height>0}catch(e){return false}
+}
+// v28.12.17: Esc closes whatever overlay is open, by triggering the page's own close control.
+function closeTopOverlay(e){
+  if(e.key!=='Escape'&&e.key!=='Esc')return;
+  var kuji=D.querySelector('#dailyKujiOverlay [data-daily-kuji-close]');
+  if(visible(kuji)){kuji.click();e.preventDefault();return}
+  var sels=['.product-modal:not(.hidden) [data-close-ui]','.online-modal:not(.hidden) [data-close-ui]',
+            '.cart-drawer:not(.hidden) [data-close-ui]','.global-search:not(.hidden) [data-close-ui]',
+            '.backdrop:not(.hidden)[data-close-ui]'];
+  for(var i=0;i<sels.length;i++){
+    var el=D.querySelector(sels[i]);
+    if(el&&(visible(el)||el.classList.contains('backdrop'))){el.click();e.preventDefault();return}
+  }
+}
 function init(){
   registerFastCache();
+  D.addEventListener('keydown',closeTopOverlay);
   D.addEventListener('pointerover',intentPrefetch,{passive:true,capture:true});
   D.addEventListener('touchstart',intentPrefetch,{passive:true,capture:true});
   optimizeImages(D);

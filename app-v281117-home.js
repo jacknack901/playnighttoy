@@ -131,7 +131,18 @@ function activityItemsFromPublic(raw){const a=Array.isArray(raw?.announcements)?
 
 async function loadClosingBootstrap(offset=0){const d=await loadStaticJson('./closing-products-v281129.json?v=2811294');const all=Array.isArray(d?.items)?d.items.filter(isClosing):[];const items=all.slice(offset,offset+PAGE_SIZE);const cats=[...new Set(all.map(x=>x.category).filter(Boolean))].sort();const ips=[...new Set(all.map(getIp).filter(Boolean))].sort();return {ok:true,items,total:all.length,nextOffset:offset+items.length,hasMore:offset+items.length<all.length,categories:cats,ips,counts:{all:Number(d?.publicCount||all.length),closing:all.length,new:all.filter(x=>x.isNew).length}}}
 
-async function loadLiveClosingV281129(){const d=await loadStaticJson('./closing-products-v281129.json?v=2811294');return strictClosingListV281129(Array.isArray(d?.items)?d.items:[])}
+// v28.12.17: this used to read one snapshot only, so 快結單 sat empty once that snapshot
+// aged out. Order is now live backend -> fresh snapshot -> older bootstrap snapshot.
+async function loadLiveClosingV281129(){
+  let list=[];
+  try{const live=await fetchLiveShopV281015({offset:0,limit:240,sort:'closing',mode:'closing'});
+      list=strictClosingListV281129(normalizeProducts(live));if(list.length)return list}catch(e){}
+  try{const d=await loadStaticJson('./closing-products-v281129.json?v=2811294');
+      list=strictClosingListV281129(Array.isArray(d?.items)?d.items:[]);if(list.length)return list}catch(e){}
+  try{const d2=await loadStaticJson('./closing-products-v2851.json?v=2874');
+      list=strictClosingListV281129(Array.isArray(d2?.items)?d2.items:[])}catch(e){}
+  return list;
+}
 function inlineJson(id){try{const e=document.getElementById(id);return e?JSON.parse(e.textContent||'null'):null}catch(e){return null}}
 function buildShopIndex(items){const all=Array.isArray(items)?items:[],byCat=new Map(),byIp=new Map(),modes={new:[],closing:[],direct:[],long:[]},cats=new Set(),ips=new Set();all.forEach(p=>{p._hay=[p.name,p.tags,p.category,p.type,p.ip].filter(Boolean).join(' ').toLowerCase();if(p.category){cats.add(p.category);if(!byCat.has(p.category))byCat.set(p.category,[]);byCat.get(p.category).push(p)}const ip=getIp(p);if(ip){p.ip=ip;ips.add(ip);if(!byIp.has(ip))byIp.set(ip,[]);byIp.get(ip).push(p)}if(p.isNew)modes.new.push(p);if(isClosing(p))modes.closing.push(p);if(/現貨|直購/.test(String(p.type||'')))modes.direct.push(p);if(p.isLongTerm)modes.long.push(p)});return{all,byCat,byIp,modes,categories:[...cats].sort(),ips:[...ips].sort(),counts:{all:all.length,new:modes.new.length,closing:modes.closing.length,direct:modes.direct.length,long:modes.long.length}}}
 async function loadShopHeadV281105(){if(S.shopHead&&Array.isArray(S.shopHead.items)&&S.shopHead.items.length)return S.shopHead;let d=await loadStaticJson('./shop-head-v281105.json?v=281105');if(!d||!Array.isArray(d.items)||!d.items.length){const boot=inlineJson(document.body.dataset.page==='home'?'homeShopBootData':'shopBootData');d=boot&&Array.isArray(boot.items)?boot:{items:[],counts:{}}}S.shopHead=d;return d}
