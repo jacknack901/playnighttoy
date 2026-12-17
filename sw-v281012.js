@@ -1,5 +1,7 @@
-const CACHE='wanye-static-v281012';
-const STATIC=['./','./index.html','./shop.html','./activities.html','./online.html','./kuji.html','./member.html','./style.css?v=281012','./ui-v281012.css?v=281012','./app-v281012.js?v=281012','./gas-bridge.js?v=281012','./config.js?v=281012','./assets/logo.png','./assets/ui-icons.svg','./shop-fast-v287.json?v=281012','./online-snapshot-v286.json?v=2874','./activities-snapshot-v287.json?v=2874','./closing-products-v2851.json?v=2874'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(STATIC).catch(()=>{})));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;const core=/\.(?:js|css|json)$/.test(u.pathname);if(e.request.mode==='navigate'||core){e.respondWith(fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c))}return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('./index.html'))));return}e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c))}return r})))});
+// Retired service worker. The site now uses sw-v281217.js (registered by frontend-performance-v281217.js).
+// This stub only clears old caches and unregisters itself so returning visitors move to the current version.
+self.addEventListener('install',function(){self.skipWaiting()});
+self.addEventListener('activate',function(e){e.waitUntil((async function(){
+  try{var ks=await caches.keys();await Promise.all(ks.map(function(k){return caches.delete(k)}))}catch(_){}
+  try{await self.registration.unregister()}catch(_){}
+})())});

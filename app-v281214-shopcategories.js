@@ -195,7 +195,7 @@ function closingEndMsV281129(p){const raw=p?.closeDate||p?.deadline||p?.orderClo
 function taipeiTodayEndMsV281129(){try{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()),m=Object.fromEntries(parts.map(x=>[x.type,x.value]));return Date.parse(m.year+'-'+m.month+'-'+m.day+'T23:59:59+08:00')}catch(e){const now=Date.now()+8*36e5,d=new Date(now);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),15,59,59,999)}}function isClosing(p){if(!p||isNoDeadlineProductV281029(p)||isFrontendClosedV281029(p))return false;if(p?.enabled===false||/下架|關閉|停售|售完|已結單/.test(String(p?.status||'')))return false;if(!/預購/.test(String(p?.type||''))&&/現貨|直購|長期/.test(String(p?.type||'')+' '+String(p?.tags||'')))return false;const t=closingEndMsV281129(p);if(!Number.isFinite(t))return false;const diff=t-taipeiTodayEndMsV281129();return diff>=-1&&diff<=3*864e5}
 function strictClosingListV281129(items){return (Array.isArray(items)?items:[]).filter(isClosing).sort((a,b)=>closingEndMsV281129(a)-closingEndMsV281129(b))}
 function filterClosingPoolV281129(items){const needle=String(S.query||'').trim().toLowerCase();return strictClosingListV281129(items).filter(p=>{if(S.cat&&String(p.category||'')!==String(S.cat))return false;if(S.ip&&getIp(p)!==S.ip)return false;if(needle){const hay=[p.name,p.title,p.tags,p.category,p.type,p.ip].filter(Boolean).join(' ').toLowerCase();if(!hay.includes(needle))return false}return true})}
-async function fetchStrictClosingPoolV281129(){let source=[];try{const d=await loadStaticJson('./closing-products-v281129.json?v=2811294');source=Array.isArray(d?.items)?d.items:[]}catch(e){}if(!source.length){try{const q={offset:0,limit:240,sort:'closing',q:String(S.query||''),category:String(S.cat||''),ip:String(S.ip||''),mode:'closing'},live=await fetchLiveShopV281015(q);source=normalizeProducts(live)}catch(e){}}if(!source.length){const boot=inlineJson('shopBootData');if(boot&&Array.isArray(boot.items))source=boot.items}if(!source.length){try{await loadShopStatic();source=S.shopIndex?.all||[]}catch(e){}}const all=filterClosingPoolV281129(source);try{persistentSet('wanye:v2811294:closing-fast',{items:all,categories:[...new Set(all.map(p=>p.category).filter(Boolean))].sort(),ips:[...new Set(all.map(getIp).filter(Boolean))].sort(),counts:{closing:all.length}})}catch(e){}return{items:all,categories:[...new Set(all.map(p=>p.category).filter(Boolean))].sort(),ips:[...new Set(all.map(getIp).filter(Boolean))].sort(),counts:{closing:all.length}}}
+async function fetchStrictClosingPoolV281129(){let source=[],fromStatic=false;try{const d=await loadStaticJson('./closing-products-v281129.json?v=2811294');const gen=Date.parse(d&&d.generatedAt||'');const stale=Number.isFinite(gen)&&Date.now()-gen>3*864e5;source=!stale&&Array.isArray(d?.items)?d.items:[];fromStatic=source.length>0}catch(e){}if(!source.length){try{const q={offset:0,limit:240,sort:'closing',q:String(S.query||''),category:String(S.cat||''),ip:String(S.ip||''),mode:'closing'},live=await fetchLiveShopV281015(q);source=normalizeProducts(live)}catch(e){}}if(!source.length){const boot=inlineJson('shopBootData');if(boot&&Array.isArray(boot.items))source=boot.items}if(!source.length){try{await loadShopStatic();source=S.shopIndex?.all||[]}catch(e){}}let all=filterClosingPoolV281129(source);if(fromStatic&&!all.length){try{const q={offset:0,limit:240,sort:'closing',q:String(S.query||''),category:String(S.cat||''),ip:String(S.ip||''),mode:'closing'},live=await fetchLiveShopV281015(q);source=normalizeProducts(live);all=filterClosingPoolV281129(source)}catch(e){}}try{persistentSet('wanye:v2811294:closing-fast',{items:all,categories:[...new Set(all.map(p=>p.category).filter(Boolean))].sort(),ips:[...new Set(all.map(getIp).filter(Boolean))].sort(),counts:{closing:all.length}})}catch(e){}return{items:all,categories:[...new Set(all.map(p=>p.category).filter(Boolean))].sort(),ips:[...new Set(all.map(getIp).filter(Boolean))].sort(),counts:{closing:all.length}}}
 
 function productCloseInfo(p){if(isNoDeadlineProductV281029(p))return{kind:'open',label:'開放購買',date:'',days:null};const raw=p?.closeDate||p?.deadline||p?.orderCloseDate||'';if(!raw){if(p?.isLongTerm||/長期/.test(String(p?.type||'')+' '+String(p?.tags||'')))return{kind:'long',label:'長期接單',date:'',days:null};if(/現貨|直購/.test(String(p?.type||'')))return{kind:'stock',label:'現貨商品',date:'',days:null};return{kind:'pending',label:'結單日待公布',date:'',days:null}}let d;if(/^\d{4}-\d{1,2}-\d{1,2}$/.test(String(raw)))d=new Date(String(raw)+'T23:59:59');else d=new Date(raw);if(isNaN(d))return{kind:'pending',label:'結單日待公布',date:String(raw),days:null};const end=new Date(d.getFullYear(),d.getMonth(),d.getDate(),23,59,59,999),now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),target=new Date(end.getFullYear(),end.getMonth(),end.getDate()),days=Math.round((target-today)/864e5),md=String(end.getMonth()+1).padStart(2,'0')+'/'+String(end.getDate()).padStart(2,'0'),wd='日一二三四五六'[end.getDay()];if(isFrontendClosedV281029(p)||days<0)return{kind:'closed',label:'已結單',date:md+'（'+wd+'）',days};if(days===0)return{kind:'today',label:'今日結單',date:md+'（'+wd+'）',days};if(days===1)return{kind:'urgent',label:'明日結單',date:md+'（'+wd+'）',days};if(days<=3)return{kind:'urgent',label:'剩 '+days+' 天',date:md+'（'+wd+'）',days};if(days<=14)return{kind:'soon',label:'剩 '+days+' 天',date:md+'（'+wd+'）',days};return{kind:'normal',label:'結單日',date:md+'（'+wd+'）',days}}
 function productCloseMarkup(p,compact=false){const x=productCloseInfo(p);return `<div class="product-close ${x.kind} ${compact?'compact':''}"><span class="product-close-label">${esc(x.label)}</span>${x.date?`<strong>${esc(x.date)}</strong>`:''}</div>`}
@@ -322,7 +322,38 @@ async function ensureShopLocalReadyV28121418(forceHead=false){
   }
   return S.shopIndex;
 }
+let SHOP_FULL_KICK_V281217=null;
+function scheduleShopFullV281217(){
+  if(SHOP_FULL_KICK_V281217)return SHOP_FULL_KICK_V281217;
+  let done;SHOP_FULL_KICK_V281217=new Promise(r=>{done=r});
+  const evs=['pointerdown','touchstart','scroll','keydown'];
+  const kick=()=>{evs.forEach(ev=>window.removeEventListener(ev,kick,true));done(ensureShopLocalReadyV28121418(false))};
+  evs.forEach(ev=>window.addEventListener(ev,kick,{capture:true,passive:true}));
+  setTimeout(kick,5000);
+  return SHOP_FULL_KICK_V281217;
+}
 async function renderLocalShopV28121418(reset=true){
+  // v28.12.17 speed: first paint of the default view comes from the small head file;
+  // the full index loads in the background and then replaces it.
+  if(reset&&!S.shopIndex&&!SHOP_LOCAL_READY_V28121418){
+    const q0=shopQuery(0);
+    if(!q0.q&&!q0.category&&!q0.ip&&!q0.ids&&q0.mode==='all'&&q0.sort==='new'&&S.smart!=='pokemoncenter'){
+      try{
+        const h=await loadShopHeadV281105();
+        if(h&&Array.isArray(h.items)&&h.items.length>=PAGE_SIZE&&!S.shopIndex){
+          S.shopIndex=buildShopIndex(h.items);
+          applyShopData(staticShopData(q0),true);
+          document.body.classList.add('shop-fresh-ready');
+          const g0=$('#shopGrid');if(g0)g0.setAttribute('aria-busy','false');
+          const sig=JSON.stringify(q0);
+          scheduleShopFullV281217().then(()=>{
+            if(S.nextOffset<=PAGE_SIZE&&JSON.stringify(shopQuery(0))===sig){applyShopData(staticShopData(shopQuery(0)),true)}
+          }).catch(()=>{});
+          return;
+        }
+      }catch(e){S.shopIndex=null}
+    }
+  }
   await ensureShopLocalReadyV28121418(false);
   const q=shopQuery(reset?0:S.nextOffset);
   const snap=staticShopData(q);
@@ -728,7 +759,7 @@ async function initShop(){
   readQuery();renderShopContext();$('#shopSearch')&&($('#shopSearch').value=S.query);$('#shopSort')&&($('#shopSort').value=S.sort);
   S.products=[];S.total=0;S.nextOffset=0;S.hasMore=false;S.categories=[];S.ips=[];
   showShopFreshLoading();
-  const localReady=ensureShopLocalReadyV28121418(false);
+  const localReady=Promise.resolve();
   const schedule=(reset=true)=>{renderChips();if(reset){clearShopMorePrefetchV281202();S.closingPool=S.mode==='closing'?S.closingPool:null}requestAnimationFrame(()=>renderLocalShopV28121418(reset))};
   $('#shopSearch')?.addEventListener('input',debounce(e=>{S.query=e.target.value;if(S.query&&S.smart)S.smart='';S.nextOffset=0;applyLocalShopSelectionV28121418()},100));
   $('#shopSort')?.addEventListener('change',e=>{S.sort=e.target.value;S.nextOffset=0;schedule(true)});
@@ -779,7 +810,7 @@ async function initShop(){
   document.body.classList.remove('shop-intro-loading');
   document.body.classList.add('shop-fresh-ready');
   if(intro)intro.setAttribute('aria-hidden','true');
-  setTimeout(()=>loadShopStatic().catch(()=>{}),0);
+  setTimeout(()=>{scheduleShopFullV281217().catch(()=>{})},0);
   let shopVisibleRefreshAt=Date.now();
   const refreshVisibleShop=()=>{if(document.hidden||Date.now()-shopVisibleRefreshAt<15000)return;shopVisibleRefreshAt=Date.now();ensureShopLocalReadyV28121418(true).then(()=>renderLocalShopV28121418(true)).catch(()=>{})};
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshVisibleShop()});

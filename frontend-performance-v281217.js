@@ -5,14 +5,14 @@ var idle=W.requestIdleCallback||function(fn){return setTimeout(function(){fn({ti
 var seenPrefetch=new Set();
 var routeAssets={
   'index.html':[
-    ['./ui-v281114.css?v=281114','style'],['./ui-home-group-v281211.css?v=281211','style'],['./ui-group-fix-v281213.css?v=281213','style'],
+    ['./ui-v281114.css?v=281114','style'],['./ui-home-group-v281211.css?v=281211','style'],['./ui-group-fix-v281213.css?v=281219','style'],
     ['./app-v281117-home.js?v=281217speed5','script'],['./home-group-v281211.js?v=281207freshsync1','script'],['./home-rate-v281129.js?v=281207remainfix2','script']
   ],
   'shop.html':[
     ['./ui-v281105.css?v=281129p','style'],['./app-v281214-shopcategories.js?v=281217speed5','script']
   ],
   'member.html':[
-    ['./ui-v281105.css?v=281105','style'],['./member-v281212.css?v=28121510','style'],['./app-v281212-member.js?v=281217speed5','script']
+    ['./ui-v281105.css?v=281129p','style'],['./member-v281212.css?v=28121510','style'],['./app-v281212-member.js?v=281217speed5','script']
   ],
   'online.html':[
     ['./ui-v281108.css?v=281108','style'],['./ui-online-clean-v281210.css?v=281129c','style'],['./ui-group-fix-v281213.css?v=281219','style'],
