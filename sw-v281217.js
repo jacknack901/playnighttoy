@@ -1,9 +1,9 @@
-const CACHE='playnight-fast-v281217-fix1';
+const CACHE='playnight-fast-v281217-fix2';
 const CORE=[
   './style.css?v=281129mobilelayout9',
   './frontend-core-v281217.css?v=281217speed2',
-  './frontend-performance-v281217.js?v=281217fix1',
-  './assets/logo.png?v=281217fix1',
+  './frontend-performance-v281217.js?v=281217fix2',
+  './assets/logo.png?v=281217fix2',
   './assets/ui-icons.svg'
 ];
 
