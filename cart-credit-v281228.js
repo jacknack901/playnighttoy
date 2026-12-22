@@ -63,7 +63,7 @@ async function submit(btn){
     const oid=esc(r.cartId||''),box=$('#cartCheckout');
     if(box)box.innerHTML=`<div class="cart-credit on"><b>${r.replayed?'這張預購單已經成立，沒有重複建立':'預購已成立，不用先付款'}</b><small>到貨通知後再付 ${money(r.total||sum)}。</small><small>購物車編號</small><strong style="word-break:break-all">${oid}</strong>${r.credit?`<small>預購額度還剩 ${money(r.credit.remaining)}</small>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn soft" type="button" data-copy-order="${oid}">複製編號</button><a class="btn soft" href="./member.html">查看我的預購</a></div></div>`;
   }catch(e){
-    let t=e.message||'送出失敗，請再試一次。';if(/不支援的公開 API/.test(t))t='預購額度功能還沒開放，請先付訂金或全額。';
+    let t=e.message||'送出失敗，請再試一次。';if(/不支援的公開 API|此 API 不允許/.test(t))t='預購額度功能還沒開放，請先付訂金或全額。';
     say(t,'error');busy=false;btn.disabled=false;btn.textContent='確認預購，到貨再付款';refresh();
   }finally{busy=false}
 }

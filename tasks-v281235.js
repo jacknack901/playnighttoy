@@ -1,5 +1,5 @@
-/* 頑夜 TOY｜頑夜島 v28.12.42
- * 上方選單加「頑夜島」，點了會到「我的角色」頁（任務、換裝、寵物同一頁）；沒登入就先去登入，登入後自動回來。
+/* 頑夜 TOY｜頑夜村 v28.12.43
+ * 上方選單加「頑夜村」，點了會到「我的角色」頁（任務、換裝、寵物同一頁）；沒登入就先去登入，登入後自動回來。
  * 進度與獎勵一律由後端計算，這裡只負責顯示。 */
 (function(){
 'use strict';
@@ -52,8 +52,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 const ICON='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="8" y="2.5" width="8" height="4" rx="1"/><path d="m8.5 13.5 2.5 2.5 4.5-5"/></svg>';
 function mount(){
   const nav=$('.site-header .nav'),act=$('.site-header .head-actions');
-  if(nav&&!$('.tc-open',nav))nav.insertAdjacentHTML('beforeend',`<a class="tc-open" href="${HOME}#tasks">${ICON}<span>頑夜島</span><em class="tc-n" style="font-style:normal" hidden></em></a>`);
-  if(act&&!$('.tc-open',act))(act.firstElementChild||act).insertAdjacentHTML(act.firstElementChild?'afterend':'afterbegin',`<button class="tc-open tc-pill" type="button">${ICON}<span>頑夜島</span><em class="tc-n" style="font-style:normal" hidden></em></button>`);
+  if(nav&&!$('.tc-open',nav))nav.insertAdjacentHTML('beforeend',`<a class="tc-open" href="${HOME}#tasks">${ICON}<span>頑夜村</span><em class="tc-n" style="font-style:normal" hidden></em></a>`);
+  if(act&&!$('.tc-open',act))(act.firstElementChild||act).insertAdjacentHTML(act.firstElementChild?'afterend':'afterbegin',`<button class="tc-open tc-pill" type="button">${ICON}<span>頑夜村</span><em class="tc-n" style="font-style:normal" hidden></em></button>`);
   if(here())box().innerHTML='<div class="tc"><div class="tc-body"></div></div>';
 }
 function badge(){
@@ -111,7 +111,7 @@ function paint(){
   let h=note?`<p class="tc-note" role="status">${esc(note)}</p>`:'';
   if(error)h+=`<p class="tc-note bad" role="alert">${esc(error)}</p>`;
   if(on&&data.checkin.show)h+=`<div class="tc-bar"><div><b>${data.checkin.done?'今天簽到好了':'今天還沒簽到'}</b><p>${data.checkin.done?'明天再來。':'每天可以簽到一次。'}</p></div><button class="tc-btn" type="button" data-checkin${data.checkin.done||busy?' disabled':''}>${busy==='checkin'?'簽到中…':data.checkin.done?'已簽到':'簽到'}</button></div>`;
-  if(on&&data.wallet){const k=data.wallet,ok=k.shards>=k.per;h+=`<div class="tc-wallet"><div><canvas data-pic="shard" aria-hidden="true"></canvas><div><b>碎片 ${num(k.shards)} / ${k.per}</b><span>${ok?'可以合成 '+Math.floor(k.shards/k.per)+' 張抽獎券':'再 '+(k.per-k.shards)+' 個就能合成抽獎券'}</span></div></div><div><canvas data-pic="ticket" aria-hidden="true"></canvas><div><b>抽獎券 ${num(k.tickets)} 張</b><span>線上抽賞專屬套開放後使用</span></div></div>${ok?`<button class="tc-btn" type="button" data-merge${k.block||busy?' disabled':''}>${busy==='merge'?'合成中…':'合成 1 張'}</button>`:''}${k.block?`<p style="color:#8a4b00">${esc(k.block)}</p>`:''}</div>`}
+  if(on&&data.wallet){const k=data.wallet,ok=k.shards>=k.per;h+=`<div class="tc-wallet"><div><canvas data-pic="shard" aria-hidden="true"></canvas><div><b>碎片 ${num(k.shards)} / ${k.per}</b><span>${ok?'可以合成 '+Math.floor(k.shards/k.per)+' 張抽獎券':'再 '+(k.per-k.shards)+' 個就能合成抽獎券'}</span></div></div><div><canvas data-pic="ticket" aria-hidden="true"></canvas><div><b>抽獎券 ${num(k.tickets)} 張</b><span>到「商店」的抽獎機使用</span></div></div>${ok?`<button class="tc-btn" type="button" data-merge${k.block||busy?' disabled':''}>${busy==='merge'?'合成中…':'合成 1 張'}</button>`:''}${k.block?`<p style="color:#8a4b00">${esc(k.block)}</p>`:''}</div>`}
   if(on&&data.debt)h+=`<p class="tc-note bad">之前退貨時有 ${num(data.debt)} 點扣不到，之後得到的點數會先抵扣。</p>`;
   const all=data?merge(data.tasks):[];
   const group=(title,list)=>list.length?`<h3>${title}</h3><ul class="tc-list">${list.map(row).join('')}</ul>`:'';
@@ -127,7 +127,7 @@ function paint(){
   if(focus)document.getElementById(focus)?.focus();
 }
 const tell=()=>window.dispatchEvent(new CustomEvent('wanye:tasks-changed'));
-const missing=e=>/不支援的公開 API|is not defined/.test(e&&e.message||'');
+const missing=e=>/不支援的公開 API|此 API 不允許|is not defined/.test(e&&e.message||'');
 async function refresh(){
   if(!window.WANYE_RPC)return;
   const mine=++seq;loading=true;error='';paint();
@@ -161,12 +161,12 @@ function claim(t){
   if(t.reward==='raffle')try{localStorage.setItem('wanye:lineGroupName',line)}catch(e){}
   send(t.id,'claimMemberTaskV281235',[{taskId:t.id,lineName:line,proof}],t.type==='manual'?'已送出，店家審核通過後就會發獎。':'領到了：'+t.rewardText+'。');
 }
-/* 登入頁：從頑夜島過來的，登入成功就帶回去 */
+/* 登入頁：從頑夜村過來的，登入成功就帶回去 */
 function comeBack(){
   const to=new URLSearchParams(location.search).get('next');
-  if(document.body.dataset.page!=='member'||!/^(tasks|look|pet|bag|craft|trade)$/.test(to||''))return;
+  if(document.body.dataset.page!=='member'||!/^(tasks|look|pet|bag|craft|trade|season)$/.test(to||''))return;
   const old=token(),form=$('#memberLogin');
-  if(form)form.insertAdjacentHTML('beforebegin','<p class="tc-ask">請先登入會員。登入後會自動回到頑夜島。</p>');
+  if(form)form.insertAdjacentHTML('beforebegin','<p class="tc-ask">請先登入會員。登入後會自動回到頑夜村。</p>');
   const timer=setInterval(()=>{if(token()&&token()!==old){clearInterval(timer);location.replace(HOME+'#'+to)}},300);
 }
 function start(){

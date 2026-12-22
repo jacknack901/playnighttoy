@@ -1,8 +1,8 @@
-/* 頑夜 TOY｜頑夜島場景 v28.12.42
- * 只負責畫島、讓角色走動。其他角色只有外觀，沒有姓名，也不是即時連線。全部原創像素圖。 */
+/* 頑夜 TOY｜頑夜村場景 v28.12.42
+ * 只負責畫村子、讓角色走動。其他角色只有外觀，沒有姓名，也不是即時連線。全部原創像素圖。 */
 (function(){
 'use strict';
-const N=window.PX,W=640,H=140,TOP=84,LOW=132,DOLL=[30,60],PET=[26,44],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const N=window.PX,W=760,H=140,TOP=84,LOW=132,DOLL=[30,60],PET=[26,44],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const tex=s=>{const c=document.createElement('canvas');c.width=s.W;c.height=s.H;c.getContext('2d').putImageData(new ImageData(s.data(),s.W,s.H),0,0);return c};
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const bg=document.createElement('canvas');bg.width=W;bg.height=H;
@@ -18,19 +18,21 @@ function house(kind){
     P([[14,30],[78,30],[78,74],[14,74]],wood);P([[20,36],[72,36],[72,54],[20,54]],R(28,38,30),{sh:0});P([[8,52],[84,52],[84,60],[8,60]],wall,{sh:1});
     for(let i=0;i<8;i++)P([[10+i*9,14],[19+i*9,14],[20+i*9,32],[14.5+i*9,37],[9+i*9,32]],i%2?b:a,{sh:1});
     s.stamp(26,45,['.rr.','rrrr','rrrr','.rr.'],{r:[R(2,72,58),3]});s.stamp(36,44,['.b.','bbb','bbb','bbb'],{b:[R(205,70,60),3]});s.stamp(46,45,['yyyy','yyyy','yyyy'],{y:[R(46,90,62),3]});s.stamp(57,44,['.g.','ggg','ggg','.g.'],{g:[R(130,48,52),3]})}
+  else if(kind==='lucky'){const a=R(46,88,62),b=R(330,70,68),c=R(262,46,60);
+    P([[20,34],[72,34],[72,74],[20,74]],c);P([[46,2],[86,30],[80,38],[12,38],[6,30]],b,{sh:2,hi:2});P([[46,2],[56,34],[36,34]],a,{sh:1});s.stamp(44,0,['.y.','yyy','.y.'],{y:[a,5]});P(N.oval(46,53,12,12),glass,{sh:1});[[41,57,2],[49,58,350],[45,52,130],[52,52,208],[39,51,46]].forEach(o=>P(N.oval(o[0],o[1],3,3),R(o[2],76,62),{sh:0}));P([[38,66],[54,66],[54,74],[38,74]],a,{sh:1})}
   else{const g=R(150,40,46),m=R(215,16,64);
     P([[18,34],[74,34],[74,74],[18,74]],g);P([[12,24],[80,24],[80,37],[12,37]],R(150,42,36),{sh:1});P([[30,44],[62,44],[62,56],[30,56]],R(150,40,20),{sh:0});
     s.stamp(41,60,['..ww..','.w..w.','w.....','w....w','.w..w.','..ww..'],{w:[R(50,40,96),4]});P(N.oval(26,74,5,5),m,{sh:1});P(N.oval(66,74,5,5),m,{sh:1});P([[66,12],[78,12],[78,26],[66,26]],m,{sh:1})}
   return tex(s);
 }
-const SPOT=[{id:'trade',x:120,name:'雜貨店',kind:'shop'},{id:'recycle',x:520,name:'回收站',kind:'bin'},{id:'craft',x:320,name:'合成工坊',kind:'craft'}];
+const SPOT=[{id:'trade',x:120,name:'雜貨店',kind:'shop'},{id:'recycle',x:650,name:'回收站',kind:'bin'},{id:'craft',x:300,name:'合成工坊',kind:'craft'},{id:'lucky',x:480,name:'抽獎機',kind:'lucky'}];
 {const g=bg.getContext('2d'),r=N.rng(21);
  f(g,'#8fd6f2',0,0,W,H);f(g,'#aee3f6',0,16,W,30);f(g,'#cbeefa',0,28,W,18);
  const cl=R(205,60,97),cloud=k=>{const s=N.Sprite(44,20);[[11,13,8,5],[21,9,9,8],[32,13,8,5],[21,15,17,4]].forEach(o=>s.part(N.oval(o[0],o[1],o[2]*k,o[3]*k),cl,{line:0,hi:0,sh:1}));return tex(s)};
- for(const[x,y,k]of[[20,4,1],[170,0,.7],[250,8,.9],[400,1,1],[470,9,.7],[590,3,.9]])g.drawImage(cloud(k),x,y);
- f(g,'#4fb3d9',0,42,W,30);f(g,'#66c3e4',0,50,W,6);f(g,'#7bd0ea',0,58,W,8);
- const isle=(x,w)=>{for(let i=-w;i<=w;i++){const h=Math.round(Math.sqrt(1-i*i/w/w)*w*.42);f(g,'#6cbf8f',x+i,43-h,1,h);if(h>2)f(g,'#8ad3a5',x+i,43-h,1,1)}};isle(214,17);isle(428,24);isle(590,13);
- for(let x=0;x<W;x++){const m=Math.round(Math.sin(x/15)*1.6+Math.sin(x/37)*2);f(g,'#fff',x,62+m,1,2);f(g,'#f3e0ab',x,64+m,1,12);f(g,'#e2ca8c',x,71+m,1,1)}
+ for(const[x,y,k]of[[20,4,1],[170,0,.7],[250,8,.9],[400,1,1],[470,9,.7],[590,3,.9],[690,8,.7]])g.drawImage(cloud(k),x,y);
+ for(let x=0;x<W;x++){f(g,'#a9dcc4',x,Math.round(40-Math.sin(x/31)*7-Math.sin(x/12+1)*2),1,60);}for(let x=0;x<W;x++)f(g,'#8ccfa6',x,Math.round(52-Math.sin(x/23+2)*5-Math.sin(x/9)*1.5),1,50);
+ const hut=(x,y,c)=>{f(g,'#f3e6cf',x,y,15,10);f(g,c,x-2,y-3,19,3);f(g,c,x,y-6,15,3);f(g,c,x+3,y-8,9,2);f(g,'#7a5540',x+6,y+4,4,6);f(g,'#8fd0ea',x+1,y+3,3,3)};
+ [[38,46,'#d9776b'],[196,43,'#7f79c9'],[222,49,'#e0a04e'],[392,45,'#d9776b'],[418,50,'#5fa7c9'],[566,44,'#e0a04e'],[592,49,'#7f79c9'],[724,46,'#5fa7c9']].forEach(h=>hut(...h));
  for(let x=0;x<W;x++)f(g,'#90d67e',x,Math.round(71+Math.sin(x/19+1)*1.8),1,H);for(let x=0;x<W;x++)f(g,'#74c066',x,Math.round(71+Math.sin(x/19+1)*1.8),1,1);
  for(let i=0;i<420;i++)f(g,['#7fc96e','#a4e191'][i%2],Math.floor(r()*W),75+Math.floor(r()*64),2,1);
  const path=(x,y)=>{f(g,'#f0dca6',x,y,1,16);f(g,'#dcc284',x,y,1,1);f(g,'#cfb074',x,y+15,1,1)};for(let x=0;x<W;x++)path(x,99+Math.round(Math.sin(x/21)*2));
@@ -38,16 +40,15 @@ const SPOT=[{id:'trade',x:120,name:'雜貨店',kind:'shop'},{id:'recycle',x:520,
  for(let i=0;i<120;i++)f(g,['#e3cb90','#f9ecc4'][i%2],Math.floor(r()*W),103+Math.floor(r()*9),2,1);
  for(let i=0;i<54;i++){const x=Math.floor(r()*W),y=i%3?122+Math.floor(r()*15):90+Math.floor(r()*5),c=['#fff','#ffd768','#ff9fbd'][i%3];f(g,c,x-1,y,3,1);f(g,c,x,y-1,1,3);f(g,'#e8963e',x,y,1,1)}
  const lf=R(136,46,56),bk=R(24,40,46),tree=n=>{const s=N.Sprite(40,52);s.part([[17,34],[22,34],[23,49],[16,49]],bk,{sh:1});s.part(N.spline([[20,3],[30,8],[35,19],[33,30],[26,36],[13,36],[6,30],[4,19],[9,8]]),lf,{sh:3,hi:2});if(n)[[13,14],[26,20],[16,27],[24,10]].forEach(p=>s.stamp(p[0],p[1],['rr','rr'],{r:[R(354,74,62),3]}));return tex(s)};
- const palm=()=>{const s=N.Sprite(48,56),t=R(30,42,56),l=R(120,48,48);s.part([[20,52],[22,30],[26,14],[30,15],[27,32],[27,52]],t,{sh:1});for(const p of[[[28,14],[14,8],[3,17],[14,14]],[[28,14],[40,6],[47,16],[37,13]],[[28,14],[18,18],[12,30],[24,20]],[[28,14],[38,19],[43,30],[31,20]],[[28,14],[22,3],[31,1],[33,8]]])s.part(p,l,{sh:1});s.stamp(26,16,['bb','bb'],{b:[R(24,50,36),3]});return tex(s)};
- g.drawImage(palm(),36,28);g.drawImage(palm(),398,27);g.drawImage(palm(),594,30);for(const[x,n]of[[-8,1],[184,0],[222,1],[452,1],[566,0]])g.drawImage(tree(n),x,36);
+ for(const[x,n]of[[-8,1],[34,0],[190,0],[222,1],[372,1],[404,0],[556,1],[582,0],[724,1]])g.drawImage(tree(n),x,36);for(let x=4;x<W;x+=9)if(![120,300,480,650].some(c=>Math.abs(c-x)<54)){f(g,'#fff6e2',x,84,3,8);f(g,'#d9c39a',x+2,84,1,8);f(g,'#fff6e2',x-3,87,9,2)}
  for(const s of SPOT)g.drawImage(house(s.kind),s.x-46,14)}
 
 /* ---- 角色 ---- */
 const FR=[0,1,2],dolls=l=>{const d=N.lookDNA(l);return FR.map(i=>tex(N.doll(d,i)))},petsOf=(p,st)=>{const d=N.petLookDNA({...p.look,kind:p.kind});return FR.map(i=>tex(N.pet(d,st,i)))};
-const actor=o=>({x:320,y:112,tx:null,ty:null,wait:rnd(5,40),dir:1,speed:1.6,pet:null,ps:1,px:0,py:0,pdir:1,blink:Math.floor(rnd(0,30)),emo:0,...o});
-const NPC=[[0,{gender:1,race:'race.cat',hair:'hair.buns',outfit:'outfit.baker',hat:'hat.none',back:'back.bag',hand:'hand.none',hairC:3,skin:0,eye:2,face:2,cloth:5,cloth2:3},158],[1,{gender:0,race:'race.human',hair:'hair.spiky',outfit:'outfit.guard',hat:'hat.goggles',back:'back.none',hand:'hand.none',hairC:7,skin:1,eye:3,face:0,cloth:6,cloth2:4},480],[2,{gender:0,race:'race.elf',hair:'hair.round',outfit:'outfit.starrobe',hat:'hat.wizard',back:'back.none',hand:'hand.wand',hairC:2,skin:0,eye:1,face:0,cloth:4,cloth2:1},372]];
+const actor=o=>({x:250,y:112,tx:null,ty:null,wait:rnd(5,40),dir:1,speed:1.6,pet:null,ps:1,px:0,py:0,pdir:1,blink:Math.floor(rnd(0,30)),emo:0,...o});
+const NPC=[[0,{gender:1,race:'race.cat',hair:'hair.buns',outfit:'outfit.baker',hat:'hat.none',back:'back.bag',hand:'hand.none',hairC:3,skin:0,eye:2,face:2,cloth:5,cloth2:3},170],[1,{gender:0,race:'race.human',hair:'hair.spiky',outfit:'outfit.guard',hat:'hat.goggles',back:'back.none',hand:'hand.none',hairC:7,skin:1,eye:3,face:0,cloth:6,cloth2:4},600],[2,{gender:0,race:'race.elf',hair:'hair.round',outfit:'outfit.starrobe',hat:'hat.wizard',back:'back.none',hand:'hand.wand',hairC:2,skin:0,eye:1,face:0,cloth:4,cloth2:1},352],[3,{gender:1,race:'race.rabbit',hair:'hair.twin',outfit:'outfit.dress',hat:'hat.ribbon',back:'back.none',hand:'hand.ticket',hairC:5,skin:0,eye:4,face:1,cloth:3,cloth2:1},432]];
 let cv,g,view=214,cam=0,t=0,me=null,others=[],npcs=[],solo=false,bubble=0,signs=[],onGo=()=>{};
-const camTo=()=>Math.max(0,Math.min(W-view,Math.round((me?me.x:320)-view/2)));
+const camTo=()=>Math.max(0,Math.min(W-view,Math.round((me?me.x:300)-view/2)));
 function size(){
   const w=cv.parentNode.clientWidth||390,s=Math.max(w<700?2:3,Math.ceil(w/W));view=Math.min(W,Math.ceil(w/s));cv.width=view;cv.height=H;cv.style.width=view*s+'px';cv.style.height=H*s+'px';cv.dataset.s=s;cam=camTo();draw();
 }
@@ -61,7 +62,8 @@ const shadow=(x,y,w)=>{g.fillStyle='rgba(50,60,30,.24)';for(let i=-2;i<=2;i++){c
 function sprite(img,an,x,y,dir,hop){x=Math.round(x)-cam;y=Math.round(y)-hop;if(dir<0){g.save();g.translate(x,0);g.scale(-1,1);g.drawImage(img,-an[0],y-an[1]);g.restore()}else g.drawImage(img,x-an[0],y-an[1])}
 function draw(){
   if(!g)return;g.drawImage(bg,-cam,0);
-  g.fillStyle='#c8eef8';for(let i=0;i<22;i++){const x=(i*61+Math.floor(t/5)*(i%2?1:-1)+W*4)%W-cam;g.fillRect(x,47+i*5%14,5+i%3*2,1)}
+  // 工坊煙囪冒煙
+  for(let i=0;i<3;i++){const p=(t/2+i*9)%27,x=300-46+69-cam+Math.round(Math.sin(p/4)*2);g.fillStyle='rgba(255,255,255,'+(.8-p/36)+')';g.fillRect(x-1,Math.round(20-p*.7),3+Math.floor(p/9),3+Math.floor(p/9))}
   const all=(solo?[]:[...npcs,...others]).concat(me?[me]:[]),q=[];
   for(const a of all){q.push([a.y,()=>{const mv=a.tx!==null;shadow(a.x,a.y,11);const n=(t+a.blink)%34===0&&!mv?2:mv?Math.floor(t/2)%2:Math.floor((t+a.blink)/7)%2;sprite(a.fr[n],DOLL,a.x,a.y,a.dir,mv&&t%4<2?2:0);
       if(a===me&&!solo){const x=Math.round(a.x)-cam,y=Math.round(a.y)-62-(Math.floor(t/5)%2);g.fillStyle='#1d2b4f';g.fillRect(x-4,y-1,9,3);g.fillRect(x-3,y+2,7,1);g.fillRect(x-2,y+3,5,1);g.fillRect(x-1,y+4,3,1);g.fillStyle='#ffd768';g.fillRect(x-3,y,7,1);g.fillRect(x-2,y+1,5,1);g.fillRect(x-1,y+2,3,1);g.fillRect(x,y+3,1,1)}
@@ -86,7 +88,7 @@ window.ISLAND={
   },
   /* 自己：fr 三張角色圖，pet 三張寵物圖，ps 寵物大小 */
   me(fr,pet,ps){if(!fr){me=null}else{if(!me){me=actor({speed:3});me.px=me.x+48;me.py=me.y;me.pdir=-1}me.fr=fr;me.pet=pet;me.ps=ps}draw()},
-  solo(v){if(solo===v)return;solo=v;if(v&&me){me.x=320;me.y=118;me.tx=null;me.px=me.x+48;me.py=me.y}cam=camTo();draw()},
+  solo(v){if(solo===v)return;solo=v;if(v&&me){me.x=250;me.y=118;me.tx=null;me.px=me.x+48;me.py=me.y}cam=camTo();draw()},
   bubble(n){bubble=n},
   people(list){
     // 角色圖一個一個慢慢產生，不卡畫面
