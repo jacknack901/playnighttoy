@@ -12,7 +12,7 @@ var routeAssets={
     ['./ui-v281114.css?v=281223a','style'],['./app-v281214-shopcategories.js?v=281223a','script']
   ],
   'member.html':[
-    ['./ui-v281114.css?v=281223a','style'],['./member-v281212.css?v=28121510','style'],['./app-v281212-member.js?v=281223a','script']
+    ['./ui-v281114.css?v=281223a','style'],['./member-v281212.css?v=281226a','style'],['./app-v281212-member.js?v=281226a','script']
   ],
   'online.html':[
     ['./ui-v281114.css?v=281223a','style'],['./ui-online-clean-v281210.css?v=281129c','style'],['./ui-group-fix-v281213.css?v=281219','style'],

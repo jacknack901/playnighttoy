@@ -196,7 +196,7 @@ async function initOnline(){const boot=inlineJson('onlineBootData');if(boot){app
 let ACTIVITY_MODE='all';
 function renderActivities(d){const all=Array.isArray(d?.items)?d.items:genericItems(d,['activities','events','raffles']);S.activities=all;const c=d?.counts||{};$('#eventCount')&&($('#eventCount').textContent=c.all??all.length);$('#signupCount')&&($('#signupCount').textContent=c.open??all.filter(x=>!x.closed).length);$('#raffleCount')&&($('#raffleCount').textContent=c.raffle??all.filter(x=>/抽獎/.test((x.name||'')+(x.title||''))).length);const items=all.filter(x=>ACTIVITY_MODE==='all'||(ACTIVITY_MODE==='open'&&!x.closed)||(ACTIVITY_MODE==='raffle'&&/抽獎/.test((x.name||'')+(x.title||'')+(x.type||'')))||(ACTIVITY_MODE==='store'&&!/抽獎/.test((x.name||'')+(x.title||'')+(x.type||''))));$('#eventGrid')&&($('#eventGrid').innerHTML=items.map(activityCard).join('')||'<div class="empty-box">目前沒有符合條件的活動</div>');$$('[data-event-filter]').forEach(b=>b.classList.toggle('on',b.dataset.eventFilter===ACTIVITY_MODE));hidePageLoader()}
 async function initActivities(){document.addEventListener('click',e=>{const b=e.target.closest('[data-event-filter]');if(b){ACTIVITY_MODE=b.dataset.eventFilter;renderActivities({items:S.activities})}});const boot=await loadActivityBootstrap();if(boot.items.length)renderActivities(boot);idleTask(async()=>{try{const full=await rpcRead('getPublicKujiList',[]),items=activityItemsFromPublic(full);if(items.length){renderActivities({items,counts:{all:items.length,open:items.filter(x=>!x.signupClosed&&!x.closed).length,raffle:items.filter(x=>x.raffleEnabled).length}})}}catch(e){}})}
-let MEMBER_VIEW='preorders';
+let MEMBER_VIEW='profile';
 let MEMBER_SESSION_CONFIRMED=false;
 let MEMBER_PREORDER_FILTER_V2812121='active';
 
@@ -223,7 +223,6 @@ function memberCanConfirmPreorderPickupV28121510(x){
   return d.memberPreorderPickupEnabled===true &&
     x.canMemberConfirmPickup===true &&
     memberPreorderCategoryV2812121(x)==='active' &&
-    String(x.rawStatus||x.status||'').trim()==='已通知' &&
     Number(x.balance||0)<=0 &&
     !!String(x.rawId||'').trim();
 }
@@ -235,7 +234,7 @@ function memberPreorderPickupActionHtmlV28121510(x){
   if(memberCanConfirmPreorderPickupV28121510(x)){
     return `<div class="member-preorder-pickup-v28121510"><div><b>已經拿到商品了嗎？</b><small>確認後訂單會標記為已領貨，預購消費會正式計入會員點數。</small></div><button type="button" data-preorder-id="${esc(x.rawId||'')}" onclick="WANYE.memberConfirmPreorderPickup(this)">✓ 我已領貨，完成訂單</button></div>`;
   }
-  if(raw==='已通知'&&balance>0){
+  if(/^(已到貨待通知|已通知)$/.test(raw)&&balance>0){
     return `<div class="member-preorder-pickup-note-v28121510">尚有尾款 ${money(balance)}，完成付款後才可自行確認領貨。</div>`;
   }
   return '';
@@ -248,7 +247,7 @@ async function memberConfirmPreorderPickupV28121510(btn){
   const oldText=btn.textContent;
   btn.disabled=true;btn.textContent='確認領貨中…';
   try{
-    const r=await rpcWrite('memberConfirmPreorderPickupV28121510',[S.memberToken,memberDeviceIdV281106(),preorderId]);
+    const r=await WANYE_RPC.write('memberConfirmPreorderPickupV28121510',[S.memberToken,memberDeviceIdV281106(),preorderId],60000);
     const pts=Math.trunc(Number(r?.pointsAdded||r?.sale?.memberPointDelta||0));
     MEMBER_PREORDER_FILTER_V2812121='completed';
     await refreshMember({silent:true});
@@ -283,7 +282,7 @@ function renderMemberPreordersV2812121(list){
       <button class="member-preorder-filter-v2812121 cancelled ${filter==='cancelled'?'on':''}" type="button" onclick="WANYE.memberPreorderFilter('cancelled')"><span>已取消</span><b>${counts.cancelled}</b></button>
       <button class="member-preorder-filter-v2812121 all ${filter==='all'?'on':''}" type="button" onclick="WANYE.memberPreorderFilter('all')"><span>全部</span><b>${counts.all}</b></button>
     </div>
-    <div class="member-preorder-filter-note-v2812121">目前查看：<b>${labels[filter]}</b>。已取消訂單會保留在歷史紀錄；已通知且完成付款的預購，在實際拿到商品後可自行確認已領貨。</div>
+    <div class="member-preorder-filter-note-v2812121">目前查看：<b>${labels[filter]}</b>。已取消訂單會保留在歷史紀錄；已到貨且付清的預購，拿到商品後可以自己按「我已領貨」。</div>
     <div class="record-list">${filtered.length?filtered.map(x=>memberRecordHtml('preorders',x)).join(''):`<div class="empty-box">${empty[filter]}</div>`}</div>`;
 }
 function memberRecords(type){const d=S.member?.data||{},map={preorders:d.preorders,shop:d.shopOrders||d.orders,purchases:d.purchases||d.sales,points:d.pointHistory||d.pointLedger||d.points,kuji:d.onlineKujiOrders||d.onlineKuji||d.kujiOrders,japan:d.japanProxyReservations||d.japanProxy||d.japanReservations,activities:d.activityRegistrations||d.activities||d.activitySignups};return Array.isArray(map[type])?map[type]:[]}
@@ -370,6 +369,46 @@ function memberRewardsHtmlV281100(d,points){
   const history=redemptions.length?redemptions.slice(0,20).map(x=>`<div class="record member-record"><div class="member-record-main"><b>${esc(x.rewardName||x.name||'點數兌換')}</b><small>${esc(x.dateTime||'')}</small><div class="member-record-meta"><span>${Number(x.qty||1)} 件</span><span>使用 ${Number(x.totalPoints||x.points||0).toLocaleString()} 點</span></div></div><span class="tag">${esc(x.status||'已兌換')}</span></div>`).join(''):'';
   return `<div class="member-content-head"><div><small>POINT REWARDS</small><b>點數兌換</b></div><span>可用 ${Number(points||0).toLocaleString()} 點</span></div><div class="member-reward-grid">${cards}</div>${history?`<div class="member-reward-history"><div class="member-content-head"><div><small>REDEMPTION HISTORY</small><b>兌換紀錄</b></div><span>${redemptions.length} 筆</span></div><div class="record-list">${history}</div></div>`:''}`;
 }
+/* ---------- 我的會員：等級、詳細資料、推薦碼 v28.12.26 ---------- */
+function tierBadgeV281226(key){return `<svg class="tier-badge tier-${esc(key)}" viewBox="0 0 48 56" aria-hidden="true"><path class="tb-a" d="M24 2 45 10v18c0 13-9 21-21 26C12 49 3 41 3 28V10Z"/><path class="tb-b" d="M24 9 38 14.500v13.500c0 9-6 14.500-14 18.500C16 42.500 10 37 10 28V14.500Z"/><path class="tb-c" d="m24 17 3.200 6.600 7.300 1-5.300 5 1.300 7.200L24 33.400l-6.500 3.400 1.300-7.200-5.300-5 7.300-1Z"/></svg>`}
+function memberReferralRuleV281226(f){
+  const both=`你得 ${f.referrerPoints} 點，朋友得 ${f.newMemberPoints} 點。`;
+  return f.timing==='register'?'朋友用你的推薦碼註冊後，'+both:`朋友用你的推薦碼註冊，並累積消費滿 ${money(f.minSpend)} 後，`+both;
+}
+function memberProfileHtmlV281226(d,c,contact,points){
+  const m=d.memberCenter||null,t=m?.tier,f=m?.referral,row=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  const tier=t?`<section class="mc-card mc-tier tier-${esc(t.key)}">
+    <div class="mc-tier-top">${tierBadgeV281226(t.key)}<div><small>目前等級</small><b>${esc(t.label)}</b><span>點數 ×${t.rate}</span></div></div>
+    <div class="mc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${t.progress}" aria-label="升級進度"><i style="width:${t.progress}%"></i></div>
+    <p>${t.nextName?`再消費 ${money(t.nextNeed)} 升上${esc(t.nextName)}，點數變成 ×${t.nextRate}`:'已經是最高等級'}</p>
+    <p class="mc-sub">近一年消費 ${money(t.yearSpend)}。等級依最近 365 天的消費計算。</p>
+    <details><summary>看全部等級</summary><table><thead><tr><th>等級</th><th>近一年消費</th><th>點數</th></tr></thead><tbody>${m.tiers.map(x=>`<tr${x.key===t.key?' class="on" aria-current="true"':''}><td>${tierBadgeV281226(x.key)}${esc(x.name)}</td><td>${x.min?money(x.min)+' 起':'加入就有'}</td><td>×${x.rate}</td></tr>`).join('')}</tbody></table></details>
+  </section>`:'';
+  const refer=f&&f.enabled?`<section class="mc-card mc-refer">
+    <h3>推薦朋友</h3><p>${memberReferralRuleV281226(f)}</p>
+    <div class="mc-code"><strong>${esc(f.code)}</strong><button type="button" onclick="WANYE.copyReferral('code')">複製推薦碼</button><button type="button" class="main" onclick="WANYE.copyReferral('link')">分享註冊連結</button></div>
+    <dl class="mc-stat">${row('已註冊',f.invited+' 人')}${row('已達成',f.rewarded+' 人')}${row('獲得點數',f.earned+' 點')}</dl>
+    ${f.list.length?`<ul>${f.list.map(x=>`<li><span>${esc(x.name)}<small>${esc(x.createdAt)}</small></span><b class="${x.status==='已發放'?'ok':''}">${x.status==='已發放'?'+'+x.points+' 點':'尚未達成'}</b></li>`).join('')}</ul>`:''}
+    ${f.usedCode&&f.myStatus!=='已發放'?`<p class="mc-sub">你是朋友推薦加入的，累積消費滿 ${money(f.minSpend)} 可以得到 ${f.myPoints} 點。</p>`:''}
+  </section>`:'';
+  return `${tier}<section class="mc-card"><h3>我的資料</h3><dl class="mc-info">
+    ${row('姓名',esc(c.name||'—'))}${row('手機',esc(c.phoneMasked||'—'))}${row('LINE ID',esc(m?.lineId||contact.lineId||'—'))}${row('加入日期',esc(String(c.memberJoinedAt||'—').slice(0,10)))}
+    ${row('可用點數',Number(points||0).toLocaleString()+' 點')}${row('已使用點數',Number(c.redeemedPoints||0).toLocaleString()+' 點')}${row('累積消費',money(c.totalSpend||0))}${row('最近消費',esc(String(c.lastSpendAt||'尚無紀錄').slice(0,10)))}
+  </dl><p class="mc-sub">資料有誤請聯絡 <a href="https://lin.ee/sUCSbJV" target="_blank" rel="noopener">官方 LINE</a> 修改。</p></section>${refer}`;
+}
+async function copyReferralV281226(kind){
+  const code=S.member?.data?.memberCenter?.referral?.code;if(!code)return;
+  const link=location.origin+location.pathname+'?ref='+code;
+  if(kind==='link'&&navigator.share){try{await navigator.share({title:'頑夜 TOY 會員',text:'用我的推薦碼 '+code+' 加入頑夜 TOY 會員',url:link});return}catch(e){if(e?.name==='AbortError')return}}
+  const text=kind==='link'?link:code;
+  try{await navigator.clipboard.writeText(text);toast(kind==='link'?'已複製註冊連結':'已複製推薦碼')}catch(e){prompt('請手動複製',text)}
+}
+function initReferralV281226(){
+  const input=$('#memberRegisterReferral');if(!input)return;
+  const code=String(new URLSearchParams(location.search).get('ref')||'').toUpperCase();
+  if(/^[0-9A-Z]{8}$/.test(code)){persistentSet('wanye:referral',code);if(!S.memberToken)showAuth('register')}
+  input.value=persistentGet('wanye:referral',30*864e5)||'';
+}
 function renderMember(type=MEMBER_VIEW){
   MEMBER_VIEW=type||'preorders';
   const memberAuthed=!!(MEMBER_SESSION_CONFIRMED&&S.memberToken&&S.member?.data?.profile);
@@ -381,7 +420,7 @@ function renderMember(type=MEMBER_VIEW){
   $('#memberPhoneMasked').textContent=[contact.lineId?('LINE '+contact.lineId):'',c.phoneMasked||contact.phone||''].filter(Boolean).join(' · ');
   $('#memberPoints').textContent=points.toLocaleString();
   $('#memberSpend').textContent=money(c.totalSpend??d.totalSpend??0);
-  $('#memberPointRule')&&($('#memberPointRule').textContent='消費 NT$100 = 1 點');
+  $('#memberPointRule')&&($('#memberPointRule').textContent='消費 NT$100 = 1 點'+(status.tier&&status.tier.rate>1?'，'+status.tier.name+'再 ×'+status.tier.rate:''));
   $('#memberPointProgress')&&($('#memberPointProgress').textContent='再消費 '+money(Number(status.nextPointNeed??c.nextPointNeed??100))+' 可再獲得 1 點');
   $('#memberPreorderCount').textContent=Number(d.preorderOpenCount??memberPreorderCountsV2812121(memberRecords('preorders')).active);
   $('#memberShopCount').textContent=memberRecords('shop').length;
@@ -389,6 +428,7 @@ function renderMember(type=MEMBER_VIEW){
   $('#memberActivityCount').textContent=memberRecords('activities').length;
   $$('[data-member-tab]').forEach(b=>b.classList.toggle('on',b.dataset.memberType===MEMBER_VIEW));
   const box=$('#memberContent');if(!box)return;
+  if(MEMBER_VIEW==='profile'){box.innerHTML=memberProfileHtmlV281226(d,c,contact,points);return}
   if(MEMBER_VIEW==='benefits'){box.innerHTML=memberBenefitsHtmlV281202(d,points);return}
   if(MEMBER_VIEW==='rewards'){box.innerHTML=memberRewardsHtmlV281100(d,points);return}
   if(MEMBER_VIEW==='preorders'){box.innerHTML=renderMemberPreordersV2812121(memberRecords('preorders'));return}
@@ -475,12 +515,12 @@ async function memberRegister(){
   if(lineId.replace(/^@+/,'').replace(/\s+/g,'').length<2){const msg='請填寫正確 LINE ID';if(err){err.textContent=msg;err.classList.remove('hidden')}return toast(msg)}
   if(b){b.disabled=true;b.textContent='建立會員中…'}
   try{
-    const r=await rpcWrite('memberPortalRegisterV281040',[{name,phone,lineId},S.deviceId]);
+    const r=await WANYE_RPC.write('memberPortalRegisterV281040',[{name,phone,lineId,referralCode:$('#memberRegisterReferral')?.value.trim()||''},S.deviceId],60000);
     if(!r?.ok||!r.memberToken||!r.data?.profile)throw new Error('會員註冊回傳資料不完整，請重新登入。');
     localStorage.removeItem('wanye:memberDeviceOverrideV281106');
     S.memberToken=r.memberToken||r.token||'';
     if(S.memberToken)localStorage.setItem('wanye:memberToken',S.memberToken);
-    localStorage.setItem('wanye:rememberLineId',lineId);
+    localStorage.setItem('wanye:rememberLineId',lineId);localStorage.removeItem('wanye:referral');
     persistMember(r,{name,phone,lineId});
     MEMBER_SESSION_CONFIRMED=true;
     (r.preferences?.favorites||r.data?.preferences?.favorites||[]).forEach(x=>S.favorites.add(String(x.id||x.targetId)));
@@ -532,6 +572,7 @@ async function initMember(){
   if($('#memberRegisterName'))$('#memberRegisterName').value=contact.name||'';
   if($('#memberRegisterPhone'))$('#memberRegisterPhone').value=contact.phone||'';
   if($('#memberRegisterLineId'))$('#memberRegisterLineId').value=remembered||contact.lineId||'';
+  initReferralV281226();
   MEMBER_SESSION_CONFIRMED=false;
   const hasCached=!!(S.memberToken&&S.member?.data?.profile);
   renderMember();
@@ -557,6 +598,6 @@ async function submitWish(){if(!S.memberToken){toast('請先登入會員後再�
 async function shopMore(){if(!S.hasMore)return;$('#shopMore').disabled=true;$('#shopMore').textContent='載入中…';await fetchShop(false)}
 function initFollow(){const e=$('#homeFollow');if(e)e.innerHTML=['寶可夢','航海王','戰鬥陀螺','三麗鷗'].map(x=>`<a class="chip" href="./shop.html?ip=${encodeURIComponent(x)}">＋ ${x}</a>`).join('')}
 async function registerSW(){return true}
-window.WANYE={memberLogin,memberRegister,showAuth,memberLogout,memberTab,memberPreorderFilter:setMemberPreorderFilterV2812121,memberConfirmPreorderPickup:memberConfirmPreorderPickupV28121510,openWish,submitWish,shopMore,openSearch,openCart,openProduct,openDraw,submitOnlineOrder,openActivitySignup,submitActivitySignup,openJapanProxyReservation,submitJapanProxyReservation,updateJapanProxyEstimate:updateJapanProxyEstimateV281039};
+window.WANYE={copyReferral:copyReferralV281226,memberLogin,memberRegister,showAuth,memberLogout,memberTab,memberPreorderFilter:setMemberPreorderFilterV2812121,memberConfirmPreorderPickup:memberConfirmPreorderPickupV28121510,openWish,submitWish,shopMore,openSearch,openCart,openProduct,openDraw,submitOnlineOrder,openActivitySignup,submitActivitySignup,openJapanProxyReservation,submitJapanProxyReservation,updateJapanProxyEstimate:updateJapanProxyEstimateV281039};
 document.addEventListener('DOMContentLoaded',()=>{bindGlobal();initFollow();registerSW();const p=document.body.dataset.page,immediate=(p==='online'&&$('#onlineGrid .draw-card'))||(p==='home'&&($('#homeKujiGrid .draw-card')||$('#homeEvents .activity-card')))||(p==='member'&&!!S.member);if(!immediate&&p!=='shop')showPageLoader(p);else hidePageLoader();const run=p==='home'?initHome:p==='shop'?initShop:p==='kuji'?initKuji:p==='online'?initOnline:p==='activities'?initActivities:p==='member'?initMember:null;const done=()=>{hidePageLoader();idleTask(warmShopCache);if(p==='home')setTimeout(()=>showDailyKujiIfNeeded(false),420)};if(run)Promise.resolve(run()).catch(e=>{console.error(e);if(!(p==='shop'&&$('#shopGrid .product-card')))toast('部分資料載入失敗')}).finally(done);else done();syncCounts()});
 })();

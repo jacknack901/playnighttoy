@@ -192,3 +192,25 @@ body[data-page="member"] .member-preorder-pickup-note-v28121510{
   body[data-page="member"] .member-preorder-pickup-v28121510{align-items:stretch;flex-direction:column}
   body[data-page="member"] .member-preorder-pickup-v28121510 button{width:100%}
 }
+
+
+/* 我的會員：等級、詳細資料、推薦碼 v28.12.26 */
+.tier-iron{--t1:#6d6a6b;--t2:#a7a2a1;--t3:#e9e5e3}.tier-bronze{--t1:#8a5230;--t2:#c98a5c;--t3:#ffe6d2}.tier-silver{--t1:#74879a;--t2:#b9c7d4;--t3:#fff}.tier-gold{--t1:#a97612;--t2:#f0c04a;--t3:#fff6d5}.tier-platinum{--t1:#1f7d82;--t2:#62c4c2;--t3:#e3fffb}.tier-emerald{--t1:#117a48;--t2:#3fc77f;--t3:#ddffe9}.tier-diamond{--t1:#3458c4;--t2:#7ea6ff;--t3:#eef4ff}.tier-master{--t1:#7c2fb0;--t2:#c07cf0;--t3:#f8eaff}.tier-grandmaster{--t1:#a51f32;--t2:#ee5f6c;--t3:#ffe6e6}.tier-challenger{--t1:#1d4f9c;--t2:#f2c14e;--t3:#fff}
+.tier-badge{flex:0 0 auto;width:60px;height:70px}.tier-badge .tb-a{fill:var(--t1)}.tier-badge .tb-b{fill:var(--t2)}.tier-badge .tb-c{fill:var(--t3)}
+body[data-page="member"] .mc-card{margin:0 0 10px;padding:18px;border:1px solid #dfe7f2;border-radius:16px;background:#fff;color:#33456a;font-size:14px;line-height:1.6}
+.mc-card h3{margin:0 0 8px;font-size:17px;color:#29436f}.mc-card p{margin:8px 0 0}.mc-card .mc-sub{font-size:13px;color:#63718b}.mc-card a{color:#315eb1;text-decoration:underline}
+.mc-tier-top{display:flex;align-items:center;gap:14px}.mc-tier-top small{display:block;font-size:13px;color:#63718b}.mc-tier-top b{display:block;font-size:26px;line-height:1.2;color:var(--t1)}.mc-tier-top span{font-size:14px;font-weight:700}
+.mc-bar{height:10px;margin-top:14px;border-radius:5px;background:#e9eef6;overflow:hidden}.mc-bar i{display:block;height:100%;background:var(--t1);border-radius:5px}
+.mc-tier summary{min-height:44px;display:flex;align-items:center;margin-top:4px;color:#315eb1;font-weight:700;cursor:pointer}
+.mc-tier table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.mc-tier th{font-size:13px;text-align:left;color:#63718b}.mc-tier th,.mc-tier td{padding:7px 6px;border-top:1px solid #e9eef6}.mc-tier td .tier-badge{width:20px;height:24px;margin-right:8px;vertical-align:middle}.mc-tier tr.on{background:#eef3ff;font-weight:800}
+.mc-card dl{margin:0}.mc-info{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}.mc-info div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #e9eef6;min-width:0}.mc-card dt{color:#63718b;white-space:nowrap}.mc-card dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
+.mc-code{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}.mc-code strong{flex:1 1 150px;font-size:24px;letter-spacing:2px;color:#29436f}.mc-code button{min-height:44px;padding:0 16px;border:1px solid #c9d5ea;border-radius:11px;background:#fff;color:#315eb1;font:inherit;font-weight:700;cursor:pointer}.mc-code button.main{background:#315fb4;border-color:#315fb4;color:#fff}
+.mc-stat{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px!important;text-align:center}.mc-stat dd{font-size:18px;text-align:center}.mc-stat div{display:flex;flex-direction:column-reverse}
+.mc-refer ul{list-style:none;margin:12px 0 0;padding:0}.mc-refer li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #e9eef6}.mc-refer li small{margin-left:8px;color:#63718b;font-size:13px}.mc-refer li b{color:#63718b;font-weight:600}.mc-refer li b.ok{color:#247647;font-weight:800}
+@media(max-width:620px){.mc-info{grid-template-columns:1fr}.mc-code button{flex:1 1 130px}}
+body[data-page="member"] .member-primary-btn{color:#fff!important}
+@media(max-width:820px){
+ body[data-page="member"] #memberPortal .member-side .member-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+ body[data-page="member"] #memberPortal .member-side .member-tabs button{min-height:44px!important;width:auto!important;padding:6px 4px!important;font-size:13px!important;text-align:center!important;justify-content:center!important}
+ body[data-page="member"] #memberPortal .mc-tier table{display:table!important;width:100%!important;min-width:0!important}
+}
