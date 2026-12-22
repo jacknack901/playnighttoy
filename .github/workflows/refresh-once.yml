@@ -1,0 +1,19 @@
+name: One-off catalogue refresh
+on:
+  push:
+    branches: [catalogue-refresh]
+permissions:
+  contents: write
+jobs:
+  refresh:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/refresh_catalogue.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shop-full-v281105.json shop-head-v281105.json
+          git commit -m "data: refreshed catalogue" && git push
