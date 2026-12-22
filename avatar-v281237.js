@@ -1,11 +1,11 @@
-/* 頑夜 TOY｜我的造型（紙娃娃、寵物、造型商城）v28.12.37
- * 這裡只負責試穿與顯示；擁有、價格、扣點都由後端判斷。 */
+/* 頑夜 TOY｜創角、衣櫃、寵物、造型商城 v28.12.39
+ * 創角只有一次，選定後綁定帳號。擁有、價格、扣點、能不能改都由後端判斷，這裡只負責顯示。 */
 (function(){
 'use strict';
 const $=i=>document.getElementById(i),N=window.PX,esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])),num=v=>Math.round(Number(v||0)).toLocaleString('zh-TW');
 const token=()=>localStorage.getItem('wanye:memberToken')||'',device=()=>localStorage.getItem('wanye:deviceId')||'';
 const DEAD=/失效|重新登入|停用|裝置|重新輸入/,MISSING=/不支援的公開 API|is not defined/,KEY='wanye:avatar',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const SLOT=[['outfit','服裝'],['hat','帽飾'],['back','背飾'],['hand','手持'],['hair','髮型'],['race','種族'],['color','顏色'],['face','表情']];
+const WEAR=[['outfit','服裝'],['hat','帽飾'],['back','背飾'],['hand','手持'],['hair','髮型'],['race','種族']],MAKE=[['race','種族'],['hair','髮型'],['outfit','服裝'],['color','顏色'],['face','表情']],SHOP=[...WEAR,['kind','寵物'],['acc','寵物配件']];
 const COLOR=[['cloth','衣服主色',N.CLOTHC],['cloth2','衣服配色',N.CLOTHC],['hairC','髮色',N.HAIRC],['eye','眼睛',N.EYEC],['skin','膚色',N.SKIN]];
 const PCOLOR=[['c','主色',N.PETC],['c2','配色',N.PETC],['eye','眼睛',N.EYEC]];
 const BY={};Object.entries(N.ITEMS).forEach(([slot,l])=>l.forEach(x=>BY[x[0]]={id:x[0],slot,name:x[1],price:x[2],starter:x.length>3||x[2]===0}));
@@ -13,10 +13,10 @@ const START={gender:1,race:'race.human',hair:'hair.bob',outfit:'outfit.dress',ha
 const STYLE=[{hair:'hair.ahoge',outfit:'outfit.tee',hairC:0},{hair:'hair.bob',outfit:'outfit.dress',hairC:4}];
 /* 給任務中心畫獎勵圖 */
 window.AVATAR_PIC=(id,c)=>{const it=BY[id];if(!it)return;tex(it.slot==='kind'?N.pet(N.petLookDNA({kind:id,acc:'acc.none',c:0,c2:1}),2):it.slot==='acc'?N.pet(N.petLookDNA({...((activePet()||{}).look||{c:0,c2:1}),kind:(activePet()||{}).kind||'pet.cat',acc:id}),2):doll({...look,[it.slot]:id}),c)};
-const hashTab=()=>({tasks:'task',look:'look',pet:'pet'}[location.hash.slice(1)]||'task'),HASH={task:'tasks',look:'look',pet:'pet'};
-let data=null,picked=false,shop=null,expired='',look={...START},saved='',slot='outfit',tab=hashTab(),busy='',ready=false,seq=0,buying=null,noServer=false;
-const authed=()=>!!token()&&expired!==token(),member=()=>authed()&&data&&data.member;
-const own=id=>{const i=BY[id];return !!i&&(i.slot!=='kind'&&i.starter||!!(member()&&data.owned.includes(id)))};
+const hashTab=()=>({tasks:'task',look:'look',pet:'pet',shop:'shop'}[location.hash.slice(1)]||'task'),HASH={task:'tasks',look:'look',pet:'pet',shop:'shop'};
+let data=null,picked=false,shop=null,expired='',look={...START},saved='',slot='race',tab=hashTab(),busy='',ready=false,seq=0,buying=null,noServer=false;
+const authed=()=>!!token()&&expired!==token(),member=()=>authed()&&data&&data.member,making=()=>!!member()&&!data.created,shopOn=()=>!!(member()&&data.created&&data.shopOpen);
+const own=id=>{const i=BY[id];if(!i)return false;return making()?i.starter&&i.slot!=='kind':!!(member()&&data.owned.includes(id))};
 const priceOf=id=>shop?shop.find(x=>x.id===id):null;
 const tex=(s,c)=>{c=c||document.createElement('canvas');c.width=s.W;c.height=s.H;c.getContext('2d').putImageData(new ImageData(s.data(),s.W,s.H),0,0);return c};
 const doll=(l,f)=>N.doll(N.lookDNA(l),f),petS=(p,stage,f)=>N.pet(N.petLookDNA({...p.look,kind:p.kind}),stage,f);
@@ -53,53 +53,63 @@ function draw(a,b){
 
 /* ---- 畫面 ---- */
 const tryList=()=>['race','hair','outfit','hat','back','hand'].map(s=>look[s]).filter(id=>!own(id));
-const tag=id=>{const p=priceOf(id);return own(id)?'已擁有':!shop?(noServer?'準備中':'…'):!p?'未販售':p.left===0?'已兌完':num(p.price)+' 點'};
-const cards=(l,on)=>l.map(x=>`<button type="button" class="av-card${on(x)?' on':''}" data-item="${x.id}" aria-pressed="${!!on(x)}"><canvas data-c="${x.id}" aria-hidden="true"></canvas><b>${esc(x.name)}</b><small class="${own(x.id)?'own':''}">${on(x)&&own(x.id)?'使用中':tag(x.id)}${priceOf(x.id)&&!own(x.id)&&priceOf(x.id).left>0?`，剩 ${priceOf(x.id).left}`:''}</small></button>`).join('');
-const visible=s=>N.ITEMS[s].map(x=>BY[x[0]]).filter(x=>own(x.id)||!shop||priceOf(x.id)).sort((a,b)=>own(b.id)-own(a.id));
+const tag=id=>{const p=priceOf(id);return own(id)?'':!p?'':p.left===0?'已兌完':num(p.price)+' 點'};
+const cards=(l,on)=>l.map(x=>`<button type="button" class="av-card${on(x)?' on':''}" data-item="${x.id}" aria-pressed="${!!on(x)}"><canvas data-c="${x.id}" aria-hidden="true"></canvas><b>${esc(x.name)}</b><small class="${own(x.id)?'own':''}">${making()?'':on(x)&&own(x.id)?'使用中':tag(x.id)}${priceOf(x.id)&&!own(x.id)&&priceOf(x.id).left>0?`，剩 ${priceOf(x.id).left}`:''}</small></button>`).join('');
+const all=s=>N.ITEMS[s].map(x=>BY[x[0]]),mine=s=>all(s).filter(x=>own(x.id)),sold=s=>all(s).filter(x=>priceOf(x.id)&&!own(x.id));
 const swatch=(list,k,v,g)=>`<div class="av-sw" role="group" aria-label="${g}">${list.map((c,i)=>`<button type="button" data-${k.startsWith('p:')?'pc':'color'}="${k.replace('p:','')}" data-v="${i}" aria-pressed="${i===v}" aria-label="${esc(c[0])}" title="${esc(c[0])}" style="background:hsl(${c[1]} ${c[2]}% ${c[3]}%)"></button>`).join('')}</div>`;
+const slotsOf=()=>making()?MAKE:tab==='shop'?SHOP.filter(([k])=>sold(k).length):WEAR.filter(([k])=>mine(k).filter(x=>!/none$/.test(x.id)).length>1||/^(hat|back|hand)$/.test(k)&&mine(k).length>1);
 function paint(){
-  const m=member();
-  $('avPoints').textContent=m?num(data.points)+' 點':'—';$('avPoints').parentNode.hidden=!m;
-  const inn=authed();$('avLogin').hidden=inn;$('avMain').hidden=!inn;$('avLoginText').textContent=expired?'登入已過期，請重新登入。':'任務、換裝和寵物都要先登入會員。';$('avLoginLink').href='./member.html?next='+HASH[tab];
-  $('avSoon').hidden=!noServer;
-  const ask=!picked&&!(m&&data.created);$('avGenderAsk').hidden=!ask;$('avGender').querySelectorAll('[data-gender]').forEach(b=>b.setAttribute('aria-pressed',!ask&&+b.dataset.gender===look.gender));
-  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));$('avTasks').hidden=tab!=='task';$('avLook').hidden=tab!=='look';$('avPet').hidden=tab!=='pet';$('avRandom').hidden=tab!=='look';
-  if(inn&&tab==='look')paintLook();else if(inn&&tab==='pet')paintPet();
+  const m=member(),inn=authed(),mk=making(),done=!!(m&&data.created);
+  if(tab==='shop'&&ready&&!shopOn())tab='task';
+  $('avPoints').textContent=m?num(data.points)+' 點':'';$('avPoints').parentNode.hidden=!done;
+  $('avLogin').hidden=inn;$('avLoginText').textContent=expired?'登入已過期，請重新登入。':'任務、換裝和寵物都要先登入會員。';$('avLoginLink').href='./member.html?next='+HASH[tab];
+  $('avWait').hidden=!inn||!!m||noServer;$('avSoon').hidden=!(inn&&noServer&&tab!=='task');
+  $('avMake').hidden=!mk;$('avTabs').hidden=!(done||inn&&noServer);
+  document.querySelectorAll('[data-tab]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.tab===tab);if(b.dataset.tab==='shop')b.hidden=!shopOn()});
+  $('avGender').querySelectorAll('[data-gender]').forEach(b=>b.setAttribute('aria-pressed',picked&&+b.dataset.gender===look.gender));
+  $('avTasks').hidden=!((done||inn&&noServer)&&tab==='task');$('avLook').hidden=!(mk&&picked||done&&(tab==='look'||tab==='shop'));$('avPet').hidden=!(done&&tab==='pet');
+  if(!$('avLook').hidden)paintLook();if(!$('avPet').hidden)paintPet();
   build();bar();
 }
 function paintLook(){
-  $('avSlots').innerHTML=SLOT.map(([k,n])=>`<button type="button" data-slot="${k}" aria-pressed="${k===slot}">${n}</button>`).join('');
-  const box=$('avGrid');
-  if(slot==='color'){box.className='av-colors';box.innerHTML=COLOR.map(([k,n,l])=>`<div><h3>${n}</h3>${swatch(l,k,look[k],n)}</div>`).join('');return}
-  box.className='av-grid';
-  if(slot==='face'){box.innerHTML=N.FACE.map((n,i)=>`<button type="button" class="av-card${look.face===i?' on':''}" data-color="face" data-v="${i}" aria-pressed="${look.face===i}"><canvas data-f="${i}" aria-hidden="true"></canvas><b>${n}</b></button>`).join('');box.querySelectorAll('[data-f]').forEach(c=>tex(doll({...look,face:+c.dataset.f}),c));return}
-  box.innerHTML=cards(visible(slot),x=>look[slot]===x.id);
-  box.querySelectorAll('[data-c]').forEach(c=>tex(doll({...look,[slot]:c.dataset.c}),c));
+  const list=slotsOf(),grid=$('avGrid');
+  $('avNone').hidden=!!list.length;$('avNone').textContent=tab==='shop'?'目前沒有可以兌換的商品。':'衣櫃裡還沒有其他造型。完成任務就有機會拿到。';
+  if(!list.some(x=>x[0]===slot))slot=list.length?list[0][0]:'';
+  $('avSlots').innerHTML=list.map(([k,n])=>`<button type="button" data-slot="${k}" aria-pressed="${k===slot}">${n}</button>`).join('');
+  if(!slot){grid.innerHTML='';return}
+  if(slot==='color'){grid.className='av-colors';grid.innerHTML=COLOR.map(([k,n,l])=>`<div><h3>${n}</h3>${swatch(l,k,look[k],n)}</div>`).join('');return}
+  grid.className='av-grid';
+  if(slot==='face'){grid.innerHTML=N.FACE.map((n,i)=>`<button type="button" class="av-card${look.face===i?' on':''}" data-color="face" data-v="${i}" aria-pressed="${look.face===i}"><canvas data-f="${i}" aria-hidden="true"></canvas><b>${n}</b></button>`).join('');grid.querySelectorAll('[data-f]').forEach(c=>tex(doll({...look,face:+c.dataset.f}),c));return}
+  const items=tab==='shop'&&!making()?sold(slot):mine(slot);
+  grid.innerHTML=cards(items,x=>look[slot]===x.id);
+  const cur=activePet()||{kind:'pet.cat',look:{c:0,c2:1,mark:0,eye:0}};
+  grid.querySelectorAll('[data-c]').forEach((c,i)=>tex(slot==='kind'?N.pet(N.petLookDNA({kind:c.dataset.c,acc:'acc.none',c:[4,9,2,10,6,3,5,1,0][i%9],c2:[0,7,5,4][i%4],mark:i%3===1?1:0,eye:i%5}),2):slot==='acc'?N.pet(N.petLookDNA({...cur.look,kind:cur.kind,acc:c.dataset.c}),2):doll({...look,[slot]:c.dataset.c}),c));
 }
 function paintPet(){
   const m=member(),egg=m&&data.egg,box=$('avMine');let h='';
-  if(egg)h+=`<div class="av-egg"><canvas id="avEgg" aria-hidden="true"></canvas><div><h3>${egg.now?'孵出來了：'+esc(BY[egg.now.kind].name):'你有一顆免費寵物蛋'}</h3>${egg.now?`<p>${N.PETC[egg.now.look.c][0]}色，${N.MARK[egg.now.look.mark]}，稀有度：${N.RARE[egg.now.look.rare]}。還能重抽 ${egg.left} 次，重抽後這隻就不見了。</p><label for="avEggName">幫牠取名（最多 8 個字）</label><input id="avEggName" maxlength="8" autocomplete="off" placeholder="${esc(BY[egg.now.kind].name)}"><div class="av-row"><button class="av-btn go" type="button" data-hatch="keep"${busy?' disabled':''}>留下牠</button><button class="av-btn" type="button" data-hatch="roll"${busy||!egg.left?' disabled':''}>重抽</button></div>`:`<p>孵化後可以免費重抽 ${egg.left} 次，選一隻留下。</p><button class="av-btn go" type="button" data-hatch="roll"${busy?' disabled':''}>${busy?'孵化中…':'孵化'}</button>`}</div></div>`;
-  if(m&&data.pets.length)h+=`<h2>我的寵物</h2><div class="av-pets">${data.pets.map(p=>`<article class="${p.id===data.petId?'on':''}"><canvas data-p="${esc(p.id)}" aria-hidden="true"></canvas><div><h3>${esc(p.name)}</h3><p>${esc(BY[p.kind]?.name||'寵物')}${p.look.rare?'，'+N.RARE[p.look.rare]:''}</p><p>${p.adult?'已經長大了':`幼年，再餵 ${p.need-p.growth} 天長大`}</p><div class="av-row"><button class="av-btn" type="button" data-pet="feed" data-id="${esc(p.id)}"${busy||p.fedToday?' disabled':''}>${p.fedToday?'今天餵過了':'餵食'}</button>${p.id===data.petId?'<span class="av-now">跟著你</span>':`<button class="av-btn" type="button" data-pet="use" data-id="${esc(p.id)}"${busy?' disabled':''}>帶牠出門</button>`}<button class="av-btn" type="button" data-pet="rename" data-id="${esc(p.id)}"${busy?' disabled':''}>改名</button></div><label>配件<select data-dress="${esc(p.id)}"${busy?' disabled':''}>${N.ITEMS.acc.map(x=>BY[x[0]]).filter(x=>own(x.id)).map(x=>`<option value="${x.id}"${p.look.acc===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label></div></article>`).join('')}</div>`;
-  if(!m)h+=`<div class="av-egg"><canvas id="avEgg" aria-hidden="true"></canvas><div><h3>每位會員都送一顆寵物蛋</h3><p>登入後就能孵化，還能免費重抽 3 次。</p></div></div>`;
+  if(egg)h+=`<div class="av-egg"><canvas id="avEgg" aria-hidden="true"></canvas><div><h3>${egg.now?'孵出來了：'+esc(BY[egg.now.kind].name):'你有一顆免費寵物蛋'}</h3>${egg.now?`<p>${N.PETC[egg.now.look.c][0]}色，${N.MARK[egg.now.look.mark]}，稀有度：${N.RARE[egg.now.look.rare]}。還能重抽 ${egg.left} 次，重抽後這隻就不見了。</p><label for="avEggName">幫牠取名（最多 8 個字，之後不能改）</label><input id="avEggName" maxlength="8" autocomplete="off" placeholder="${esc(BY[egg.now.kind].name)}"><div class="av-row"><button class="av-btn go" type="button" data-hatch="keep"${busy?' disabled':''}>留下牠</button><button class="av-btn" type="button" data-hatch="roll"${busy||!egg.left?' disabled':''}>重抽</button></div>`:`<p>孵化後可以免費重抽 ${egg.left} 次，選一隻留下。</p><button class="av-btn go" type="button" data-hatch="roll"${busy?' disabled':''}>${busy?'孵化中…':'孵化'}</button>`}</div></div>`;
+  if(m&&data.pets.length)h+=`<h2>我的寵物</h2><div class="av-pets">${data.pets.map(p=>`<article class="${p.id===data.petId?'on':''}"><canvas data-p="${esc(p.id)}" aria-hidden="true"></canvas><div><h3>${esc(p.name)}</h3><p>${esc(BY[p.kind]?.name||'寵物')}${p.look.rare?'，'+N.RARE[p.look.rare]:''}</p><p>${p.adult?'已經長大了':`幼年，再餵 ${p.need-p.growth} 天長大`}</p><div class="av-row"><button class="av-btn" type="button" data-pet="feed" data-id="${esc(p.id)}"${busy||p.fedToday?' disabled':''}>${p.fedToday?'今天餵過了':'餵食'}</button>${p.id===data.petId?'<span class="av-now">跟著你</span>':`<button class="av-btn" type="button" data-pet="use" data-id="${esc(p.id)}"${busy?' disabled':''}>帶牠出門</button>`}</div><label>配件<select data-dress="${esc(p.id)}"${busy?' disabled':''}>${N.ITEMS.acc.map(x=>BY[x[0]]).filter(x=>own(x.id)).map(x=>`<option value="${x.id}"${p.look.acc===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label></div></article>`).join('')}</div>`;
   box.innerHTML=h;
   const e=$('avEgg');if(e)tex(egg&&egg.now?petS(egg.now,1,0):N.pet(N.petLookDNA({kind:'pet.cat',acc:'acc.none',c:3,c2:0,mark:1}),0,0),e);
   box.querySelectorAll('[data-p]').forEach(c=>{const p=data.pets.find(x=>x.id===c.dataset.p);tex(petS(p,p.adult?2:1,0),c)});
-  const list=s=>N.ITEMS[s].map(x=>BY[x[0]]).filter(x=>!/none$/.test(x.id)&&(own(x.id)||!shop||priceOf(x.id))&&!(s==='acc'&&x.starter));
-  $('avPetShop').innerHTML=cards(list('kind'),()=>false);$('avAccShop').innerHTML=cards(list('acc'),()=>false);
-  $('avPetShop').querySelectorAll('[data-c]').forEach((c,i)=>tex(N.pet(N.petLookDNA({kind:c.dataset.c,acc:'acc.none',c:[4,9,2,10,6,3,5,1,0][i%9],c2:[0,7,5,4][i%4],mark:i%3===1?1:0,eye:i%5}),2),c));
-  const cur=activePet()||{kind:'pet.cat',look:{c:0,c2:1,mark:0,eye:0}};$('avAccShop').querySelectorAll('[data-c]').forEach(c=>tex(N.pet(N.petLookDNA({...cur.look,kind:cur.kind,acc:c.dataset.c}),2),c));
 }
 function bar(){
   const box=$('avBar');if(!authed()){box.hidden=true;return}
-  const tr=tab==='look'?tryList():[],dirty=JSON.stringify(look)!==saved;let h='';
-  if(tr.length){const it=BY[tr[0]],p=priceOf(it.id);h=`<p><b>試穿中：${tr.map(x=>esc(BY[x].name)).join('、')}</b><span>${noServer?'商城還在準備中':!p?'這件目前沒有販售':p.left===0?'這件已經兌完':'兌換後才能儲存'}</span></p><div class="av-row"><button class="av-btn" type="button" data-undo>脫掉</button>${p&&p.left!==0?`<button class="av-btn go" type="button" data-buy="${it.id}"${busy?' disabled':''}>${num(p.price)} 點兌換${tr.length>1?esc(it.name):''}</button>`:''}</div>`}
-  else if(tab==='look'&&ready&&(dirty||member()&&!data.created))h=`<p><b>造型還沒儲存</b></p><div class="av-row">${saved&&dirty?'<button class="av-btn" type="button" data-undo>還原</button>':''}<button class="av-btn go" type="button" data-save${busy?' disabled':''}>${busy==='save'?'儲存中…':'儲存造型'}</button></div>`;
+  let h='';
+  if(making()){h=picked?`<p><b>選好了嗎？</b><span>選定後就綁定帳號，不能再改</span></p><div class="av-row"><button class="av-btn" type="button" id="avRandom">隨機</button><button class="av-btn go" type="button" data-final${busy?' disabled':''}>選定這個角色</button></div>`:'';box.innerHTML=h;box.hidden=!h;return}
+  const wear=tab==='look'||tab==='shop',tr=wear&&member()?tryList():[],dirty=JSON.stringify(look)!==saved;
+  if(tr.length){const it=BY[tr[0]],p=priceOf(it.id);h=`<p><b>試穿中：${tr.map(x=>esc(BY[x].name)).join('、')}</b><span>${!p?'這件目前沒有販售':p.left===0?'這件已經兌完':'兌換後才能儲存'}</span></p><div class="av-row"><button class="av-btn" type="button" data-undo>脫掉</button>${p&&p.left!==0?`<button class="av-btn go" type="button" data-buy="${it.id}"${busy?' disabled':''}>${num(p.price)} 點兌換${tr.length>1?esc(it.name):''}</button>`:''}</div>`}
+  else if(wear&&ready&&member()&&dirty)h=`<p><b>換裝還沒儲存</b></p><div class="av-row"><button class="av-btn" type="button" data-undo>還原</button><button class="av-btn go" type="button" data-save${busy?' disabled':''}>${busy==='save'?'儲存中…':'儲存'}</button></div>`;
   box.innerHTML=h;box.hidden=!h;
 }
 let toastT,lastErr='';const say=(s,bad)=>{if(bad)lastErr=s;const e=$('avToast');e.textContent=s;e.className='av-toast'+(bad?' bad':'');e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,bad?6000:3200)};
 
 /* ---- 連線 ---- */
-function take(d,keep){data=d;if(d.shop)shop=d.shop;if(d.member){const s=JSON.stringify(orderLook(d.look));if(!keep||!saved)look=JSON.parse(d.created?s:JSON.stringify(orderLook(tryList().length?d.look:look)));saved=s}ready=true;try{localStorage.setItem(KEY,JSON.stringify({token:token(),data:d}))}catch(e){}}
+function take(d,keep){
+  data=d;shop=d.shop||[];
+  if(d.member&&d.created){const v=JSON.stringify(orderLook(d.look));if(!keep||!saved)look=JSON.parse(v);saved=v}
+  ready=true;try{localStorage.setItem(KEY,JSON.stringify({token:token(),data:d}))}catch(e){}
+}
 const orderLook=l=>Object.keys(START).reduce((o,k)=>(o[k]=l[k]??START[k],o),{});
 async function refresh(){
   const mine=++seq;let d=null;const tk=token();
@@ -112,14 +122,14 @@ async function refresh(){
 }
 async function send(id,name,args,done){
   if(busy)return false;
-  if(noServer){say('造型商城還在準備中。',1);return false}
+  if(noServer){say('這個功能正在更新，請晚點再來。',1);return false}
   if(!authed()){location.href='./member.html?next='+HASH[tab];return false}
   busy=id;++seq;paint();let ok=false;
   try{const d=await WANYE_RPC.write(name,[token(),device(),...args],60000);take(d,id!=='save');ok=true;if(done)say(done)}
-  catch(e){if(DEAD.test(e.message||'')){expired=token();data=null}say(e.message||'沒有成功，請再試一次。',1)}
+  catch(e){if(DEAD.test(e.message||'')){expired=token();data=null}say(MISSING.test(e.message||'')?'這個功能正在更新，請晚點再來。':e.message||'沒有成功，請再試一次。',1)}
   busy='';paint();if(ok)window.dispatchEvent(new CustomEvent('wanye:avatar-changed'));return ok;
 }
-const need=()=>{if(noServer){say('造型商城還在準備中。',1);return true}if(!member()){say(authed()?'資料還在讀取，請稍等。':'請先登入會員。',1);return true}return false};
+const need=()=>{if(noServer){say('這個功能正在更新，請晚點再來。',1);return true}if(!member()){say(authed()?'資料還在讀取，請稍等。':'請先登入會員。',1);return true}return false};
 
 /* ---- 兌換視窗 ---- */
 function openBuy(id){
@@ -129,7 +139,7 @@ function openBuy(id){
 }
 function paintBuy(){
   const b=buying,it=BY[b.id],left=data.points-b.price,d=$('avDlgBody'),old=$('avPetName')?.value||b.name;b.name=old;
-  d.innerHTML=`<h2>兌換「${esc(it.name)}」</h2><canvas id="avDlgPic" aria-hidden="true"></canvas>${b.pet?PCOLOR.map(([k,n,l])=>`<h3>${n}</h3>${swatch(l,'p:'+k,b.pet[k],n)}`).join('')+`<h3>花紋</h3><div class="av-row">${N.MARK.map((n,i)=>`<button type="button" class="av-btn" data-pc="mark" data-v="${i}" aria-pressed="${b.pet.mark===i}">${n}</button>`).join('')}</div><label for="avPetName">名字（最多 8 個字）</label><input id="avPetName" maxlength="8" autocomplete="off" value="${esc(old)}" placeholder="${esc(it.name)}">`:''}<p class="av-sum">${left>=0?`需要 <b>${num(b.price)} 點</b>，兌換後剩 ${num(left)} 點。`:`需要 <b>${num(b.price)} 點</b>，你還差 ${num(-left)} 點。`}</p><p>兌換後不能退換。</p>${b.err?`<p class="av-err" role="alert">${esc(b.err)}</p>`:''}<div class="av-row"><button class="av-btn" type="button" data-close>取消</button><button class="av-btn go" type="button" data-ok${busy||left<0?' disabled':''}>${busy?'兌換中…':'確認兌換'}</button></div>`;
+  d.innerHTML=`<h2>兌換「${esc(it.name)}」</h2><canvas id="avDlgPic" aria-hidden="true"></canvas>${b.pet?PCOLOR.map(([k,n,l])=>`<h3>${n}</h3>${swatch(l,'p:'+k,b.pet[k],n)}`).join('')+`<h3>花紋</h3><div class="av-row">${N.MARK.map((n,i)=>`<button type="button" class="av-btn" data-pc="mark" data-v="${i}" aria-pressed="${b.pet.mark===i}">${n}</button>`).join('')}</div><label for="avPetName">名字（最多 8 個字，之後不能改）</label><input id="avPetName" maxlength="8" autocomplete="off" value="${esc(old)}" placeholder="${esc(it.name)}">`:''}<p class="av-sum">${left>=0?`需要 <b>${num(b.price)} 點</b>，兌換後剩 ${num(left)} 點。`:`需要 <b>${num(b.price)} 點</b>，你還差 ${num(-left)} 點。`}</p><p>兌換後不能退換。</p>${b.err?`<p class="av-err" role="alert">${esc(b.err)}</p>`:''}<div class="av-row"><button class="av-btn" type="button" data-close>取消</button><button class="av-btn go" type="button" data-ok${busy||left<0?' disabled':''}>${busy?'兌換中…':'確認兌換'}</button></div>`;
   tex(b.pet?N.pet(N.petLookDNA({...b.pet,kind:b.id}),2):it.slot==='acc'?N.pet(N.petLookDNA({...((activePet()||{}).look||{c:0,c2:1}),kind:(activePet()||{}).kind||'pet.cat',acc:b.id}),2):doll({...look,[it.slot]:b.id}),$('avDlgPic'));
 }
 async function confirmBuy(){
@@ -146,24 +156,25 @@ async function confirmBuy(){
 document.addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let b;
   if(b=q('[data-tab]')){tab=b.dataset.tab;history.replaceState(null,'','#'+HASH[tab]);paint();return}
-  if(b=q('[data-gender]')){const g=+b.dataset.gender,first=!picked&&!(member()&&data.created),o=STYLE[1-g],w=STYLE[g];if(g===look.gender&&!first)return;
+  if(b=q('[data-gender]')){const g=+b.dataset.gender,first=!picked,o=STYLE[1-g],w=STYLE[g];if(g===look.gender&&!first)return;
     // 還穿著另一邊的預設造型才一起換；自己搭好的衣服和髮型不動
     const n={...look,gender:g};['hair','outfit','hairC'].forEach(k=>{if(look[k]===o[k])n[k]=w[k]});look=orderLook(n);picked=true;paint();return}
   if(b=q('[data-slot]')){slot=b.dataset.slot;paint();$('avSlots').querySelector('[aria-pressed=true]').focus();return}
   if(b=q('[data-pc]')){buying.pet[b.dataset.pc]=+b.dataset.v;const k=b.dataset.pc,v=b.dataset.v;paintBuy();$('avDlgBody').querySelector(`[data-pc="${k}"][data-v="${v}"]`)?.focus();return}
   if(b=q('[data-color]')){const k=b.dataset.color,v=b.dataset.v;look={...look,[k]:+v};paint();$('avGrid').querySelector(`[data-color="${k}"][data-v="${v}"]`)?.focus();return}
   if(b=q('[data-item]')){const it=BY[b.dataset.item];if(it.slot==='kind'||it.slot==='acc'){if(own(it.id))return say(it.slot==='acc'?'已經有了，可以在「我的寵物」換上。':'你已經有這種寵物了。');return openBuy(it.id)}look={...look,[it.slot]:it.id};paint();$('avGrid').querySelector(`[data-item="${it.id}"]`)?.focus();return}
-  if(q('#avRandom')){const r=n=>Math.floor(Math.random()*n),n={};['race','hair','outfit','hat','back','hand'].forEach(s=>{const l=N.ITEMS[s].filter(x=>own(x[0]));n[s]=l[r(l.length)][0]});look=orderLook({...n,hairC:r(10),skin:r(10)<8?r(2):r(4),eye:r(5),face:r(4),cloth:r(10),cloth2:r(10)});paint();return}
-  if(q('[data-undo]')){if(tryList().length){const s=saved?JSON.parse(saved):START;look={...look};['race','hair','outfit','hat','back','hand'].forEach(k=>{if(!own(look[k]))look[k]=own(s[k])?s[k]:START[k]})}else look=JSON.parse(saved);paint();return}
+  if(q('#avRandom')){const rd=n=>Math.floor(Math.random()*n),n={gender:look.gender,hat:'hat.none',back:'back.none',hand:'hand.none'};['race','hair','outfit'].forEach(k=>{const l=mine(k);n[k]=l[rd(l.length)].id});look=orderLook({...n,hairC:rd(10),skin:rd(10)<8?rd(2):rd(4),eye:rd(5),face:rd(4),cloth:rd(10),cloth2:rd(10)});paint();return}
+  if(q('[data-final]')){const d=$('avFinalPic');tex(doll(look),d);$('avFinalText').textContent=[N.GENDER[look.gender],BY[look.race].name,BY[look.hair].name,BY[look.outfit].name].join('、');$('avFinalErr').hidden=true;$('avFinal').showModal();return}
+  if(q('[data-final-ok]')){const b=q('[data-final-ok]');b.disabled=true;b.textContent='選定中…';send('make','createMyAvatarV281239',[look],'角色選定了，歡迎加入。').then(ok=>{b.disabled=false;b.textContent='確定，就用這個角色';if(ok){$('avFinal').close();scrollTo(0,0)}else if(!authed())$('avFinal').close();else{$('avFinalErr').textContent=lastErr;$('avFinalErr').hidden=false}});return}
+  if(q('[data-undo]')){if(tryList().length){const v=JSON.parse(saved);look={...look};['race','hair','outfit','hat','back','hand'].forEach(k=>{if(!own(look[k]))look[k]=v[k]})}else look=JSON.parse(saved);paint();return}
   if(q('[data-save]')){if(!authed()){location.href='./member.html?next=look';return}send('save','saveMyAvatarV281237',[look],'造型已儲存。');return}
   if(b=q('[data-buy]'))return openBuy(b.dataset.buy);
   if(b=q('[data-hatch]')){send('hatch','hatchPetV281237',[b.dataset.hatch,$('avEggName')?.value.trim()||''],b.dataset.hatch==='keep'?'牠以後就跟著你了。':'');return}
-  if(b=q('[data-pet]')){const a=b.dataset.pet;if(a==='rename'){const p=data.pets.find(x=>x.id===b.dataset.id);$('avNameId').value=p.id;$('avNewName').value=p.name;$('avNameDlg').showModal();return}send(a,'petActionV281237',[{petId:b.dataset.id,action:a}],a==='feed'?'吃飽了，明天再來。':'');return}
+  if(b=q('[data-pet]')){const a=b.dataset.pet;send(a,'petActionV281237',[{petId:b.dataset.id,action:a}],a==='feed'?'吃飽了，明天再來。':'');return}
   if(q('[data-close]')||e.target.tagName==='DIALOG'){e.target.closest('dialog').close();return}
   if(q('[data-ok]'))confirmBuy();
 });
 document.addEventListener('change',e=>{const s=e.target.closest('[data-dress]');if(s)send('dress','petActionV281237',[{petId:s.dataset.dress,action:'dress',acc:s.value}],'換好了。')});
-$('avNameForm').addEventListener('submit',e=>{e.preventDefault();const n=$('avNewName').value.trim();if(!n)return;$('avNameDlg').close();send('rename','petActionV281237',[{petId:$('avNameId').value,action:'rename',name:n}],'名字改好了。')});
 $('avDlg').addEventListener('close',()=>{if(!busy)buying=null});
 
 window.addEventListener('hashchange',()=>{tab=hashTab();paint()});
