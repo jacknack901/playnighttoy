@@ -12,7 +12,11 @@ const BY={};Object.entries(N.ITEMS).forEach(([slot,l])=>l.forEach(x=>BY[x[0]]={i
 const START={gender:1,race:'race.human',hair:'hair.bob',outfit:'outfit.dress',hat:'hat.none',back:'back.none',hand:'hand.none',hairC:4,skin:0,eye:1,face:0,cloth:0,cloth2:3};
 const STYLE=[{hair:'hair.ahoge',outfit:'outfit.tee',hairC:0},{hair:'hair.bob',outfit:'outfit.dress',hairC:4}];
 /* 給任務中心畫獎勵圖 */
-window.AVATAR_PIC=(id,c)=>{const it=BY[id];if(!it)return;tex(it.slot==='kind'?N.pet(N.petLookDNA({kind:id,acc:'acc.none',c:0,c2:1}),2):it.slot==='acc'?N.pet(N.petLookDNA({...((activePet()||{}).look||{c:0,c2:1}),kind:(activePet()||{}).kind||'pet.cat',acc:id}),2):doll({...look,[it.slot]:id}),c)};
+const icon=id=>{const s=N.Sprite(30,24),y=N.ramp(45,88,62),d=N.ramp(28,70,46),k=N.ramp(350,72,58);
+  if(id==='ticket'){s.part([[2,4],[28,4],[28,9],[26,12],[28,15],[28,20],[2,20],[2,15],[4,12],[2,9]],y,{sh:1});for(let i=6;i<19;i+=3)s.stamp(20,i,['d'],{d:[d,3]});s.stamp(8,9,['r.r','rrr','.r.'],{r:[k,3]});s.stamp(22,11,['rr','rr'],{r:[k,3]})}
+  else{s.part([[9,3],[20,5],[18,10],[23,13],[17,21],[8,19],[10,13],[6,9]],y,{sh:1});s.stamp(12,10,['r.r','rrr','.r.'],{r:[k,3]})}
+  return s};
+window.AVATAR_PIC=(id,c)=>{if(id==='shard'||id==='ticket'){tex(icon(id),c);return}const it=BY[id];if(!it)return;tex(it.slot==='kind'?N.pet(N.petLookDNA({kind:id,acc:'acc.none',c:0,c2:1}),2):it.slot==='acc'?N.pet(N.petLookDNA({...((activePet()||{}).look||{c:0,c2:1}),kind:(activePet()||{}).kind||'pet.cat',acc:id}),2):doll({...look,[it.slot]:id}),c)};
 const hashTab=()=>({tasks:'task',look:'look',pet:'pet',shop:'shop'}[location.hash.slice(1)]||'task'),HASH={task:'tasks',look:'look',pet:'pet',shop:'shop'};
 let data=null,picked=false,shop=null,expired='',look={...START},saved='',slot='race',tab=hashTab(),busy='',ready=false,seq=0,buying=null,noServer=false;
 const authed=()=>!!token()&&expired!==token(),member=()=>authed()&&data&&data.member,making=()=>!!member()&&!data.created,shopOn=()=>!!(member()&&data.created&&data.shopOpen);
@@ -36,7 +40,7 @@ const VW=214,VH=92,GY=64,bg=document.createElement('canvas');bg.width=VW;bg.heig
  for(let x=0;x<VW;x++){const m=Math.round(Math.sin(x/13)*1.4);f('#f0dca6',x,74+m,1,12);f('#dcc284',x,74+m,1,1);f('#cfb074',x,86+m,1,1)}
  for(let i=0;i<34;i++)f(['#e3cb90','#f9ecc4'][i%2],Math.floor(r()*VW),77+Math.floor(r()*8),2,1);
  for(let i=0;i<16;i++){const x=Math.floor(r()*VW),y=i%2?GY+3+Math.floor(r()*4):89,c=['#fff','#ffd768','#ff9fbd'][i%3];f(c,x-1,y,3,1);f(c,x,y-1,1,3);f('#e8963e',x,y,1,1)}}
-let fr=[],pf=[],ps=2,t=0;
+let fr=[],pf=[],ps=2,t=0,bubble=0;
 function build(){
   const p=activePet(),egg=member()&&data.egg;
   fr=[0,1,2].map(i=>tex(doll(look,i)));
@@ -49,6 +53,7 @@ function draw(a,b){
   const g=$('avScene').getContext('2d');g.drawImage(bg,0,0);
   const sh=(x,y,w)=>{g.fillStyle='rgba(70,50,30,.25)';for(let i=-2;i<=2;i++){const h=Math.round(w*Math.sqrt(1-i*i/7));g.fillRect(x-h,y+i,h*2,1)}};
   sh(82,82,11);sh(130,82,ps===2?14:ps===1?12:9);g.drawImage(fr[a],52,22);g.drawImage(pf[b],104,38);
+  if(bubble){const w='#ffffff',c='#bfe9fb';for(let i=0;i<13;i++){const x=112+(i*17+t*3)%38,y=80-(i*11+t*5)%40,k=i%3?3:5;g.fillStyle=c;g.fillRect(x+1,y,k-2,k);g.fillRect(x,y+1,k,k-2);g.fillStyle=w;g.fillRect(x+1,y+1,1,1)}}
 }
 
 /* ---- 畫面 ---- */
@@ -88,7 +93,7 @@ function paintLook(){
 function paintPet(){
   const m=member(),egg=m&&data.egg,box=$('avMine');let h='';
   if(egg)h+=`<div class="av-egg"><canvas id="avEgg" aria-hidden="true"></canvas><div><h3>${egg.now?'孵出來了：'+esc(BY[egg.now.kind].name):'你有一顆免費寵物蛋'}</h3>${egg.now?`<p>${N.PETC[egg.now.look.c][0]}色，${N.MARK[egg.now.look.mark]}，稀有度：${N.RARE[egg.now.look.rare]}。還能重抽 ${egg.left} 次，重抽後這隻就不見了。</p><label for="avEggName">幫牠取名（最多 8 個字，之後不能改）</label><input id="avEggName" maxlength="8" autocomplete="off" placeholder="${esc(BY[egg.now.kind].name)}"><div class="av-row"><button class="av-btn go" type="button" data-hatch="keep"${busy?' disabled':''}>留下牠</button><button class="av-btn" type="button" data-hatch="roll"${busy||!egg.left?' disabled':''}>重抽</button></div>`:`<p>孵化後可以免費重抽 ${egg.left} 次，選一隻留下。</p><button class="av-btn go" type="button" data-hatch="roll"${busy?' disabled':''}>${busy?'孵化中…':'孵化'}</button>`}</div></div>`;
-  if(m&&data.pets.length)h+=`<h2>我的寵物</h2><div class="av-pets">${data.pets.map(p=>`<article class="${p.id===data.petId?'on':''}"><canvas data-p="${esc(p.id)}" aria-hidden="true"></canvas><div><h3>${esc(p.name)}</h3><p>${esc(BY[p.kind]?.name||'寵物')}${p.look.rare?'，'+N.RARE[p.look.rare]:''}</p><p>${p.adult?'已經長大了':`幼年，再餵 ${p.need-p.growth} 天長大`}</p><div class="av-row"><button class="av-btn" type="button" data-pet="feed" data-id="${esc(p.id)}"${busy||p.fedToday?' disabled':''}>${p.fedToday?'今天餵過了':'餵食'}</button>${p.id===data.petId?'<span class="av-now">跟著你</span>':`<button class="av-btn" type="button" data-pet="use" data-id="${esc(p.id)}"${busy?' disabled':''}>帶牠出門</button>`}</div><label>配件<select data-dress="${esc(p.id)}"${busy?' disabled':''}>${N.ITEMS.acc.map(x=>BY[x[0]]).filter(x=>own(x.id)).map(x=>`<option value="${x.id}"${p.look.acc===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label></div></article>`).join('')}</div>`;
+  if(m&&data.pets.length)h+=`<h2>我的寵物</h2><div class="av-pets">${data.pets.map(p=>`<article class="${p.id===data.petId?'on':''}"><canvas data-p="${esc(p.id)}" aria-hidden="true"></canvas><div><h3>${esc(p.name)}</h3><p>${esc(BY[p.kind]?.name||'寵物')}${p.look.rare?'，'+N.RARE[p.look.rare]:''}</p><p>${p.adult?'已經長大了':`幼年，再餵 ${p.need-p.growth} 天長大`}</p><div class="av-row"><button class="av-btn" type="button" data-pet="feed" data-id="${esc(p.id)}"${busy||p.fedToday?' disabled':''}>${p.fedToday?'今天餵過了':'餵食'}</button>${p.bathedToday===undefined?'':`<button class="av-btn" type="button" data-pet="bath" data-id="${esc(p.id)}"${busy||p.bathedToday?' disabled':''}>${p.bathedToday?'今天洗過了':'洗澡'}</button>`}${p.id===data.petId?'<span class="av-now">跟著你</span>':`<button class="av-btn" type="button" data-pet="use" data-id="${esc(p.id)}"${busy?' disabled':''}>帶牠出門</button>`}</div><label>配件<select data-dress="${esc(p.id)}"${busy?' disabled':''}>${N.ITEMS.acc.map(x=>BY[x[0]]).filter(x=>own(x.id)).map(x=>`<option value="${x.id}"${p.look.acc===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label></div></article>`).join('')}</div>`;
   box.innerHTML=h;
   const e=$('avEgg');if(e)tex(egg&&egg.now?petS(egg.now,1,0):N.pet(N.petLookDNA({kind:'pet.cat',acc:'acc.none',c:3,c2:0,mark:1}),0,0),e);
   box.querySelectorAll('[data-p]').forEach(c=>{const p=data.pets.find(x=>x.id===c.dataset.p);tex(petS(p,p.adult?2:1,0),c)});
@@ -125,7 +130,7 @@ async function send(id,name,args,done){
   if(noServer){say('這個功能正在更新，請晚點再來。',1);return false}
   if(!authed()){location.href='./member.html?next='+HASH[tab];return false}
   busy=id;++seq;paint();let ok=false;
-  try{const d=await WANYE_RPC.write(name,[token(),device(),...args],60000);take(d,id!=='save');ok=true;if(done)say(done)}
+  try{const d=await WANYE_RPC.write(name,[token(),device(),...args],60000);take(d,id!=='save');ok=true;if(done)say(done+(d.gained?'，得到 '+d.gained+' 個抽獎券碎片。':/[。！]$/.test(done)||id==='buy'?'':'。'))}
   catch(e){if(DEAD.test(e.message||'')){expired=token();data=null}say(MISSING.test(e.message||'')?'這個功能正在更新，請晚點再來。':e.message||'沒有成功，請再試一次。',1)}
   busy='';paint();if(ok)window.dispatchEvent(new CustomEvent('wanye:avatar-changed'));return ok;
 }
@@ -170,7 +175,7 @@ document.addEventListener('click',e=>{
   if(q('[data-save]')){if(!authed()){location.href='./member.html?next=look';return}send('save','saveMyAvatarV281237',[look],'造型已儲存。');return}
   if(b=q('[data-buy]'))return openBuy(b.dataset.buy);
   if(b=q('[data-hatch]')){send('hatch','hatchPetV281237',[b.dataset.hatch,$('avEggName')?.value.trim()||''],b.dataset.hatch==='keep'?'牠以後就跟著你了。':'');return}
-  if(b=q('[data-pet]')){const a=b.dataset.pet;send(a,'petActionV281237',[{petId:b.dataset.id,action:a}],a==='feed'?'吃飽了，明天再來。':'');return}
+  if(b=q('[data-pet]')){const a=b.dataset.pet;const pid=b.dataset.id;if(a==='bath'&&pid===data.petId)bubble=99;send(a,'petActionV281237',[{petId:pid,action:a}],a==='feed'?'吃飽了':a==='bath'?'洗得香香的':'').then(ok=>{bubble=ok&&a==='bath'&&pid===data.petId?8:0});return}
   if(q('[data-close]')||e.target.tagName==='DIALOG'){e.target.closest('dialog').close();return}
   if(q('[data-ok]'))confirmBuy();
 });
@@ -182,5 +187,5 @@ window.addEventListener('wanye:tasks-changed',()=>{if(!busy)refresh()});
 window.addEventListener('wanye:expired',()=>{expired=token();data=null;paint()});
 try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.token===token()&&c.data&&c.data.look)take(c.data)}catch(e){}
 paint();refresh();
-if(!still)setInterval(()=>{if(document.hidden)return;t++;draw(t%11===0?2:t%2,(t+4)%13===0?2:t%2)},520);
+if(!still)setInterval(()=>{if(document.hidden)return;t++;if(bubble&&bubble<99)bubble--;draw(t%11===0?2:t%2,(t+4)%13===0?2:t%2)},520);
 })();

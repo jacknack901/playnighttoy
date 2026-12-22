@@ -1,4 +1,4 @@
-/* 頑夜 TOY｜任務中心 v28.12.38
+/* 頑夜 TOY｜任務中心 v28.12.40
  * 上方選單加「任務中心」，點了會到「我的角色」頁（任務、換裝、寵物同一頁）；沒登入就先去登入，登入後自動回來。
  * 進度與獎勵一律由後端計算，這裡只負責顯示。 */
 (function(){
@@ -42,6 +42,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .tc details{margin-top:16px}.tc summary{padding:10px 0;font-size:15px;font-weight:800;color:#11275c;cursor:pointer}
 .tc :is(button,a,input,summary):focus-visible,.tc-open:focus-visible{outline:3px solid #7ea4f0;outline-offset:2px}
 @media(max-width:620px){.tc-gain{max-width:130px}}.tc-pic{display:block;width:76px;height:auto;margin:0 0 2px auto;image-rendering:pixelated}
+.tc-shard{width:36px}
+.tc-wallet{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;max-width:820px;margin-bottom:16px;padding:14px;border:2px solid #1d2b4f;border-radius:12px;background:#fff}.tc-wallet>div{display:flex;gap:10px;align-items:center}.tc-wallet canvas{width:44px;height:auto;image-rendering:pixelated}.tc-wallet b{display:block;font-size:17px;line-height:1.35;color:#11275c}.tc-wallet span{font-size:13px;color:#52648a}.tc-wallet .tc-btn{margin-left:auto}.tc-wallet p{flex-basis:100%}
 .tc-ask{margin:0 0 16px;padding:12px 14px;border:2px solid #1d2b4f;border-radius:10px;background:#fff4cf;color:#1d2b4f;font-size:15px;font-weight:700}
 @media(max-width:340px){.head-actions .tc-pill .ui-icon{display:none}}
 </style>`);
@@ -57,16 +59,16 @@ function badge(){
   const n=authed()&&data&&data.member?data.tasks.filter(t=>t.state==='ready'&&!t.block).length+(data.checkin.show&&!data.checkin.done?1:0):0;
   document.querySelectorAll('.tc-n').forEach(e=>{e.hidden=!n;e.textContent=n;e.setAttribute('aria-label',n?n+' 個可領取':'')});
 }
-const UNIT={spend:['已消費','元'],orders:['已消費','天'],checkin:['已簽到','天'],feed:['已餵','天'],invite:['已推薦','位']};
+const UNIT={spend:['已消費','元'],orders:['已消費','天'],checkin:['已簽到','天'],feed:['已餵','天'],bath:['已洗澡','天'],invite:['已推薦','位']};
 function hint(t){
   const a=[];
   if(t.repeat!=='once')a.push(t.repeatText);
   if(t.type==='orders'&&t.minOrder)a.push('每筆至少 '+num(t.minOrder)+' 元，同一天只算一次');
   if(t.type==='spend'||t.type==='orders')a.push('結帳或取貨完成後計算');
   if(t.type==='invite')a.push('新會員達到推薦消費門檻後計算');
-  if((t.type==='checkin'||t.type==='feed')&&t.repeat!=='daily'&&t.target>1)a.push('不用連續');
-  if(t.type==='feed')a.push('到「寵物」餵食，每天算一次');
-  const until=t.until||t.end;if(until&&!/claimed|held|denied/.test(t.state))a.push(until.slice(5).replace('-','/')+' 前要領取');
+  if(/checkin|feed|bath/.test(t.type)&&t.repeat!=='daily'&&t.target>1)a.push('不用連續');
+  if((t.type==='feed'||t.type==='bath')&&t.repeat!=='daily')a.push('每天算一次');
+  const until=t.until||t.end;if(until&&t.repeat!=='daily'&&!/claimed|held|denied/.test(t.state))a.push(until.slice(5).replace('-','/')+' 前要領取');
   if(t.left<=20&&!/claimed|held|denied|full/.test(t.state))a.push('剩 '+t.left+' 個名額');
   return a.join('，');
 }
@@ -76,7 +78,7 @@ function action(t){
   if(t.block&&/ready|submit/.test(t.state))return b('還不能領',1);
   if(t.state==='ready')return open===t.id?'':b('領取');
   if(t.state==='submit')return open===t.id?'':b(t.rejected?'重新送出':'我完成了');
-  return {claimed:b('已領取',1),pending:b('審核中',1),held:b('保留中',1),denied:b('未通過',1),full:b('名額已滿',1),closed:b('抽獎已截止',1),doing:''}[t.state]||'';
+  return {claimed:b('已領取',1),pending:b('審核中',1),held:b('保留中',1),denied:b('未通過',1),full:b('名額已滿',1),closed:b('抽獎已截止',1),doing:t.block?'':t.type==='checkin'&&!data.checkin.done?`<button class="tc-btn" type="button" data-checkin${busy?' disabled':''}>${busy==='checkin'?'簽到中…':'簽到'}</button>`:t.type==='feed'||t.type==='bath'?`<a class="tc-btn" href="#pet">${t.type==='feed'?'去餵食':'去洗澡'}</a>`:''}[t.state]||'';
 }
 function form(t){
   if(open!==t.id)return '';
@@ -87,7 +89,7 @@ function form(t){
 }
 function row(t){
   const u=UNIT[t.type],p=Math.max(0,Number(t.progress||0)),pct=Math.min(100,Math.floor(p/t.target*100)),h=hint(t);
-  return `<li class="tc-task"><h4>${esc(t.title)}</h4><div class="tc-gain">${t.itemId?`<canvas class="tc-pic" data-pic="${esc(t.itemId)}" aria-hidden="true"></canvas>`:''}${esc(t.rewardText)}</div><div class="tc-info">${t.desc?`<p>${esc(t.desc)}</p>`:''}
+  return `<li class="tc-task"><h4>${esc(t.title)}</h4><div class="tc-gain">${t.itemId?`<canvas class="tc-pic" data-pic="${esc(t.itemId)}" aria-hidden="true"></canvas>`:t.reward==='shard'?'<canvas class="tc-pic tc-shard" data-pic="shard" aria-hidden="true"></canvas>':''}${esc(t.rewardText)}</div><div class="tc-info">${t.desc?`<p>${esc(t.desc)}</p>`:''}
 ${u?(authed()&&t.state?`<div class="tc-meter"><i><b style="width:${pct}%"></b></i><span>${u[0]} ${num(p)} / ${num(t.target)} ${u[1]}</span></div>`:`<p class="tc-meta">目標：${num(t.target)} ${u[1]}</p>`):''}
 ${t.rejected?`<p class="tc-meta" style="color:#a3262f">上次沒有通過：${esc(t.rejected)}</p>`:''}${t.block&&!(t.state==='doing'&&/spend|orders|invite/.test(t.type))?`<p class="tc-meta" style="color:#8a4b00">${esc(t.block)}</p>`:''}${t.state==='held'?`<p class="tc-meta" style="color:#1c6540">過了退貨期，${esc(String(t.releaseDay||'').slice(5).replace('-','/'))} 發放</p>`:''}${h?`<p class="tc-meta">${esc(h)}</p>`:''}${t.linkUrl?`<p class="tc-meta"><a href="${esc(t.linkUrl)}" target="_blank" rel="noopener noreferrer">${esc(t.linkText||'前往')}</a></p>`:''}</div><div class="tc-act">${action(t)}</div>${form(t)}</li>`;
 }
@@ -99,6 +101,7 @@ function paint(){
   let h=note?`<p class="tc-note" role="status">${esc(note)}</p>`:'';
   if(error)h+=`<p class="tc-note bad" role="alert">${esc(error)}</p>`;
   if(on&&data.checkin.show)h+=`<div class="tc-bar"><div><b>${data.checkin.done?'今天簽到好了':'今天還沒簽到'}</b><p>${data.checkin.done?'明天再來。':'每天可以簽到一次。'}</p></div><button class="tc-btn" type="button" data-checkin${data.checkin.done||busy?' disabled':''}>${busy==='checkin'?'簽到中…':data.checkin.done?'已簽到':'簽到'}</button></div>`;
+  if(on&&data.wallet){const k=data.wallet,ok=k.shards>=k.per;h+=`<div class="tc-wallet"><div><canvas data-pic="shard" aria-hidden="true"></canvas><div><b>碎片 ${num(k.shards)} / ${k.per}</b><span>${ok?'可以合成 '+Math.floor(k.shards/k.per)+' 張抽獎券':'再 '+(k.per-k.shards)+' 個就能合成抽獎券'}</span></div></div><div><canvas data-pic="ticket" aria-hidden="true"></canvas><div><b>抽獎券 ${num(k.tickets)} 張</b><span>線上抽賞專屬套開放後使用</span></div></div>${ok?`<button class="tc-btn" type="button" data-merge${k.block||busy?' disabled':''}>${busy==='merge'?'合成中…':'合成 1 張'}</button>`:''}${k.block?`<p style="color:#8a4b00">${esc(k.block)}</p>`:''}</div>`}
   if(on&&data.debt)h+=`<p class="tc-note bad">之前退貨時有 ${num(data.debt)} 點扣不到，之後得到的點數會先抵扣。</p>`;
   const all=data?data.tasks:[];
   const group=(title,list)=>list.length?`<h3>${title}</h3><ul class="tc-list">${list.map(row).join('')}</ul>`:'';
@@ -135,7 +138,7 @@ async function refresh(){
 async function send(id,name,args,done){
   if(busy)return;
   busy=id;note='';error='';++seq;loading=false;paint();
-  try{const d=await WANYE_RPC.write(name,[token(),device(),...args],60000);data=d;open='';delete drafts[id];store(d);tell();const now=d.tasks.find(x=>x.id===id);note=now&&now.state==='pending'?'已送出，店家確認後就會發獎。':now&&now.state==='held'?'已登記，過了退貨期會自動發放。':done}
+  try{const d=await WANYE_RPC.write(name,[token(),device(),...args],60000);data=d;open='';delete drafts[id];store(d);tell();const now=d.tasks.find(x=>x.id===id);note=d.gained?'簽到完成，得到 '+d.gained+' 個抽獎券碎片。':now&&now.state==='pending'?'已送出，店家確認後就會發獎。':now&&now.state==='held'?'已登記，過了退貨期會自動發放。':done}
   catch(e){if(DEAD.test(e.message||'')){expired=token();open='';window.dispatchEvent(new CustomEvent('wanye:expired'))}else error=e.message||'沒有成功，請再試一次。'}
   busy='';paint();$('.tc').scrollIntoView({block:'nearest'});
 }
@@ -173,6 +176,7 @@ function start(){
   d.addEventListener('click',e=>{
     if(e.target.closest('[data-retry]'))return refresh();
     if(e.target.closest('[data-checkin]'))return send('checkin','checkInMemberV281235',[],'簽到完成。');
+    if(e.target.closest('[data-merge]')){const id='EX-'+Date.now()+'-'+Math.random().toString(36).slice(2);return send('merge','exchangeTicketV281240',[id],'合成成功，得到 1 張抽獎券。')}
     const b=e.target.closest('[data-tc]');if(!b)return;
     const t=data.tasks.find(x=>x.id===b.dataset.tc);if(!t)return;
     if(t.type==='manual'||t.reward==='raffle'){open=t.id;note='';error='';paint();$('.tc-form input')?.focus()}else claim(t);
