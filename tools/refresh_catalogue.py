@@ -237,6 +237,47 @@ def refresh_products(full):
     dump(HEAD, dict(meta, tier='head', nextOffset=HEAD_N, items=items[:HEAD_N]))
 
 
+DETAIL_FIELDS = ('id', 'publicCode', 'name', 'price', 'imageUrl', 'updatedAt', 'remainingDraws', 'soldDraws', 'totalDraws',
+                 'majorOriginal', 'majorRemaining', 'majorRate', 'lastPrizeExists', 'lastPrizeGiven', 'promotions')
+PRIZE_FIELDS = ('grade', 'name', 'imageUrl', 'originalQty', 'qty', 'totalQty', 'remainingQty', 'probability', 'major', 'lastPrize', 'given', 'sold', 'status')
+
+
+def kuji_details(sets):
+    """Prize list of every public set, keyed by public code, for the 查看配率 window.
+
+    A set is only read again when its list entry changed, or once a day. Named fields only:
+    whatever else the API may add to its answer is never copied into a public file.
+    """
+    try:
+        old = json.load(open('snapshot/kuji-details.json', encoding='utf-8'))['data']['items']
+    except (OSError, ValueError, KeyError):
+        old = {}
+    now = time.time()
+
+    def one(s):
+        code, mark = s['publicCode'], [s.get('updatedAt'), s.get('remainingDraws'), s.get('majorRemaining'), s.get('lastPrizeGiven')]
+        kept = old.get(code)
+        if kept and kept.get('mark') == mark and now - kept.get('at', 0) < 86400:
+            return code, kept
+        try:
+            d = call('getPublicKuji', [code], tries=3)
+            prizes = d.get('prizes')
+            if not isinstance(prizes, list) or not prizes:
+                return code, None
+            data = {k: d[k] for k in DETAIL_FIELDS if k in d}
+            data['prizes'] = [{k: p[k] for k in PRIZE_FIELDS if k in p} for p in prizes]
+            return code, {'at': int(now), 'mark': mark, 'data': data}
+        except Exception as e:
+            print(f'::warning::kuji {code}: {e}')
+            return code, kept
+
+    todo = [s for s in sets if s.get('publicCode') and str(s.get('publicMode') or 'normal') != 'group']
+    with ThreadPoolExecutor(3) as pool:
+        got = {c: v for c, v in pool.map(one, todo) if v}
+    print(f'kuji details: {len(got)}/{len(todo)}')
+    return {'items': got}
+
+
 def refresh_snapshots():
     os.makedirs('snapshot', exist_ok=True)
 
@@ -256,6 +297,7 @@ def refresh_snapshots():
     kuji = items_of('getPublicKujiList')
     kuji.pop('paymentBank', None)
     save('kuji-list.json', 'getPublicKujiList', kuji)
+    save('kuji-details.json', 'getPublicKuji', kuji_details(kuji['items']))
     save('home-lite.json', 'getPublicV283HomeLite', call('getPublicV283HomeLite'))
 
 

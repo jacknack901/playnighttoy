@@ -81,7 +81,7 @@ function initDailyKujiTear(box){const handle=box.querySelector('[data-daily-kuji
 function revealDailyKuji(){const box=$('#dailyKujiOverlay');if(!box||box.classList.contains('revealed')||box.classList.contains('finishing'))return;const p=armDailyKujiResult(box),day=taipeiDayKey(),result=box.querySelector('[data-daily-result]');if(result)result.hidden=false;box.classList.add('result-visible','finishing');setDailyTearProgress(box,1,true);dailyKujiAudio('peel');setTimeout(()=>{box.classList.remove('finishing','tearing','dragging');box.classList.add('revealed');try{localStorage.setItem('wanye:dailyKujiResult:'+day,JSON.stringify(p))}catch(e){}dailyKujiAudio('win');try{navigator.vibrate?.([18,35,28])}catch(e){}},420)}
 function showDailyKujiIfNeeded(force=false){const day=taipeiDayKey(),shownStamp=day+'|'+DAILY_KUJI_UI_VERSION;try{if(!force&&localStorage.getItem('wanye:dailyKujiShown')===shownStamp)return;localStorage.setItem('wanye:dailyKujiShown',shownStamp)}catch(e){}if($('#dailyKujiOverlay'))return;document.body.insertAdjacentHTML('beforeend',`<div id="dailyKujiOverlay" class="daily-kuji-overlay lucky-kuji-v6" role="dialog" aria-modal="true" aria-label="頑夜手氣賞" style="--tear-progress:0%;--tear-x:0px"><div class="daily-kuji-stage"><button class="daily-kuji-close" type="button" data-daily-kuji-close aria-label="關閉">×</button><div class="daily-kuji-heading"><span>PLAY NIGHT TOY</span><b>LUCKY KUJI</b><small>頑夜手氣賞</small></div><div class="kuji-book"><section class="kuji-left-panel"><div class="kuji-side-strip"><span>ここから<br>ゆっくり<br>めくる</span></div><div class="kuji-white-card"><div class="kuji-member-bubble">頑夜<br>會員專用</div><div class="kuji-card-copy"><b>頑夜手氣賞</b><strong>PLAY NIGHT LUCKY KUJI</strong><p>每日一次・按住最左側 OPEN，把籤紙一路往右撕開</p><div class="kuji-campaign"><span>DAILY LUCK CAMPAIGN</span><b>${day.replace(/-/g,'.')}</b></div></div><div class="kuji-qr-look" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="kuji-number-box"><span>LUCKY TICKET NUMBER</span><b>PN-${day.replace(/-/g,'').slice(2)}-001</b></div></div></section><section class="kuji-right-panel"><div class="daily-kuji-result kuji-result-ticket-v27" data-daily-result hidden aria-live="polite"><div class="kuji-v27-head"><span>頑夜手氣賞</span><b>結果確認票</b></div><div class="kuji-v27-main"><div class="kuji-v27-grade"><strong data-daily-grade><span>?</span><em>賞</em></strong></div><div class="kuji-v27-copy"><small>今日運勢</small><span data-daily-jp>—</span><b data-daily-en>FORTUNE</b><h3 data-daily-title>等待揭曉</h3></div></div><div class="kuji-v27-foot"><span data-daily-text></span><b>PLAY NIGHT TOY · <i data-daily-serial>--/80</i></b></div></div><div class="kuji-inner-cover"><div class="kuji-inner-cover-top"><span>頑夜手氣賞</span><b>MEMBER USE</b></div><div class="kuji-inner-cover-center"><strong>賞</strong><span>撕開後確認今日結果</span></div><div class="kuji-inner-cover-foot"><b>PLAY NIGHT TOY</b><span>NOT FOR SALE</span></div></div></section><div class="daily-kuji-peel-edge" aria-hidden="true"><span></span><i></i></div><button class="daily-kuji-tear" type="button" data-daily-kuji-tear aria-label="按住籤紙最左側往右慢慢撕開"><span class="daily-kuji-tear-arrow">›</span><b>OPEN</b><small>往右撕</small></button></div><div class="daily-kuji-foot"><span>80 抽制・A～J 賞</span><b>按住最左側 OPEN，往右拖到最右側再放開</b></div></div></div>`);document.body.classList.add('daily-kuji-open');const o=$('#dailyKujiOverlay');o.addEventListener('click',e=>{if(e.target.closest('[data-daily-kuji-close]'))closeDailyKuji()});armDailyKujiResult(o);const r=o.querySelector('[data-daily-result]');if(r)r.hidden=false;initDailyKujiTear(o)}
 
-function ensurePageLoader(){if($('#pageLoader'))return;document.body.insertAdjacentHTML('beforeend','<div id="pageLoader" class="page-loader hidden"><div class="page-loader-card"><img src="./assets/logo.png?v=281237a" alt="頑夜 TOY" width="72" height="72"><div class="page-loader-spinner"></div><strong id="pageLoaderTitle">正在載入</strong><span id="pageLoaderText">正在同步最新資料</span></div></div>')}
+function ensurePageLoader(){if($('#pageLoader'))return;document.body.insertAdjacentHTML('beforeend','<div id="pageLoader" class="page-loader hidden"><div class="page-loader-card"><img src="./assets/logo.png?v=281238a" alt="頑夜 TOY" width="72" height="72"><div class="page-loader-spinner"></div><strong id="pageLoaderTitle">正在載入</strong><span id="pageLoaderText">正在同步最新資料</span></div></div>')}
 function showPageLoader(page){ensurePageLoader();const e=$('#pageLoader'),title=$('#pageLoaderTitle'),text=$('#pageLoaderText');const map={home:'正在準備首頁',shop:'正在載入商城',online:'正在同步線上抽',activities:'正在整理活動',kuji:'正在讀取配率',member:'正在開啟會員中心'};title.textContent=map[page]||'正在載入';text.textContent='正在同步最新資料';e.classList.remove('hidden');clearTimeout(showPageLoader._t1);clearTimeout(showPageLoader._t2);showPageLoader._t1=setTimeout(()=>{if(!e.classList.contains('hidden'))text.textContent='資料較多，正在整理商品與圖片'},1800);showPageLoader._t2=setTimeout(()=>{if(!e.classList.contains('hidden'))text.textContent='快完成了，正在確認最新狀態'},5200)}
 function hidePageLoader(){const e=$('#pageLoader');if(!e)return;clearTimeout(showPageLoader._t1);clearTimeout(showPageLoader._t2);e.classList.add('hidden')}
 async function loadStaticJson(url){try{const r=await fetch(url,{cache:'default'});return r.ok?await r.json():null}catch(e){return null}}
@@ -542,35 +542,52 @@ function bindKujiDetailPrefetchV281208(){
     b.addEventListener('touchstart',()=>warm(b),{passive:true,once:true});
   });
 }
+// v28.12.38: the list carries no prizes, so every 查看配率 used to wait for one 4-7s backend
+// read behind an empty window. The hourly file now holds every set's prizes: the window
+// opens with them, says from when they are, and is corrected when the live answer is in.
+let KUJI_DETAIL_FILE_V281238=null;
+function loadKujiDetailFileV281238(){
+  if(!KUJI_DETAIL_FILE_V281238)KUJI_DETAIL_FILE_V281238=fetch('./snapshot/kuji-details.json').then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.data||!d.data.items)throw 0;return d.data.items}).catch(()=>{KUJI_DETAIL_FILE_V281238=null;return {}});
+  return KUJI_DETAIL_FILE_V281238;
+}
+function kujiClockV281238(ms){const d=new Date(ms),t=d.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false});return d.toDateString()===new Date().toDateString()?t:(d.getMonth()+1)+'/'+d.getDate()+' '+t}
+function kujiRateStatusV281238(modal,kind,text){
+  const e=$('.kuji-rate-status',modal);if(!e)return;e.className='kuji-rate-status is-'+kind;$('span',e).textContent=text;
+}
+// Redraw without losing the visitor's place: scroll, the opened 已抽完 list, loaded pictures.
+function paintKujiRateV281238(modal,x,d){
+  const top=modal.scrollTop,shell=$('.online-modal-shell',modal),inner=shell?shell.scrollTop:0,open=!!$('.kuji-prize-gone-wrap',modal)?.open,old=new Map();
+  $$('img',modal).forEach(i=>{if(i.complete&&i.naturalWidth)old.set(i.getAttribute('src'),i)});
+  renderKujiRateDetailV281207(modal,x,d);
+  $$('img',modal).forEach(i=>{const k=i.getAttribute('src'),o=old.get(k);if(o){old.delete(k);i.replaceWith(o)}});
+  const gone=$('.kuji-prize-gone-wrap',modal);if(gone&&open)gone.open=true;
+  modal.scrollTop=top;const now=$('.online-modal-shell',modal);if(now)now.scrollTop=inner;
+  $('.kuji-rate-summary',modal)?.insertAdjacentHTML('beforeend','<div class="kuji-rate-status" role="status"><i aria-hidden="true"></i><span></span></div>');
+}
 async function openKujiRateV281127(id){
   const x=findPublicKujiV281127(id);if(!x)return toast('配率資料尚未載入');
   addGlobalUi();const modal=$('#productModal');modal.dataset.kujiDetailId=String(id);
+  const mine=()=>String(modal.dataset.kujiDetailId||'')===String(id)&&!modal.classList.contains('hidden');
+  let code=String(x.publicCode||''),shownAt=0,live=false;
+  const cached=()=>{try{const v=code?persistentGet('wanye:kuji:detail:'+code,864e5):null;return v&&v.data&&Array.isArray(v.data.prizes)&&v.data.prizes.length?{at:Number(v.fetchedAt||0),data:v.data}:null}catch(e){return null}};
+  const show=b=>{if(!b||live||!mine()||b.at<=shownAt)return;shownAt=b.at;paintKujiRateV281238(modal,Object.assign({},x),b.data);kujiRateStatusV281238(modal,'wait','先顯示 '+kujiClockV281238(b.at)+' 的配率，正在更新最新數字…')};
   modal.classList.remove('hidden');$('.backdrop')?.classList.remove('hidden');document.body.classList.add('modal-open');
-
-  let code=String(x.publicCode||''),cached=code?kujiDetailCacheGetV281208(code,300000):null;
-  if(cached)kujiApplyDetailV281208(x,cached,code);
-  const hasSnapshot=Array.isArray(x.prizes)&&x.prizes.length>0;
-  if(hasSnapshot)renderKujiRateDetailV281207(modal,x,cached||x);
-  else modal.innerHTML='<div class="online-modal-shell kuji-rate-modal-v281207"><button class="product-modal-close" type="button" data-close-ui>×</button><div class="empty-box">配率讀取中…</div></div>';
-
+  // Name, picture, remaining draws are in the list already; only the prizes may be missing.
+  paintKujiRateV281238(modal,Object.assign({},x,{prizes:[]}),null);modal.scrollTop=0;
+  const box=$('.kuji-prize-gallery',modal);if(box)box.innerHTML='<div class="empty-box">獎項讀取中…</div>';
+  kujiRateStatusV281238(modal,'wait','正在讀取最新配率…');
+  show(cached());
+  loadKujiDetailFileV281238().then(f=>{const v=f[code];if(v&&v.data&&Array.isArray(v.data.prizes)&&v.data.prizes.length)show({at:Number(v.at||0)*1000,data:v.data})});
   try{
     if(!code)code=await kujiResolveDetailCodeV281207(x);
-    if(!code){if(!hasSnapshot)throw new Error('找不到公開配率');return}
-    if(hasSnapshot||cached){
-      prefetchKujiDetailV281208(x,true).then(d=>{
-        if(String(modal.dataset.kujiDetailId||'')===String(id))renderKujiRateDetailV281207(modal,x,d||x);
-      }).catch(e=>console.warn('[kuji] detail background refresh unavailable',e));
-      return;
-    }
+    if(!code)throw new Error('找不到公開配率');
     const d=await prefetchKujiDetailV281208(x,true);
-    if(String(modal.dataset.kujiDetailId||'')!==String(id))return;
-    renderKujiRateDetailV281207(modal,x,d||x);
+    if(!mine())return;
+    live=true;paintKujiRateV281238(modal,x,d||x);kujiRateStatusV281238(modal,'live','已是最新配率（'+kujiClockV281238(Date.now())+'）');
   }catch(e){
-    if(!hasSnapshot&&!cached&&String(modal.dataset.kujiDetailId||'')===String(id)){
-      modal.innerHTML=`<div class="online-modal-shell kuji-rate-modal-v281207"><button class="product-modal-close" type="button" data-close-ui>×</button><div class="empty-box">${esc(e.message||'配率讀取失敗')}</div></div>`;
-    }else{
-      console.warn('[kuji] detail background refresh unavailable',e);
-    }
+    console.warn('[kuji] live detail unavailable',e);if(!mine())return;
+    if(shownAt)kujiRateStatusV281238(modal,'warn','後端忙線，目前顯示 '+kujiClockV281238(shownAt)+' 的配率');
+    else{kujiRateStatusV281238(modal,'warn','暫時讀不到配率');const b=$('.kuji-prize-gallery',modal);if(b)b.innerHTML=`<div class="empty-box">暫時讀不到獎項<br><button class="btn soft" type="button" data-kuji-rate-open="${esc(id)}">再試一次</button></div>`}
   }
 }
 function kujiRenderFilteredV281207(){
@@ -797,7 +814,13 @@ async function initKuji(){
   window.addEventListener('pageshow',()=>{if(Date.now()-lastSync>1500)refresh(true)});
   window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});
 
-  idleTask(()=>bindKujiDetailPrefetchV281208());
+  idleTask(()=>{bindKujiDetailPrefetchV281208();loadKujiDetailFileV281238()});
+  // 首頁的「查看完整配率」帶著 ?id= 進來，直接打開那一套。
+  const want=new URLSearchParams(location.search).get('id');
+  if(want&&findPublicKujiV281127(want)){
+    if(String(findPublicKujiV281127(want).publicMode||'')==='group')openKujiGroupV281127(want);else openKujiRateV281127(want);
+    history.replaceState(history.state,'',location.pathname);
+  }
 }
 function renderOnline(d){let regular=Array.isArray(d?.regular)?d.regular:[],japan=Array.isArray(d?.japan)?d.japan:[];if(!regular.length&&d?.fallbackRegular)regular=d.fallbackRegular;if(!japan.length&&d?.fallbackJapan)japan=d.fallbackJapan;if(regular.length)S.onlineDraws=regular;if(japan.length||Array.isArray(d?.japan))S.japanDraws=japan;$('#onlineCount')&&($('#onlineCount').textContent=regular.length);$('#japanCount')&&($('#japanCount').textContent=japan.length);$('#onlineGrid')&&($('#onlineGrid').innerHTML=regular.map(drawCard).join('')||'<div class="empty-box">目前沒有線上抽賞</div>');$('#japanGrid')&&($('#japanGrid').innerHTML=japan.map(proxyCard).join('')||'<div class="empty-box">目前沒有開放中的日本官方代抽</div>');hidePageLoader()}
 async function initOnline(){const boot=inlineJson('onlineBootData');if(boot){applyOnlineState(boot);renderOnline(boot)}const snap=await loadOnlineStatic();applyOnlineState(snap);renderOnline(snap);const q=new URLSearchParams(location.search),focus=q.get('draw');if(focus)setTimeout(()=>openDraw(focus),30);idleTask(async()=>{try{const full=await rpcRead('getPublicOnlineKujiListV27180',[]),items=genericItems(full,['items','kuji','list','sets']);if(items.length){const d={regular:items,japan:S.japanDraws};applyOnlineState(d);renderOnline(d)}}catch(e){}})}
