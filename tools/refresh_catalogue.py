@@ -107,6 +107,34 @@ def shown_ip(p):
     return next((n for n, ks in IPS if any(k in t for k in ks)), '')
 
 
+def is_recent(p):
+    """On the shelf for at most seven days: shopIsNewV281223() in the shop script."""
+    try:
+        return (datetime.now(TW).date() - datetime.strptime(str(p.get('createdAt'))[:10], '%Y-%m-%d').date()).days <= 7
+    except ValueError:
+        return False
+
+
+def shelf_counts(items):
+    """Numbers and pictures for the shop's category tiles and closing dates (orderable products only)."""
+    cats, dates, covers = {'': len(items)}, {}, {}
+    for p in items:
+        keys = ['寶可夢中心' if is_center(p) else p.get('category') or '其他']
+        keys += ['new'] if is_recent(p) else []
+        keys += ['direct'] if re.search('現貨|直購', str(p.get('type') or '')) else []
+        left = None if no_deadline(p) else days_left(p)
+        keys += ['closing'] if left is not None and left <= 3 else []
+        if left is not None:
+            dates[p['closeDate']] = dates.get(p['closeDate'], 0) + 1
+        m = re.search(r'[?&]id=([\w-]+)', p.get('imageUrl') or '')
+        for k in keys:
+            cats[k] = cats.get(k, 0) + 1
+            row = int(p.get('rowOrder') or 0)
+            if m and k != 'new' and row > covers.get(k, (-1, ''))[0]:
+                covers[k] = (row, m.group(1))
+    return {'cats': cats, 'dates': dates, 'covers': {k: v[1] for k, v in covers.items()}}
+
+
 def no_deadline(p):
     return bool(NO_DEADLINE.search(text(p, 'ip', 'tags', 'name', 'type'))) or is_center(p)
 
@@ -190,18 +218,23 @@ def refresh_products(full):
     closing = sorted((p for p in items if not no_deadline(p) and is_open(p) and days_left(p) is not None and days_left(p) <= 4), key=lambda p: p['closeDate'])
     dump(CLOSING, {'version': 'auto', 'generatedAt': now, 'total': len(closing), 'items': closing})
     write_static_cards(items)
+    # The head file is small and its counts change with the date, so it is written every time.
+    # The full file is 4 MB: only when a product changed, or the repository would balloon.
+    meta = {k: v for k, v in old.items() if k != 'items'}
+    meta.update(tier='full', generatedAt=now, sourceModifiedAt=now, total=len(items), categories=sorted({shown_category(p) for p in items} - {''}))
+    meta['counts'] = {
+        'all': len(items),
+        'open': len(items) - sum(map(is_closed, items)),
+        'closed': sum(map(is_closed, items)),
+        'new': sum(1 for p in items if is_recent(p)),
+        'closing': sum(1 for p in closing if days_left(p) <= 3),
+        'direct': sum(1 for p in items if re.search('現貨|直購', str(p.get('type') or ''))),
+        'long': sum(1 for p in items if p.get('isLongTerm')),
+    }
+    meta['counts'].update(shelf_counts([p for p in items if not is_closed(p)]))
     if added or removed or changed:
-        meta = {k: v for k, v in old.items() if k != 'items'}
-        meta.update(tier='full', generatedAt=now, sourceModifiedAt=now, total=len(items), categories=sorted({shown_category(p) for p in items} - {''}))
-        meta['counts'] = {
-            'all': len(items),
-            'new': sum(1 for p in items if p.get('isNew')),
-            'closing': sum(1 for p in closing if days_left(p) <= 3),
-            'direct': sum(1 for p in items if re.search('現貨|直購', str(p.get('type') or ''))),
-            'long': sum(1 for p in items if p.get('isLongTerm')),
-        }
         dump(FULL, dict(meta, items=items))
-        dump(HEAD, dict(meta, tier='head', nextOffset=HEAD_N, items=items[:HEAD_N]))
+    dump(HEAD, dict(meta, tier='head', nextOffset=HEAD_N, items=items[:HEAD_N]))
 
 
 def refresh_snapshots():
