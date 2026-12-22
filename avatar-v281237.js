@@ -9,8 +9,9 @@ const SLOT=[['outfit','服裝'],['hat','帽飾'],['back','背飾'],['hand','手�
 const COLOR=[['cloth','衣服主色',N.CLOTHC],['cloth2','衣服配色',N.CLOTHC],['hairC','髮色',N.HAIRC],['eye','眼睛',N.EYEC],['skin','膚色',N.SKIN]];
 const PCOLOR=[['c','主色',N.PETC],['c2','配色',N.PETC],['eye','眼睛',N.EYEC]];
 const BY={};Object.entries(N.ITEMS).forEach(([slot,l])=>l.forEach(x=>BY[x[0]]={id:x[0],slot,name:x[1],price:x[2],starter:x.length>3||x[2]===0}));
-const START={race:'race.human',hair:'hair.bob',outfit:'outfit.dress',hat:'hat.none',back:'back.none',hand:'hand.none',hairC:4,skin:0,eye:1,face:0,cloth:0,cloth2:3};
-let data=null,shop=null,expired='',look={...START},saved='',slot='outfit',tab='look',busy='',ready=false,seq=0,buying=null,noServer=false;
+const START={gender:1,race:'race.human',hair:'hair.bob',outfit:'outfit.dress',hat:'hat.none',back:'back.none',hand:'hand.none',hairC:4,skin:0,eye:1,face:0,cloth:0,cloth2:3};
+const STYLE=[{hair:'hair.ahoge',outfit:'outfit.tee',hairC:0},{hair:'hair.bob',outfit:'outfit.dress',hairC:4}];
+let data=null,picked=false,shop=null,expired='',look={...START},saved='',slot='outfit',tab='look',busy='',ready=false,seq=0,buying=null,noServer=false;
 const authed=()=>!!token()&&expired!==token(),member=()=>authed()&&data&&data.member;
 const own=id=>{const i=BY[id];return !!i&&(i.slot!=='kind'&&i.starter||!!(member()&&data.owned.includes(id)))};
 const priceOf=id=>shop?shop.find(x=>x.id===id):null;
@@ -51,13 +52,14 @@ function draw(a,b){
 const tryList=()=>['race','hair','outfit','hat','back','hand'].map(s=>look[s]).filter(id=>!own(id));
 const tag=id=>{const p=priceOf(id);return own(id)?'已擁有':!shop?(noServer?'準備中':'…'):!p?'未販售':p.left===0?'已兌完':num(p.price)+' 點'};
 const cards=(l,on)=>l.map(x=>`<button type="button" class="av-card${on(x)?' on':''}" data-item="${x.id}" aria-pressed="${!!on(x)}"><canvas data-c="${x.id}" aria-hidden="true"></canvas><b>${esc(x.name)}</b><small class="${own(x.id)?'own':''}">${on(x)&&own(x.id)?'使用中':tag(x.id)}${priceOf(x.id)&&!own(x.id)&&priceOf(x.id).left>0?`，剩 ${priceOf(x.id).left}`:''}</small></button>`).join('');
-const visible=s=>N.ITEMS[s].map(x=>BY[x[0]]).filter(x=>own(x.id)||!shop||priceOf(x.id));
+const visible=s=>N.ITEMS[s].map(x=>BY[x[0]]).filter(x=>own(x.id)||!shop||priceOf(x.id)).sort((a,b)=>own(b.id)-own(a.id));
 const swatch=(list,k,v,g)=>`<div class="av-sw" role="group" aria-label="${g}">${list.map((c,i)=>`<button type="button" data-${k.startsWith('p:')?'pc':'color'}="${k.replace('p:','')}" data-v="${i}" aria-pressed="${i===v}" aria-label="${esc(c[0])}" title="${esc(c[0])}" style="background:hsl(${c[1]} ${c[2]}% ${c[3]}%)"></button>`).join('')}</div>`;
 function paint(){
   const m=member();
   $('avPoints').textContent=m?num(data.points)+' 點':'—';$('avPoints').parentNode.hidden=!m;
   $('avLogin').hidden=authed();$('avLoginText').textContent=expired?'登入已過期，請重新登入才能儲存和兌換。':'可以先試穿。登入會員後才能儲存造型、領免費寵物蛋。';
   $('avSoon').hidden=!noServer;
+  const ask=!picked&&!(m&&data.created);$('avGenderAsk').hidden=!ask;$('avGender').querySelectorAll('[data-gender]').forEach(b=>b.setAttribute('aria-pressed',!ask&&+b.dataset.gender===look.gender));
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));$('avLook').hidden=tab!=='look';$('avPet').hidden=tab!=='pet';
   if(tab==='look')paintLook();else paintPet();
   build();bar();
@@ -140,6 +142,9 @@ async function confirmBuy(){
 document.addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let b;
   if(b=q('[data-tab]')){tab=b.dataset.tab;paint();return}
+  if(b=q('[data-gender]')){const g=+b.dataset.gender,first=!picked&&!(member()&&data.created),o=STYLE[1-g],w=STYLE[g];if(g===look.gender&&!first)return;
+    // 還穿著另一邊的預設造型才一起換；自己搭好的衣服和髮型不動
+    const n={...look,gender:g};['hair','outfit','hairC'].forEach(k=>{if(look[k]===o[k])n[k]=w[k]});look=orderLook(n);picked=true;tab='look';paint();return}
   if(b=q('[data-slot]')){slot=b.dataset.slot;paint();$('avSlots').querySelector('[aria-pressed=true]').focus();return}
   if(b=q('[data-pc]')){buying.pet[b.dataset.pc]=+b.dataset.v;const k=b.dataset.pc,v=b.dataset.v;paintBuy();$('avDlgBody').querySelector(`[data-pc="${k}"][data-v="${v}"]`)?.focus();return}
   if(b=q('[data-color]')){const k=b.dataset.color,v=b.dataset.v;look={...look,[k]:+v};paint();$('avGrid').querySelector(`[data-color="${k}"][data-v="${v}"]`)?.focus();return}

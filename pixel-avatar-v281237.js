@@ -42,13 +42,13 @@ const EYEC=[['琥珀',30,84,50],['海藍',210,84,54],['翠綠',150,60,42],['莓�
 const ITEMS={"race":[["race.human","人類",0],["race.elf","精靈",0],["race.cat","貓耳族",0],["race.rabbit","兔耳族",8],["race.dragon","龍角族",12],["race.imp","小惡魔",12],["race.angel","天使族",12],["race.sea","海精靈",10]],"hair":[["hair.round","圓圓短髮",0],["hair.spiky","翹翹刺蝟",3],["hair.bob","內捲鮑伯",0],["hair.twin","雙馬尾",3],["hair.pony","高馬尾",0],["hair.long","公主長髮",4],["hair.braid","側編辮",4],["hair.cotton","棉花捲",4],["hair.buns","丸子頭",4],["hair.ahoge","呆毛短髮",0]],"outfit":[["outfit.traveler","見習旅人",5],["outfit.guard","小小護衛",10],["outfit.starrobe","星星長袍",10],["outfit.forest","森林斗篷",8],["outfit.baker","甜點圍裙",6],["outfit.sailor","水手服",6],["outfit.haori","小羽織",8],["outfit.dino","恐龍裝",12],["outfit.tee","素色上衣",0],["outfit.overall","吊帶褲",0],["outfit.dress","小洋裝",0],["outfit.bear","熊熊睡衣",12],["outfit.rain","黃色小雨衣",6]],"hat":[["hat.none","無",0],["hat.wizard","巫師帽",6],["hat.feather","羽毛帽",5],["hat.catband","貓耳髮箍",4],["hat.crown","小皇冠",10],["hat.chef","廚師帽",4],["hat.goggles","護目鏡",5],["hat.flowers","花冠",5],["hat.knit","毛球帽",4],["hat.mask","鬼面具",5],["hat.mushroom","蘑菇帽",6],["hat.frog","青蛙帽",6],["hat.ribbon","大蝴蝶結",4]],"back":[["back.none","無",0],["back.cape","小披風",4],["back.butterfly","蝶翼",10],["back.bag","小背包",4],["back.wings","小翅膀",8]],"hand":[["hand.none","無",0],["hand.wand","星星杖",5],["hand.sword","木劍",4],["hand.donut","甜甜圈",3],["hand.ticket","抽賞券",3],["hand.lantern","提燈",4],["hand.balloon","氣球",3]],"kind":[["pet.fox","狐靈",10],["pet.rabbit","垂耳兔",5,1],["pet.dragon","角龍崽",15],["pet.owl","夜梟",10],["pet.mushroom","菇菇獸",10],["pet.jelly","雲水母",12],["pet.turtle","殼龜",10],["pet.cat","圓臉貓",5,1],["pet.bear","麻糬熊",5,1],["pet.penguin","小企鵝",10],["pet.shiba","柴柴",5,1],["pet.hamster","倉鼠球",5,1],["pet.chick","小雞崽",5,1],["pet.pudding","布丁獸",12],["pet.ghost","小幽靈",12],["pet.unicorn","獨角小馬",15],["pet.seal","海豹寶寶",12],["pet.octopus","小章魚",10],["pet.cactus","仙人掌仔",10],["pet.star","星星糖",15]],"acc":[["acc.none","無",0],["acc.bell","鈴鐺項圈",0],["acc.scarf","圍巾",3],["acc.cape","小披風",4],["acc.flower","頭頂小花",3],["acc.eyepatch","單邊眼罩",3],["acc.bow","紅蝴蝶結",3]]};
 const names=k=>ITEMS[k].map(x=>x[1]),PARTS={race:names('race'),hair:names('hair'),outfit:names('outfit'),hat:names('hat'),back:names('back'),hand:names('hand')};
 function dollDNA(seed){const r=rng(seed*7+11),pick=a=>Math.floor(r()*a.length),P=(a,z)=>r()<z?0:1+Math.floor(r()*(a.length-1));
- return{race:pick(PARTS.race),hair:pick(PARTS.hair),hairC:pick(HAIRC),skin:r()<.8?pick([0,1]):pick(SKIN),eye:pick(EYEC),face:Math.floor(r()*4),outfit:pick(PARTS.outfit),cloth:pick(CLOTHC),cloth2:pick(CLOTHC),hat:P(PARTS.hat,.3),back:P(PARTS.back,.45),hand:P(PARTS.hand,.3)}}
+ return{gender:r()<.5?0:1,race:pick(PARTS.race),hair:pick(PARTS.hair),hairC:pick(HAIRC),skin:r()<.8?pick([0,1]):pick(SKIN),eye:pick(EYEC),face:Math.floor(r()*4),outfit:pick(PARTS.outfit),cloth:pick(CLOTHC),cloth2:pick(CLOTHC),hat:P(PARTS.hat,.3),back:P(PARTS.back,.45),hand:P(PARTS.hand,.3)}}
 const FLOWER=['.p.','pyp','.p.'];
 function doll(d,fr=0){
  const S=Sprite(60,62),b=fr===1?1:0,skin=skinRamp(...SKIN[d.skin].slice(1)),hr=ramp(...HAIRC[d.hairC].slice(1)),A=ramp(...CLOTHC[d.cloth].slice(1)),c2=d.cloth2===d.cloth?(d.cloth2+3)%CLOTHC.length:d.cloth2,B=ramp(...CLOTHC[c2].slice(1)),ey=ramp(...EYEC[d.eye].slice(1)),bl=skinRamp(4,88,80);
  const part=(p,r,o)=>S.part(spline(p),r,o),ov=(x,y,a,c,r,o)=>S.part(oval(x,y,a,c),r,o),both=f=>{f(x=>x);f(x=>48-x)};
  const body=p=>[p[0]+6,p[1]+8+b],foot=p=>[p[0]+6,p[1]+8],head=p=>[p[0]+6,p[1]+8+b];
- const W=WHITE,O=d.outfit,Q=d.race||0,TEAL=ramp(176,56,62),IMP=ramp(330,46,46);
+ const W=WHITE,O=d.outfit,Q=d.race||0,girl=d.gender!==0,TEAL=ramp(176,56,62),IMP=ramp(330,46,46);
  S.xform(body);
  if(Q===2)part([[29,44],[37,45],[40,39],[38,33],[42,30],[45,36],[44,45],[38,50],[29,48]],hr,{sh:1});
  if(Q===3)ov(33,46,4,3.8,W,{sh:1});
@@ -77,7 +77,7 @@ function doll(d,fr=0){
  if(O===2){part([[19,33],[29,33],[33,42],[36,51],[24,52.5],[12,51],[15,42]],A,{sh:3,tag:'r'});S.paint([[0,48.4],[60,48.4],[60,56],[0,56]],W,'r');S.stamp(17,43,['.g.','ggg','.g.'],{g:[GOLD,4]});S.stamp(28,41,['g'],{g:[GOLD,5]});S.stamp(26,46,['g'],{g:[GOLD,5]});part([[18,33],[24,34],[30,33],[31,37],[24,40],[17,37]],B,{sh:1});S.stamp(23,37,['gg','gg'],{g:[GOLD,4]})}
  if(O===3){part([[19,34],[29,34],[31,45],[17,45]],W,{hi:0});S.line([[18,42],[30,42]],LEATHER,2);part([[17,33],[24,32],[31,33],[36,43],[31,46],[27,43],[24,38],[21,43],[17,46],[12,43]],A,{});S.stamp(23,35,['gg','gg'],{g:[GOLD,4]})}
  if(O===4){part([[18,38],[30,38],[35,47],[24,49],[13,47]],B,{});part([[19,33],[29,33],[31,40],[17,40]],W,{hi:0});part([[20,37],[28,37],[30,45],[24,47.5],[18,45]],A,{sh:1});S.stamp(22,40,['r.r','rrr','.r.'],{r:[RED,4]});S.stamp(20,33,['rr..rr','rrrrrr','rr..rr'],{r:[RED,3]})}
- if(O===5){part([[19,33],[29,33],[31,41],[17,41]],W,{hi:0});part([[17,40],[31,40],[35,46.5],[24,48],[13,46.5]],A,{sh:0,tag:'k'});[17,21,25,29].forEach(x=>S.line([[x,42],[x+(x-24)*.2,46]],A,2,'k'));part([[16,33],[32,33],[32,38],[27,38],[24,40],[21,38],[16,38]],A,{sh:0});S.line([[17,36],[21,36]],W,4);S.line([[27,36],[31,36]],W,4);S.stamp(21,38,['rr.rr','.rrr.','r...r'],{r:[RED,3]})}
+ if(O===5){part([[19,33],[29,33],[31,41],[17,41]],W,{hi:0});if(girl){part([[17,40],[31,40],[35,46.5],[24,48],[13,46.5]],A,{sh:0,tag:'k'});[17,21,25,29].forEach(x=>S.line([[x,42],[x+(x-24)*.2,46]],A,2,'k'))}else part([[17,40],[31,40],[31.6,47.6],[25,47.6],[24,45.6,1],[23,47.6],[16.4,47.6]],A,{sh:1,hi:0});part([[16,33],[32,33],[32,38],[27,38],[24,40],[21,38],[16,38]],A,{sh:0});S.line([[17,36],[21,36]],W,4);S.line([[27,36],[31,36]],W,4);S.stamp(21,38,['rr.rr','.rrr.','r...r'],{r:[RED,3]})}
  if(O===6){part([[18,33],[30,33],[32,42],[34,49],[24,50],[14,49],[16,42]],A,{sh:3,tag:'r'});S.line([[20,33],[24,38]],W,5);S.line([[28,33],[24,38]],W,5);part([[16,39],[32,39],[32,44],[16,44]],B,{sh:1,hi:0});S.line([[17,41],[30,41]],GOLD,4);S.stamp(27,45,FLOWER,{p:[W,5],y:[GOLD,4]})}
  if(O===7){part([[34,45],[41,43],[44,47],[34,50]],A,{sh:1});part([[19,33],[29,33],[33,40],[33,47],[24,49.5],[15,47],[15,40]],A,{});ov(24,42,5.4,6,ramp(CLOTHC[d.cloth][1],50,92),{sh:0,line:0});S.line([[21,41],[26,41]],A,2);S.line([[21,44],[26,44]],A,2)}
  if(O===8){part([[19,33],[29,33],[31,40],[31,44],[17,44],[17,40]],A,{sh:1});part([[17,42],[31,42],[31.6,47.6],[25,47.6],[24,45.6,1],[23,47.6],[16.4,47.6]],B,{sh:1,hi:0});S.stamp(23,36,['w.w','www','.w.'],{w:[W,5]})}
@@ -97,11 +97,13 @@ function doll(d,fr=0){
  S.line([[17,33],[30,33]],skin,2,'f');
  // 五官：眼距寬、位置低
  const E={k:[INK,0],K:[INK,1],w:[W,5],i:[ey,3],l:[ey,4],d:[ey,1]},L=14,Rr=28,y=23;
- const open=['.KKK.','KkkkK','kwwdk','kwddk','kdiik','kiilk','.lll.'],happy=['.kkk.','k...k'];
+ const open=girl?['.KKK.','KkkkK','kwwdk','kwddk','kdiik','kiilk','.lll.']:['.....','.KKK.','KkkkK','kwwdk','kwdik','kiilk','.lll.'],happy=['.kkk.','k...k'];
  if(fr===2){S.stamp(L,y+4,['kkkkk'],E);S.stamp(Rr,y+4,['kkkkk'],E)}
  else if(d.face===2){S.stamp(L,y+3,happy,E);S.stamp(Rr,y+3,happy,E)}
  else if(d.face===3){S.stamp(L,y,open,E);S.stamp(Rr,y+3,happy,E)}
  else{S.stamp(L,y,open,E);S.stamp(Rr,y,open,E)}
+ if(girl){if(fr===2||d.face===2){S.dot(L-1,y+4,INK,1);S.dot(Rr+5,y+4,INK,1)}else{S.dot(L-1,y+1,INK,0);S.dot(L-1,y+3,INK,1);if(d.face!==3){S.dot(Rr+5,y+1,INK,0);S.dot(Rr+5,y+3,INK,1)}else S.dot(Rr+5,y+4,INK,1)}}
+ else{S.line([[L+.5,y-1.2],[L+4,y-.6]],hr,1);S.line([[Rr+.5,y-.6],[Rr+4,y-1.2]],hr,1)}
  S.stamp(L-2,y+6,['bbb','bbb'],{b:[bl,3]});S.stamp(Rr+4,y+6,['bbb','bbb'],{b:[bl,3]});S.dot(L-2,y+6,W,5);S.dot(Rr+4,y+6,W,5);
  const mc=skinRamp(4,60,42);
  S.stamp(d.face===1||d.face===2?22:21,y+7,d.face===1?['kkkk','krrk','.kk.']:d.face===2?['kkkk','krrk','.kk.']:d.face===3?['k..k','.kk.']:['k.k.k','.k.k.'],{k:[mc,3],r:[ramp(350,80,70),3]});
@@ -220,6 +222,6 @@ function pet(d,stage=2,fr=0){
  return S}
 const at=(k,id)=>Math.max(0,ITEMS[k].findIndex(x=>x[0]===id));
 // 存檔用固定編號，不存順序；之後加新品不會讓舊造型跑掉
-const lookDNA=l=>Object.assign({hairC:0,skin:0,eye:0,face:0,cloth:0,cloth2:3},l,...['race','hair','outfit','hat','back','hand'].map(k=>({[k]:at(k,l[k])}))),petLookDNA=l=>Object.assign({c:0,c2:1,mark:0,eye:0,rare:0},l,{kind:at('kind',l.kind),acc:at('acc',l.acc)});
-return{ITEMS,lookDNA,petLookDNA,Sprite,oval,ramp,spline,doll,pet,dollDNA,petDNA,PARTS,HAIRC,CLOTHC,SKIN,EYEC,KIND,PETC,MARK,ACC,RARE,FACE:['微笑','開口笑','瞇眼笑','眨眼'],rng}})();
+const lookDNA=l=>Object.assign({gender:1,hairC:0,skin:0,eye:0,face:0,cloth:0,cloth2:3},l,...['race','hair','outfit','hat','back','hand'].map(k=>({[k]:at(k,l[k])}))),petLookDNA=l=>Object.assign({c:0,c2:1,mark:0,eye:0,rare:0},l,{kind:at('kind',l.kind),acc:at('acc',l.acc)});
+return{GENDER:['男生','女生'],ITEMS,lookDNA,petLookDNA,Sprite,oval,ramp,spline,doll,pet,dollDNA,petDNA,PARTS,HAIRC,CLOTHC,SKIN,EYEC,KIND,PETC,MARK,ACC,RARE,FACE:['微笑','開口笑','瞇眼笑','眨眼'],rng}})();
 if(typeof window!=='undefined')window.PX=PX;
