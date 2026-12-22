@@ -24,7 +24,10 @@
       const fields={bridge:'form',action:String(action||''),args:JSON.stringify(Array.isArray(args)?args:[]),requestId:requestId};
       Object.keys(fields).forEach(k=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=fields[k];form.appendChild(i)}); document.body.appendChild(form);
       let done=false; const max=timeout||22000; const started=Date.now();
-      function finish(err,data){if(done)return;done=true;try{form.remove();iframe.remove()}catch(e){};
+      function finish(err,data){if(done)return;done=true;
+        // Where the time went, for ?speed=1 on the member page.
+        window.WANYE_LAST_WRITE={action:String(action||''),reply:reply,total:Date.now()-started,polls:polls};
+        try{form.remove();iframe.remove()}catch(e){};
         try{window.dispatchEvent(new CustomEvent('wanye:rpc-write-end',{detail:{action:String(action||'')}}))}catch(e){}
         err?reject(err):resolve(data);}
       try{window.dispatchEvent(new CustomEvent('wanye:rpc-write-start',{detail:{action:String(action||''),requestId:requestId}}))}catch(e){}
@@ -33,10 +36,10 @@
       // could only answer "not yet": a login paid for one or two wasted trips. Now the form's
       // own reply says when the backend has finished, and that is when we ask. Polls also
       // go out at a steady pace, at most three at a time, so a slow trip never holds up the next.
-      let polling=0,submitted=0;
+      let polling=0,submitted=0,polls=0,reply=0;
       function poll(){
         if(done)return;
-        polling++;
+        polling++;polls++;
         jsonp('getPublicFormRpcAckV271210',[requestId],12000).then(r=>{
           polling--;
           if(done||!r||!r.ready)return;
@@ -51,7 +54,7 @@
         setTimeout(tick,spent<12000?1200:2400);
       }
       // The empty frame reports a load of its own first; only one after sending counts.
-      iframe.addEventListener('load',()=>{if(submitted&&Date.now()-submitted>120)poll()});
+      iframe.addEventListener('load',()=>{if(submitted&&Date.now()-submitted>120){reply=Date.now()-started;poll()}});
       form.submit();submitted=Date.now();
       setTimeout(tick,900);
     });
