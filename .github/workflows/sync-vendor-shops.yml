@@ -4,7 +4,7 @@ name: 每小時更新白牌商城
 # 要暫停：GitHub 的 Actions 頁籤 → 本工作流程 → ⋯ → Disable workflow。
 on:
   schedule:
-    - cron: '47 * * * *'
+    - cron: '49 * * * *'
   workflow_dispatch:
 
 permissions:
