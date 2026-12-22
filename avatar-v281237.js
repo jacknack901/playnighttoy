@@ -11,7 +11,10 @@ const PCOLOR=[['c','主色',N.PETC],['c2','配色',N.PETC],['eye','眼睛',N.EYE
 const BY={};Object.entries(N.ITEMS).forEach(([slot,l])=>l.forEach(x=>BY[x[0]]={id:x[0],slot,name:x[1],price:x[2],starter:x.length>3||x[2]===0}));
 const START={gender:1,race:'race.human',hair:'hair.bob',outfit:'outfit.dress',hat:'hat.none',back:'back.none',hand:'hand.none',hairC:4,skin:0,eye:1,face:0,cloth:0,cloth2:3};
 const STYLE=[{hair:'hair.ahoge',outfit:'outfit.tee',hairC:0},{hair:'hair.bob',outfit:'outfit.dress',hairC:4}];
-let data=null,picked=false,shop=null,expired='',look={...START},saved='',slot='outfit',tab='look',busy='',ready=false,seq=0,buying=null,noServer=false;
+/* 給任務中心畫獎勵圖 */
+window.AVATAR_PIC=(id,c)=>{const it=BY[id];if(!it)return;tex(it.slot==='kind'?N.pet(N.petLookDNA({kind:id,acc:'acc.none',c:0,c2:1}),2):it.slot==='acc'?N.pet(N.petLookDNA({...((activePet()||{}).look||{c:0,c2:1}),kind:(activePet()||{}).kind||'pet.cat',acc:id}),2):doll({...look,[it.slot]:id}),c)};
+const hashTab=()=>({tasks:'task',look:'look',pet:'pet'}[location.hash.slice(1)]||'task'),HASH={task:'tasks',look:'look',pet:'pet'};
+let data=null,picked=false,shop=null,expired='',look={...START},saved='',slot='outfit',tab=hashTab(),busy='',ready=false,seq=0,buying=null,noServer=false;
 const authed=()=>!!token()&&expired!==token(),member=()=>authed()&&data&&data.member;
 const own=id=>{const i=BY[id];return !!i&&(i.slot!=='kind'&&i.starter||!!(member()&&data.owned.includes(id)))};
 const priceOf=id=>shop?shop.find(x=>x.id===id):null;
@@ -57,11 +60,11 @@ const swatch=(list,k,v,g)=>`<div class="av-sw" role="group" aria-label="${g}">${
 function paint(){
   const m=member();
   $('avPoints').textContent=m?num(data.points)+' 點':'—';$('avPoints').parentNode.hidden=!m;
-  $('avLogin').hidden=authed();$('avLoginText').textContent=expired?'登入已過期，請重新登入才能儲存和兌換。':'可以先試穿。登入會員後才能儲存造型、領免費寵物蛋。';
+  const inn=authed();$('avLogin').hidden=inn;$('avMain').hidden=!inn;$('avLoginText').textContent=expired?'登入已過期，請重新登入。':'任務、換裝和寵物都要先登入會員。';$('avLoginLink').href='./member.html?next='+HASH[tab];
   $('avSoon').hidden=!noServer;
   const ask=!picked&&!(m&&data.created);$('avGenderAsk').hidden=!ask;$('avGender').querySelectorAll('[data-gender]').forEach(b=>b.setAttribute('aria-pressed',!ask&&+b.dataset.gender===look.gender));
-  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));$('avLook').hidden=tab!=='look';$('avPet').hidden=tab!=='pet';
-  if(tab==='look')paintLook();else paintPet();
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));$('avTasks').hidden=tab!=='task';$('avLook').hidden=tab!=='look';$('avPet').hidden=tab!=='pet';$('avRandom').hidden=tab!=='look';
+  if(inn&&tab==='look')paintLook();else if(inn&&tab==='pet')paintPet();
   build();bar();
 }
 function paintLook(){
@@ -87,7 +90,8 @@ function paintPet(){
   const cur=activePet()||{kind:'pet.cat',look:{c:0,c2:1,mark:0,eye:0}};$('avAccShop').querySelectorAll('[data-c]').forEach(c=>tex(N.pet(N.petLookDNA({...cur.look,kind:cur.kind,acc:c.dataset.c}),2),c));
 }
 function bar(){
-  const box=$('avBar'),tr=tab==='look'?tryList():[],dirty=JSON.stringify(look)!==saved;let h='';
+  const box=$('avBar');if(!authed()){box.hidden=true;return}
+  const tr=tab==='look'?tryList():[],dirty=JSON.stringify(look)!==saved;let h='';
   if(tr.length){const it=BY[tr[0]],p=priceOf(it.id);h=`<p><b>試穿中：${tr.map(x=>esc(BY[x].name)).join('、')}</b><span>${noServer?'商城還在準備中':!p?'這件目前沒有販售':p.left===0?'這件已經兌完':'兌換後才能儲存'}</span></p><div class="av-row"><button class="av-btn" type="button" data-undo>脫掉</button>${p&&p.left!==0?`<button class="av-btn go" type="button" data-buy="${it.id}"${busy?' disabled':''}>${num(p.price)} 點兌換${tr.length>1?esc(it.name):''}</button>`:''}</div>`}
   else if(tab==='look'&&ready&&(dirty||member()&&!data.created))h=`<p><b>造型還沒儲存</b></p><div class="av-row">${saved&&dirty?'<button class="av-btn" type="button" data-undo>還原</button>':''}<button class="av-btn go" type="button" data-save${busy?' disabled':''}>${busy==='save'?'儲存中…':'儲存造型'}</button></div>`;
   box.innerHTML=h;box.hidden=!h;
@@ -109,11 +113,11 @@ async function refresh(){
 async function send(id,name,args,done){
   if(busy)return false;
   if(noServer){say('造型商城還在準備中。',1);return false}
-  if(!authed()){location.href='./member.html';return false}
+  if(!authed()){location.href='./member.html?next='+HASH[tab];return false}
   busy=id;++seq;paint();let ok=false;
   try{const d=await WANYE_RPC.write(name,[token(),device(),...args],60000);take(d,id!=='save');ok=true;if(done)say(done)}
   catch(e){if(DEAD.test(e.message||'')){expired=token();data=null}say(e.message||'沒有成功，請再試一次。',1)}
-  busy='';paint();return ok;
+  busy='';paint();if(ok)window.dispatchEvent(new CustomEvent('wanye:avatar-changed'));return ok;
 }
 const need=()=>{if(noServer){say('造型商城還在準備中。',1);return true}if(!member()){say(authed()?'資料還在讀取，請稍等。':'請先登入會員。',1);return true}return false};
 
@@ -141,17 +145,17 @@ async function confirmBuy(){
 /* ---- 操作 ---- */
 document.addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let b;
-  if(b=q('[data-tab]')){tab=b.dataset.tab;paint();return}
+  if(b=q('[data-tab]')){tab=b.dataset.tab;history.replaceState(null,'','#'+HASH[tab]);paint();return}
   if(b=q('[data-gender]')){const g=+b.dataset.gender,first=!picked&&!(member()&&data.created),o=STYLE[1-g],w=STYLE[g];if(g===look.gender&&!first)return;
     // 還穿著另一邊的預設造型才一起換；自己搭好的衣服和髮型不動
-    const n={...look,gender:g};['hair','outfit','hairC'].forEach(k=>{if(look[k]===o[k])n[k]=w[k]});look=orderLook(n);picked=true;tab='look';paint();return}
+    const n={...look,gender:g};['hair','outfit','hairC'].forEach(k=>{if(look[k]===o[k])n[k]=w[k]});look=orderLook(n);picked=true;paint();return}
   if(b=q('[data-slot]')){slot=b.dataset.slot;paint();$('avSlots').querySelector('[aria-pressed=true]').focus();return}
   if(b=q('[data-pc]')){buying.pet[b.dataset.pc]=+b.dataset.v;const k=b.dataset.pc,v=b.dataset.v;paintBuy();$('avDlgBody').querySelector(`[data-pc="${k}"][data-v="${v}"]`)?.focus();return}
   if(b=q('[data-color]')){const k=b.dataset.color,v=b.dataset.v;look={...look,[k]:+v};paint();$('avGrid').querySelector(`[data-color="${k}"][data-v="${v}"]`)?.focus();return}
   if(b=q('[data-item]')){const it=BY[b.dataset.item];if(it.slot==='kind'||it.slot==='acc'){if(own(it.id))return say(it.slot==='acc'?'已經有了，可以在「我的寵物」換上。':'你已經有這種寵物了。');return openBuy(it.id)}look={...look,[it.slot]:it.id};paint();$('avGrid').querySelector(`[data-item="${it.id}"]`)?.focus();return}
-  if(q('#avRandom')){const r=n=>Math.floor(Math.random()*n),n={};['race','hair','outfit','hat','back','hand'].forEach(s=>{const l=N.ITEMS[s].filter(x=>own(x[0]));n[s]=l[r(l.length)][0]});look=orderLook({...n,hairC:r(10),skin:r(10)<8?r(2):r(4),eye:r(5),face:r(4),cloth:r(10),cloth2:r(10)});tab='look';paint();return}
+  if(q('#avRandom')){const r=n=>Math.floor(Math.random()*n),n={};['race','hair','outfit','hat','back','hand'].forEach(s=>{const l=N.ITEMS[s].filter(x=>own(x[0]));n[s]=l[r(l.length)][0]});look=orderLook({...n,hairC:r(10),skin:r(10)<8?r(2):r(4),eye:r(5),face:r(4),cloth:r(10),cloth2:r(10)});paint();return}
   if(q('[data-undo]')){if(tryList().length){const s=saved?JSON.parse(saved):START;look={...look};['race','hair','outfit','hat','back','hand'].forEach(k=>{if(!own(look[k]))look[k]=own(s[k])?s[k]:START[k]})}else look=JSON.parse(saved);paint();return}
-  if(q('[data-save]')){if(!authed()){location.href='./member.html';return}send('save','saveMyAvatarV281237',[look],'造型已儲存。');return}
+  if(q('[data-save]')){if(!authed()){location.href='./member.html?next=look';return}send('save','saveMyAvatarV281237',[look],'造型已儲存。');return}
   if(b=q('[data-buy]'))return openBuy(b.dataset.buy);
   if(b=q('[data-hatch]')){send('hatch','hatchPetV281237',[b.dataset.hatch,$('avEggName')?.value.trim()||''],b.dataset.hatch==='keep'?'牠以後就跟著你了。':'');return}
   if(b=q('[data-pet]')){const a=b.dataset.pet;if(a==='rename'){const p=data.pets.find(x=>x.id===b.dataset.id);$('avNameId').value=p.id;$('avNewName').value=p.name;$('avNameDlg').showModal();return}send(a,'petActionV281237',[{petId:b.dataset.id,action:a}],a==='feed'?'吃飽了，明天再來。':'');return}
@@ -162,6 +166,9 @@ document.addEventListener('change',e=>{const s=e.target.closest('[data-dress]');
 $('avNameForm').addEventListener('submit',e=>{e.preventDefault();const n=$('avNewName').value.trim();if(!n)return;$('avNameDlg').close();send('rename','petActionV281237',[{petId:$('avNameId').value,action:'rename',name:n}],'名字改好了。')});
 $('avDlg').addEventListener('close',()=>{if(!busy)buying=null});
 
+window.addEventListener('hashchange',()=>{tab=hashTab();paint()});
+window.addEventListener('wanye:tasks-changed',()=>{if(!busy)refresh()});
+window.addEventListener('wanye:expired',()=>{expired=token();data=null;paint()});
 try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.token===token()&&c.data&&c.data.look)take(c.data)}catch(e){}
 paint();refresh();
 if(!still)setInterval(()=>{if(document.hidden)return;t++;draw(t%11===0?2:t%2,(t+4)%13===0?2:t%2)},520);
