@@ -353,7 +353,7 @@ function memberBenefitsHtmlV281202(d,points){
   const openPreorders=Number(d?.preorderOpenCount??memberPreorderCountsV2812121(memberRecords('preorders')).active);
   return `<div class="member-content-head"><div><small>MEMBER BENEFITS</small><b>我的會員優惠與權益</b></div><span>即時會員狀態</span></div>
   <div class="member-benefit-dashboard">
-    <div class="benefit-box"><small>目前可用點數</small><b>${Number(points||0).toLocaleString()} 點</b><span>消費 NT$100 = 1 點，可用於目前開放的點數兌換品。</span></div>
+    <div class="benefit-box"><small>目前可用點數</small><b>${Number(points||0).toLocaleString()} 點</b><span>消費 NT$1,000 = 1 點，可用於目前開放的點數兌換品。</span></div>
     <div class="benefit-box"><small>目前可兌換項目</small><b>${rewards.length} 項</b><span>${rewards.length?'已依庫存與活動期間顯示可兌換品。':'目前沒有開放中的兌換品，後續會依活動更新。'}</span></div>
     <div class="benefit-box"><small>進行中預購</small><b>${openPreorders} 筆</b><span>預購、商城訂單與取貨狀態都可在會員中心集中查看。</span></div>
     <div class="benefit-box"><small>累積兌換紀錄</small><b>${redemptions.length} 筆</b><span>會員限定優惠與兌換活動依頑夜公告開放，不另外虛構折扣。</span></div>
@@ -373,16 +373,16 @@ function memberRewardsHtmlV281100(d,points){
 function tierBadgeV281226(key){return `<svg class="tier-badge tier-${esc(key)}" viewBox="0 0 48 56" aria-hidden="true"><path class="tb-a" d="M24 2 45 10v18c0 13-9 21-21 26C12 49 3 41 3 28V10Z"/><path class="tb-b" d="M24 9 38 14.500v13.500c0 9-6 14.500-14 18.500C16 42.500 10 37 10 28V14.500Z"/><path class="tb-c" d="m24 17 3.200 6.600 7.300 1-5.300 5 1.300 7.200L24 33.400l-6.500 3.400 1.300-7.200-5.300-5 7.300-1Z"/></svg>`}
 function memberReferralRuleV281226(f){
   const both=`你得 ${f.referrerPoints} 點，朋友得 ${f.newMemberPoints} 點。`;
-  return f.timing==='register'?'朋友用你的推薦碼註冊後，'+both:`朋友用你的推薦碼註冊，並累積消費滿 ${money(f.minSpend)} 後，`+both;
+  return `朋友用你的推薦碼註冊，並累積消費滿 ${money(f.minSpend)} 後，`+both;
 }
 function memberProfileHtmlV281226(d,c,contact,points){
   const m=d.memberCenter||null,t=m?.tier,f=m?.referral,row=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
   const tier=t?`<section class="mc-card mc-tier tier-${esc(t.key)}">
-    <div class="mc-tier-top">${tierBadgeV281226(t.key)}<div><small>目前等級</small><b>${esc(t.label)}</b><span>點數 ×${t.rate}</span></div></div>
+    <div class="mc-tier-top">${tierBadgeV281226(t.key)}<div><small>目前等級</small><b>${esc(t.label)}</b><span>消費 NT$1,000 得 ${t.rate} 點</span></div></div>
     <div class="mc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${t.progress}" aria-label="升級進度"><i style="width:${t.progress}%"></i></div>
-    <p>${t.nextName?`再消費 ${money(t.nextNeed)} 升上${esc(t.nextName)}，點數變成 ×${t.nextRate}`:'已經是最高等級'}</p>
-    <p class="mc-sub">近一年消費 ${money(t.yearSpend)}。等級依最近 365 天的消費計算。</p>
-    <details><summary>看全部等級</summary><table><thead><tr><th>等級</th><th>近一年消費</th><th>點數</th></tr></thead><tbody>${m.tiers.map(x=>`<tr${x.key===t.key?' class="on" aria-current="true"':''}><td>${tierBadgeV281226(x.key)}${esc(x.name)}</td><td>${x.min?money(x.min)+' 起':'加入就有'}</td><td>×${x.rate}</td></tr>`).join('')}</tbody></table></details>
+    <p>${t.nextName?`再消費 ${money(t.nextNeed)} 升上${esc(t.nextName)}，每 NT$1,000 得 ${t.nextRate} 點`:'已經是最高等級'}</p>
+    <p class="mc-sub">近一年消費 ${money(t.yearSpend)}。等級依最近 365 天的消費計算。1 點折 NT$1，部分特價訂單不累積點數。</p>
+    <details><summary>看全部等級</summary><table><thead><tr><th>等級</th><th>近一年消費</th><th>每 NT$1,000</th></tr></thead><tbody>${m.tiers.map(x=>`<tr${x.key===t.key?' class="on" aria-current="true"':''}><td>${tierBadgeV281226(x.key)}${esc(x.name)}</td><td>${x.min?money(x.min)+' 起':'加入就有'}</td><td>${x.rate} 點</td></tr>`).join('')}</tbody></table></details>
   </section>`:'';
   const refer=f&&f.enabled?`<section class="mc-card mc-refer">
     <h3>推薦朋友</h3><p>${memberReferralRuleV281226(f)}</p>
@@ -420,8 +420,8 @@ function renderMember(type=MEMBER_VIEW){
   $('#memberPhoneMasked').textContent=[contact.lineId?('LINE '+contact.lineId):'',c.phoneMasked||contact.phone||''].filter(Boolean).join(' · ');
   $('#memberPoints').textContent=points.toLocaleString();
   $('#memberSpend').textContent=money(c.totalSpend??d.totalSpend??0);
-  $('#memberPointRule')&&($('#memberPointRule').textContent='消費 NT$100 = 1 點'+(status.tier&&status.tier.rate>1?'，'+status.tier.name+'再 ×'+status.tier.rate:''));
-  $('#memberPointProgress')&&($('#memberPointProgress').textContent='再消費 '+money(Number(status.nextPointNeed??c.nextPointNeed??100))+' 可再獲得 1 點');
+  $('#memberPointRule')&&($('#memberPointRule').textContent='消費 NT$1,000 = 1 點'+(status.tier&&status.tier.rate>1?'，'+status.tier.name+'再 ×'+status.tier.rate:''));
+  $('#memberPointProgress')&&($('#memberPointProgress').textContent='再消費 '+money(Number(status.nextPointNeed??c.nextPointNeed??1000))+' 可再獲得 1 點');
   $('#memberPreorderCount').textContent=Number(d.preorderOpenCount??memberPreorderCountsV2812121(memberRecords('preorders')).active);
   $('#memberShopCount').textContent=memberRecords('shop').length;
   $('#memberKujiCount').textContent=memberRecords('kuji').length;
