@@ -214,3 +214,5 @@ body[data-page="member"] .member-primary-btn{color:#fff!important}
  body[data-page="member"] #memberPortal .member-side .member-tabs button{min-height:44px!important;width:auto!important;padding:6px 4px!important;font-size:13px!important;text-align:center!important;justify-content:center!important}
  body[data-page="member"] #memberPortal .mc-tier table{display:table!important;width:100%!important;min-width:0!important}
 }
+.mc-credit{margin-top:14px;padding-top:14px;border-top:1px solid #e9eef6}.mc-credit h3{margin:0}
+@media(max-width:620px){.mc-tier th,.mc-tier td{padding:7px 3px!important;font-size:13px}.mc-tier td .tier-badge{margin-right:4px}}

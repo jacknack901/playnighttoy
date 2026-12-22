@@ -382,7 +382,8 @@ function memberProfileHtmlV281226(d,c,contact,points){
     <div class="mc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${t.progress}" aria-label="升級進度"><i style="width:${t.progress}%"></i></div>
     <p>${t.nextName?`再消費 ${money(t.nextNeed)} 升上${esc(t.nextName)}，每 NT$1,000 得 ${t.nextRate} 點`:'已經是最高等級'}</p>
     <p class="mc-sub">近一年消費 ${money(t.yearSpend)}。等級依最近 365 天的消費計算。1 點折 NT$1，部分特價訂單不累積點數。</p>
-    <details><summary>看全部等級</summary><table><thead><tr><th>等級</th><th>近一年消費</th><th>每 NT$1,000</th></tr></thead><tbody>${m.tiers.map(x=>`<tr${x.key===t.key?' class="on" aria-current="true"':''}><td>${tierBadgeV281226(x.key)}${esc(x.name)}</td><td>${x.min?money(x.min)+' 起':'加入就有'}</td><td>${x.rate} 點</td></tr>`).join('')}</tbody></table></details>
+    ${m.credit?`<div class="mc-credit"><h3>預購額度</h3>${m.credit.limit?`<p>額度內的商城預購可以先不付款，到貨再付。</p><dl class="mc-stat">${row('總額度',money(m.credit.limit))}${row('已使用',money(m.credit.used))}${row('還能用',money(m.credit.remaining))}</dl><p class="mc-sub">超過額度的訂單要先付訂金或全額。付清、取貨或取消後，額度會還回來。</p>`:`<p>銀牌開始有額度，可以先不付款。目前下單要先付訂金或全額。</p>`}</div>`:''}
+    <details><summary>看全部等級</summary><table><thead><tr><th>等級</th><th>近一年消費</th><th>每 NT$1,000</th><th>預購額度</th></tr></thead><tbody>${m.tiers.map(x=>`<tr${x.key===t.key?' class="on" aria-current="true"':''}><td>${tierBadgeV281226(x.key)}${esc(x.name)}</td><td>${x.min?money(x.min)+' 起':'加入就有'}</td><td>${x.rate} 點</td><td>${x.credit?money(x.credit):'—'}</td></tr>`).join('')}</tbody></table></details>
   </section>`:'';
   const refer=f&&f.enabled?`<section class="mc-card mc-refer">
     <h3>推薦朋友</h3><p>${memberReferralRuleV281226(f)}</p>
