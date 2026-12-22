@@ -1,4 +1,4 @@
-/* 頑夜 TOY｜任務中心 v28.12.35
+/* 頑夜 TOY｜任務中心 v28.12.36
  * 上方選單加「任務中心」，點開看任務、進度、簽到、領獎。
  * 進度與獎勵一律由後端計算，這裡只負責顯示。 */
 (function(){
@@ -58,26 +58,28 @@ function mount(){
   document.body.insertAdjacentHTML('beforeend','<dialog class="tc" aria-labelledby="tcTitle"><div class="tc-head"><h2 id="tcTitle">任務中心</h2><span id="tcPoints" hidden></span><button class="tc-x" type="button" aria-label="關閉">×</button></div><div class="tc-body"></div></dialog>');
 }
 function badge(){
-  const n=authed()&&data&&data.member?data.tasks.filter(t=>t.state==='ready').length+(data.checkin.show&&!data.checkin.done?1:0):0;
+  const n=authed()&&data&&data.member?data.tasks.filter(t=>t.state==='ready'&&!t.block).length+(data.checkin.show&&!data.checkin.done?1:0):0;
   document.querySelectorAll('.tc-n').forEach(e=>{e.hidden=!n;e.textContent=n;e.setAttribute('aria-label',n?n+' 個可領取':'')});
 }
-const UNIT={spend:['已消費','元'],orders:['已完成','筆'],checkin:['已簽到','天'],invite:['已推薦','位']};
+const UNIT={spend:['已消費','元'],orders:['已消費','天'],checkin:['已簽到','天'],invite:['已推薦','位']};
 function hint(t){
   const a=[];
   if(t.repeat!=='once')a.push(t.repeatText);
+  if(t.type==='orders'&&t.minOrder)a.push('每筆至少 '+num(t.minOrder)+' 元，同一天只算一次');
   if(t.type==='spend'||t.type==='orders')a.push('結帳或取貨完成後計算');
   if(t.type==='invite')a.push('新會員達到推薦消費門檻後計算');
   if(t.type==='checkin'&&t.repeat!=='daily'&&t.target>1)a.push('不用連續');
-  const until=t.until||t.end;if(until&&t.state!=='claimed')a.push(until.slice(5).replace('-','/')+' 前要領取');
-  if(t.left<=20&&t.state!=='claimed'&&t.state!=='full')a.push('剩 '+t.left+' 個名額');
+  const until=t.until||t.end;if(until&&!/claimed|held|denied/.test(t.state))a.push(until.slice(5).replace('-','/')+' 前要領取');
+  if(t.left<=20&&!/claimed|held|denied|full/.test(t.state))a.push('剩 '+t.left+' 個名額');
   return a.join('，');
 }
 function action(t){
   if(!authed())return '';
   const b=(label,dis,cls='')=>`<button class="tc-btn ${cls}" type="button" data-tc="${esc(t.id)}"${dis||busy?' disabled':''}>${busy===t.id?'處理中…':label}</button>`;
+  if(t.block&&/ready|submit/.test(t.state))return b('還不能領',1);
   if(t.state==='ready')return open===t.id?'':b('領取');
   if(t.state==='submit')return open===t.id?'':b(t.rejected?'重新送出':'我完成了');
-  return {claimed:b('已領取',1),pending:b('審核中',1),full:b('名額已滿',1),closed:b('抽獎已截止',1),doing:''}[t.state]||'';
+  return {claimed:b('已領取',1),pending:b('審核中',1),held:b('保留中',1),denied:b('未通過',1),full:b('名額已滿',1),closed:b('抽獎已截止',1),doing:''}[t.state]||'';
 }
 function form(t){
   if(open!==t.id)return '';
@@ -90,7 +92,7 @@ function row(t){
   const u=UNIT[t.type],p=Math.max(0,Number(t.progress||0)),pct=Math.min(100,Math.floor(p/t.target*100)),h=hint(t);
   return `<li class="tc-task"><h4>${esc(t.title)}</h4><div class="tc-gain">${esc(t.rewardText)}</div><div class="tc-info">${t.desc?`<p>${esc(t.desc)}</p>`:''}
 ${u?(authed()&&t.state?`<div class="tc-meter"><i><b style="width:${pct}%"></b></i><span>${u[0]} ${num(p)} / ${num(t.target)} ${u[1]}</span></div>`:`<p class="tc-meta">目標：${num(t.target)} ${u[1]}</p>`):''}
-${t.rejected?`<p class="tc-meta" style="color:#a3262f">上次沒有通過：${esc(t.rejected)}</p>`:''}${h?`<p class="tc-meta">${esc(h)}</p>`:''}${t.linkUrl?`<p class="tc-meta"><a href="${esc(t.linkUrl)}" target="_blank" rel="noopener noreferrer">${esc(t.linkText||'前往')}</a></p>`:''}</div><div class="tc-act">${action(t)}</div>${form(t)}</li>`;
+${t.rejected?`<p class="tc-meta" style="color:#a3262f">上次沒有通過：${esc(t.rejected)}</p>`:''}${t.block&&!(t.state==='doing'&&/spend|orders|invite/.test(t.type))?`<p class="tc-meta" style="color:#8a4b00">${esc(t.block)}</p>`:''}${t.state==='held'?`<p class="tc-meta" style="color:#1c6540">過了退貨期，${esc(String(t.releaseDay||'').slice(5).replace('-','/'))} 發放</p>`:''}${h?`<p class="tc-meta">${esc(h)}</p>`:''}${t.linkUrl?`<p class="tc-meta"><a href="${esc(t.linkUrl)}" target="_blank" rel="noopener noreferrer">${esc(t.linkText||'前往')}</a></p>`:''}</div><div class="tc-act">${action(t)}</div>${form(t)}</li>`;
 }
 function paint(){
   badge();
@@ -101,11 +103,12 @@ function paint(){
   if(error)h+=`<p class="tc-note bad" role="alert">${esc(error)}</p>`;
   if(!authed())h+=`<div class="tc-bar"><div><b>登入會員就能領獎</b><p>${expired?'登入已過期，請重新登入。':'登入後會顯示你的進度。'}</p></div><a class="tc-btn" href="./member.html">登入或註冊</a></div>`;
   else if(on&&data.checkin.show)h+=`<div class="tc-bar"><div><b>${data.checkin.done?'今天簽到好了':'今天還沒簽到'}</b><p>${data.checkin.done?'明天再來。':'每天可以簽到一次。'}</p></div><button class="tc-btn" type="button" data-checkin${data.checkin.done||busy?' disabled':''}>${busy==='checkin'?'簽到中…':data.checkin.done?'已簽到':'簽到'}</button></div>`;
+  if(on&&data.debt)h+=`<p class="tc-note bad">之前退貨時有 ${num(data.debt)} 點扣不到，之後得到的點數會先抵扣。</p>`;
   const all=data?data.tasks:[];
   const group=(title,list)=>list.length?`<h3>${title}</h3><ul class="tc-list">${list.map(row).join('')}</ul>`:'';
   if(!data)h+=loading?'<p role="status">正在讀取任務…</p>':error?'<button class="tc-btn ghost" type="button" data-retry>重新讀取</button>':'';
   else if(!all.length)h+='<p>目前沒有任務，有新任務會放在這裡。</p>';
-  else if(on)h+=group('可以領取',all.filter(t=>t.state==='ready'))+group('進行中',all.filter(t=>/doing|submit|pending/.test(t.state)))+group('已完成或已結束',all.filter(t=>/claimed|full|closed/.test(t.state)));
+  else if(on)h+=group('可以領取',all.filter(t=>t.state==='ready'&&!t.block))+group('進行中',all.filter(t=>/doing|submit|pending|held/.test(t.state)||t.state==='ready'&&t.block))+group('已完成或已結束',all.filter(t=>/claimed|full|closed|denied/.test(t.state)));
   else h+=group('現在的任務',all);
   if(on&&data.tickets.length)h+=`<h3>我的免費抽券</h3><ul class="tc-mini">${data.tickets.map(x=>`<li><span>${esc(x.name)}<small>${esc(x.at)} 取得</small></span><b>未使用</b></li>`).join('')}</ul><p>使用時請向店員報手機號碼。</p>`;
   if(on&&data.history.length)h+=`<details><summary>領取紀錄</summary><ul class="tc-mini">${data.history.map(x=>`<li><span>${esc(x.title)}：${esc(x.reward)}<small>${esc(x.at)}${x.note?'，'+esc(x.note):''}</small></span><b>${esc(x.status)}</b></li>`).join('')}</ul></details>`;
@@ -134,7 +137,7 @@ async function refresh(){
 async function send(id,name,args,done){
   if(busy)return;
   busy=id;note='';error='';++seq;loading=false;paint();
-  try{const d=await WANYE_RPC.write(name,[token(),device(),...args],60000);data=d;open='';delete drafts[id];store(d);note=done;changed=true}
+  try{const d=await WANYE_RPC.write(name,[token(),device(),...args],60000);data=d;open='';delete drafts[id];store(d);const now=d.tasks.find(x=>x.id===id);note=now&&now.state==='pending'?'已送出，店家確認後就會發獎。':now&&now.state==='held'?'已登記，過了退貨期會自動發放。':done;changed=true}
   catch(e){if(DEAD.test(e.message||'')){expired=token();open=''}else error=e.message||'沒有成功，請再試一次。'}
   busy='';paint();$('.tc-body').scrollTop=0;
 }
