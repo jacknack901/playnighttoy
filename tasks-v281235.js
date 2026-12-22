@@ -1,0 +1,176 @@
+/* 頑夜 TOY｜任務中心 v28.12.35
+ * 上方選單加「任務中心」，點開看任務、進度、簽到、領獎。
+ * 進度與獎勵一律由後端計算，這裡只負責顯示。 */
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const num=v=>Math.round(Number(v||0)).toLocaleString('zh-TW');
+const token=()=>localStorage.getItem('wanye:memberToken')||'',device=()=>localStorage.getItem('wanye:deviceId')||'';
+const KEY='wanye:tasks',DEAD=/失效|重新登入|停用|裝置|重新輸入/;
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}};
+const store=d=>{try{localStorage.setItem(KEY,JSON.stringify({at:Date.now(),token:token(),data:d}))}catch(e){}};
+let data=null,expired='',loading=false,busy='',error='',open='',note='',changed=false,seq=0;
+const drafts={};
+const authed=()=>!!token()&&expired!==token();
+
+document.head.insertAdjacentHTML('beforeend',`<style>
+.tc-open{position:relative}
+.head-actions .tc-pill{display:none;margin-right:7px;align-items:center;gap:6px;min-height:42px;padding:0 13px;border:1px solid #dbe4f5;border-radius:13px;background:#fff;color:#11275c;font:inherit;font-size:14px;font-weight:800;white-space:nowrap;cursor:pointer}
+@media(max-width:1024px),(hover:none) and (pointer:coarse){.head-actions .tc-pill{display:inline-flex}}
+@media(min-width:1101px) and (max-width:1240px){.site-header .nav{gap:2px}.site-header .nav a{padding-inline:8px}}
+.tc-n{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#c62f3b;color:#fff;font-size:12px;font-weight:800;line-height:1}.tc-n[hidden]{display:none}
+.tc{width:min(600px,100%);max-width:none;max-height:min(820px,92vh);margin:auto;padding:0;border:0;border-radius:20px;background:#fff;color:#22365f;box-shadow:0 24px 70px rgba(17,39,92,.3);overflow:hidden}
+.tc[open]{display:flex;flex-direction:column}.tc::backdrop{background:rgba(12,24,56,.55)}
+.tc *{box-sizing:border-box}.tc [hidden]{display:none!important}
+.tc-head{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid #e4eaf5}
+.tc-head h2{flex:1;margin:0;font-size:21px;line-height:1.3;color:#11275c}.tc-head span{font-size:14px;color:#52648a}.tc-head span b{font-size:18px;color:#11275c}
+.tc-x{width:42px;height:42px;border:0;border-radius:12px;background:#f0f4fb;color:#11275c;font-size:22px;line-height:1;cursor:pointer}
+.tc-body{overflow-y:auto;padding:16px 18px 22px;overscroll-behavior:contain}
+.tc p{margin:0;font-size:14px;line-height:1.6;color:#52648a}
+.tc-note{margin:0 0 14px!important;padding:11px 13px;border-radius:12px;background:#eaf6ef;color:#1c6540!important}.tc-note.bad{background:#fdeeee;color:#a3262f!important}
+.tc-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px;padding:14px;border-radius:14px;background:#11275c}.tc-bar b{display:block;font-size:16px;color:#fff}.tc-bar p{color:#c9d6f3}
+.tc-btn{flex:0 0 auto;min-height:44px;padding:0 17px;border:0;border-radius:12px;background:#ffd768;color:#11275c;font:inherit;font-size:15px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.tc-btn.ghost{background:#edf2fb;color:#2b4f94}.tc-btn:disabled{background:#e9edf5;color:#5d6b87;cursor:default}
+.tc h3{margin:20px 0 4px;font-size:15px;color:#11275c}.tc-body>h3:first-child{margin-top:0}
+.tc-list{list-style:none;margin:0;padding:0}
+.tc-task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:15px 0;border-bottom:1px solid #e4eaf5}.tc-task:last-child{border-bottom:0}
+.tc-task h4{margin:0;font-size:16px;line-height:1.45;color:#11275c;overflow-wrap:anywhere}
+.tc-gain{font-size:15px;font-weight:800;color:#8a5a00;text-align:right;max-width:190px;overflow-wrap:anywhere}
+.tc-info{min-width:0}.tc-info p{overflow-wrap:anywhere}.tc-act{justify-self:end}
+.tc-meter{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:#52648a}
+.tc-meter i{flex:1;max-width:220px;height:8px;border-radius:4px;background:#e4eaf5;overflow:hidden}.tc-meter i b{display:block;height:100%;border-radius:4px;background:#3f6fd0}
+.tc-meta{margin-top:5px!important;font-size:13px!important}.tc-meta a{color:#2b5bb3}
+.tc-form{grid-column:1/-1;display:grid;gap:8px;margin-top:8px;padding:13px;border-radius:12px;background:#f4f7fc}.tc-form label{font-size:14px;font-weight:700;color:#22365f}
+.tc-form input{width:100%;min-height:46px;padding:0 12px;border:1px solid #c5d1e6;border-radius:10px;background:#fff;color:#11275c;font:inherit;font-size:16px}
+.tc-mini{list-style:none;margin:0;padding:0}.tc-mini li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #edf1f8;font-size:14px;line-height:1.5}.tc-mini small{display:block;font-size:13px;color:#5f7093}.tc-mini span{overflow-wrap:anywhere}.tc-mini b{flex:0 0 auto;color:#11275c}
+.tc details{margin-top:16px}.tc summary{padding:10px 0;font-size:15px;font-weight:800;color:#11275c;cursor:pointer}
+.tc :is(button,a,input,summary):focus-visible,.tc-open:focus-visible{outline:3px solid #7ea4f0;outline-offset:2px}
+@media(max-width:620px){.tc{width:100%;max-height:92vh;margin:auto 0 0;border-radius:20px 20px 0 0}.tc-gain{max-width:130px}.tc-body{padding-bottom:max(22px,env(safe-area-inset-bottom))}}
+@media(max-width:340px){.head-actions .tc-pill .ui-icon{display:none}}
+</style>`);
+
+const ICON='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="8" y="2.5" width="8" height="4" rx="1"/><path d="m8.5 13.5 2.5 2.5 4.5-5"/></svg>';
+function mount(){
+  const nav=$('.site-header .nav'),act=$('.site-header .head-actions');
+  if(nav&&!$('.tc-open',nav))nav.insertAdjacentHTML('beforeend',`<a class="tc-open" href="#tasks" role="button">${ICON}<span>任務中心</span><em class="tc-n" style="font-style:normal" hidden></em></a>`);
+  if(act&&!$('.tc-open',act))(act.firstElementChild||act).insertAdjacentHTML(act.firstElementChild?'afterend':'afterbegin',`<button class="tc-open tc-pill" type="button">${ICON}<span>任務</span><em class="tc-n" style="font-style:normal" hidden></em></button>`);
+  document.body.insertAdjacentHTML('beforeend','<dialog class="tc" aria-labelledby="tcTitle"><div class="tc-head"><h2 id="tcTitle">任務中心</h2><span id="tcPoints" hidden></span><button class="tc-x" type="button" aria-label="關閉">×</button></div><div class="tc-body"></div></dialog>');
+}
+function badge(){
+  const n=authed()&&data&&data.member?data.tasks.filter(t=>t.state==='ready').length+(data.checkin.show&&!data.checkin.done?1:0):0;
+  document.querySelectorAll('.tc-n').forEach(e=>{e.hidden=!n;e.textContent=n;e.setAttribute('aria-label',n?n+' 個可領取':'')});
+}
+const UNIT={spend:['已消費','元'],orders:['已完成','筆'],checkin:['已簽到','天'],invite:['已推薦','位']};
+function hint(t){
+  const a=[];
+  if(t.repeat!=='once')a.push(t.repeatText);
+  if(t.type==='spend'||t.type==='orders')a.push('結帳或取貨完成後計算');
+  if(t.type==='invite')a.push('新會員達到推薦消費門檻後計算');
+  if(t.type==='checkin'&&t.repeat!=='daily'&&t.target>1)a.push('不用連續');
+  const until=t.until||t.end;if(until&&t.state!=='claimed')a.push(until.slice(5).replace('-','/')+' 前要領取');
+  if(t.left<=20&&t.state!=='claimed'&&t.state!=='full')a.push('剩 '+t.left+' 個名額');
+  return a.join('，');
+}
+function action(t){
+  if(!authed())return '';
+  const b=(label,dis,cls='')=>`<button class="tc-btn ${cls}" type="button" data-tc="${esc(t.id)}"${dis||busy?' disabled':''}>${busy===t.id?'處理中…':label}</button>`;
+  if(t.state==='ready')return open===t.id?'':b('領取');
+  if(t.state==='submit')return open===t.id?'':b(t.rejected?'重新送出':'我完成了');
+  return {claimed:b('已領取',1),pending:b('審核中',1),full:b('名額已滿',1),closed:b('抽獎已截止',1),doing:''}[t.state]||'';
+}
+function form(t){
+  if(open!==t.id)return '';
+  const f=[],d=drafts[t.id]||(drafts[t.id]={});
+  if(t.type==='manual')f.push(`<label for="tcProof">完成證明</label><input id="tcProof" data-d="proof" maxlength="300" autocomplete="off" value="${esc(d.proof||'')}" placeholder="例如你的 IG 帳號或貼文連結">`);
+  if(t.reward==='raffle')f.push(`<label for="tcLine">你在 LINE 社群的名稱</label><input id="tcLine" data-d="lineName" maxlength="80" autocomplete="off" value="${esc(d.lineName??(localStorage.getItem('wanye:lineGroupName')||''))}"><p>開獎時會核對。名稱不同，中獎資格就不成立。</p>`);
+  return `<form class="tc-form" data-form="${esc(t.id)}">${f.join('')}<button class="tc-btn"${busy?' disabled':''}>${busy?'處理中…':t.type==='manual'?'送出審核':'領取抽獎資格'}</button></form>`;
+}
+function row(t){
+  const u=UNIT[t.type],p=Math.max(0,Number(t.progress||0)),pct=Math.min(100,Math.floor(p/t.target*100)),h=hint(t);
+  return `<li class="tc-task"><h4>${esc(t.title)}</h4><div class="tc-gain">${esc(t.rewardText)}</div><div class="tc-info">${t.desc?`<p>${esc(t.desc)}</p>`:''}
+${u?(authed()&&t.state?`<div class="tc-meter"><i><b style="width:${pct}%"></b></i><span>${u[0]} ${num(p)} / ${num(t.target)} ${u[1]}</span></div>`:`<p class="tc-meta">目標：${num(t.target)} ${u[1]}</p>`):''}
+${t.rejected?`<p class="tc-meta" style="color:#a3262f">上次沒有通過：${esc(t.rejected)}</p>`:''}${h?`<p class="tc-meta">${esc(h)}</p>`:''}${t.linkUrl?`<p class="tc-meta"><a href="${esc(t.linkUrl)}" target="_blank" rel="noopener noreferrer">${esc(t.linkText||'前往')}</a></p>`:''}</div><div class="tc-act">${action(t)}</div>${form(t)}</li>`;
+}
+function paint(){
+  badge();
+  const dlg=$('.tc'),box=$('.tc-body');if(!dlg||!dlg.open)return;
+  const pts=$('#tcPoints'),on=authed()&&data&&data.member;pts.hidden=!on;if(on)pts.innerHTML=`我的點數 <b>${num(data.points)}</b>`;
+  const focus=document.activeElement&&box.contains(document.activeElement)?document.activeElement.id:'';
+  let h=note?`<p class="tc-note" role="status">${esc(note)}</p>`:'';
+  if(error)h+=`<p class="tc-note bad" role="alert">${esc(error)}</p>`;
+  if(!authed())h+=`<div class="tc-bar"><div><b>登入會員就能領獎</b><p>${expired?'登入已過期，請重新登入。':'登入後會顯示你的進度。'}</p></div><a class="tc-btn" href="./member.html">登入或註冊</a></div>`;
+  else if(on&&data.checkin.show)h+=`<div class="tc-bar"><div><b>${data.checkin.done?'今天簽到好了':'今天還沒簽到'}</b><p>${data.checkin.done?'明天再來。':'每天可以簽到一次。'}</p></div><button class="tc-btn" type="button" data-checkin${data.checkin.done||busy?' disabled':''}>${busy==='checkin'?'簽到中…':data.checkin.done?'已簽到':'簽到'}</button></div>`;
+  const all=data?data.tasks:[];
+  const group=(title,list)=>list.length?`<h3>${title}</h3><ul class="tc-list">${list.map(row).join('')}</ul>`:'';
+  if(!data)h+=loading?'<p role="status">正在讀取任務…</p>':error?'<button class="tc-btn ghost" type="button" data-retry>重新讀取</button>':'';
+  else if(!all.length)h+='<p>目前沒有任務，有新任務會放在這裡。</p>';
+  else if(on)h+=group('可以領取',all.filter(t=>t.state==='ready'))+group('進行中',all.filter(t=>/doing|submit|pending/.test(t.state)))+group('已完成或已結束',all.filter(t=>/claimed|full|closed/.test(t.state)));
+  else h+=group('現在的任務',all);
+  if(on&&data.tickets.length)h+=`<h3>我的免費抽券</h3><ul class="tc-mini">${data.tickets.map(x=>`<li><span>${esc(x.name)}<small>${esc(x.at)} 取得</small></span><b>未使用</b></li>`).join('')}</ul><p>使用時請向店員報手機號碼。</p>`;
+  if(on&&data.history.length)h+=`<details><summary>領取紀錄</summary><ul class="tc-mini">${data.history.map(x=>`<li><span>${esc(x.title)}：${esc(x.reward)}<small>${esc(x.at)}${x.note?'，'+esc(x.note):''}</small></span><b>${esc(x.status)}</b></li>`).join('')}</ul></details>`;
+  const top=box.scrollTop,det=$('details',box)?.open;box.innerHTML=h;box.scrollTop=top;if(det&&$('details',box))$('details',box).open=true;
+  if(focus)document.getElementById(focus)?.focus();
+}
+const missing=e=>/不支援的公開 API|is not defined/.test(e&&e.message||'');
+async function refresh(){
+  if(!window.WANYE_RPC)return;
+  const mine=++seq;loading=true;error='';paint();
+  try{
+    let d=null;const t=token();
+    if(authed()){
+      try{d=await WANYE_RPC.write('getMemberTasksV281235',[t,device()],45000)}
+      catch(e){if(!DEAD.test(e.message||''))throw e;expired=t}
+    }
+    if(!d)d=await WANYE_RPC.read('getPublicTasksV281235',[],30000);
+    if(mine!==seq)return;
+    data=d;if(token()===t)store(d);
+  }catch(e){
+    if(mine!==seq)return;
+    if(missing(e))data={ok:true,tasks:[]};else error=(e.message||'讀取失敗')+(data?'（下面是上次的內容）':'');
+  }
+  loading=false;paint();
+}
+async function send(id,name,args,done){
+  if(busy)return;
+  busy=id;note='';error='';++seq;loading=false;paint();
+  try{const d=await WANYE_RPC.write(name,[token(),device(),...args],60000);data=d;open='';delete drafts[id];store(d);note=done;changed=true}
+  catch(e){if(DEAD.test(e.message||'')){expired=token();open=''}else error=e.message||'沒有成功，請再試一次。'}
+  busy='';paint();$('.tc-body').scrollTop=0;
+}
+function claim(t){
+  const d=drafts[t.id]||{};
+  const line=(d.lineName??(localStorage.getItem('wanye:lineGroupName')||'')).trim(),proof=(d.proof||'').trim();
+  if(t.type==='manual'&&!proof)return $('#tcProof').focus();
+  if(t.reward==='raffle'&&!line)return $('#tcLine').focus();
+  if(t.reward==='raffle')try{localStorage.setItem('wanye:lineGroupName',line)}catch(e){}
+  send(t.id,'claimMemberTaskV281235',[{taskId:t.id,lineName:line,proof}],t.type==='manual'?'已送出，店家審核通過後就會發獎。':'領到了：'+t.rewardText+'。');
+}
+function show(){
+  const d=$('.tc');if(!d||d.open)return;
+  note='';error='';open='';
+  const c=load();if(!data&&c&&c.token===token())data=c.data;
+  d.showModal();paint();refresh();
+}
+function start(){
+  mount();
+  const d=$('.tc');
+  document.addEventListener('click',e=>{const b=e.target.closest('.tc-open');if(b){e.preventDefault();show()}});
+  d.addEventListener('click',e=>{
+    if(e.target===d||e.target.closest('.tc-x'))return d.close();
+    if(e.target.closest('[data-retry]'))return refresh();
+    if(e.target.closest('[data-checkin]'))return send('checkin','checkInMemberV281235',[],'簽到完成。');
+    const b=e.target.closest('[data-tc]');if(!b)return;
+    const t=data.tasks.find(x=>x.id===b.dataset.tc);if(!t)return;
+    if(t.type==='manual'||t.reward==='raffle'){open=t.id;note='';error='';paint();$('.tc-form input')?.focus()}else claim(t);
+  });
+  d.addEventListener('input',e=>{const f=e.target.closest('[data-form]');if(f&&e.target.dataset.d)(drafts[f.dataset.form]||(drafts[f.dataset.form]={}))[e.target.dataset.d]=e.target.value});
+  d.addEventListener('submit',e=>{e.preventDefault();const t=data.tasks.find(x=>x.id===e.target.dataset.form);if(t)claim(t)});
+  d.addEventListener('close',()=>{if(location.hash==='#tasks')history.replaceState(null,'',location.pathname+location.search);if(changed&&document.body.dataset.page==='member')document.dispatchEvent(new Event('visibilitychange'));changed=false});
+  window.addEventListener('hashchange',()=>{if(location.hash==='#tasks')show()});
+  const c=load();if(c&&c.token===token())data=c.data;badge();
+  if(location.hash==='#tasks')show();
+  else if(token()&&(!c||c.token!==token()||Date.now()-c.at>6e5))setTimeout(()=>{if(!d.open&&!document.hidden)refresh()},6000);   // 只為了更新紅點，不搶首頁載入
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
