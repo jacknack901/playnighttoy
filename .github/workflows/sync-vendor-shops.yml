@@ -1,0 +1,42 @@
+name: 每小時更新白牌商城
+
+# 讀取後台營業中的白牌商城，把商品寫進 vendor/data/。新增的商城會自動加入。
+# 要暫停：GitHub 的 Actions 頁籤 → 本工作流程 → ⋯ → Disable workflow。
+on:
+  schedule:
+    - cron: '47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: sync-vendor-shops
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: 讀取商品
+        id: data
+        continue-on-error: true
+        run: node tools/sync_vendor_shops.mjs
+      - name: 寫回並發布
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p vendor/data
+          git add -A vendor/data
+          git diff --cached --quiet && { echo "沒有變更"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "data: 自動更新白牌商城"
+          git push || { git pull --rebase && git push; } || { git rebase --abort || true; echo "::warning::與其他更新衝突，本次略過"; exit 0; }
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: 有資料讀取失敗時標記
+        if: steps.data.outcome == 'failure'
+        run: exit 1
