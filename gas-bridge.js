@@ -28,28 +28,32 @@
         try{window.dispatchEvent(new CustomEvent('wanye:rpc-write-end',{detail:{action:String(action||'')}}))}catch(e){}
         err?reject(err):resolve(data);}
       try{window.dispatchEvent(new CustomEvent('wanye:rpc-write-start',{detail:{action:String(action||''),requestId:requestId}}))}catch(e){}
-      form.submit();
-      // v28.12.18: every ack poll is a full Apps Script execution competing with the write
-      // that is still running, so polling hard throughout only slows the write down. But a
-      // flat 1.1s delay before the first poll punished quick writes - a member login that
-      // the server answers in 300ms still waited over a second. Start soon, then widen:
-      // a quick write is seen almost at once, a slow one stops hammering the backend.
-      function nextGap(elapsed){
-        if(elapsed<900)return 400;
-        if(elapsed<2500)return 650;
-        if(elapsed<6000)return 1000;
-        if(elapsed<14000)return 1400;
-        return 1800;
-      }
+      // v28.12.36: asking "is it done?" costs ~3s on Apps Script however simple the question.
+      // Polls used to queue behind each other, the first one 0.26s after sending, when it
+      // could only answer "not yet": a login paid for one or two wasted trips. Now the form's
+      // own reply says when the backend has finished, and that is when we ask. Polls also
+      // go out at a steady pace, at most three at a time, so a slow trip never holds up the next.
+      let polling=0,submitted=0;
       function poll(){
         if(done)return;
-        if(Date.now()-started>max){finish(new Error('送出逾時，請再試一次'));return;}
-        jsonp('getPublicFormRpcAckV271210',[requestId],6000).then(r=>{
-          if(r&&r.ready){const p=r.payload||{};if(p.ok)finish(null,p.data);else finish(new Error(p.error||'送出失敗'));}
-          else setTimeout(poll,nextGap(Date.now()-started));
-        }).catch(()=>setTimeout(poll,nextGap(Date.now()-started)));
+        polling++;
+        jsonp('getPublicFormRpcAckV271210',[requestId],12000).then(r=>{
+          polling--;
+          if(done||!r||!r.ready)return;
+          const p=r.payload||{};if(p.ok)finish(null,p.data);else finish(new Error(p.error||'送出失敗'));
+        }).catch(()=>{polling--});
       }
-      setTimeout(poll,260);
+      function tick(){
+        if(done)return;
+        const spent=Date.now()-started;
+        if(spent>max){finish(new Error('送出逾時，請再試一次'));return;}
+        if(polling<3)poll();
+        setTimeout(tick,spent<12000?1200:2400);
+      }
+      // The empty frame reports a load of its own first; only one after sending counts.
+      iframe.addEventListener('load',()=>{if(submitted&&Date.now()-submitted>120)poll()});
+      form.submit();submitted=Date.now();
+      setTimeout(tick,900);
     });
   }
   // v28.12.18: reads used to go straight to the network every time, so a page that wanted
