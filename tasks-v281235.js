@@ -1,4 +1,4 @@
-/* 頑夜 TOY｜任務中心 v28.12.40
+/* 頑夜 TOY｜任務中心 v28.12.41
  * 上方選單加「任務中心」，點了會到「我的角色」頁（任務、換裝、寵物同一頁）；沒登入就先去登入，登入後自動回來。
  * 進度與獎勵一律由後端計算，這裡只負責顯示。 */
 (function(){
@@ -89,7 +89,7 @@ function form(t){
 }
 function row(t){
   const u=UNIT[t.type],p=Math.max(0,Number(t.progress||0)),pct=Math.min(100,Math.floor(p/t.target*100)),h=hint(t);
-  return `<li class="tc-task"><h4>${esc(t.title)}</h4><div class="tc-gain">${t.itemId?`<canvas class="tc-pic" data-pic="${esc(t.itemId)}" aria-hidden="true"></canvas>`:t.reward==='shard'?'<canvas class="tc-pic tc-shard" data-pic="shard" aria-hidden="true"></canvas>':''}${esc(t.rewardText)}</div><div class="tc-info">${t.desc?`<p>${esc(t.desc)}</p>`:''}
+  return `<li class="tc-task"><h4>${esc(t.title)}</h4><div class="tc-gain">${t.itemId?`<canvas class="tc-pic" data-pic="${esc(t.itemId)}" aria-hidden="true"></canvas>`:t.reward==='shard'?`<canvas class="tc-pic tc-shard" data-pic="${esc(t.icon||'shard')}" aria-hidden="true"></canvas>`:''}${esc(t.rewardText)}</div><div class="tc-info">${t.desc?`<p>${esc(t.desc)}</p>`:''}
 ${u?(authed()&&t.state?`<div class="tc-meter"><i><b style="width:${pct}%"></b></i><span>${u[0]} ${num(p)} / ${num(t.target)} ${u[1]}</span></div>`:`<p class="tc-meta">目標：${num(t.target)} ${u[1]}</p>`):''}
 ${t.rejected?`<p class="tc-meta" style="color:#a3262f">上次沒有通過：${esc(t.rejected)}</p>`:''}${t.block&&!(t.state==='doing'&&/spend|orders|invite/.test(t.type))?`<p class="tc-meta" style="color:#8a4b00">${esc(t.block)}</p>`:''}${t.state==='held'?`<p class="tc-meta" style="color:#1c6540">過了退貨期，${esc(String(t.releaseDay||'').slice(5).replace('-','/'))} 發放</p>`:''}${h?`<p class="tc-meta">${esc(h)}</p>`:''}${t.linkUrl?`<p class="tc-meta"><a href="${esc(t.linkUrl)}" target="_blank" rel="noopener noreferrer">${esc(t.linkText||'前往')}</a></p>`:''}</div><div class="tc-act">${action(t)}</div>${form(t)}</li>`;
 }
@@ -138,7 +138,7 @@ async function refresh(){
 async function send(id,name,args,done){
   if(busy)return;
   busy=id;note='';error='';++seq;loading=false;paint();
-  try{const d=await WANYE_RPC.write(name,[token(),device(),...args],60000);data=d;open='';delete drafts[id];store(d);tell();const now=d.tasks.find(x=>x.id===id);note=d.gained?'簽到完成，得到 '+d.gained+' 個抽獎券碎片。':now&&now.state==='pending'?'已送出，店家確認後就會發獎。':now&&now.state==='held'?'已登記，過了退貨期會自動發放。':done}
+  try{const d=await WANYE_RPC.write(name,[token(),device(),...args],60000);data=d;open='';delete drafts[id];store(d);tell();const now=d.tasks.find(x=>x.id===id);note=d.gained?'簽到完成，得到'+(d.gainedText||'抽獎券碎片 '+d.gained+' 個')+'。':now&&now.state==='pending'?'已送出，店家確認後就會發獎。':now&&now.state==='held'?'已登記，過了退貨期會自動發放。':done}
   catch(e){if(DEAD.test(e.message||'')){expired=token();open='';window.dispatchEvent(new CustomEvent('wanye:expired'))}else error=e.message||'沒有成功，請再試一次。'}
   busy='';paint();$('.tc').scrollIntoView({block:'nearest'});
 }
@@ -153,7 +153,7 @@ function claim(t){
 /* 登入頁：從任務中心過來的，登入成功就帶回去 */
 function comeBack(){
   const to=new URLSearchParams(location.search).get('next');
-  if(document.body.dataset.page!=='member'||!/^(tasks|look|pet)$/.test(to||''))return;
+  if(document.body.dataset.page!=='member'||!/^(tasks|look|pet|bag)$/.test(to||''))return;
   const old=token(),form=$('#memberLogin');
   if(form)form.insertAdjacentHTML('beforebegin','<p class="tc-ask">請先登入會員。登入後會自動回到任務中心。</p>');
   const timer=setInterval(()=>{if(token()&&token()!==old){clearInterval(timer);location.replace(HOME+'#'+to)}},300);

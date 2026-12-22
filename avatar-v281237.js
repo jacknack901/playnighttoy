@@ -1,4 +1,4 @@
-/* 頑夜 TOY｜創角、衣櫃、寵物、造型商城 v28.12.39
+/* 頑夜 TOY｜創角、衣櫃、寵物、造型商城 v28.12.41
  * 創角只有一次，選定後綁定帳號。擁有、價格、扣點、能不能改都由後端判斷，這裡只負責顯示。 */
 (function(){
 'use strict';
@@ -11,14 +11,30 @@ const PCOLOR=[['c','主色',N.PETC],['c2','配色',N.PETC],['eye','眼睛',N.EYE
 const BY={};Object.entries(N.ITEMS).forEach(([slot,l])=>l.forEach(x=>BY[x[0]]={id:x[0],slot,name:x[1],price:x[2],starter:x.length>3||x[2]===0}));
 const START={gender:1,race:'race.human',hair:'hair.bob',outfit:'outfit.dress',hat:'hat.none',back:'back.none',hand:'hand.none',hairC:4,skin:0,eye:1,face:0,cloth:0,cloth2:3};
 const STYLE=[{hair:'hair.ahoge',outfit:'outfit.tee',hairC:0},{hair:'hair.bob',outfit:'outfit.dress',hairC:4}];
+/* 背包物品圖：形狀:顏色，例如 gem:3。全部原創 */
+const HUE=[[2,72,58],[28,86,58],[47,90,60],[125,45,52],[208,72,58],[272,52,60],[338,72,72],[220,12,66]];
+const mat=id=>{const[a,b]=id.split(':'),s=N.Sprite(26,26),c=N.ramp(...(HUE[+b]||HUE[7])),w=N.ramp(28,46,44),g=N.ramp(215,14,72),y=N.ramp(45,80,64),L=N.ramp(200,30,94),S=(p,k=c,o={sh:2})=>s.part(p,k,o);
+  if(a==='gem'){S([[8,5],[18,5],[23,11],[13,23],[3,11]]);s.tone([[8,5],[18,5],[16,11],[10,11]],1);s.tone([[16,11],[23,11],[13,23]],-1)}
+  else if(a==='ore'){S([[5,11],[11,5],[18,6],[23,13],[21,21],[6,22],[2,17]],g);[[8,12],[15,10],[13,17]].forEach(p=>s.stamp(p[0],p[1],['.h.','hcc','.d.'],{h:[c,5],c:[c,3],d:[c,2]}))}
+  else if(a==='wood'){S([[3,12],[17,5],[23,9],[23,15],[9,22],[3,18]],w);S(N.oval(6.5,16,4.5,5),c,{sh:1});s.stamp(5,15,['dd','dd'],{d:[c,1]})}
+  else if(a==='leaf'){S(N.spline([[22,3,1],[20,15],[11,21],[5,19],[5,12],[12,5]]));s.line([[19,6],[4,22]],c,1)}
+  else if(a==='cloth'){S([[3,8],[19,4],[23,17],[7,22]]);s.line([[6,10],[18,7]],c,5);s.line([[8,19],[20,16]],c,5);S([[3,8],[8,7],[7,13]],c,{sh:0})}
+  else if(a==='yarn'){S(N.oval(13,13,9.5,9.5));s.line([[6,9],[17,20]],c,1);s.line([[9,6],[20,16]],c,1);s.line([[6,17],[17,6]],c,5);s.line([[20,20],[24,23]],c,3)}
+  else if(a==='feather'){S(N.spline([[22,3,1],[21,12],[13,20],[7,20],[6,14],[13,6]]));s.line([[20,5],[3,23]],L,2);s.dot(17,15,c,0);s.dot(9,10,c,0)}
+  else if(a==='star'){const p=[];for(let i=0;i<10;i++){const q=i*Math.PI/5-Math.PI/2,k=i%2?5:11;p.push([13+Math.cos(q)*k,13.5+Math.sin(q)*k])}S(p);s.stamp(10,11,['e..e','e..e'],{e:[c,0]})}
+  else if(a==='bottle'){S(N.oval(13,16,8,7.5),L);S([[10,5],[16,5],[16,11],[10,11]],L);S([[9,2],[17,2],[17,6],[9,6]],w,{sh:1});s.paint([[4,14],[22,14],[22,24],[4,24]],c);s.stamp(9,13,['w.','w.'],{w:[L,5]})}
+  else if(a==='gear'){for(let i=0;i<8;i++){const q=i*Math.PI/4,x=13+Math.cos(q)*9,z=13+Math.sin(q)*9;S(N.oval(x,z,3,3),c,{sh:1})}S(N.oval(13,13,8,8));S(N.oval(13,13,3.4,3.4),N.ramp(230,20,34),{sh:0,hi:0})}
+  else if(a==='candy'){S([[2,7],[8,11],[8,15],[2,19]],c,{sh:1});S([[24,7],[18,11],[18,15],[24,19]],c,{sh:1});S(N.oval(13,13,7,6.5));s.line([[10,8],[10,18]],L,4);s.line([[15,8],[15,18]],L,4)}
+  else{S(N.oval(8,8,6.5,6.5));S([[10,12],[13,9],[23,19],[20,22]],c,{sh:1});S([[17,20],[20,17],[22,19],[17,23]],c,{sh:1});S(N.oval(7.5,7.5,2.2,2.2),y,{sh:0})}
+  return s};
 /* 給任務中心畫獎勵圖 */
-const icon=id=>{const s=N.Sprite(30,24),y=N.ramp(45,88,62),d=N.ramp(28,70,46),k=N.ramp(350,72,58);
+const icon=id=>{if(id.includes(':'))return mat(id);const s=N.Sprite(30,24),y=N.ramp(45,88,62),d=N.ramp(28,70,46),k=N.ramp(350,72,58);
   if(id==='ticket'){s.part([[2,4],[28,4],[28,9],[26,12],[28,15],[28,20],[2,20],[2,15],[4,12],[2,9]],y,{sh:1});for(let i=6;i<19;i+=3)s.stamp(20,i,['d'],{d:[d,3]});s.stamp(8,9,['r.r','rrr','.r.'],{r:[k,3]});s.stamp(22,11,['rr','rr'],{r:[k,3]})}
   else{s.part([[9,3],[20,5],[18,10],[23,13],[17,21],[8,19],[10,13],[6,9]],y,{sh:1});s.stamp(12,10,['r.r','rrr','.r.'],{r:[k,3]})}
   return s};
-window.AVATAR_PIC=(id,c)=>{if(id==='shard'||id==='ticket'){tex(icon(id),c);return}const it=BY[id];if(!it)return;tex(it.slot==='kind'?N.pet(N.petLookDNA({kind:id,acc:'acc.none',c:0,c2:1}),2):it.slot==='acc'?N.pet(N.petLookDNA({...((activePet()||{}).look||{c:0,c2:1}),kind:(activePet()||{}).kind||'pet.cat',acc:id}),2):doll({...look,[it.slot]:id}),c)};
-const hashTab=()=>({tasks:'task',look:'look',pet:'pet',shop:'shop'}[location.hash.slice(1)]||'task'),HASH={task:'tasks',look:'look',pet:'pet',shop:'shop'};
-let data=null,picked=false,shop=null,expired='',look={...START},saved='',slot='race',tab=hashTab(),busy='',ready=false,seq=0,buying=null,noServer=false;
+window.AVATAR_PIC=(id,c)=>{if(id==='shard'||id==='ticket'||id.includes(':')){tex(icon(id),c);return}const it=BY[id];if(!it)return;tex(it.slot==='kind'?N.pet(N.petLookDNA({kind:id,acc:'acc.none',c:0,c2:1}),2):it.slot==='acc'?N.pet(N.petLookDNA({...((activePet()||{}).look||{c:0,c2:1}),kind:(activePet()||{}).kind||'pet.cat',acc:id}),2):doll({...look,[it.slot]:id}),c)};
+const hashTab=()=>({tasks:'task',look:'look',pet:'pet',bag:'bag',shop:'shop'}[location.hash.slice(1)]||'task'),HASH={task:'tasks',look:'look',pet:'pet',bag:'bag',shop:'shop'};
+let data=null,picked=false,shop=null,expired='',look={...START},saved='',slot='race',tab=hashTab(),busy='',ready=false,seq=0,buying=null,noServer=false,bagKind='all';
 const authed=()=>!!token()&&expired!==token(),member=()=>authed()&&data&&data.member,making=()=>!!member()&&!data.created,shopOn=()=>!!(member()&&data.created&&data.shopOpen);
 const own=id=>{const i=BY[id];if(!i)return false;return making()?i.starter&&i.slot!=='kind':!!(member()&&data.owned.includes(id))};
 const priceOf=id=>shop?shop.find(x=>x.id===id):null;
@@ -65,15 +81,16 @@ const swatch=(list,k,v,g)=>`<div class="av-sw" role="group" aria-label="${g}">${
 const slotsOf=()=>making()?MAKE:tab==='shop'?SHOP.filter(([k])=>sold(k).length):WEAR.filter(([k])=>mine(k).filter(x=>!/none$/.test(x.id)).length>1||/^(hat|back|hand)$/.test(k)&&mine(k).length>1);
 function paint(){
   const m=member(),inn=authed(),mk=making(),done=!!(m&&data.created);
-  if(tab==='shop'&&ready&&!shopOn())tab='task';
+  const hasBag=!!(m&&data.bag);
+  if(tab==='shop'&&ready&&!shopOn()||tab==='bag'&&m&&!hasBag)tab='task';
   $('avPoints').textContent=m?num(data.points)+' 點':'';$('avPoints').parentNode.hidden=!done;
   $('avLogin').hidden=inn;$('avLoginText').textContent=expired?'登入已過期，請重新登入。':'任務、換裝和寵物都要先登入會員。';$('avLoginLink').href='./member.html?next='+HASH[tab];
   $('avWait').hidden=!inn||!!m||noServer;$('avSoon').hidden=!(inn&&noServer&&tab!=='task');
   $('avMake').hidden=!mk;$('avTabs').hidden=!(done||inn&&noServer);
-  document.querySelectorAll('[data-tab]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.tab===tab);if(b.dataset.tab==='shop')b.hidden=!shopOn()});
+  document.querySelectorAll('[data-tab]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.tab===tab);if(b.dataset.tab==='shop')b.hidden=!shopOn();if(b.dataset.tab==='bag')b.hidden=!hasBag});
   $('avGender').querySelectorAll('[data-gender]').forEach(b=>b.setAttribute('aria-pressed',picked&&+b.dataset.gender===look.gender));
-  $('avTasks').hidden=!((done||inn&&noServer)&&tab==='task');$('avLook').hidden=!(mk&&picked||done&&(tab==='look'||tab==='shop'));$('avPet').hidden=!(done&&tab==='pet');
-  if(!$('avLook').hidden)paintLook();if(!$('avPet').hidden)paintPet();
+  $('avTasks').hidden=!((done||inn&&noServer)&&tab==='task');$('avLook').hidden=!(mk&&picked||done&&(tab==='look'||tab==='shop'));$('avPet').hidden=!(done&&tab==='pet');$('avBag').hidden=!(done&&tab==='bag'&&hasBag);
+  if(!$('avLook').hidden)paintLook();if(!$('avPet').hidden)paintPet();if(!$('avBag').hidden)paintBag();
   build();bar();
 }
 function paintLook(){
@@ -97,6 +114,29 @@ function paintPet(){
   box.innerHTML=h;
   const e=$('avEgg');if(e)tex(egg&&egg.now?petS(egg.now,1,0):N.pet(N.petLookDNA({kind:'pet.cat',acc:'acc.none',c:3,c2:0,mark:1}),0,0),e);
   box.querySelectorAll('[data-p]').forEach(c=>{const p=data.pets.find(x=>x.id===c.dataset.p);tex(petS(p,p.adult?2:1,0),c)});
+}
+/* ---- 背包 ---- */
+const WORN=new Set(['race','hair','outfit','hat','back','hand']),SLOT=Object.fromEntries(SHOP);
+function bagList(){
+  const wear=data.owned.map(id=>BY[id]).filter(x=>x&&!x.starter&&x.slot!=='kind').map(x=>({id:x.id,name:x.name,desc:SLOT[x.slot],icon:x.id,kind:'wear',slot:x.slot,qty:1}));
+  return [...data.bag.items,...wear];
+}
+function paintBag(){
+  const list=bagList(),kinds=[['all','全部'],['mat','材料'],['ticket','票券'],['wear','造型']],show=list.filter(x=>bagKind==='all'||x.kind===bagKind);
+  $('avBagKinds').innerHTML=kinds.map(([k,n])=>`<button type="button" data-bagkind="${k}" aria-pressed="${k===bagKind}">${n} ${list.filter(x=>k==='all'||x.kind===k).length}</button>`).join('');
+  const box=$('avBagGrid');
+  box.innerHTML=show.map(x=>`<button type="button" class="av-slot" data-bagitem="${esc(x.id)}" aria-label="${esc(x.name)}，${num(x.qty)} 個"><canvas data-i="${esc(x.icon)}" aria-hidden="true"></canvas>${x.kind==='wear'?'':`<i>${x.qty>999?'999+':x.qty}</i>`}<b>${esc(x.name)}</b></button>`).join('');
+  const cols=getComputedStyle(box).gridTemplateColumns.split(' ').length||4,rows=Math.max(3,Math.ceil(show.length/cols));
+  box.insertAdjacentHTML('beforeend','<span class="av-slot" aria-hidden="true"></span>'.repeat(Math.max(0,rows*cols-show.length)));
+  box.querySelectorAll('[data-i]').forEach(c=>AVATAR_PIC(c.dataset.i,c));
+  $('avBagNone').hidden=!!show.length;
+  $('avBagLog').innerHTML=data.bag.log.length?data.bag.log.map(l=>`<li><span>${esc(l.at)}</span><b>${esc(l.name)}</b><em class="${l.delta>0?'in':''}">${l.delta>0?'+':''}${num(l.delta)}</em><span>${esc(l.source)}</span></li>`).join(''):'<li>還沒有紀錄。</li>';
+}
+function openItem(id){
+  const x=bagList().find(i=>i.id===id);if(!x)return;
+  const go=x.id==='shard'?['task','去合成抽獎券']:x.kind==='wear'?(x.slot==='acc'?['pet','去幫寵物換上']:['look','去衣櫃換上']):null;
+  $('avDlgBody').innerHTML=`<h2>${esc(x.name)}</h2><canvas id="avDlgPic" aria-hidden="true"></canvas><p class="av-sum">${x.kind==='wear'?'已擁有':`持有 <b>${num(x.qty)} 個</b>`}</p>${x.desc?`<p>${esc(x.desc)}</p>`:''}<div class="av-row"><button class="av-btn" type="button" data-close>關閉</button>${go?`<button class="av-btn go" type="button" data-goto="${go[0]}" data-slotto="${x.slot||''}">${go[1]}</button>`:''}</div>`;
+  AVATAR_PIC(x.icon,$('avDlgPic'));$('avDlg').setAttribute('aria-label',x.name);$('avDlg').showModal();
 }
 function bar(){
   const box=$('avBar');if(!authed()){box.hidden=true;return}
@@ -130,7 +170,7 @@ async function send(id,name,args,done){
   if(noServer){say('這個功能正在更新，請晚點再來。',1);return false}
   if(!authed()){location.href='./member.html?next='+HASH[tab];return false}
   busy=id;++seq;paint();let ok=false;
-  try{const d=await WANYE_RPC.write(name,[token(),device(),...args],60000);take(d,id!=='save');ok=true;if(done)say(done+(d.gained?'，得到 '+d.gained+' 個抽獎券碎片。':/[。！]$/.test(done)||id==='buy'?'':'。'))}
+  try{const d=await WANYE_RPC.write(name,[token(),device(),...args],60000);take(d,id!=='save');ok=true;if(done)say(done+(d.gained?'，得到'+(d.gainedText||'抽獎券碎片 '+d.gained+' 個')+'。':/[。！]$/.test(done)||id==='buy'?'':'。'))}
   catch(e){if(DEAD.test(e.message||'')){expired=token();data=null}say(MISSING.test(e.message||'')?'這個功能正在更新，請晚點再來。':e.message||'沒有成功，請再試一次。',1)}
   busy='';paint();if(ok)window.dispatchEvent(new CustomEvent('wanye:avatar-changed'));return ok;
 }
@@ -140,7 +180,7 @@ const need=()=>{if(noServer){say('這個功能正在更新，請晚點再來。'
 function openBuy(id){
   if(need())return;const p=priceOf(id),it=BY[id];if(!p||p.left===0)return say('這件目前不能兌換。',1);
   buying={id,price:p.price,requestId:'AV-'+Date.now()+'-'+Math.random().toString(36).slice(2),pet:it.slot==='kind'?{c:4,c2:0,mark:0,eye:1,acc:'acc.none'}:null,name:''};
-  paintBuy();$('avDlg').showModal();
+  paintBuy();$('avDlg').setAttribute('aria-label','兌換');$('avDlg').showModal();
 }
 function paintBuy(){
   const b=buying,it=BY[b.id],left=data.points-b.price,d=$('avDlgBody'),old=$('avPetName')?.value||b.name;b.name=old;
@@ -164,6 +204,9 @@ document.addEventListener('click',e=>{
   if(b=q('[data-gender]')){const g=+b.dataset.gender,first=!picked,o=STYLE[1-g],w=STYLE[g];if(g===look.gender&&!first)return;
     // 還穿著另一邊的預設造型才一起換；自己搭好的衣服和髮型不動
     const n={...look,gender:g};['hair','outfit','hairC'].forEach(k=>{if(look[k]===o[k])n[k]=w[k]});look=orderLook(n);picked=true;paint();return}
+  if(b=q('[data-bagkind]')){bagKind=b.dataset.bagkind;paintBag();$('avBagKinds').querySelector('[aria-pressed=true]').focus();return}
+  if(b=q('[data-bagitem]'))return openItem(b.dataset.bagitem);
+  if(b=q('[data-goto]')){tab=b.dataset.goto;if(b.dataset.slotto)slot=b.dataset.slotto;$('avDlg').close();history.replaceState(null,'','#'+HASH[tab]);paint();$('avTabs').scrollIntoView({block:'start'});return}
   if(b=q('[data-slot]')){slot=b.dataset.slot;paint();$('avSlots').querySelector('[aria-pressed=true]').focus();return}
   if(b=q('[data-pc]')){buying.pet[b.dataset.pc]=+b.dataset.v;const k=b.dataset.pc,v=b.dataset.v;paintBuy();$('avDlgBody').querySelector(`[data-pc="${k}"][data-v="${v}"]`)?.focus();return}
   if(b=q('[data-color]')){const k=b.dataset.color,v=b.dataset.v;look={...look,[k]:+v};paint();$('avGrid').querySelector(`[data-color="${k}"][data-v="${v}"]`)?.focus();return}
