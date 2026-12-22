@@ -38,10 +38,10 @@ async function load(){
     const all=groups(data),list=all.slice(0,3);
     const count=$('#homeGroupCount');if(count)count.textContent=String(all.length);
     section.hidden=!all.length;
-    grid.innerHTML=all.length?list.map(card).join(''):'';
+    const html=all.length?list.map(card).join(''):'';if(grid.__html!==html){grid.innerHTML=html;grid.__html=html}
   }catch(e){
     section.hidden=true;grid.innerHTML='';
   }
 }
-window.addEventListener('DOMContentLoaded',()=>{load();const t=setInterval(()=>{if(!document.hidden)load()},12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});window.addEventListener('pageshow',load);window.addEventListener('pagehide',()=>clearInterval(t),{once:true})});
+window.addEventListener('DOMContentLoaded',()=>{load();const t=setInterval(()=>{if(!document.hidden)load()},60000);window.addEventListener('wanye:live-data',e=>{if(e.detail.action==='getPublicV283KujiLite')load()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});window.addEventListener('pageshow',load);window.addEventListener('pagehide',()=>clearInterval(t),{once:true})});
 })();

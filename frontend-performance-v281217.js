@@ -5,24 +5,24 @@ var idle=W.requestIdleCallback||function(fn){return setTimeout(function(){fn({ti
 var seenPrefetch=new Set();
 var routeAssets={
   'index.html':[
-    ['./ui-v281114.css?v=281222b','style'],['./ui-home-group-v281211.css?v=281211','style'],['./ui-group-fix-v281213.css?v=281219','style'],
-    ['./app-v281117-home.js?v=281222b','script'],['./home-group-v281211.js?v=281207freshsync1','script'],['./home-rate-v281129.js?v=281207remainfix2','script']
+    ['./ui-v281114.css?v=281222c','style'],['./ui-home-group-v281211.css?v=281211','style'],['./ui-group-fix-v281213.css?v=281219','style'],
+    ['./app-v281117-home.js?v=281222c','script'],['./home-group-v281211.js?v=281222c','script'],['./home-rate-v281129.js?v=281222c','script']
   ],
   'shop.html':[
-    ['./ui-v281114.css?v=281222b','style'],['./app-v281214-shopcategories.js?v=281222b','script']
+    ['./ui-v281114.css?v=281222c','style'],['./app-v281214-shopcategories.js?v=281222c','script']
   ],
   'member.html':[
-    ['./ui-v281114.css?v=281222b','style'],['./member-v281212.css?v=28121510','style'],['./app-v281212-member.js?v=281222b','script']
+    ['./ui-v281114.css?v=281222c','style'],['./member-v281212.css?v=28121510','style'],['./app-v281212-member.js?v=281222c','script']
   ],
   'online.html':[
-    ['./ui-v281114.css?v=281222b','style'],['./ui-online-clean-v281210.css?v=281129c','style'],['./ui-group-fix-v281213.css?v=281219','style'],
-    ['./app-v281108.js?v=281222b','script'],['./online-group-v281213.js?v=281208fastkuji1','script']
+    ['./ui-v281114.css?v=281222c','style'],['./ui-online-clean-v281210.css?v=281129c','style'],['./ui-group-fix-v281213.css?v=281219','style'],
+    ['./app-v281108.js?v=281222c','script'],['./online-group-v281213.js?v=281222c','script']
   ],
   'activities.html':[
-    ['./ui-v281114.css?v=281222b','style'],['./app-v281029.js?v=281222b','script']
+    ['./ui-v281114.css?v=281222c','style'],['./app-v281029.js?v=281222c','script']
   ],
   'kuji.html':[
-    ['./ui-v281114.css?v=281222b','style'],['./app-v281207-kujisyncfix.js?v=281222b','script']
+    ['./ui-v281114.css?v=281222c','style'],['./app-v281207-kujisyncfix.js?v=281222c','script']
   ]
 };
 
@@ -111,7 +111,7 @@ function idleRoutePrefetch(){
 function registerFastCache(){
   try{
     if('serviceWorker' in navigator){
-      navigator.serviceWorker.register('./sw-v281217.js?v=281222b').catch(function(e){console.warn('[perf] service worker skipped',e)});
+      navigator.serviceWorker.register('./sw-v281217.js?v=281222c').catch(function(e){console.warn('[perf] service worker skipped',e)});
     }
   }catch(e){}
 }
@@ -133,6 +133,27 @@ function closeTopOverlay(e){
     if(el&&(visible(el)||el.classList.contains('backdrop'))){el.click();e.preventDefault();return}
   }
 }
+// v28.12.22: on a phone, Back with a product or the cart open used to leave the shop. The
+// first window opened adds one history step; Back then closes the window. A window closed
+// with its own button leaves that step behind, so a Back with nothing open passes over it.
+var OVERLAYS='.product-modal,.online-modal,.cart-drawer,.global-search';
+function overlayOpen(){return Array.prototype.some.call(D.querySelectorAll(OVERLAYS),function(e){return !e.classList.contains('hidden')&&visible(e)})}
+function initBackCloses(){
+  if(!W.MutationObserver||!history.pushState)return;
+  var step=!!(history.state&&history.state.wanyeOverlay);
+  function check(){if(!step&&overlayOpen()){step=true;try{history.pushState({wanyeOverlay:1},'')}catch(e){step=false}}}
+  var mo=new MutationObserver(check);
+  function watch(){D.querySelectorAll(OVERLAYS).forEach(function(e){if(!e.__backWatch){e.__backWatch=1;mo.observe(e,{attributes:true,attributeFilter:['class']})}});check()}
+  watch();new MutationObserver(watch).observe(D.body,{childList:true});
+  W.addEventListener('popstate',function(){
+    if(!step)return;
+    if(orderWrites>0){try{history.pushState({wanyeOverlay:1},'')}catch(e){}return}
+    step=false;
+    if(overlayOpen())closeTopOverlay({key:'Escape',preventDefault:function(){}});
+    else history.back();
+  });
+}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',function(){setTimeout(initBackCloses,0)});else setTimeout(initBackCloses,0);
 // v28.12.17: orders go out through a hidden form and can take several seconds on a slow
 // connection. Nothing used to cover the page while that happened, so an impatient customer
 // could press送出 again or reload and create a second order. This blocks the page for the

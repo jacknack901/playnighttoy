@@ -1,9 +1,9 @@
-const CACHE='playnight-fast-v281222b';
+const CACHE='playnight-fast-v281222c';
 const CORE=[
   './style.css?v=281129mobilelayout9',
   './frontend-core-v281217.css?v=281217speed2',
-  './frontend-performance-v281217.js?v=281222b',
-  './assets/logo.png?v=281222b',
+  './frontend-performance-v281217.js?v=281222c',
+  './assets/logo.png?v=281222c',
   './assets/ui-icons.svg'
 ];
 
@@ -37,6 +37,12 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);
     const cached=await cache.match(req);
+    // Hourly data: take the published file, and the stored one only if the network is slow.
+    if(cached&&/\/snapshot\/|\/shop-head-|\/closing-products-/.test(url.pathname)){
+      const net=fetch(req).then(res=>{if(res&&res.ok){cache.put(req,res.clone());return res}return null}).catch(()=>null);
+      event.waitUntil(net);
+      return (await Promise.race([net,new Promise(r=>setTimeout(()=>r(null),1500))]))||cached;
+    }
     const refresh=fetch(req).then(res=>{
       if(res&&res.ok&&res.type!=='opaque')cache.put(req,res.clone());
       return res;

@@ -82,10 +82,10 @@ async function load(){
     let data=null;try{data=await rpc('getPublicKujiList',[])}catch(e){data=await rpc('getPublicV283KujiLite',[])}
     const all=rows(data);await correctPriorityRemaining(all);const list=all.slice(0,3);
     section.hidden=!all.length;
-    grid.innerHTML=all.length?list.map(card).join(''):'';
+    const html=all.length?list.map(card).join(''):'';if(grid.__html!==html){grid.innerHTML=html;grid.__html=html}
   }catch(e){
     section.hidden=true;grid.innerHTML='';
   }
 }
-window.addEventListener('DOMContentLoaded',()=>{load();const t=setInterval(()=>{if(!document.hidden)load()},12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});window.addEventListener('pageshow',load);window.addEventListener('pagehide',()=>clearInterval(t),{once:true})});
+window.addEventListener('DOMContentLoaded',()=>{load();const t=setInterval(()=>{if(!document.hidden)load()},60000);window.addEventListener('wanye:live-data',e=>{if(e.detail.action==='getPublicKujiList')load()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});window.addEventListener('pageshow',load);window.addEventListener('pagehide',()=>clearInterval(t),{once:true})});
 })();

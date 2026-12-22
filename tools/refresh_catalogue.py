@@ -1,38 +1,48 @@
 #!/usr/bin/env python3
-"""Rebuild the storefront's static catalogue from the public shop API.
+"""Rebuild the storefront's static data from the public shop API.
 
-Reads the same public, anonymous endpoint that the shop page itself uses, so it needs no
-secret. Writes shop-full-v281105.json and shop-head-v281105.json only when the result
-passes the sanity checks below; otherwise it exits non-zero and leaves both files alone.
+Run by .github/workflows/refresh-storefront.yml. It reads the same anonymous endpoint the
+pages use, so it needs no secret. Every output is checked before it is written; a part that
+fails its check is skipped, the published copy stays, and the run ends non-zero.
+
+  python3 tools/refresh_catalogue.py          new products only (about 15 requests)
+  python3 tools/refresh_catalogue.py --full   every product, to pick up edits and removals
 """
-import json, re, sys, time, urllib.parse, urllib.request
+import html
+import json
+import os
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
-FULL, HEAD, HEAD_N, PAGE = 'shop-full-v281105.json', 'shop-head-v281105.json', 240, 48
+FULL, HEAD, CLOSING, SHOP = 'shop-full-v281105.json', 'shop-head-v281105.json', 'closing-products-v281129.json', 'shop.html'
+HEAD_N, PAGE, STATIC_CARDS = 240, 48, 12
 URL = re.search(r'https://script\.google\.com/macros/s/[\w-]+/exec', open('config.js', encoding='utf-8').read()).group(0)
+TW = timezone(timedelta(hours=8))
+CENTER = re.compile(r'pokemoncenter-online\.com|pok[eé]mon\s*center|寶可夢中心', re.I)  # normalizePokemonCategoryV281217()
+NO_DEADLINE = re.compile(r'寶可夢|pok[eé]mon|ポケモン|淘寶|淘宝|taobao', re.I)               # isNoDeadlineProductV281029()
+IPS = [('寶可夢', ['寶可夢', 'pokemon', 'pokémon', '皮卡丘']), ('航海王', ['航海王', '海賊王', 'one piece', '魯夫', '索隆', '香吉士']),
+       ('七龍珠', ['七龍珠', 'dragon ball', '悟空']), ('三麗鷗', ['三麗鷗', 'sanrio', '大耳狗', '酷洛米']),
+       ('戰鬥陀螺', ['beyblade', '戰鬥陀螺']), ('Re:ZERO', ['re:zero', '從零開始'])]                 # getIp()
 
 
-# Same rule as normalizePokemonCategoryV281217() in the shop script.
-CENTER = re.compile(r'pokemoncenter-online\.com|pok[eé]mon\s*center|寶可夢中心', re.I)
-POKEMON = re.compile(r'寶可夢|pok[eé]mon|ポケモン', re.I)
+def stamp():
+    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z')
 
 
-def text(p):
-    return ' '.join(str(p.get(k) or '') for k in ('id', 'name', 'type', 'ip', 'tags', 'note'))
+def dump(name, data):
+    with open(name, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
 
 
-def shown_category(p):
-    if str(p['id']).upper().startswith('SHOP-PC-') or CENTER.search(f"{p.get('tags') or ''} {p.get('note') or ''}"):
-        return '寶可夢'
-    return p.get('category') or ''
-
-
-def page(offset):
-    args = [{'offset': offset, 'limit': PAGE, 'sort': 'new', 'q': '', 'category': '', 'ip': '', 'mode': 'all'}]
-    qs = urllib.parse.urlencode({'bridge': 'jsonp', 'callback': 'cb', 'action': 'getPublicV283ShopLite', 'args': json.dumps(args)})
+def call(action, args=(), tries=4):
+    qs = urllib.parse.urlencode({'bridge': 'jsonp', 'callback': 'cb', 'action': action, 'args': json.dumps(list(args))})
     last = None
-    for attempt in range(4):
+    for attempt in range(tries):
         try:
             with urllib.request.urlopen(URL + '?' + qs, timeout=60) as r:
                 body = r.read().decode('utf-8')
@@ -43,55 +53,188 @@ def page(offset):
         except Exception as e:  # Apps Script fails intermittently; back off and retry.
             last = e
             time.sleep(3 * (attempt + 1))
-    raise RuntimeError(f'offset {offset}: {last}')
+    raise RuntimeError(f'{action} {args}: {last}')
+
+
+def page(offset):
+    return call('getPublicV283ShopLite', [{'offset': offset, 'limit': PAGE, 'sort': 'new', 'q': '', 'category': '', 'ip': '', 'mode': 'all'}])
+
+
+def rows(*pages):
+    return {str(p['id']): p for d in pages for p in d['items'] if p.get('id') and p.get('name')}
+
+
+def fetch_products(known, full):
+    """Return (products by id, True when the list is complete)."""
+    first = page(0)
+    total = int(first['total'])
+    if not full:
+        live, d = rows(first), first
+        while any(i not in known for i in rows(d)) and d.get('hasMore') and len(live) < 1500:
+            d = page(int(d['nextOffset']))
+            live.update(rows(d))
+        merged = dict(known)
+        merged.update(live)
+        if len(merged) == total:
+            return live, False
+        print(f'count differs (have {len(merged)}, backend {total}): reading everything')
+    with ThreadPoolExecutor(3) as pool:
+        live = rows(first, *pool.map(page, range(PAGE, total, PAGE)))
+    # Rows can shift by one while paging, so allow a tiny shortfall but nothing larger.
+    if len(live) < total * 0.995 or len(live) < len(known) * 0.8:
+        raise RuntimeError(f'refusing to publish: got {len(live)} of {total} (published now: {len(known)})')
+    return live, True
+
+
+def text(p, *keys):
+    return ' '.join(str(p.get(k) or '') for k in keys)
+
+
+def is_center(p):
+    return str(p['id']).upper().startswith('SHOP-PC-') or bool(CENTER.search(text(p, 'tags', 'note')))
+
+
+def shown_category(p):
+    return '寶可夢' if is_center(p) else p.get('category') or ''
+
+
+def shown_ip(p):
+    if p.get('ip'):
+        return p['ip']
+    if is_center(p):
+        return '寶可夢'
+    t = text(p, 'tags', 'name').lower()
+    return next((n for n, ks in IPS if any(k in t for k in ks)), '')
+
+
+def no_deadline(p):
+    return bool(NO_DEADLINE.search(text(p, 'ip', 'tags', 'name', 'type'))) or is_center(p)
+
+
+def days_left(p):
+    try:
+        return (datetime.strptime(str(p.get('closeDate')), '%Y-%m-%d').date() - datetime.now(TW).date()).days
+    except ValueError:
+        return None
+
+
+def is_open(p):
+    if p.get('isClosed') or p.get('enabled') is False or re.search('已結單|下架|關閉|停售|售完', str(p.get('status') or '')):
+        return False
+    return no_deadline(p) or days_left(p) is None or days_left(p) >= 0
+
+
+def card(p, eager):
+    """Same markup as productCard() in the shop script, for the cards in shop.html."""
+    e = lambda v: html.escape(str(v or ''), quote=True)
+    pid, name = e(p['id']), e(p['name'])
+    m = re.search(r'[?&]id=([\w-]+)', p.get('imageUrl') or '')
+    ph = '<span class="media-placeholder-mark">PN</span><small>PLAY NIGHT TOY</small></div>'
+    load = 'loading="eager" fetchpriority="high"' if eager else 'loading="lazy" fetchpriority="low"'
+    img = (f'<img {load} decoding="async" width="400" height="400" src="https://lh3.googleusercontent.com/d/{m.group(1)}=w400" alt="{name}" '
+           f'onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="media-placeholder" hidden="">{ph}') if m else f'<div class="media-placeholder">{ph}'
+    n, date = days_left(p), ''
+    if no_deadline(p):
+        kind, label = 'open', '開放購買'
+    elif n is None:
+        kind, label = 'pending', '結單日待公布'
+    else:
+        kind, label = ('today', '今日結單') if n == 0 else ('urgent', '明日結單') if n == 1 else ('urgent', f'剩 {n} 天') if n <= 3 else ('soon', f'剩 {n} 天') if n <= 14 else ('normal', '結單日')
+        d = datetime.strptime(p['closeDate'], '%Y-%m-%d')
+        date = f'<strong>{d:%m/%d}（{"一二三四五六日"[d.weekday()]}）</strong>'
+    r = str(p.get('estimatedRelease') or '').strip()
+    rm = re.fullmatch(r'(\d{4})[-/.](\d{1,2})', r)
+    short = f'{rm.group(1)}/{int(rm.group(2)):02d}' if rm else e(r) or '待確認'
+    pill = '新品預購' if p.get('isNew') else p.get('type') or shown_category(p) or '商品'
+    meta = ' · '.join(x for x in (shown_ip(p), shown_category(p), p.get('type')) if x)
+    return (f'<article class="product-card " data-product-id="{pid}"><button class="fav-btn " data-fav="{pid}" aria-label="收藏">♡</button>'
+            f'<button class="product-open" type="button" data-product-open="{pid}"><div class="product-media">{img}<span class="pill {"pink" if p.get("isNew") else ""}">{e(pill)}</span></div>'
+            f'<div class="product-body"><div class="product-name">{name}</div><div class="product-meta">{e(meta)}</div>'
+            f'<div class="product-close {kind} "><span class="product-close-label">{label}</span>{date}</div>'
+            f'<div class="product-release{"" if r else " pending"}" style="display:flex;align-items:center;gap:6px;margin-top:7px;font-size:12px;color:#53657d"><span aria-hidden="true">📅</span><span>預計上市</span><strong style="color:{"#24364f" if r else "#9a7b42"}">{short}</strong></div>'
+            f'<div class="price">NT$ {int(float(p.get("price") or 0) + .5):,}</div></div></button>'
+            f'<div class="product-card-actions"><button class="card-cart-btn" type="button" data-cart="{pid}">加入購物車</button></div></article>')
+
+
+def write_static_cards(items):
+    page_html = open(SHOP, encoding='utf-8').read()
+    start = page_html.find('<article', page_html.find('id="shopGrid"'))
+    end = page_html.find('</div><div class="load-more">', start)
+    if min(start, end) < 0:
+        raise RuntimeError('shop.html: product grid not found, static cards left as they are')
+    cards = '\n'.join(card(p, i < 4) for i, p in enumerate(items[:STATIC_CARDS]))
+    updated = page_html[:start] + cards + '\n' + page_html[end:]
+    if updated != page_html:
+        open(SHOP, 'w', encoding='utf-8').write(updated)
+
+
+def refresh_products(full):
+    old = json.load(open(FULL, encoding='utf-8'))
+    known = {str(p['id']): p for p in old['items']}
+    live, complete = fetch_products(known, full)
+    result = {} if complete else dict(known)
+    for pid, p in live.items():
+        merged = dict(known.get(pid, {}))
+        # The public API omits the release month; keep the one already published.
+        merged.update({k: v for k, v in p.items() if k != 'driveFileId' and not (k == 'estimatedRelease' and not v)})
+        result[pid] = merged
+    added = sum(1 for i in result if i not in known)
+    removed = sum(1 for i in known if i not in result)
+    changed = sum(1 for i, p in result.items() if i in known and p != known[i])
+    print(f'products: {len(result)} (added {added}, removed {removed}, changed {changed})')
+    is_closed = lambda p: not is_open(p)
+    items = sorted(result.values(), key=lambda p: (float(p.get('sort') or 0), str(p.get('createdAt') or ''), int(p.get('rowOrder') or 0)), reverse=True)
+    items.sort(key=is_closed)  # stable: open products first, as localProductSort() does
+    now = stamp()
+    closing = sorted((p for p in items if not no_deadline(p) and is_open(p) and days_left(p) is not None and days_left(p) <= 14), key=lambda p: p['closeDate'])
+    dump(CLOSING, {'version': 'auto', 'generatedAt': now, 'total': len(closing), 'items': closing})
+    write_static_cards(items)
+    if added or removed or changed:
+        meta = {k: v for k, v in old.items() if k != 'items'}
+        meta.update(tier='full', generatedAt=now, sourceModifiedAt=now, total=len(items), categories=sorted({shown_category(p) for p in items} - {''}))
+        meta['counts'] = {
+            'all': len(items),
+            'new': sum(1 for p in items if p.get('isNew')),
+            'closing': sum(1 for p in closing if days_left(p) <= 3),
+            'direct': sum(1 for p in items if re.search('現貨|直購', str(p.get('type') or ''))),
+            'long': sum(1 for p in items if p.get('isLongTerm')),
+        }
+        dump(FULL, dict(meta, items=items))
+        dump(HEAD, dict(meta, tier='head', nextOffset=HEAD_N, items=items[:HEAD_N]))
+
+
+def refresh_snapshots():
+    os.makedirs('snapshot', exist_ok=True)
+
+    def save(name, source, data):
+        dump(f'snapshot/{name}', {'schema': 'wanye-snapshot-1', 'ok': True, 'source': source, 'generatedAt': stamp(), 'data': data})
+        print('snapshot:', name)
+
+    def items_of(action):
+        d = call(action)
+        if not isinstance(d.get('items'), list):
+            raise RuntimeError(f'{action}: no list in the answer')
+        return d
+
+    save('online-realtime.json', 'online+japan', {'ok': True, 'regular': items_of('getPublicOnlineKujiListV27180')['items'], 'japan': items_of('getPublicJapanOnlineProxyListV27276')['items']})
+    save('kuji-lite.json', 'getPublicV283KujiLite', items_of('getPublicV283KujiLite'))
+    # Payment details are always read live, never from a file that may be an hour old.
+    kuji = items_of('getPublicKujiList')
+    kuji.pop('paymentBank', None)
+    save('kuji-list.json', 'getPublicKujiList', kuji)
+    save('home-lite.json', 'getPublicV283HomeLite', call('getPublicV283HomeLite'))
 
 
 def main():
-    old = json.load(open(FULL, encoding='utf-8'))
-    known = {str(p['id']): p for p in old['items']}
-    first = page(0)
-    total = int(first['total'])
-    offsets = list(range(PAGE, total, PAGE))
-    with ThreadPoolExecutor(4) as pool:
-        pages = [first] + list(pool.map(page, offsets))
-    live = {}
-    for d in pages:
-        for p in d['items']:
-            if p.get('id') and p.get('name'):
-                live.setdefault(str(p['id']), p)
-    # Rows can shift by one while paging, so allow a tiny shortfall but nothing larger.
-    if len(live) < total * 0.995 or len(live) < len(known) * 0.8:
-        sys.exit(f'refusing to publish: got {len(live)} of {total} (published now: {len(known)})')
-    items = []
-    for pid, p in live.items():
-        merged = dict(known.get(pid, {}))
-        merged.update(p)
-        merged.pop('driveFileId', None)  # already part of imageUrl; dropping it saves ~10% of the file
-        if not merged.get('estimatedRelease') and known.get(pid, {}).get('estimatedRelease'):
-            merged['estimatedRelease'] = known[pid]['estimatedRelease']
-        items.append(merged)
-    items.sort(key=lambda p: (float(p.get('sort') or 0), str(p.get('createdAt') or ''), int(p.get('rowOrder') or 0)), reverse=True)
-    added = [i for i in live if i not in known]
-    removed = [i for i in known if i not in live]
-    changed = sum(1 for i, p in live.items() if i in known and any(known[i].get(k) != v for k, v in p.items() if k != 'driveFileId'))
-    print(f'live={len(live)}/{total} added={len(added)} removed={len(removed)} changed={changed}')
-    if not (added or removed or changed):
-        return
-    now = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z')
-    meta = {k: v for k, v in old.items() if k != 'items'}
-    meta.update(generatedAt=now, sourceModifiedAt=now, total=len(items), categories=sorted({shown_category(p) for p in items} - {''}))
-    now_tw = datetime.now(timezone(timedelta(hours=8)))
-    closing_days = {(now_tw + timedelta(days=n)).strftime('%Y-%m-%d') for n in range(4)}  # today + 3, as isClosing() does
-    meta['counts'] = {
-        'all': len(items),
-        'new': sum(1 for p in items if p.get('isNew')),
-        'closing': sum(1 for p in items if p.get('closeDate') in closing_days and not p.get('isClosed') and not POKEMON.search(text(p))),
-        'direct': sum(1 for p in items if re.search('現貨|直購', str(p.get('type') or ''))),
-        'long': sum(1 for p in items if p.get('isLongTerm')),
-    }
-    dump = lambda name, d: open(name, 'w', encoding='utf-8').write(json.dumps(d, ensure_ascii=False, separators=(',', ':')))
-    dump(FULL, dict(meta, items=items))
-    dump(HEAD, dict(meta, tier='head', nextOffset=HEAD_N, items=items[:HEAD_N]))
+    failed = []
+    for name, job in (('snapshots', refresh_snapshots), ('products', lambda: refresh_products('--full' in sys.argv))):
+        try:
+            job()
+        except Exception as e:
+            failed.append(name)
+            print(f'::error::{name}: {e}')
+    sys.exit(1 if failed else 0)
 
 
-main()
+if __name__ == '__main__':
+    main()

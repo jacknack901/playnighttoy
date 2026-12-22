@@ -58,21 +58,73 @@
   // if one is waiting, share a request that is already in flight, and reuse a result for a
   // few seconds so one burst of start-up code cannot ask the same question repeatedly.
   var READ_TTL=6000;
-  var inflight={},cache={};
+  // v28.12.22: the home, online and rate pages re-ask for their lists every 6-12 seconds.
+  // A read costs Apps Script 3-10s, so each open page kept several executions running all
+  // the time and everyone, including customers logging in or paying, queued behind them.
+  // The pages may keep asking; these lists are only fetched again once they are this old.
+  // They also survive a page change, so moving between pages does not ask again.
+  var LIST_TTL={getPublicV281107OnlineRealtime:15000,getPublicOnlineKujiListV27180:15000,getPublicJapanOnlineProxyListV27276:15000,
+    getPublicV283KujiLite:60000,getPublicKujiList:60000,getPublicKuji:60000,getPublicV283HomeLite:300000};
+  var STORE='wanye:rpc:v281222:';
+  var inflight={},cache={},snap={};
   function keyOf(action,args){return String(action||'')+'|'+JSON.stringify(Array.isArray(args)?args:[]);}
-  function remember(key,data){cache[key]={at:Date.now(),data:data};return data;}
+  function ttl(key){return LIST_TTL[key.split('|')[0]]||READ_TTL;}
+  function remember(key,data){
+    cache[key]={at:Date.now(),data:data};
+    if(LIST_TTL[key.split('|')[0]])try{sessionStorage.setItem(STORE+key,JSON.stringify(cache[key]))}catch(e){}
+    return data;
+  }
+  function recall(key){
+    var hit=cache[key];
+    if(!hit&&LIST_TTL[key.split('|')[0]])try{hit=JSON.parse(sessionStorage.getItem(STORE+key)||'null');if(hit)cache[key]=hit}catch(e){}
+    return hit&&Date.now()-hit.at<ttl(key)?hit:null;
+  }
+  // An order or a sign-up changes stock, so nothing remembered before it may be shown after it.
+  window.addEventListener('wanye:rpc-write-end',function(e){
+    if(!/^submit/i.test(String(e.detail&&e.detail.action||'')))return;
+    cache={};
+    try{Object.keys(sessionStorage).forEach(function(k){if(k.indexOf(STORE)===0)sessionStorage.removeItem(k)})}catch(_){}
+  });
+  // The backend refuses getPublicV281107OnlineRealtime over GET, always, after ~4s. Build
+  // the same answer from the two lists it does serve instead of waiting for that refusal.
+  function fetchLive(action,args,timeout){
+    if(action==='getPublicV281107OnlineRealtime')return Promise.all([jsonp('getPublicOnlineKujiListV27180',[],timeout),jsonp('getPublicJapanOnlineProxyListV27276',[],timeout)])
+      .then(function(r){return {ok:true,regular:r[0]&&r[0].items||[],japan:r[1]&&r[1].items||[]}});
+    return jsonp(action,args,timeout);
+  }
+  // Snapshots are published hourly. One is good enough to draw the page at once but never
+  // to leave there: ask for the live answer straight after and tell the page when it is in.
+  function revalidate(key,action,args,timeout){
+    if(inflight[key+'#live'])return;
+    var p=inflight[key+'#live']=fetchLive(action,args,timeout).then(function(d){
+      remember(key,d);
+      try{window.dispatchEvent(new CustomEvent('wanye:live-data',{detail:{action:action,data:d}}))}catch(e){}
+    }).catch(function(){}).then(function(){delete inflight[key+'#live'];delete snap[key]});
+    return p;
+  }
+  // Not before the page has finished loading, so the check never holds up its own page.
+  function revalidateSoon(key,action,args,timeout){
+    function go(){setTimeout(function(){revalidate(key,action,args,timeout)},150)}
+    if(document.readyState==='complete')go();else window.addEventListener('load',go,{once:true});
+  }
   function read(action,args,timeout){
-    var key=keyOf(action,args),p;
+    var key=keyOf(action,args),p,hit=recall(key);
+    if(hit){if(window.WANYE_EARLY)delete window.WANYE_EARLY[key];return Promise.resolve(hit.data);}
+    if(inflight[key])return inflight[key];
     var early=window.WANYE_EARLY&&window.WANYE_EARLY[key];
     if(early){
       try{delete window.WANYE_EARLY[key]}catch(e){}
-      p=early.then(function(d){return remember(key,d)},function(){return jsonp(action,args,timeout).then(function(d){return remember(key,d)})});
-    }else if(inflight[key]){
-      return inflight[key];
+      p=early.then(function(d){
+        if(window.WANYE_SNAP&&window.WANYE_SNAP[action]){snap[key]=d;revalidateSoon(key,action,args,timeout);return d;}
+        return remember(key,d);
+      },function(){return fetchLive(action,args,timeout).then(function(d){return remember(key,d)})});
+    }else if(snap[key]){
+      // Another part of the page asking meanwhile gets the snapshot too; the event updates both.
+      return Promise.resolve(snap[key]);
+    }else if(inflight[key+'#live']){
+      p=inflight[key+'#live'].then(function(){var h=recall(key);if(h)return h.data;throw new Error('連線失敗')});
     }else{
-      var hit=cache[key];
-      if(hit&&Date.now()-hit.at<READ_TTL)return Promise.resolve(hit.data);
-      p=jsonp(action,args,timeout).then(function(d){return remember(key,d)});
+      p=fetchLive(action,args,timeout).then(function(d){return remember(key,d)});
     }
     inflight[key]=p;
     p.then(function(){delete inflight[key]},function(){delete inflight[key];delete cache[key]});

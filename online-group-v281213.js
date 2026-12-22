@@ -252,6 +252,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   }
   switchMode(mode,false);
   const groupModeActive=()=>document.getElementById('group')?.classList.contains('is-active');
+  window.addEventListener('wanye:live-data',e=>{if(e.detail.action==='getPublicV283KujiLite'&&groupModeActive())loadGroups(true)});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&groupModeActive())loadGroups(true)});
   window.addEventListener('pageshow',()=>{if(groupModeActive())loadGroups(true)});
 });
