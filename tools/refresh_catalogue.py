@@ -186,7 +186,8 @@ def refresh_products(full):
     items = sorted(result.values(), key=lambda p: (float(p.get('sort') or 0), str(p.get('createdAt') or ''), int(p.get('rowOrder') or 0)), reverse=True)
     items.sort(key=is_closed)  # stable: open products first, as localProductSort() does
     now = stamp()
-    closing = sorted((p for p in items if not no_deadline(p) and is_open(p) and days_left(p) is not None and days_left(p) <= 14), key=lambda p: p['closeDate'])
+    # isClosing() shows today + 3 days; one more covers a file that is read after midnight.
+    closing = sorted((p for p in items if not no_deadline(p) and is_open(p) and days_left(p) is not None and days_left(p) <= 4), key=lambda p: p['closeDate'])
     dump(CLOSING, {'version': 'auto', 'generatedAt': now, 'total': len(closing), 'items': closing})
     write_static_cards(items)
     if added or removed or changed:

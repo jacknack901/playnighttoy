@@ -80,11 +80,13 @@ async function load(){
   const section=$('#homeRateSection'),grid=$('#homeRateGrid');if(!section||!grid)return;
   try{
     let data=null;try{data=await rpc('getPublicKujiList',[])}catch(e){data=await rpc('getPublicV283KujiLite',[])}
-    const all=rows(data);await correctPriorityRemaining(all);const list=all.slice(0,3);
-    section.hidden=!all.length;
-    const html=all.length?list.map(card).join(''):'';if(grid.__html!==html){grid.innerHTML=html;grid.__html=html}
+    const all=rows(data);
+    const draw=()=>{const list=all.slice(0,3);section.hidden=!all.length;const html=all.length?list.map(card).join(''):'';if(grid.__html!==html){grid.innerHTML=html;grid.__html=html}};
+    // Show the list first; the per-set correction is another 4-7s round trip.
+    if(!grid.children.length)draw();
+    await correctPriorityRemaining(all);draw();
   }catch(e){
-    section.hidden=true;grid.innerHTML='';
+    section.hidden=true;grid.innerHTML='';grid.__html='';
   }
 }
 window.addEventListener('DOMContentLoaded',()=>{load();const t=setInterval(()=>{if(!document.hidden)load()},60000);window.addEventListener('wanye:live-data',e=>{if(e.detail.action==='getPublicKujiList')load()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});window.addEventListener('pageshow',load);window.addEventListener('pagehide',()=>clearInterval(t),{once:true})});
