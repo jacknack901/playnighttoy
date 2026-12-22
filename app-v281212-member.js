@@ -81,7 +81,7 @@ function initDailyKujiTear(box){const handle=box.querySelector('[data-daily-kuji
 function revealDailyKuji(){const box=$('#dailyKujiOverlay');if(!box||box.classList.contains('revealed')||box.classList.contains('finishing'))return;const p=armDailyKujiResult(box),day=taipeiDayKey(),result=box.querySelector('[data-daily-result]');if(result)result.hidden=false;box.classList.add('result-visible','finishing');setDailyTearProgress(box,1,true);dailyKujiAudio('peel');setTimeout(()=>{box.classList.remove('finishing','tearing','dragging');box.classList.add('revealed');try{localStorage.setItem('wanye:dailyKujiResult:'+day,JSON.stringify(p))}catch(e){}dailyKujiAudio('win');try{navigator.vibrate?.([18,35,28])}catch(e){}},420)}
 function showDailyKujiIfNeeded(force=false){const day=taipeiDayKey(),shownStamp=day+'|'+DAILY_KUJI_UI_VERSION;try{if(!force&&localStorage.getItem('wanye:dailyKujiShown')===shownStamp)return;localStorage.setItem('wanye:dailyKujiShown',shownStamp)}catch(e){}if($('#dailyKujiOverlay'))return;document.body.insertAdjacentHTML('beforeend',`<div id="dailyKujiOverlay" class="daily-kuji-overlay lucky-kuji-v6" role="dialog" aria-modal="true" aria-label="頑夜手氣賞" style="--tear-progress:0%;--tear-x:0px"><div class="daily-kuji-stage"><button class="daily-kuji-close" type="button" data-daily-kuji-close aria-label="關閉">×</button><div class="daily-kuji-heading"><span>PLAY NIGHT TOY</span><b>LUCKY KUJI</b><small>頑夜手氣賞</small></div><div class="kuji-book"><section class="kuji-left-panel"><div class="kuji-side-strip"><span>ここから<br>ゆっくり<br>めくる</span></div><div class="kuji-white-card"><div class="kuji-member-bubble">頑夜<br>會員專用</div><div class="kuji-card-copy"><b>頑夜手氣賞</b><strong>PLAY NIGHT LUCKY KUJI</strong><p>每日一次・按住最左側 OPEN，把籤紙一路往右撕開</p><div class="kuji-campaign"><span>DAILY LUCK CAMPAIGN</span><b>${day.replace(/-/g,'.')}</b></div></div><div class="kuji-qr-look" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="kuji-number-box"><span>LUCKY TICKET NUMBER</span><b>PN-${day.replace(/-/g,'').slice(2)}-001</b></div></div></section><section class="kuji-right-panel"><div class="daily-kuji-result kuji-result-ticket-v27" data-daily-result hidden aria-live="polite"><div class="kuji-v27-head"><span>頑夜手氣賞</span><b>結果確認票</b></div><div class="kuji-v27-main"><div class="kuji-v27-grade"><strong data-daily-grade><span>?</span><em>賞</em></strong></div><div class="kuji-v27-copy"><small>今日運勢</small><span data-daily-jp>—</span><b data-daily-en>FORTUNE</b><h3 data-daily-title>等待揭曉</h3></div></div><div class="kuji-v27-foot"><span data-daily-text></span><b>PLAY NIGHT TOY · <i data-daily-serial>--/80</i></b></div></div><div class="kuji-inner-cover"><div class="kuji-inner-cover-top"><span>頑夜手氣賞</span><b>MEMBER USE</b></div><div class="kuji-inner-cover-center"><strong>賞</strong><span>撕開後確認今日結果</span></div><div class="kuji-inner-cover-foot"><b>PLAY NIGHT TOY</b><span>NOT FOR SALE</span></div></div></section><div class="daily-kuji-peel-edge" aria-hidden="true"><span></span><i></i></div><button class="daily-kuji-tear" type="button" data-daily-kuji-tear aria-label="按住籤紙最左側往右慢慢撕開"><span class="daily-kuji-tear-arrow">›</span><b>OPEN</b><small>往右撕</small></button></div><div class="daily-kuji-foot"><span>80 抽制・A～J 賞</span><b>按住最左側 OPEN，往右拖到最右側再放開</b></div></div></div>`);document.body.classList.add('daily-kuji-open');const o=$('#dailyKujiOverlay');o.addEventListener('click',e=>{if(e.target.closest('[data-daily-kuji-close]'))closeDailyKuji()});armDailyKujiResult(o);const r=o.querySelector('[data-daily-result]');if(r)r.hidden=false;initDailyKujiTear(o)}
 
-function ensurePageLoader(){if($('#pageLoader'))return;document.body.insertAdjacentHTML('beforeend','<div id="pageLoader" class="page-loader hidden"><div class="page-loader-card"><img src="./assets/logo.png?v=281239a" alt="頑夜 TOY" width="72" height="72"><div class="page-loader-spinner"></div><strong id="pageLoaderTitle">正在載入</strong><span id="pageLoaderText">正在同步最新資料</span></div></div>')}
+function ensurePageLoader(){if($('#pageLoader'))return;document.body.insertAdjacentHTML('beforeend','<div id="pageLoader" class="page-loader hidden"><div class="page-loader-card"><img src="./assets/logo.png?v=281240a" alt="頑夜 TOY" width="72" height="72"><div class="page-loader-spinner"></div><strong id="pageLoaderTitle">正在載入</strong><span id="pageLoaderText">正在同步最新資料</span></div></div>')}
 function showPageLoader(page){ensurePageLoader();const e=$('#pageLoader'),title=$('#pageLoaderTitle'),text=$('#pageLoaderText');const map={home:'正在準備首頁',shop:'正在載入商城',online:'正在同步線上抽',activities:'正在整理活動',kuji:'正在讀取配率',member:'正在開啟會員中心'};title.textContent=map[page]||'正在載入';text.textContent='正在同步最新資料';e.classList.remove('hidden');clearTimeout(showPageLoader._t1);clearTimeout(showPageLoader._t2);showPageLoader._t1=setTimeout(()=>{if(!e.classList.contains('hidden'))text.textContent='資料較多，正在整理商品與圖片'},1800);showPageLoader._t2=setTimeout(()=>{if(!e.classList.contains('hidden'))text.textContent='快完成了，正在確認最新狀態'},5200)}
 function hidePageLoader(){const e=$('#pageLoader');if(!e)return;clearTimeout(showPageLoader._t1);clearTimeout(showPageLoader._t2);e.classList.add('hidden')}
 async function loadStaticJson(url){try{const r=await fetch(url,{cache:'default'});return r.ok?await r.json():null}catch(e){return null}}
@@ -93,8 +93,8 @@ function activityItemsFromPublic(raw){const a=Array.isArray(raw?.announcements)?
 async function loadClosingBootstrap(offset=0){const d=await loadStaticJson('./closing-products-v2851.json?v=2874');const all=Array.isArray(d?.items)?d.items.filter(isClosing):[];const items=all.slice(offset,offset+PAGE_SIZE);const cats=[...new Set(all.map(x=>x.category).filter(Boolean))].sort();const ips=[...new Set(all.map(getIp).filter(Boolean))].sort();return {ok:true,items,total:all.length,nextOffset:offset+items.length,hasMore:offset+items.length<all.length,categories:cats,ips,counts:{all:Number(d?.publicCount||all.length),closing:all.length,new:all.filter(x=>x.isNew).length}}}
 function inlineJson(id){try{const e=document.getElementById(id);return e?JSON.parse(e.textContent||'null'):null}catch(e){return null}}
 function buildShopIndex(items){const all=Array.isArray(items)?items:[],byCat=new Map(),byIp=new Map(),modes={new:[],closing:[],direct:[],long:[]},cats=new Set(),ips=new Set();all.forEach(p=>{p._hay=[p.name,p.tags,p.category,p.type,p.ip].filter(Boolean).join(' ').toLowerCase();if(p.category){cats.add(p.category);if(!byCat.has(p.category))byCat.set(p.category,[]);byCat.get(p.category).push(p)}const ip=getIp(p);if(ip){p.ip=ip;ips.add(ip);if(!byIp.has(ip))byIp.set(ip,[]);byIp.get(ip).push(p)}if(p.isNew)modes.new.push(p);if(isClosing(p))modes.closing.push(p);if(/現貨|直購/.test(String(p.type||'')))modes.direct.push(p);if(p.isLongTerm)modes.long.push(p)});return{all,byCat,byIp,modes,categories:[...cats].sort(),ips:[...ips].sort(),counts:{all:all.length,new:modes.new.length,closing:modes.closing.length,direct:modes.direct.length,long:modes.long.length}}}
-async function loadShopHeadV281105(){if(S.shopHead&&Array.isArray(S.shopHead.items)&&S.shopHead.items.length)return S.shopHead;let d=await loadStaticJson('./shop-head-v281105.json?v=281239a');if(!d||!Array.isArray(d.items)||!d.items.length){const boot=inlineJson(document.body.dataset.page==='home'?'homeShopBootData':'shopBootData');d=boot&&Array.isArray(boot.items)?boot:{items:[],counts:{}}}S.shopHead=d;return d}
-async function loadShopStatic(){if(S.shopStatic&&S.shopStatic.tier==='full'&&S.shopIndex)return S.shopIndex;let d=await loadStaticJson('./shop-full-v281105.json?v=281239a');if(!d||!Array.isArray(d.items)||!d.items.length){d=await loadShopHeadV281105()}S.shopStatic=d;S.shopStaticDegraded=d?.tier!=='full';S.shopIndex=buildShopIndex(d.items||[]);return S.shopIndex}
+async function loadShopHeadV281105(){if(S.shopHead&&Array.isArray(S.shopHead.items)&&S.shopHead.items.length)return S.shopHead;let d=await loadStaticJson('./shop-head-v281105.json?v=281240a');if(!d||!Array.isArray(d.items)||!d.items.length){const boot=inlineJson(document.body.dataset.page==='home'?'homeShopBootData':'shopBootData');d=boot&&Array.isArray(boot.items)?boot:{items:[],counts:{}}}S.shopHead=d;return d}
+async function loadShopStatic(){if(S.shopStatic&&S.shopStatic.tier==='full'&&S.shopIndex)return S.shopIndex;let d=await loadStaticJson('./shop-full-v281105.json?v=281240a');if(!d||!Array.isArray(d.items)||!d.items.length){d=await loadShopHeadV281105()}S.shopStatic=d;S.shopStaticDegraded=d?.tier!=='full';S.shopIndex=buildShopIndex(d.items||[]);return S.shopIndex}
 function headShopPageV281105(d,q){d=d||{};q=q||{};let list=localProductSort(normalizeProducts(d),q.sort||'new');const off=Math.max(0,Number(q.offset||0)),limit=Math.max(PAGE_SIZE,Number(q.limit||PAGE_SIZE));list=list.slice(off,off+limit);return{ok:true,items:list,total:Number(d.total||d.counts?.all||list.length),nextOffset:off+list.length,hasMore:Number(d.total||0)>off+list.length,categories:d.categories||[],ips:d.ips||[],counts:d.counts||{}}}
 function productCardFastV281105(p,eager){const h=productCard(p);return eager?h.replace('loading="lazy" fetchpriority="low"','loading="eager" fetchpriority="high"'):h}
 async function fetchLiveShopV281015(q){q=q||{};const headEligible=Number(q.offset||0)===0&&(q.sort||'new')==='new'&&!String(q.q||'').trim()&&!String(q.category||'').trim()&&!String(q.ip||'').trim()&&(!q.mode||q.mode==='all');if(headEligible){try{return await rpcRead('getPublicV281105ShopHead',[q])}catch(e){if(!unsupportedMemberRpc(e))console.warn('[shop] fast head API fallback',e?.message||e)}}try{return await rpcRead('getPublicV283ShopLite',[q])}catch(e){return await rpcRead('getPublicV28ShopLite',[q])}}
@@ -198,6 +198,10 @@ function renderActivities(d){const all=Array.isArray(d?.items)?d.items:genericIt
 async function initActivities(){document.addEventListener('click',e=>{const b=e.target.closest('[data-event-filter]');if(b){ACTIVITY_MODE=b.dataset.eventFilter;renderActivities({items:S.activities})}});const boot=await loadActivityBootstrap();if(boot.items.length)renderActivities(boot);idleTask(async()=>{try{const full=await rpcRead('getPublicKujiList',[]),items=activityItemsFromPublic(full);if(items.length){renderActivities({items,counts:{all:items.length,open:items.filter(x=>!x.signupClosed&&!x.closed).length,raffle:items.filter(x=>x.raffleEnabled).length}})}}catch(e){}})}
 let MEMBER_VIEW='profile';
 let MEMBER_SESSION_CONFIRMED=false;
+// v28.12.40: true while the page shows what this device already holds and the backend is
+// still being asked. Signed-in members used to get the login form until it had answered,
+// so they logged in again. Everything that changes data is checked by the backend anyway.
+let MEMBER_PREVIEW_V281240=false;
 let MEMBER_PREORDER_FILTER_V2812121='active';
 
 function memberPreorderCategoryV2812121(x){
@@ -412,7 +416,7 @@ function initReferralV281226(){
 }
 function renderMember(type=MEMBER_VIEW){
   MEMBER_VIEW=type||'preorders';
-  const memberAuthed=!!(MEMBER_SESSION_CONFIRMED&&S.memberToken&&S.member?.data?.profile);
+  const memberAuthed=!!(S.member?.data?.profile&&(MEMBER_PREVIEW_V281240||(MEMBER_SESSION_CONFIRMED&&S.memberToken)));
   $('#memberLogin')?.classList.toggle('hidden',memberAuthed);
   $('#memberPortal')?.classList.toggle('hidden',!memberAuthed);
   if(!memberAuthed)return;
@@ -482,6 +486,35 @@ async function memberLoginLoaderFinishV281202(ok){
   loader.classList.remove('is-leaving');
 }
 
+// v28.12.40: a member who asked to be remembered can log in again on the same device without
+// waiting: their last data is kept encrypted, and only the same LINE ID and phone open it.
+// The session token is never kept. The backend still checks the login behind it, and a
+// refusal closes the page again and throws the copy away.
+const MEMBER_VAULT_V281240='wanye:memberVault',VAULT_DAYS_V281240=30;
+const b64V281240=b=>{let t='';new Uint8Array(b).forEach(x=>{t+=String.fromCharCode(x)});return btoa(t)},unb64V281240=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function vaultKeyV281240(lineId,phone,salt){
+  const id=String(lineId).trim().replace(/^@+/,'').toLowerCase()+'|'+String(phone).replace(/\D/g,'');
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(id),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function saveMemberVaultV281240(member,lineId,phone){
+  try{
+    if(!window.crypto?.subtle||!lineId||!phone||!member?.data?.profile)return;
+    const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await vaultKeyV281240(lineId,phone,salt);
+    const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify({data:member.data})));
+    localStorage.setItem(MEMBER_VAULT_V281240,JSON.stringify({t:Date.now(),salt:b64V281240(salt),iv:b64V281240(iv),ct:b64V281240(ct)}));
+  }catch(e){dropMemberVaultV281240()}
+}
+function dropMemberVaultV281240(){try{localStorage.removeItem(MEMBER_VAULT_V281240)}catch(e){}}
+async function openMemberVaultV281240(lineId,phone){
+  try{
+    const v=readJson(MEMBER_VAULT_V281240,null);if(!v||!window.crypto?.subtle)return null;
+    if(Date.now()-v.t>VAULT_DAYS_V281240*864e5){dropMemberVaultV281240();return null}
+    const key=await vaultKeyV281240(lineId,phone,unb64V281240(v.salt));
+    const m=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64V281240(v.iv)},key,unb64V281240(v.ct))));
+    return m?.data?.profile?m:null;
+  }catch(e){return null}   // another member's details, or none: the normal login goes on
+}
 // Wake the backend while the member is still typing, so the login itself does not pay for it.
 let MEMBER_WARM_AT_V281239=0;
 function warmMemberBackendV281239(){
@@ -502,26 +535,36 @@ async function memberLogin(){
   const b=$('#memberLoginBtn');
   if(b){b.disabled=true;b.textContent='快速驗證中…'}
   $('#memberLoginError')?.classList.add('hidden');
-  memberLoginLoaderStartV281202();
+  const sentAt=Date.now(),asked=memberLoginRpc(lineId,phone);asked.catch(()=>{});
+  const known=await openMemberVaultV281240(lineId,phone);
+  if(known){
+    S.member=known;MEMBER_PREVIEW_V281240=true;saveMemberContact({phone,lineId,name:known.data.profile.name||''});
+    renderMember();setMemberSyncStateV281202('syncing','已先顯示上次資料，正在確認登入，請先不要離開這一頁');
+  }else memberLoginLoaderStartV281202();
   try{
-    const sentAt=Date.now(),r=await memberLoginRpc(lineId,phone);
+    const r=await asked;
     try{localStorage.setItem('wanye:loginMs',String(Date.now()-sentAt))}catch(_){}
     showLoginSpeedV281239();
     S.memberToken=r.memberToken||r.token||'';
     if(S.memberToken)localStorage.setItem('wanye:memberToken',S.memberToken);
     if($('#rememberLineId')?.checked)localStorage.setItem('wanye:rememberLineId',lineId);else localStorage.removeItem('wanye:rememberLineId');
     persistMember(r,{phone,lineId});
-    MEMBER_SESSION_CONFIRMED=true;
+    MEMBER_SESSION_CONFIRMED=true;MEMBER_PREVIEW_V281240=false;
+    if($('#rememberLineId')?.checked)saveMemberVaultV281240(r,lineId,phone);else dropMemberVaultV281240();
     (r.preferences?.favorites||r.data?.preferences?.favorites||[]).forEach(x=>S.favorites.add(String(x.id||x.targetId)));
     saveFav();
     renderMember();
     setMemberSyncStateV281202(r.fast?'syncing':'ready',r.fast?'登入完成，正在背景補齊最新紀錄':'會員資料已同步');
-    await memberLoginLoaderFinishV281202(true);
+    if(!known)await memberLoginLoaderFinishV281202(true);
     toast('登入成功');
     if(r.fast)refreshMember({silent:true,keepCached:true}).catch(()=>{});
     else attachGroupKujiBackgroundV281129(phone,lineId);
   }catch(e){
-    await memberLoginLoaderFinishV281202(false);
+    if(known){
+      MEMBER_PREVIEW_V281240=false;S.member=null;localStorage.removeItem('wanye:memberContact');
+      if(!/逾時|連線/.test(e.message||''))dropMemberVaultV281240();
+      renderMember();
+    }else await memberLoginLoaderFinishV281202(false);
     if($('#memberLoginError')){$('#memberLoginError').textContent=e.message||'登入失敗';$('#memberLoginError').classList.remove('hidden')}
     toast(e.message||'登入失敗');
   }finally{if(b){b.disabled=false;b.textContent='登入會員中心'}}
@@ -565,13 +608,15 @@ async function refreshMember(opts={}){
     (r.preferences?.favorites||r.data?.preferences?.favorites||[]).forEach(x=>S.favorites.add(String(x.id||x.targetId)));
     saveFav();
     renderMember(MEMBER_VIEW);
+    MEMBER_PREVIEW_V281240=false;
     setMemberSyncStateV281202('ready','會員資料已同步');
     const contact=memberContactProfile();
+    if(localStorage.getItem('wanye:rememberLineId'))saveMemberVaultV281240(r,contact.lineId,contact.phone);
     attachGroupKujiBackgroundV281129(contact.phone,contact.lineId);
     return r;
   }catch(e){
     if(memberSessionFatalV281202(e)){
-      MEMBER_SESSION_CONFIRMED=false;
+      MEMBER_SESSION_CONFIRMED=false;MEMBER_PREVIEW_V281240=false;
       S.member=null;S.memberToken='';
       localStorage.removeItem('wanye:memberToken');localStorage.removeItem('wanye:memberCache');
       renderMember();
@@ -582,7 +627,13 @@ async function refreshMember(opts={}){
     return S.member;
   }
 }
-async function memberLogout(){try{if(S.memberToken)await rpcWrite('memberPortalLogoutV280',[S.memberToken])}catch(e){}MEMBER_SESSION_CONFIRMED=false;S.member=null;S.memberToken='';localStorage.removeItem('wanye:memberToken');localStorage.removeItem('wanye:memberCache');localStorage.removeItem('wanye:memberContact');localStorage.removeItem('wanye:shopCheckoutProfile');renderMember();toast('已登出')}
+async function memberLogout(){
+  const token=S.memberToken;
+  MEMBER_SESSION_CONFIRMED=false;MEMBER_PREVIEW_V281240=false;S.member=null;S.memberToken='';
+  ['wanye:memberToken','wanye:memberCache','wanye:memberContact','wanye:shopCheckoutProfile'].forEach(k=>localStorage.removeItem(k));
+  renderMember();toast('已登出');
+  if(token)rpcWrite('memberPortalLogoutV280',[token]).catch(()=>{});
+}
 function memberTab(type,btn){MEMBER_VIEW=type||'preorders';$$('[data-member-tab]').forEach(x=>x.classList.remove('on'));btn?.classList.add('on');renderMember(MEMBER_VIEW)}
 async function initMember(){
   const remembered=localStorage.getItem('wanye:rememberLineId')||'',contact=readJson('wanye:memberContact',{})||{};
@@ -596,20 +647,20 @@ async function initMember(){
   ['#memberLineId','#memberPhone','#memberLoginPanel'].forEach(q=>{const e=$(q);if(e)['focus','pointerdown'].forEach(t=>e.addEventListener(t,warmMemberBackendV281239,{passive:true}))});
   MEMBER_SESSION_CONFIRMED=false;
   const hasCached=!!(S.memberToken&&S.member?.data?.profile);
+  MEMBER_PREVIEW_V281240=hasCached;
   renderMember();
   syncCounts();
   if(hasCached){
     setMemberSyncStateV281202('syncing','已先顯示會員資料，正在背景更新');
     refreshMember({silent:true,keepCached:true}).catch(()=>{});
-    return;
   }
-  let memberVisibleRefreshAt=0;
+  let memberVisibleRefreshAt=hasCached?Date.now():0;
   // Coming back to the tab re-reads the whole account, a heavy call: once a minute is
   // enough. The task centre sends its own event after a reward, and that is never held back.
   const refreshVisibleMember=e=>{if(!S.memberToken||document.hidden||Date.now()-memberVisibleRefreshAt<(e&&e.isTrusted===false?0:60000))return;memberVisibleRefreshAt=Date.now();refreshMember({silent:true}).catch(()=>{})};
   document.addEventListener('visibilitychange',e=>{if(!document.hidden)refreshVisibleMember(e)});
   window.addEventListener('pageshow',refreshVisibleMember);
-  if(S.memberToken){
+  if(S.memberToken&&!hasCached){
     const b=$('#memberLoginBtn'),rb=$('#memberRegisterBtn');
     if(b){b.disabled=true;b.textContent='恢復會員中…'}if(rb)rb.disabled=true;
     refreshMember({silent:true,initial:true}).finally(()=>{if(b){b.disabled=false;b.textContent='登入會員中心'}if(rb)rb.disabled=false});
