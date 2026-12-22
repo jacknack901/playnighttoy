@@ -168,6 +168,12 @@ html[data-layout="dark"] .err{background:#3a1b21;color:#ffbdc6}
 .st{display:inline-block;border-radius:5px;padding:2px 9px;font-size:12.5px;font-weight:700;background:var(--surface2);color:var(--text)}
 .st.ship{background:#dff3e8;color:#0d5c3b}
 
+/* 付款規則 */
+.payPlan{margin-bottom:12px;border:1px solid var(--line);border-radius:var(--radius);padding:4px 12px;font-size:14.5px}
+.payPlan div{display:flex;justify-content:space-between;gap:12px;padding:8px 0}
+.payPlan div+div{border-top:1px solid var(--line)}
+.payPlan b{font-variant-numeric:tabular-nums}.payPlan .now b{font-size:18px}
+
 /* 商品介紹 */
 .detail{width:min(980px,100vw)}
 .dGrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px}
@@ -321,6 +327,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
     <button class="xBtn" type="button" onclick="closeAll()" aria-label="關閉">×</button>
   </div>
   <div id="checkoutBody" class="drawerBody">
+    <div id="coPay" class="payPlan hidden"></div>
     <div id="payNote" class="note hidden"></div>
     <div id="formErr" class="err hidden"></div>
     <div class="two">
@@ -332,10 +339,10 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
       <select id="fDelivery" onchange="deliveryChanged()"><option>7-11 店到店</option><option>全家店到店</option><option>宅配到府</option><option>面交自取</option></select></div>
     <div class="field" id="fInfoWrap"><label for="fInfo" id="fInfoLabel">取貨門市 *</label><input id="fInfo" maxlength="200"></div>
     <div class="two">
-      <div class="field"><label for="fPay">付款方式</label>
-        <select id="fPay"><option>匯款</option><option>面交</option><option>貨到付款</option></select>
+      <div class="field"><label for="fPay" id="fPayLabel">付款方式</label>
+        <select id="fPay" onchange="payChanged()"><option>匯款</option><option>面交</option><option>貨到付款</option></select>
       </div>
-      <div class="field"><label for="fLast5">匯款後五碼</label><input id="fLast5" maxlength="5" inputmode="numeric" placeholder="12345"></div>
+      <div class="field" id="fLast5Wrap"><label for="fLast5">匯款後五碼</label><input id="fLast5" maxlength="5" inputmode="numeric" placeholder="12345"></div>
     </div>
     <div class="field"><label for="fNote">備註</label><textarea id="fNote" rows="3" maxlength="300" placeholder="想詢問的事情…"></textarea></div>
     <div class="sumRow" style="margin-top:14px"><span>訂單金額</span><strong id="coTotal">NT$0</strong></div>
@@ -363,6 +370,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
       <div class="tick">✓</div>
       <h2 id="doneTitle">感謝你的訂購</h2>
       <p id="doneText"></p>
+      <div id="donePay" class="note hidden" style="text-align:left"></div>
       <div id="doneId" class="oid"></div>
       <button class="btn" type="button" onclick="closeAll()">繼續逛商品</button>
       <button class="btn ghost" type="button" onclick="openMember()">查看訂單進度</button>
@@ -440,7 +448,7 @@ function onFirst(res){
   qs('heroSub').classList.toggle('hidden', !SHOP.heroSubtitle);
   qs('footText').textContent = SHOP.footerText || SHOP.name;
   if(SHOP.serviceLine){ qs('footLine').textContent = '客服 LINE：' + SHOP.serviceLine; qs('footLine').classList.remove('hidden'); }
-  if(SHOP.paymentNote){ qs('payNote').textContent = SHOP.paymentNote; qs('payNote').classList.remove('hidden'); }
+  applyPayment();
   onPage(res, false);
   syncCart();
   measure();
@@ -689,7 +697,7 @@ function showDetail(id){
 
 /* 背景拿到更新的商品資料：在頁面上方就直接換；已經往下逛就先問，不打斷 */
 window.WLS_REFRESH = function(shop){
-  if(shop){ SHOP = shop; applyTheme(shop); paintLogo(); }
+  if(shop){ SHOP = shop; applyTheme(shop); paintLogo(); applyPayment(); }
   if(scrollY > 500 || document.querySelector('.drawer.show')){ syncCart(); toast('商品有更新', '看最新', function(){ scrollTo(0,0); refreshList(); }, 12000); return; }
   refreshList();
 };
@@ -854,6 +862,30 @@ function cartTotalValue(){
 }
 
 function openCart(){ showDrawer('cartDrawer'); renderCart(); }
+/* ---------- 付款規則：店家在後台設定，這裡自動套用 ---------- */
+function dueNow(total){
+  var p = SHOP.payment; total = Math.round(total);
+  if(!p || p.mode === 'full') return total;
+  if(p.mode === 'none') return 0;
+  return Math.min(total, p.depositType === 'fixed' ? p.depositValue : Math.ceil(Math.round(total * p.depositValue) / 100));
+}
+function applyPayment(){
+  var p = SHOP.payment, sel = qs('fPay'), now = sel.value, list = p ? p.methods : ['匯款','面交','貨到付款'];
+  qs('payNote').textContent = SHOP.paymentNote || ''; qs('payNote').classList.toggle('hidden', !SHOP.paymentNote);
+  sel.innerHTML = list.map(function(m){ return '<option>'+esc(m)+'</option>'; }).join('');
+  if(list.indexOf(now) >= 0) sel.value = now;
+  qs('fPayLabel').textContent = p && p.mode === 'deposit' ? '訂金付款方式' : (p && p.mode === 'none' ? '取貨時的付款方式' : '付款方式');
+  payChanged();
+}
+function payChanged(){
+  var p = SHOP.payment, total = cartTotalValue(), due = dueNow(total), box = qs('coPay');
+  qs('fLast5Wrap').classList.toggle('hidden', !!p && (p.mode === 'none' || qs('fPay').value !== '匯款'));
+  box.classList.toggle('hidden', !p);
+  if(!p) return;
+  box.innerHTML = p.mode === 'none' ? '<div class="now"><span>下單先不收款</span><b>取貨時付 '+money(total)+'</b></div>'
+    : '<div class="now"><span>'+(p.mode === 'deposit' ? '現在先付訂金' : '現在要付全額')+'</span><b>'+money(due)+'</b></div>' + (total > due ? '<div><span>取貨時付尾款</span><b>'+money(total - due)+'</b></div>' : '');
+}
+
 function openCheckout(){
   if(!Object.keys(CART).length){ return; }
   qs('coTotal').textContent = money(cartTotalValue());
@@ -864,7 +896,7 @@ function openCheckout(){
     if(!qs('fLine').value) qs('fLine').value = MEMBER.lineId;
     if(MEMBER.deliveryMethod && !qs('fInfo').value){ qs('fDelivery').value = MEMBER.deliveryMethod; qs('fInfo').value = MEMBER.deliveryInfo || ''; }
   }
-  deliveryChanged();
+  deliveryChanged(); payChanged();
   showDrawer('checkoutDrawer');
 }
 function deliveryLabel(v){ return v === '宅配到府' ? '收件地址' : (v === '面交自取' ? '' : '取貨門市（店名或店號）'); }
@@ -936,7 +968,7 @@ function orderHtml(o){
     + o.items.map(function(i){
       return '<div class="ordItem">'+esc(i.name)+(i.variantName?'（'+esc(i.variantName)+'）':'')+' ×'+i.qty+'　'+money(i.total)
         + '<small>'+esc(i.status)+(i.shippedAt?'｜'+esc(i.shippedAt.slice(0,10))+' 出貨':'')+(i.carrier?'｜'+esc(i.carrier):'')+(i.trackingNo?'｜單號 '+esc(i.trackingNo):'')+'</small></div>'; }).join('')
-    + '<div class="lineMeta" style="margin-top:10px">'+esc(o.deliveryMethod)+(o.deliveryInfo?'｜'+esc(o.deliveryInfo):'')+'<br>單號 '+esc(o.cartId)+'</div></div>';
+    + '<div class="lineMeta" style="margin-top:10px">'+esc(o.deliveryMethod)+(o.deliveryInfo?'｜'+esc(o.deliveryInfo):'')+'<br>'+(o.payRule === '先付訂金' ? '訂金 '+money(o.dueNow)+'，尾款 '+money(Math.max(0, o.total - o.dueNow))+'<br>' : (o.payRule ? esc(o.payRule)+'<br>' : ''))+'單號 '+esc(o.cartId)+'</div></div>';
 }
 var DRAWERS = ['cartDrawer','checkoutDrawer','doneDrawer','memberDrawer','detailDrawer','filterDrawer'], backFocus = null;
 function showDrawer(id){
@@ -1002,8 +1034,7 @@ function submitOrder(){
     name: name, phone: phone, lineId: lineId,
     note: qs('fNote').value.trim(),
     paymentMethod: qs('fPay').value,
-    bankLast5: qs('fLast5').value.trim(),
-    paidAmount: total,
+    bankLast5: qs('fLast5Wrap').classList.contains('hidden') ? '' : qs('fLast5').value.trim(),
     deliveryMethod: delivery, deliveryInfo: delivery === '面交自取' ? '' : info,
     memberToken: TOKEN,
     items: items
@@ -1013,18 +1044,24 @@ function submitOrder(){
   var btn = qs('submitBtn');
   btn.disabled = true; btn.textContent = '送出中…';
   payload.expectedTotal = total;
+  payload.expectedDue = dueNow(total);
   rpc('submitWhiteLabelOrderV281218', [SLUG, payload], function(res){
       btn.disabled = false; btn.textContent = '送出訂單';
       clearRequestId();
       CART = {}; saveCart(); renderCart(); paintAdds();
       qs('doneTitle').textContent = res.replayed ? '這張訂單已經送出過' : '感謝你的訂購';
       qs('doneText').textContent = res.message || '';
+      var pay = res.payRule === 'none' ? '這張訂單先不用付款，取貨時付 ' + money(res.total) + '。'
+        : res.payRule === 'deposit' ? '請先付訂金 ' + money(res.dueNow) + (res.balance > 0 ? '，尾款 ' + money(res.balance) + ' 取貨時再付。' : '。')
+        : res.payRule === 'full' ? '請付款 ' + money(res.dueNow) + '。' : '';
+      if(pay && res.payRule !== 'none' && SHOP.paymentNote) pay += '\n\n' + SHOP.paymentNote;
+      qs('donePay').textContent = pay; qs('donePay').classList.toggle('hidden', !pay);
       qs('doneId').textContent = '訂單編號：' + (res.cartId || '');
       showDrawer('doneDrawer');
     }, function(msg){
       btn.disabled = false; btn.textContent = '送出訂單';
       showFormError(msg);
-      if(/價格剛更新|已經下架|已經結單|庫存只剩/.test(msg)){ window.WLS_SITE.refresh(); }
+      if(/價格剛更新|付款方式剛更新|已經下架|已經結單|庫存只剩/.test(msg)){ window.WLS_SITE.refresh(); }
     });
 }
 
