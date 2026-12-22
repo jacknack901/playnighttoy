@@ -45,8 +45,12 @@
   }
   function byShelf(a, b) { return (b.pinned - a.pinned) || (b.rank - a.rank) || (b.day - a.day) || (b.row - a.row); }
   function learn(rows) { rows.forEach(function (r) { if (r.length > 13) seen[r[0]] = r.slice(13); }); }
+  var logo = null;
   function setOpen(d) {
     learn(d.open);
+    // LOGO 用倉庫裡的那一份；店家剛換網址、還沒同步時才直接用原網址
+    if (d.logo) logo = d.logo;
+    if (logo && d.shop.logoUrl === logo.src) d.shop = Object.assign({}, d.shop, { logoUrl: DATA + logo.file });
     db.meta = { rev: d.rev, shop: d.shop, categories: d.categories, closedCount: d.closedCount != null ? d.closedCount : (d.closed || []).length };
     db.open = d.open.map(function (r) { return unpack(r, d.categories, false); }).sort(byShelf);
   }

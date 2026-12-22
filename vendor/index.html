@@ -14,8 +14,8 @@ window.WLS_CONFIG=(function(){
   return {slug:s,api:window.WANWAN_GAS_EXEC_URL||'',data:'data/'+s+'/'};
 })();
 </script>
-<script src="facets.js?v=281224"></script>
-<script src="site.js?v=281224"></script>
+<script src="facets.js?v=281225"></script>
+<script src="site.js?v=281225"></script>
 <style>
 /* 配色由後端的商城設定注入，這裡只給安全的預設值。 */
 :root{
@@ -434,11 +434,7 @@ function onFirst(res){
   document.title = SHOP.name || '商城';
   qs('shopName').textContent = SHOP.name || '';
   qs('shopLogoFallback').textContent = (SHOP.name || '?').slice(0,1);
-  if(SHOP.logoUrl){
-    qs('shopLogoFallback').classList.add('hidden');
-    qs('shopLogo').classList.remove('hidden');
-    qs('shopLogo').src = SHOP.logoUrl;
-  }
+  paintLogo();
   qs('heroTitle').textContent = SHOP.heroTitle || SHOP.name || '線上預購';
   qs('heroSub').textContent = SHOP.heroSubtitle || '';
   qs('heroSub').classList.toggle('hidden', !SHOP.heroSubtitle);
@@ -449,6 +445,13 @@ function onFirst(res){
   syncCart();
   measure();
   if(TOKEN) rpc('getWhiteLabelMemberV281222', [SLUG, TOKEN], function(m){ setMember(m, TOKEN); }, function(){ setMember(null, ''); });
+}
+/* 圖真的載入成功才換上，讀不到就維持店名第一個字 */
+function paintLogo(){
+  var el = qs('shopLogo'), url = SHOP.logoUrl || '', ok = function(yes){ el.classList.toggle('hidden', !yes); qs('shopLogoFallback').classList.toggle('hidden', yes); };
+  if(!url){ ok(false); return; }
+  el.onload = function(){ ok(true); };
+  if(el.getAttribute('src') !== img(url, 200)) el.src = img(url, 200);
 }
 /* 手機的結果列黏在頁首下緣，頁首高度依字級而定，用量的 */
 function measure(){ document.documentElement.style.setProperty('--stick', qs('head').offsetHeight + 'px'); }
@@ -686,7 +689,7 @@ function showDetail(id){
 
 /* 背景拿到更新的商品資料：在頁面上方就直接換；已經往下逛就先問，不打斷 */
 window.WLS_REFRESH = function(shop){
-  if(shop){ SHOP = shop; applyTheme(shop); }
+  if(shop){ SHOP = shop; applyTheme(shop); paintLogo(); }
   if(scrollY > 500 || document.querySelector('.drawer.show')){ syncCart(); toast('商品有更新', '看最新', function(){ scrollTo(0,0); refreshList(); }, 12000); return; }
   refreshList();
 };
