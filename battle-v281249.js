@@ -42,11 +42,22 @@ function after(){for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.x+=p.vx
 const anim=(ms,f)=>new Promise(done=>{const id=run,t0=performance.now(),go=t=>{if(id!==run)return done(false);const u=clamp((t-t0)/ms*(S.fast?2.2:1),0,1);frame();f(u);after();u<1?requestAnimationFrame(go):done(true)};requestAnimationFrame(go)});
 const lerp=(a,b,u)=>a+(b-a)*u,ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
 
-async function round(r,a,b){
+/* 進場 */
+async function enter(a,b,at){
+  let sa=0,sb=0;return await anim(430,u=>{const y=ease(u);sa+=1.6;sb-=1.6;drawTop(a,lerp(70,at[0]-60,y),lerp(-30,at[1],y*y),sa,{s:lerp(1.7,1,y),air:u<.9});drawTop(b,lerp(W-70,at[0]+60,y),lerp(-30,at[1],y*y),sb,{s:lerp(1.7,1,y),air:u<.9})})&&[[at[0]-60,at[1]],[at[0]+60,at[1]]];
+}
+/* 等後端回覆時先互相試探，畫面不會停住 */
+async function warm(a,b,busy){
+  let pos=await enter(a,b,[CX,CY]),q=0,sa=0,sb=0;
+  while(pos&&busy()){q+=rnd(1,2.2);const [A,B]=pos,m=[CX+Math.cos(q)*RX*.42,CY+Math.sin(q)*RY*.42],hit=Math.random()<.6,gap=hit?18:46;
+    if(!await anim(430,u=>{const e=ease(u);pos=[[lerp(A[0],m[0]-gap,e),lerp(A[1],m[1],e)+Math.sin(u*Math.PI)*12],[lerp(B[0],m[0]+gap,e),lerp(B[1],m[1],e)-Math.sin(u*Math.PI)*12]];sa+=1.5;sb-=1.5;drawTop(a,...pos[0],sa);drawTop(b,...pos[1],sb)}))return null;
+    if(hit){spark(m[0],m[1]-4,9);S.shake=2}}
+  return pos;
+}
+async function round(r,a,b,start){
   const pts=[0,1,2,3].map(()=>{const q=rnd(0,TAU),d=rnd(.1,.55);return[CX+Math.cos(q)*RX*d,CY+Math.sin(q)*RY*d]}),side=[rnd(38,62),rnd(38,62),rnd(38,62)],sgn=Math.random()<.5?1:-1;let sa=0,sb=0;S.big=null;S.cheer=0;
-  // 進場
-  if(!await anim(430,u=>{const y=ease(u);sa+=1.6;sb-=1.6;drawTop(a,lerp(70,pts[0][0]-60,y),lerp(-30,pts[0][1],y*y),sa,{s:lerp(1.7,1,y),air:u<.9});drawTop(b,lerp(W-70,pts[0][0]+60,y),lerp(-30,pts[0][1],y*y),sb,{s:lerp(1.7,1,y),air:u<.9})}))return false;
-  let pa=[pts[0][0]-60,pts[0][1]],pb=[pts[0][0]+60,pts[0][1]];
+  const from=start||await enter(a,b,pts[0]);if(!from)return false;
+  let pa=from[0],pb=from[1];
   for(let i=0;i<4;i++){
     const m=pts[i],A=pa,B=pb,dash=i===3,w=i?side[i-1]*sgn*(i%2?1:-1):0,trail=[[],[]];
     if(!await anim(i?dash?430:560:260,u=>{const e=dash?u*u:ease(u),bow=Math.sin(Math.PI*u),dx=m[0]-A[0],dy=m[1]-A[1],L=Math.hypot(dx,dy)||1;const cl=p=>{const x=(p[0]-CX)/(RX-20),y=(p[1]-CY)/(RY-14),d=Math.hypot(x,y);return d>1?[CX+x/d*(RX-20),CY+y/d*(RY-14)]:p};
@@ -90,16 +101,16 @@ window.PX_BATTLE={
     const ask=()=>new Promise(ok=>{let p=0;const t0=performance.now();call.textContent=S.boss?`${o.foe.name}：「讓我看看你組的陀螺。」`:'指針到綠色時按發射。';foot.innerHTML=btn('先不打','quit')+btn('發射！','fire',1);foot.querySelector('[data-b=fire]').focus();
       const go=t=>{if(id!==run||!dlg.open)return ok(null);p=.5+.5*Math.sin((t-t0)/420-1.57);frame();launcher(a,p,0,false);after();S.raf=requestAnimationFrame(go)};S.raf=requestAnimationFrame(go);
       foot.onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;cancelAnimationFrame(S.raf);foot.onclick=null;ok(b.dataset.b==='fire'?power(p):null)}});
-    let r=null;
+    let r=null,first=null;
     for(let pw=null;!r;){
       if(pw===null)pw=await ask();if(id!==run)return;if(pw===null){run++;dlg.close();return}
       foot.innerHTML='';call.textContent=pw>=95?'完美發射！':pw>=70?'漂亮的發射！':'發射！';const job=o.fire(pw);
-      await anim(520,u=>launcher(a,0,u,true));let wait=true;job.then(()=>wait=false,()=>wait=false);while(wait&&id===run)await anim(200,()=>{});
+      let wait=true;job.then(()=>wait=false,()=>wait=false);await anim(520,u=>launcher(a,0,u,true));if(id!==run)return;foot.innerHTML='';call.textContent=S.boss?`${o.foe.name}第 1 顆上場`:'兩顆陀螺進場';first=await warm(a,bs[0],()=>wait);
       r=await job;if(id!==run)return;
       if(!r){call.textContent=o.error()||'沒有成功，請再試一次。';foot.innerHTML=btn('關閉','quit')+btn('再試一次','again',1);const k=await new Promise(ok=>{foot.onclick=e=>{const b=e.target.closest('[data-b]');if(b){foot.onclick=null;ok(b.dataset.b)}}});if(k==='quit'){run++;dlg.close();return}}
     }
     foot.innerHTML=btn('兩倍速','fast')+btn('看結果','skip');foot.onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;if(b.dataset.b==='fast'){S.fast=!S.fast;b.textContent=S.fast?'一倍速':'兩倍速'}else{run++;foot.onclick=null}};
-    const s=[0,0];const id2=run;for(let i=0;i<r.rounds.length&&run===id2;i++){const x=r.rounds[i];call.textContent=`第 ${i+1} 局`+(S.boss?`，${o.foe.name}第 ${x.foe+1} 顆`:'');if(!await round(x,a,bs[x.foe]))break;s[x.me?0:1]+=x.point;T('score').textContent=s.join('：')}
+    const s=[0,0];const id2=run;for(let i=0;i<r.rounds.length&&run===id2;i++){const x=r.rounds[i];call.textContent=`第 ${i+1} 局`+(S.boss?`，${o.foe.name}第 ${x.foe+1} 顆`:'');if(!await round(x,a,bs[x.foe],i?null:first))break;s[x.me?0:1]+=x.point;T('score').textContent=s.join('：')}
     if(!dlg.open)return;run++;S.big=[r.win?'勝利！':'落敗',r.win?'#ffd768':'#c9d6f3'];S.cheer=r.win?1:2;S.shake=0;if(r.win)for(let i=0;i<4;i++)spark(rnd(60,300),rnd(60,130),16,['#ffd768','#5bd6ff','#ff8fb0','#8fe39a'][i]);
     T('score').textContent=r.score.join('：');call.innerHTML=o.summary(r);foot.innerHTML=btn('完成','done',1);foot.querySelector('button').focus();foot.onclick=()=>dlg.close();const id3=run;(async()=>{while(dlg.open&&run===id3)await anim(1000,()=>{drawTop(r.win?a:bs[0],CX,CY+22,performance.now()/22)})})();
   },

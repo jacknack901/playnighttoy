@@ -4,16 +4,27 @@
 'use strict';
 const root=document.getElementById('avPlay');if(!root)return;
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])),num=v=>Math.round(Number(v||0)).toLocaleString('zh-TW'),img=u=>/^https:\/\//.test(u||'')?esc(String(u).replace(/sz=w\d+/,'sz=w400')):'';
+const clock=h=>h===12?'中午 12 點':(h<18?'下午 ':'晚上 ')+(h-12)+' 點';
 const token=()=>localStorage.getItem('wanye:memberToken')||'',device=()=>localStorage.getItem('wanye:deviceId')||'',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const MISSING=/不支援的公開 API|此 API 不允許|is not defined/,DEAD=/失效|重新登入|停用|裝置|重新輸入/,TYPE={atk:'攻擊型',def:'防禦型',sta:'持久型',even:'平衡型'},SLOT=[['c','上蓋'],['a','輔助刃'],['r','固鎖'],['t','軸心']],KEY='wanye:play';
-let on=false,data=null,shelf=null,news=null,view='day',err='',soon=false,busy='',msg='',bad=false,seq=0,slot='all',fight=null,opened=null,reveal=null,swap='',loading=false,openBy='';
-const rid=()=>'DP-'+Date.now()+'-'+Math.random().toString(36).slice(2);const pending={};
-const toast=()=>{const e=document.getElementById('avToast');if(!e||!msg)return;e.textContent=msg;e.className='av-toast'+(bad?' bad':'');e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,bad?6000:3200)};
+const MISSING=/不支援的公開 API|此 API 不允許|is not defined/,DEAD=/失效|重新登入|停用|裝置|重新輸入/,TYPE={atk:'攻擊型',def:'防禦型',sta:'持久型',even:'平衡型'},SLOT=[['c','上蓋'],['a','輔助刃'],['r','固鎖'],['t','軸心']],KEY='wanye:play',KEEP='wanye:play2',copy=o=>JSON.parse(JSON.stringify(o));
+let on='',data=null,base=null,shelf=null,news=null,view='day',err='',soon=false,msg='',bad=false,seq=0,slot='all',fight=null,opened=null,reveal=null,swap='',loading=false,openBy='';
+const rid=()=>'DP-'+Date.now()+'-'+Math.random().toString(36).slice(2);const toast=()=>{const e=document.getElementById('avToast');if(!e||!msg)return;e.textContent=msg;e.className='av-toast'+(bad?' bad':'');e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,bad?6000:3200)};
 
+/* 先改畫面、背景存檔：base 是後端給的，ops 是還沒存完的動作，畫面＝base 加上 ops 的預期結果。
+ * 後端回覆後換成真正的結果；失敗就拿掉那個動作，畫面自動還原。 */
+const ops=[],failed={};let running=false,stamp=0;
+const same=(a,x)=>a+JSON.stringify({...x,power:0,eq:0});   // 斷線後再按，用同一個編號，後端才認得是重送
+const has=(a,x)=>ops.some(o=>o.action===a&&(x===undefined||o.k===x));
+function build(){if(!base){data=null;return}data=copy(base);ops.forEach(o=>{if(o.patch)try{o.patch(data)}catch(e){}})}
+function merge(d){
+  const b=base||{};['scratch','top','pack','guess','goods'].forEach(k=>{if(!d[k])return;const old=b[k]||{};if(k==='scratch'&&!d[k].gold)d[k].gold=old.gold;if(k==='top'&&d[k].limited===undefined)d[k].limited=old.limited;if(k==='pack'&&d[k].special===undefined){d[k].special=old.special||0;d[k].wait=old.wait||0}b[k]=d[k]});
+  if(d.today&&b.goods){b.goods.done=d.today.done;b.goods.todo=d.today.todo;b.goods.wait=d.today.wait}['day','now','on','hold','days'].forEach(k=>{if(d[k]!==undefined)b[k]=d[k]});base=b;keep();
+}
+function keep(){try{localStorage.setItem(KEEP,JSON.stringify({token:token(),d:base}))}catch(e){}}
 async function load(){
-  if(loading||!token())return;loading=true;const tk=token(),my=++seq;
-  try{const d=await WANYE_RPC.write('getDailyPlayV281249',[tk,device()],45000);if(my===seq&&tk===token()){data=d;err='';soon=false}}
-  catch(e){if(MISSING.test(e.message||''))soon=true;else err=e.message||'讀取失敗，請再試一次。';if(DEAD.test(e.message||''))window.dispatchEvent(new Event('wanye:expired'))}
+  if(loading||!token())return;loading=true;const tk=token(),my=stamp;
+  try{const d=await WANYE_RPC.write('getDailyPlayV281249',[tk,device()],45000);if(tk===token()){if(my!==stamp||running){loading=false;if(!running)load();return}base=d;keep();build();err='';soon=false}}
+  catch(e){if(MISSING.test(e.message||''))soon=true;else if(!base)err=e.message||'讀取失敗，請再試一次。';if(DEAD.test(e.message||''))window.dispatchEvent(new Event('wanye:expired'))}
   loading=false;paint();
 }
 async function loadShelf(){const tk=token();try{const d=await WANYE_RPC.write('getDailyPlayV281249',[tk,device(),'shelf'],45000);if(tk===token())shelf=d.shelf}catch(e){err=e.message||'讀取失敗。'}paint()}
@@ -24,31 +35,42 @@ async function loadNews(){
   news={kuji:list.sort((a,b)=>(b.majorRemaining>0)-(a.majorRemaining>0)||a.remainingDraws-b.remainingDraws).slice(0,6),total:list.length,fresh:(h&&h.items||[]).filter(x=>x.createdAt===day&&!x.isClosed),day,closing:(c&&c.items||[]).filter(x=>!x.isClosed).sort((a,b)=>String(a.closeDate).localeCompare(String(b.closeDate))).slice(0,6),at:k&&k.generatedAt};
   paint();
 }
-/* 同一個動作失敗後再按，用同一個編號，後端才認得是重送 */
-async function send(action,x={},done){
-  if(busy)return null;busy=action;msg='';paint();const tk=token(),k=action+JSON.stringify({...x,power:0});pending[k]=pending[k]||rid();let r=null;
-  try{const d=await WANYE_RPC.write('playDailyV281249',[tk,device(),{...x,action,requestId:pending[k]}],60000);if(tk!==token())return null;delete pending[k];++seq;r=d.result;if(d.shelf)shelf=d.shelf;else data=d;bad=false;msg=done?done(r):r.text?'得到 '+r.text:'';try{localStorage.setItem(KEY,JSON.stringify({day:d.day}))}catch(e){}}
-  catch(e){msg=e.message||'沒有成功，請再試一次。';bad=true;if(!/逾時|連線|network|fetch|timeout/i.test(msg))delete pending[k];if(DEAD.test(msg))window.dispatchEvent(new Event('wanye:expired'));else if(/換過|換了|重新整理|已經/.test(msg))load()}
-  busy='';paint();toast();if(r&&r.text)window.dispatchEvent(new Event('wanye:tasks-changed'));return r;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* k 用來分辨同一種動作的不同按鈕；同一顆還沒存完就不會重複送 */
+function send(action,x={},done,patch,k=''){
+  if(has(action,k)&&action!=='equip')return Promise.resolve(null);
+  if(action==='equip'){const i=ops.findIndex((o,n)=>o.action==='equip'&&!(running&&n===0));if(i>=0)ops.splice(i,1)[0].resolve(null)}
+  msg='';let resolve;const p=new Promise(f=>resolve=f);ops.push({action,x,done,patch,k,id:failed[same(action,x)]||rid(),resolve});build();paint();pump();return p;
+}
+async function pump(){
+  if(running)return;running=true;let got=false;
+  while(ops.length){
+    const o=ops[0],tk=token();let r=null;
+    for(let n=0;n<2;n++)try{const d=await WANYE_RPC.write('playDailyV281249',[tk,device(),{...o.x,action:o.action,requestId:o.id}],45000);if(tk!==token()){ops.splice(0).forEach(q=>q.resolve(null));running=false;return}
+      stamp++;delete failed[same(o.action,o.x)];r=d.result;if(d.shelf)shelf=d.shelf;else merge(d);bad=false;msg=o.done?o.done(r):r.text?'得到 '+r.text:'';try{localStorage.setItem(KEY,JSON.stringify({day:d.day}))}catch(e){}break}
+    catch(e){msg=e.message||'沒有成功，請再試一次。';bad=true;if(/逾時|連線|network|fetch|timeout/i.test(msg)){failed[same(o.action,o.x)]=o.id;if(!n){await wait(1200);continue}}else delete failed[same(o.action,o.x)];if(DEAD.test(msg))window.dispatchEvent(new Event('wanye:expired'));else got='reload';break}
+    ops.splice(ops.indexOf(o),1);o.resolve(r);build();paint();toast();if(r&&r.text)got=got||'bag';
+  }
+  running=false;if(got==='reload')load();if(got)window.dispatchEvent(new Event('wanye:tasks-changed'));
 }
 
 /* ---- 今天 ---- */
 const odds=l=>`<ul class="pl-odds">${l.map(x=>`<li><canvas data-i="${esc(x.icon)}" aria-hidden="true"></canvas>${esc(x.name)}<b>${x.chance}%</b></li>`).join('')}</ul>`;
-function card(r,gold){return `<div class="pl-scratch${gold?' gold':''}"><div class="prize" role="status">${r.part?`<canvas data-part="${esc(r.part)}" aria-hidden="true"></canvas>`:r.icon?`<canvas data-i="${esc(r.icon)}" aria-hidden="true"></canvas>`:''}<span>${esc(r.text)}</span></div>${r.open?'':'<canvas class="foil" aria-hidden="true"></canvas>'}</div>`}
+function card(r,gold){return `<div class="pl-scratch${gold?' gold':''}"><div class="prize" role="status">${r.wait?'<b class="pl-dots">開獎中</b>':r.part?`<canvas data-part="${esc(r.part)}" aria-hidden="true"></canvas>`:r.icon?`<canvas data-i="${esc(r.icon)}" aria-hidden="true"></canvas>`:''}<span>${esc(r.text||'')}</span></div>${r.open?'':'<canvas class="foil" aria-hidden="true"></canvas>'}</div>`}
 function scratchHtml(){
   const s=data.scratch;if(!s)return '';const g=s.gold,f=s.done;let h='<h2>每日刮刮樂</h2>';
-  if(reveal)h+=card(reveal,reveal.gold)+(reveal.open?`<p style="margin-top:8px"><b>獎品已經放進背包。</b>${reveal.seven?'第 7 天加送抽獎券碎片 5 個。':''}</p><button class="av-btn" type="button" data-p="hide" style="margin-top:8px">收起來</button>`:`<button class="av-btn" type="button" data-p="open" style="margin-top:8px">直接打開</button>`);
-  else if(f)h+=`<p><b>今天刮到：${esc(f.text)}</b></p><p class="note">明天 0 點會有新的一張。</p>`;
-  else h+=`<div class="row"><button class="av-btn go" type="button" data-p="scratch"${busy?' disabled':''}>${busy==='scratch'?'拿卡中…':'拿今天的免費卡'}</button><span class="note">今天沒刮就會過期。</span></div>`;
-  h+=`<div class="pl-seven" role="img" aria-label="已經刮了 ${s.seven} 天，滿 7 天加送">${[1,2,3,4,5,6,7].map(i=>`<i class="${i<=s.seven?'on':''}"></i>`).join('')}</div><p class="note">每刮 7 天，加送抽獎券碎片 5 個。不用連續。</p>`;
-  h+=`<h3>金卡 ${num(g.ready)} 張</h3><p class="note">同一天在店裡消費滿 ${num(s.goldMin)} 元送 1 張${s.wed?'，週三送 2 張':''}。結帳要報會員，過 ${data.hold} 天退貨期可以刮。${g.wait?`還有 ${num(g.wait)} 張在退貨期內。`:''}</p>${g.ready&&!(reveal&&!reveal.open)?`<button class="av-btn go" type="button" data-p="gold"${busy?' disabled':''} style="margin-top:8px">刮 1 張金卡</button>`:''}
+  if(reveal)h+=card(reveal,reveal.gold)+(reveal.open?reveal.wait?'<p style="margin-top:8px">結果馬上出來。</p>':`<p style="margin-top:8px"><b>獎品已經放進背包。</b>${reveal.seven?'含第 7 天的加送。':''}</p><button class="av-btn" type="button" data-p="hide" style="margin-top:8px">收起來</button>`:`<button class="av-btn" type="button" data-p="open" style="margin-top:8px">直接打開</button>`);
+  else if(f&&!f.wait)h+=`<p><b>今天刮到：${esc(f.text)}</b></p><p class="note">明天 0 點會有新的一張。</p>`;
+  else h+=`<div class="row"><button class="av-btn go" type="button" data-p="scratch">拿今天的免費卡</button><span class="note">今天沒刮就會過期。</span></div>`;
+  h+=`<div class="pl-seven" role="img" aria-label="已經刮了 ${s.seven} 天，滿 7 天加送">${[1,2,3,4,5,6,7].map(i=>`<i class="${i<=s.seven?'on':''}"></i>`).join('')}</div><p class="note">每刮 7 天，加送${esc((s.sevenText||[]).map(x=>x.name).join('、')||'抽獎券碎片 5 個')}。不用連續。</p>`;
+  h+=`<h3>金卡 ${num(g.ready)} 張</h3><p class="note">同一天在店裡消費滿 ${num(s.goldMin)} 元送 1 張${s.wed?'，週三送 2 張':''}。結帳要報會員，過 ${data.hold} 天退貨期可以刮。${g.wait?`還有 ${num(g.wait)} 張在退貨期內。`:''}</p>${g.ready&&!(reveal&&!reveal.open)?`<button class="av-btn go" type="button" data-p="gold" style="margin-top:8px">刮 1 張金卡</button>`:''}
 <details data-k="odds"><summary>看機率</summary><h3>免費卡</h3>${odds(s.odds)}<h3>金卡</h3>${odds(s.goldOdds)}<p class="note">零件都有了會改送星砂。優惠券額滿時，改送抽獎券 1 張。</p></details>`;
   return h;
 }
 function guessHtml(){
   const g=data.guess;if(!g)return '';const t=g.today,r=g.result;let h='<h2>猜今天的商品</h2>';
-  if(r)h+=`<div class="pl-quiz"><div class="img"><img src="${img(r.image)}" alt="" referrerpolicy="no-referrer"></div><div><p class="note">${r.day===data.day?'今天':'昨天'}的答案</p><p><b>${esc(r.name)}</b></p><p>NT$ ${num(r.price)}</p>${r.mine?`<p style="margin:8px 0">${r.right?'<b>你猜對了！</b>':'你猜的是：'+esc(r.mine)}</p>`:''}<div class="row">${r.mine&&!r.paid?`<button class="av-btn go" type="button" data-p="answer" data-day="${esc(r.day)}"${busy?' disabled':''}>${r.right?'領取齒輪':'領取安慰獎'}</button>`:''}<a class="av-btn" href="./shop.html?q=${encodeURIComponent(r.name)}">看這件商品</a></div></div></div>`;
-  if(t)h+=`${r?'<h3>今天的題目</h3>':''}<div class="pl-quiz"><div class="img"><img class="blur" src="${img(t.image)}" alt="模糊的商品照片" referrerpolicy="no-referrer"></div><div><p style="margin-bottom:8px">這是哪一件${esc(t.cat)}？晚上 ${g.hour-12} 點公布。</p><ul>${t.choices.map((c,i)=>`<li><button type="button" data-p="guess" data-i2="${i}" aria-pressed="${t.mine===i}"${t.mine>=0||busy?' disabled':''}>${esc(c)}</button></li>`).join('')}</ul><p class="note">${t.mine>=0?'已經送出，晚上回來看答案。':'只能猜一次。猜錯也有安慰獎。'}</p></div></div>`;
+  if(r)h+=`<div class="pl-quiz"><div class="img"><img src="${img(r.image)}" alt="" referrerpolicy="no-referrer"></div><div><p class="note">${r.day===data.day?'今天':'昨天'}的答案</p><p><b>${esc(r.name)}</b></p><p>NT$ ${num(r.price)}</p>${r.mine?`<p style="margin:8px 0">${r.right?'<b>你猜對了！</b>':'你猜的是：'+esc(r.mine)}</p>`:''}<div class="row">${r.mine&&!r.paid?`<button class="av-btn go" type="button" data-p="answer" data-day="${esc(r.day)}">${r.right?'領取齒輪':'領取安慰獎'}</button>`:''}<a class="av-btn" href="./shop.html?q=${encodeURIComponent(r.name)}">看這件商品</a></div></div></div>`;
+  if(t)h+=`${r?'<h3>今天的題目</h3>':''}<div class="pl-quiz"><div class="img"><img class="blur" src="${img(t.image)}" alt="模糊的商品照片" referrerpolicy="no-referrer"></div><div><p style="margin-bottom:8px">這是哪一件${esc(t.cat)}？${clock(g.hour)}公布。</p><ul>${t.choices.map((c,i)=>`<li><button type="button" data-p="guess" data-i2="${i}" aria-pressed="${t.mine===i}"${t.mine>=0?' disabled':''}>${esc(c)}</button></li>`).join('')}</ul><p class="note">${t.mine>=0?'已經送出，晚上回來看答案。':'只能猜一次。猜錯也有安慰獎。'}</p></div></div>`;
   return t||r?h:'';
 }
 function newsHtml(){
@@ -59,29 +81,45 @@ function newsHtml(){
   return h+'<p class="note" style="margin-top:8px">賞況大約每小時更新，實際以店內為準。</p>';
 }
 
+/* 今天要做的事：一眼看完、一鍵過去 */
+function todoHtml(){
+  const t=data.top,l=[];if(data.scratch)l.push(['刮刮樂',!!data.scratch.done,'','day','star:2']);if(t){l.push([`陀螺 ${t.max||3} 場`,!t.left,`還有 ${t.left} 場`,'top','T']);if(t.boss)l.push([`挑戰 Boss ${t.boss.name}`,t.boss.done,`你的勝率約 ${t.boss.chance}%`,'top','B'])}
+  if(data.pack)l.push(['免費卡包',data.pack.done,'開 3 張','pack','C']);if(data.guess&&data.guess.today)l.push(['猜商品',data.guess.today.mine>=0,'','day','cloth:4']);const n=l.filter(x=>x[1]).length;
+  return `<section class="pl-todo"><h2>今天的事 ${n} / ${l.length}</h2><ul>${l.map(x=>`<li class="${x[1]?'ok':''}"><canvas ${x[4]==='T'?`data-top="${esc(t.eq.join())}"`:x[4]==='B'?`data-top="${esc(t.boss.eqs[1].join())}"`:x[4]==='C'?'data-box="卡牌"':`data-i="${x[4]}"`} aria-hidden="true"></canvas><div><b>${esc(x[0])}</b>${x[2]&&!x[1]?`<small>${esc(x[2])}</small>`:''}</div>${x[1]?'<span>完成</span>':x[3]==='day'?`<button class="av-btn" type="button" data-p="jump" data-k="${x[0]==='刮刮樂'?'scratch':'guess'}">去玩</button>`:`<button class="av-btn go" type="button" data-p="view" data-k="${x[3]}">去玩</button>`}</li>`).join('')}</ul></section>`;
+}
+
 /* ---- 陀螺 ---- */
+/* 和後端同一套算法，只用來馬上顯示換零件後的勝率；真正的勝負仍由後端算 */
+const FIN=[3,2,2,1],by0=id=>data.top.parts.find(p=>p.id===id);
+function pow(eq){const v=eq.reduce((a,id)=>{const p=by0(id);return p?[a[0]+p.atk,a[1]+p.def,a[2]+p.sta,a[3]+p.lock]:a},[0,0,0,0]),m=v.slice(0,3),top=Math.max(...m);return{atk:v[0],def:v[1],sta:v[2],lock:v[3],sum:v[0]+v[1]+v[2]+v[3],type:m.filter(x=>x>=top-1).length>1?'even':v[0]===top?'atk':v[1]===top?'def':'sta'}}
+function odd(mine,foes,level){
+  const beat={atk:'sta',sta:'def',def:'atk'},a=pow(mine),rs=foes.map(f=>{const b=pow(f),e=beat[a.type]===b.type?1.25:beat[b.type]===a.type?.8:1,x=(a.sum*1.03*e)**2,y=(b.sum*level)**2,how=(w,l)=>{const k=[w.atk*.35,w.atk*10/(l.def+8),w.atk*6/(l.lock*2+6),w.sta*1.2+w.def*.6+1],t=k.reduce((n,v)=>n+v,0);return k.map(v=>v/t)};return{p:Math.max(level>1.3?.03:.15,Math.min(.85,x/(x+y))),w:how(a,b),l:how(b,a)}}),memo={};
+  const go=(i,j,n)=>{if(i>=4)return 1;if(j>=4)return 0;const k=i+'-'+j+'-'+n,r=rs[n%rs.length];return memo[k]??(memo[k]=FIN.reduce((t,f,q)=>t+r.p*r.w[q]*go(i+f,j,n+1)+(1-r.p)*r.l[q]*go(i,j+f,n+1),0))};return go(0,0,0);
+}
+function swapIn(d,eq){d.top.eq=eq;const o=data;data=d;try{d.top.power=pow(eq);d.top.foes.forEach(f=>f.chance=Math.round(odd(eq,[f.eq],f.level||1)*100));const B=d.top.boss;if(B&&B.rate)B.chance=Math.round(Math.max(B.rate*.6,Math.min(B.rate*1.6,.85,B.rate*odd(eq,B.eqs,1.12)/.45))*100)}finally{data=o}}
+
 const stat=p=>`<div class="pl-stat">${[['攻擊',p.atk],['防禦',p.def],['持久',p.sta],['鎖固',p.lock]].map(([n,v])=>`<span>${n}</span><i><u style="width:${Math.min(100,v/16*100)}%"></u></i><b>${v}</b>`).join('')}</div>`;
 function topHtml(){
   const t=data.top;if(!t)return '<p>陀螺目前沒有開放。</p>';const by=id=>t.parts.find(p=>p.id===id),mine=t.parts.filter(p=>p.own),parts=slot==='all'?mine:t.parts.filter(p=>p.id[0]===slot),w=t.week,B=t.boss;let h='';
   if(fight)h+=`<div class="box" role="status"><b>${fight.win?'你贏了！':'這場輸了。'} ${fight.score.join('：')}</b><p>${fight.point?`積分 +${fight.point}。`:''}${fight.damage!==undefined?`對 Boss 累積 +${fight.damage} 分。`:''}得到 ${esc(fight.text)}。</p><p class="note">${rounds(fight)}</p></div>`;
   {
-    if(t.last)h+=`<div class="box" style="background:#fff4cf"><b>上週第 ${t.last.rank} 名，${num(t.last.score)} 分</b><p>獎勵：${esc(t.last.rewards.map(r=>r.name).join('、'))}</p><button class="av-btn go" type="button" data-p="rank"${busy?' disabled':''} style="margin-top:8px">領取</button></div>`;
-    if(B)h+=`<div class="pl-boss"><div><h2>Boss：${esc(B.name)}</h2><p class="note">三顆陀螺輪流上場，配置參照 2026 世界冠軍的三顆：持久、攻擊、攻擊。每天可以挑戰一次。很強，大約 95% 的人會輸。</p></div><div class="tri">${B.eqs.map(e=>`<canvas data-top="${esc(e.join())}" aria-hidden="true"></canvas>`).join('')}</div><div class="row">${B.done?'<b>今天挑戰過了，明天再來。</b>':`<button class="av-btn go" type="button" data-p="boss"${busy?' disabled':''}>挑戰 Boss</button><span>你的勝率約 ${B.chance}%</span>`}</div><p>打贏送${esc(B.win.map(r=>r.name).join('、'))}${B.goods&&B.goods[0]?`，再加 ${B.goods[0]} 個實體商品碎片`:''}。輸了也會累積你拿到的分數。</p><div><p><b>本週累積 ${num(B.damage)} 分</b></p><div class="bar"><i style="width:${Math.min(100,B.damage/B.tiers[B.tiers.length-1].at*100)}%"></i></div><ul>${B.tiers.map(x=>`<li><span>${x.at} 分：${esc(x.rewards.map(r=>r.name).join('、'))}</span>${x.state==='ready'?`<button class="av-btn go" type="button" data-p="bosstier" data-i2="${x.at}"${busy?' disabled':''}>領取</button>`:`<span class="note">${x.state==='claimed'?'已領取':'還沒達成'}</span>`}</li>`).join('')}</ul></div></div>`;
-    h+=`<h2>選對手，今天還有 ${t.left} 場</h2><p class="note">先拿 4 分的贏。停轉 1 分，出場和解體 2 分，極限 3 分。攻擊剋持久，持久剋防禦，防禦剋攻擊。</p>${t.left?`<ul class="pl-foes" style="margin-top:10px">${t.foes.map((f,i)=>`<li><canvas data-top="${esc(f.eq.join())}" aria-hidden="true"></canvas><div><b>${esc(f.name)}</b><span class="note">${f.real?'其他玩家，':''}${TYPE[f.power.type]}<br>勝率約 ${f.chance}%</span></div><button class="av-btn go" type="button" data-p="battle" data-i2="${i}"${busy?' disabled':''}>發射，贏了 +${f.point} 分</button></li>`).join('')}</ul>`:'<p style="margin-top:8px">今天打完了，明天會有新的對手。</p>'}`;
+    if(t.last)h+=`<div class="box" style="background:#fff4cf"><b>上週第 ${t.last.rank} 名，${num(t.last.score)} 分</b><p>獎勵：${esc(t.last.rewards.map(r=>r.name).join('、'))}</p><button class="av-btn go" type="button" data-p="rank" style="margin-top:8px">領取</button></div>`;
+    if(B)h+=`<div class="pl-boss"><div><h2>Boss：${esc(B.name)}</h2><p class="note">三顆陀螺輪流上場${B.eqs.map(e=>e.join()).join('|')==='c.wind,a.wheel,r.1,t.hex|c.fang,a.slash,r.7,t.rush|c.flame,a.heavy,r.1h,t.low'?'，配置參照 2026 世界冠軍的三顆：持久、攻擊、攻擊':''}。每天可以挑戰一次。${B.lose>=60?`很強，大約 ${B.lose}% 的挑戰會輸。`:''}</p></div><div class="tri">${B.eqs.map(e=>`<canvas data-top="${esc(e.join())}" aria-hidden="true"></canvas>`).join('')}</div><div class="row">${B.done?'<b>今天挑戰過了，明天再來。</b>':`<button class="av-btn go" type="button" data-p="boss">挑戰 Boss</button><span>你的勝率約 ${B.chance}%</span>`}</div><p>打贏送${esc(B.win.map(r=>r.name).join('、'))}${B.goods&&B.goods[0]?`，再加 ${B.goods[0]} 個實體商品碎片`:''}。輸了也會累積你拿到的分數。</p><div><p><b>本週累積 ${num(B.damage)} 分</b></p><div class="bar"><i style="width:${Math.min(100,B.damage/B.tiers[B.tiers.length-1].at*100)}%"></i></div><ul>${B.tiers.map(x=>`<li><span>${x.at} 分：${esc(x.rewards.map(r=>r.name).join('、'))}</span>${x.state==='ready'?`<button class="av-btn go" type="button" data-p="bosstier" data-i2="${x.at}">領取</button>`:`<span class="note">${x.state==='claimed'?'已領取':'還沒達成'}</span>`}</li>`).join('')}</ul></div></div>`;
+    h+=`<h2>選對手，今天還有 ${t.left} 場</h2><p class="note">先拿 4 分的贏。停轉 1 分，出場和解體 2 分，極限 3 分。攻擊剋持久，持久剋防禦，防禦剋攻擊。</p>${t.left?`<ul class="pl-foes" style="margin-top:10px">${t.foes.map((f,i)=>`<li><canvas data-top="${esc(f.eq.join())}" aria-hidden="true"></canvas><div><b>${esc(f.name)}</b><span class="note">${f.real?'其他玩家，':''}${TYPE[f.power.type]}<br>勝率約 ${f.chance}%</span></div><button class="av-btn go" type="button" data-p="battle" data-i2="${i}">發射，贏了 +${f.point} 分</button></li>`).join('')}</ul>`:'<p style="margin-top:8px">今天打完了，明天會有新的對手。</p>'}`;
   }
   h+=`<h2>組你的陀螺</h2><div class="box pl-mine"><canvas data-top="${esc(t.eq.join())}" aria-hidden="true"></canvas><div><b>${TYPE[t.power.type]}</b><p class="note">${t.eq.map(id=>esc(by(id).name)).join('、')}</p>${stat(t.power)}</div></div><div class="pl-nav" role="group" aria-label="零件位置" style="margin:12px 0"><button type="button" data-p="slot" data-k="all" aria-pressed="${slot==='all'}">我的零件 ${mine.length} / ${t.parts.length}</button>${SLOT.map(([k,n])=>`<button type="button" data-p="slot" data-k="${k}" aria-pressed="${slot===k}">${n}</button>`).join('')}</div>
-<div class="pl-parts">${parts.map(p=>`<button type="button" data-p="equip" data-k="${esc(p.id)}" aria-pressed="${t.eq.includes(p.id)}"${!p.own||busy?' disabled':''}><canvas data-part="${esc(p.id)}" aria-hidden="true"></canvas><b>${esc(p.name)}</b><small>攻${p.atk} 防${p.def} 持${p.sta} 鎖${p.lock}</small><small>${p.own?(t.eq.includes(p.id)?'使用中':slot==='all'?SLOT.find(x=>x[0]===p.id[0])[1]:''):p.limited?'買陀螺限定':'還沒有'}</small></button>`).join('')}</div>
+<div class="pl-parts">${parts.map(p=>`<button type="button" data-p="equip" data-k="${esc(p.id)}" aria-pressed="${t.eq.includes(p.id)}"${!p.own?' disabled':''}><canvas data-part="${esc(p.id)}" aria-hidden="true"></canvas><b>${esc(p.name)}</b><small>攻${p.atk} 防${p.def} 持${p.sta} 鎖${p.lock}</small><small>${p.own?(t.eq.includes(p.id)?'使用中':slot==='all'?SLOT.find(x=>x[0]===p.id[0])[1]:''):p.limited?'買陀螺限定':'還沒有'}</small></button>`).join('')}</div>
 <p class="note" style="margin-top:8px">上蓋決定怎麼撞，輔助刃補強，固鎖讓零件不容易解體，軸心決定怎麼跑。新零件從刮刮樂和每週挑戰拿。</p>
-<h2>本週挑戰</h2><div class="box row"><canvas data-part="${esc(t.part.id)}" style="width:72px" aria-hidden="true"></canvas><div style="flex:1;min-width:180px"><b>${esc(t.part.name)}</b><p class="note">這週打贏 ${t.part.need} 場就送，已經贏 ${num(w.wins)} 場。下週一換新的零件。</p></div>${t.part.own?'<span>已經有了</span>':`<button class="av-btn go" type="button" data-p="weekpart"${w.wins<t.part.need||busy?' disabled':''}>領取</button>`}</div>
-${t.limited?`<div class="box row" style="margin-top:10px"><canvas data-part="c.comet" style="width:72px" aria-hidden="true"></canvas><div style="flex:1;min-width:180px"><b>彗星上蓋</b><p class="note">在店裡買陀螺並報會員，過 ${data.hold} 天退貨期就能領。</p></div><button class="av-btn go" type="button" data-p="limited"${t.limited!=='ready'||busy?' disabled':''}>領取</button></div>`:''}
-<h2>本週排名</h2>${w.board.length?`<ol class="pl-board" style="padding:0;list-style:none">${w.board.map((x,i)=>`<li class="${x.me?'me':''}"><span>${i+1}</span>${esc(x.name)}${x.me?'（你）':''}<b>${num(x.score)} 分</b></li>`).join('')}</ol>`:'<p>這週還沒有人上榜，打一場就有分數。</p>'}<p class="note">${w.rank?`你目前第 ${w.rank} 名。`:''}週日結算，打滿 5 場就有獎勵。第 1 名：碎片 20 個和月光石 1 個。</p>`;
+<h2>本週挑戰</h2><div class="box row"><canvas data-part="${esc(t.part.id)}" style="width:72px" aria-hidden="true"></canvas><div style="flex:1;min-width:180px"><b>${esc(t.part.name)}</b><p class="note">這週打贏 ${t.part.need} 場就送，已經贏 ${num(w.wins)} 場。下週一換新的零件。</p></div>${t.part.own?'<span>已經有了</span>':`<button class="av-btn go" type="button" data-p="weekpart"${w.wins<t.part.need?' disabled':''}>領取</button>`}</div>
+${t.limited?`<div class="box row" style="margin-top:10px"><canvas data-part="c.comet" style="width:72px" aria-hidden="true"></canvas><div style="flex:1;min-width:180px"><b>彗星上蓋</b><p class="note">在店裡買陀螺並報會員，過 ${data.hold} 天退貨期就能領。</p></div><button class="av-btn go" type="button" data-p="limited"${t.limited!=='ready'?' disabled':''}>領取</button></div>`:''}
+<h2>本週排名</h2>${w.board.length?`<ol class="pl-board" style="padding:0;list-style:none">${w.board.map((x,i)=>`<li class="${x.me?'me':''}"><span>${i+1}</span>${esc(x.name)}${x.me?'（你）':''}<b>${num(x.score)} 分</b></li>`).join('')}</ol>`:'<p>這週還沒有人上榜，打一場就有分數。</p>'}<p class="note">${w.rank?`你目前第 ${w.rank} 名。`:''}週日結算，打滿 ${t.rankMin||5} 場就有獎勵。${t.rankTop?'第 1 名：'+esc(t.rankTop.map(x=>x.name).join('、'))+'。':''}</p>`;
   return h;
 }
 const rounds=r=>r.rounds.map((x,i)=>`第 ${i+1} 局${x.me?'你':'對手'}${esc(x.how)} ${x.point} 分`).join('、');
 const look=()=>{try{const c=JSON.parse(localStorage.getItem('wanye:avatar')||'null');return c&&c.token===token()&&c.data&&c.data.look||null}catch(e){return null}};
 /* 發射 → 後端算勝負 → 演出來。畫面關掉也沒關係，結果已經記好 */
 function duel(action,x,foe){
-  fight=null;const go=async power=>{const r=await send(action,{...x,power},()=>'');if(r)fight=r;return r};
+  fight=null;const go=async power=>{const r=await send(action,{...x,power,eq:data.top.eq.slice()},()=>'',d=>{if(action==='boss')d.top.boss.done=true;else d.top.left--});if(r)fight=r;return r};
   if(still||!window.PX_BATTLE)return void go(50).then(r=>{if(r){paint();root.querySelector('.box[role=status]')?.scrollIntoView({block:'center'})}});
   PX_BATTLE.open({me:{name:'你',eq:data.top.eq.slice(),look:look()},foe,fire:go,error:()=>msg,summary:r=>`<b>${r.win?'你贏了！':'這場輸了。'}</b> ${r.point?`積分 +${r.point}。`:''}${r.damage!==undefined?`對 Boss 累積 +${r.damage} 分。`:''}得到 ${esc(r.text)}。<small>${rounds(r)}</small>`});
 }
@@ -90,17 +128,17 @@ function duel(action,x,foe){
 const cd=(c,cls='')=>`<div class="pl-card ${c.rare} ${cls}"><canvas data-i="${esc(c.id)}" aria-hidden="true"></canvas><b>${esc(c.name)}</b><small>${c.fresh?'新的！':c.rare||''}</small></div>`;
 function packHtml(){
   const p=data.pack;if(!p)return '<p>卡包目前沒有開放。</p>';const can=p.dup>=p.per;
-  return `${opened?`<h2>開出來的卡片</h2><div class="pl-cards" role="status" style="max-width:360px">${opened.map(c=>cd(c)).join('')}</div><button class="av-btn" type="button" data-p="packend" style="margin-top:8px">收進卡冊</button>`:`<h2>今天的卡包</h2>${p.done?'<p>今天開過了，明天再來開 3 張。</p>':`<div class="row"><button class="av-btn go" type="button" data-p="pack"${busy?' disabled':''}>${busy==='pack'?'開啟中…':'免費開 3 張'}</button><span class="note">每張 N 76%、R 20%、SR 4%</span></div>`}`}
-<h3>特別卡包 ${num(p.special)} 包</h3><p class="note">在店裡買卡牌滿 100 元送 1 包，保證有 1 張 SR。${p.wait?`還有 ${num(p.wait)} 包在退貨期內。`:''}</p>${p.special&&!opened?`<button class="av-btn go" type="button" data-p="special"${busy?' disabled':''} style="margin-top:8px">開 1 包</button>`:''}
+  return `${opened?`<h2>開出來的卡片</h2><div class="pl-cards" role="status" style="max-width:360px">${opened.map((c,i)=>c&&c.open?cd(c):`<button type="button" class="pl-card back${c?' ready':''}" data-p="flip" data-i2="${i}" aria-label="翻開第 ${i+1} 張"><i>頑</i></button>`).join('')}</div>${opened.every(c=>c&&c.open)?'<button class="av-btn" type="button" data-p="packend" style="margin-top:8px">收進卡冊</button>':'<button class="av-btn" type="button" data-p="flipall" style="margin-top:8px">全部翻開</button>'}`:`<h2>今天的卡包</h2>${p.done?'<p>今天開過了，明天再來開 3 張。</p>':`<div class="row"><button class="av-btn go" type="button" data-p="pack">免費開 3 張</button><span class="note">每張 ${p.rate?`N ${100-p.rate[0]-p.rate[1]}%、R ${p.rate[1]}%、SR ${p.rate[0]}%`:'都有機會是 SR'}</span></div>`}`}
+<h3>特別卡包 ${num(p.special)} 包</h3><p class="note">在店裡買卡牌滿 100 元送 1 包，保證有 1 張 SR。${p.wait?`還有 ${num(p.wait)} 包在退貨期內。`:''}</p>${p.special&&!opened?`<button class="av-btn go" type="button" data-p="special" style="margin-top:8px">開 1 包</button>`:''}
 <h2>卡冊</h2><p class="note">集滿一頁送${esc(p.reward.map(r=>r.name).join('和'))}。你有 ${num(p.dup)} 張重複的，${p.per} 張可以換 1 張指定的${can?'，請點一張還沒有的卡片。':'。'}</p>
-${p.pages.map((g,i)=>`<div class="row" style="margin:16px 0 8px"><h3 style="margin:0">第 ${i+1} 頁，${g.cards.filter(c=>c.n).length} / 9</h3>${g.state==='ready'?`<button class="av-btn go" type="button" data-p="page" data-i2="${i}"${busy?' disabled':''}>領取整頁獎勵</button>`:g.state==='claimed'?'<span class="note">已領取</span>':''}</div><div class="pl-cards">${g.cards.map(c=>c.n?`<div class="pl-card ${c.rare}"><canvas data-i="${esc(c.id)}" aria-hidden="true"></canvas><b>${esc(c.name)}</b><small>${c.rare}${c.n>1?' ×'+c.n:''}</small></div>`:can?`<button type="button" class="pl-card no" data-p="swap" data-k="${esc(c.id)}" data-n2="${esc(c.name)}"${busy?' disabled':''}><canvas data-i="${esc(c.id)}" aria-hidden="true"></canvas><b>${swap===c.id?'再按一次換':'換這張'}</b><small>${c.rare}</small></button>`:`<div class="pl-card no"><canvas data-i="${esc(c.id)}" aria-hidden="true"></canvas><b>？？？</b><small>${c.rare}</small></div>`).join('')}</div>`).join('')}`;
+${p.pages.map((g,i)=>`<div class="row" style="margin:16px 0 8px"><h3 style="margin:0">第 ${i+1} 頁，${g.cards.filter(c=>c.n).length} / 9</h3>${g.state==='ready'?`<button class="av-btn go" type="button" data-p="page" data-i2="${i}">領取整頁獎勵</button>`:g.state==='claimed'?'<span class="note">已領取</span>':''}</div><div class="pl-cards">${g.cards.map(c=>c.n?`<div class="pl-card ${c.rare}"><canvas data-i="${esc(c.id)}" aria-hidden="true"></canvas><b>${esc(c.name)}</b><small>${c.rare}${c.n>1?' ×'+c.n:''}</small></div>`:can?`<button type="button" class="pl-card no" data-p="swap" data-k="${esc(c.id)}" data-n2="${esc(c.name)}"><canvas data-i="${esc(c.id)}" aria-hidden="true"></canvas><b>${swap===c.id?'再按一次換':'換這張'}</b><small>${c.rare}</small></button>`:`<div class="pl-card no"><canvas data-i="${esc(c.id)}" aria-hidden="true"></canvas><b>？？？</b><small>${c.rare}</small></div>`).join('')}</div>`).join('')}`;
 }
 const things=l=>`<ul class="pl-shelf">${l.map(x=>`<li>${img(x.img)?`<img src="${img(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<canvas data-box="${esc(x.cat)}" aria-hidden="true"></canvas>`}<span>${esc(x.name)}${x.qty>1?' ×'+x.qty:''}</span></li>`).join('')}</ul>`;
 function shelfHtml(){
   const s=shelf;if(!s)return err?`<p>${esc(err)}</p>`:'<p role="status">讀取中…</p>';
   return `<h2>我的展示櫃，${num(s.items.length)} 款</h2><p class="note">在店裡結帳時報會員，買的公仔、盲盒、一番賞和卡牌會自動擺進來。</p>${s.items.length?`<div style="margin-top:10px">${things(s.items)}</div>`:'<div class="box" style="margin-top:10px"><b>櫃子還是空的</b><p>下次結帳時，記得跟店員說手機號碼。</p></div>'}
-<ul class="pl-odds" style="margin-top:10px">${s.tiers.map(t=>`<li>滿 ${t.at} 款：${esc(t.rewards.map(r=>r.name).join('、'))}<b>${t.state==='ready'?`<button class="av-btn go" type="button" data-p="shelf" data-i2="${t.at}"${busy?' disabled':''}>領取</button>`:t.state==='claimed'?'已領取':'還沒達成'}</b></li>`).join('')}</ul>
-<h3>讓別人參觀</h3><p class="note">打開後，其他會員看得到櫃子裡的商品名稱和你遮住的姓名，例如「陳＊夜」。看不到價格和日期。可以隨時關掉。</p><button class="av-btn${s.share?'':' go'}" type="button" data-p="share"${busy?' disabled':''} style="margin-top:8px">${s.share?'關閉參觀':'開放參觀'}</button>
+<ul class="pl-odds" style="margin-top:10px">${s.tiers.map(t=>`<li>滿 ${t.at} 款：${esc(t.rewards.map(r=>r.name).join('、'))}<b>${t.state==='ready'?`<button class="av-btn go" type="button" data-p="shelf" data-i2="${t.at}">領取</button>`:t.state==='claimed'?'已領取':'還沒達成'}</b></li>`).join('')}</ul>
+<h3>讓別人參觀</h3><p class="note">打開後，其他會員看得到櫃子裡的商品名稱和你遮住的姓名，例如「陳＊夜」。看不到價格和日期。可以隨時關掉。</p><button class="av-btn${s.share?'':' go'}" type="button" data-p="share" style="margin-top:8px">${s.share?'關閉參觀':'開放參觀'}</button>
 <h2>逛逛別人的櫃子</h2>${s.others.length?s.others.map(o=>`<h3>${esc(o.name)}，${num(o.items.length)} 款</h3>${things(o.items)}`).join(''):'<p>還沒有人開放參觀。</p>'}`;
 }
 
@@ -108,27 +146,27 @@ function shelfHtml(){
 const photo=x=>img(x.img)?`<img src="${img(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<canvas data-box="${esc(x.cat)}" aria-hidden="true"></canvas>`;
 function stripHtml(){
   const g=data.goods;if(!g||!g.items.some(x=>x.open))return '';const x=g.items.find(i=>i.id===g.target);
-  return `<div class="box row pl-goal">${x?photo(x):''}<div style="flex:1;min-width:180px">${x?`<b>${esc(x.name)}</b><p>${num(x.have)} / ${num(x.need)} 個碎片</p><div class="bar"><i style="width:${Math.min(100,x.have/x.need*100)}%"></i></div>`:'<b>選一件想要的真商品</b><p class="note">集滿碎片，到店裡拿走。</p>'}<p class="note">${g.done?'今天的碎片拿到了，明天再來。':`再玩 ${g.todo} 項，拿今天的 1 個碎片。`}</p></div><button class="av-btn${x?'':' go'}" type="button" data-p="view" data-k="goods">${x?'看商品':'去選'}</button></div>`;
+  return `<div class="box row pl-goal">${x?photo(x):''}<div style="flex:1;min-width:180px">${x?`<b>${esc(x.name)}</b><p>${num(x.have)} / ${num(x.need)} 個碎片</p><div class="bar"><i style="width:${Math.min(100,x.have/x.need*100)}%"></i></div>`:'<b>選一件想要的真商品</b><p class="note">集滿碎片，到店裡拿走。</p>'}<p class="note">${g.done?'今天的碎片拿到了，明天再來。':`再玩 ${g.todo} 項，拿今天的碎片。`}</p></div><button class="av-btn${x?'':' go'}" type="button" data-p="view" data-k="goods">${x?'看商品':'去選'}</button></div>`;
 }
 function goodsHtml(){
   const g=data.goods;if(!g)return '<p>兌換目前沒有開放。</p>';
   return `<h2>集碎片，換真的商品</h2><p class="note">這些商品店裡都有，已經幫大家保留。集滿就能兌換，到店裡領取。每人每件限換 1 份。</p>
-<div class="box" style="margin:10px 0"><b>怎麼拿碎片（固定給，不靠運氣）</b><ul class="pl-odds"><li>玩完當天的刮刮樂、3 場陀螺和卡包<b>${g.done?'今天拿到了':'1 個'}</b></li><li>刮 1 張金卡（店裡消費送）<b>3 個</b></li>${data.top&&data.top.boss&&data.top.boss.goods?`<li>打贏 Boss<b>${data.top.boss.goods[0]} 個</b></li><li>本週對 Boss 累積 ${data.top.boss.tiers[2].at} 分<b>${data.top.boss.goods[1]} 個</b></li>`:''}</ul>${g.wait?`<p><b>你有 ${num(g.wait)} 個碎片還沒放。</b>選一件商品就會放進去。</p>`:''}</div>
-${g.items.length?`<ul class="pl-goods">${g.items.map(x=>`<li class="${x.id===g.target?'on':''}">${photo(x)}<div><b>${esc(x.name)}</b><p class="note">市價 NT$ ${num(x.price)}${x.open?`，剩 ${num(x.left)} 份，${esc(x.end.slice(5).replace('-','/'))} 截止`:'，已結束'}</p><p>${num(x.have)} / ${num(x.need)} 個碎片</p><div class="bar"><i style="width:${Math.min(100,x.have/x.need*100)}%"></i></div><div class="row" style="margin-top:8px">${x.open&&!x.got?(x.have>=x.need?`<button class="av-btn go" type="button" data-p="redeem" data-k="${esc(x.id)}"${busy?' disabled':''}>${swap===x.id?'確定兌換 1 份':'兌換'}</button>`:x.id===g.target?'<span>正在收集這件</span>':`<button class="av-btn go" type="button" data-p="target" data-k="${esc(x.id)}"${busy?' disabled':''}>收集這件</button>`):`${x.got?'<span>你換過了</span>':''}${x.have>=2?`<button class="av-btn" type="button" data-p="melt" data-k="${esc(x.id)}"${busy?' disabled':''}>剩下的換成 ${Math.floor(x.have/2)} 個抽獎券碎片</button>`:''}`}</div></div></li>`).join('')}</ul>`:'<p>目前沒有可以兌換的商品，上架後會出現在這裡。先拿到的碎片會幫你留著。</p>'}
+<div class="box" style="margin:10px 0"><b>怎麼拿碎片（固定給，不靠運氣）</b><ul class="pl-odds"><li>玩完當天的刮刮樂、3 場陀螺和卡包<b>${g.done?'今天拿到了':(g.per?g.per[0]:1)+' 個'}</b></li><li>刮 1 張金卡（店裡消費送）<b>${g.per?g.per[1]:3} 個</b></li>${data.top&&data.top.boss&&data.top.boss.goods?`<li>打贏 Boss<b>${data.top.boss.goods[0]} 個</b></li><li>本週對 Boss 累積 ${data.top.boss.tiers[2].at} 分<b>${data.top.boss.goods[1]} 個</b></li>`:''}</ul>${g.wait?`<p><b>你有 ${num(g.wait)} 個碎片還沒放。</b>選一件商品就會放進去。</p>`:''}</div>
+${g.items.length?`<ul class="pl-goods">${g.items.map(x=>`<li class="${x.id===g.target?'on':''}">${photo(x)}<div><b>${esc(x.name)}</b><p class="note">市價 NT$ ${num(x.price)}${x.open?`，剩 ${num(x.left)} 份，${esc(x.end.slice(5).replace('-','/'))} 截止`:'，已結束'}</p><p>${num(x.have)} / ${num(x.need)} 個碎片</p><div class="bar"><i style="width:${Math.min(100,x.have/x.need*100)}%"></i></div><div class="row" style="margin-top:8px">${x.open&&!x.got?(x.have>=x.need?`<button class="av-btn go" type="button" data-p="redeem" data-k="${esc(x.id)}">${swap===x.id?'確定兌換 1 份':'兌換'}</button>`:x.id===g.target?'<span>正在收集這件</span>':`<button class="av-btn go" type="button" data-p="target" data-k="${esc(x.id)}">收集這件</button>`):`${x.got?'<span>你換過了</span>':''}${x.have>=2?`<button class="av-btn" type="button" data-p="melt" data-k="${esc(x.id)}">剩下的換成 ${Math.floor(x.have/2)} 個抽獎券碎片</button>`:''}`}</div></div></li>`).join('')}</ul>`:'<p>目前沒有可以兌換的商品，上架後會出現在這裡。先拿到的碎片會幫你留著。</p>'}
 <p class="note" style="margin-top:10px">換完或到期後，剩下的碎片可以換成抽獎券碎片，2 個換 1 個。兌換需要累積消費達到門檻，不能換現金。</p>${g.mine.length?`<h2>我的兌換</h2><ul class="pl-odds">${g.mine.map(x=>`<li>${esc(x.name)}<b>${x.status==='待領取'?'到店領取':esc(x.status)}</b></li>`).join('')}</ul>`:''}`;
 }
 
 /* ---- 畫面 ---- */
+function art(e){e.querySelectorAll('[data-i]').forEach(c=>PX_THUMB(c.dataset.i,c));e.querySelectorAll('[data-part]').forEach(c=>PX_PART(c.dataset.part,c));e.querySelectorAll('[data-top]').forEach(c=>PX_TOP(c.dataset.top.split(','),c));e.querySelectorAll('[data-box]').forEach(c=>PX_BOX(c.dataset.box,c))}
 function paint(){
   if(!on)return;const act=document.activeElement,mark=act&&root.contains(act)&&act.dataset.p?`[data-p="${act.dataset.p}"]`+(act.dataset.k?`[data-k="${CSS.escape(act.dataset.k)}"]`:'')+(act.dataset.i2?`[data-i2="${act.dataset.i2}"]`:''):'',det=[...root.querySelectorAll('details[data-k]')].filter(d=>d.open).map(d=>d.dataset.k);
-  const tabs=[['day','今天'],['top','陀螺'],['pack','卡片'],['goods','換商品'],['shelf','展示櫃']].filter(([k])=>k==='day'||data&&data.on[k==='shelf'?'shelf':k]);
-  if(!tabs.some(x=>x[0]===view))view='day';
-  let h=data?`<div class="pl-nav" role="group" aria-label="每日遊玩">${tabs.map(([k,n])=>`<button type="button" data-p="view" data-k="${k}" aria-pressed="${view===k}">${n}</button>`).join('')}</div>`:'';
+  let h='';const off=data&&view!=='day'&&!data.on[view];
   if(soon)h+='<p class="box">每日遊玩正在準備中，請晚點再來。</p>'+newsHtml();
-  else if(!data)h+=err?`<p class="av-err" role="alert">${esc(err)}</p><button class="av-btn" type="button" data-p="retry">重新讀取</button>`+newsHtml():'<p role="status">讀取中…</p>'+newsHtml();
-  else h+=view==='top'?topHtml():view==='pack'?packHtml():view==='shelf'?shelfHtml():view==='goods'?goodsHtml():stripHtml()+scratchHtml()+guessHtml()+newsHtml();
+  else if(off)h+='<p class="box">這個項目目前沒有開放。</p>';
+  else if(!data)h+=err?`<p class="av-err" role="alert">${esc(err)}</p><button class="av-btn" type="button" data-p="retry">重新讀取</button>`+newsHtml():'<p role="status">讀取中…</p>'+(view==='day'?newsHtml():'');
+  else h+=view==='top'?topHtml():view==='pack'?packHtml():view==='shelf'?shelfHtml():view==='goods'?goodsHtml():todoHtml()+scratchHtml()+guessHtml()+stripHtml()+newsHtml();
   root.innerHTML=h;
-  root.querySelectorAll('[data-i]').forEach(c=>PX_THUMB(c.dataset.i,c));root.querySelectorAll('[data-part]').forEach(c=>PX_PART(c.dataset.part,c));root.querySelectorAll('[data-top]').forEach(c=>PX_TOP(c.dataset.top.split(','),c));root.querySelectorAll('[data-box]').forEach(c=>PX_BOX(c.dataset.box,c));
+  art(root);root.querySelectorAll('[data-p]').forEach(b=>{const p=b.dataset.p,k=b.dataset.k||b.dataset.i2||'';if(has(p,k))b.classList.add('is-fly')});
   det.forEach(k=>{const d=root.querySelector(`details[data-k="${k}"]`);if(d)d.open=true});foil();if(mark){const e=root.querySelector(mark);if(e)e.focus({preventScroll:true})}
 }
 /* 刮開銀漆：刮掉四成就自動全開 */
@@ -144,29 +182,35 @@ function rub(g,d){g.save();g.globalCompositeOperation='destination-out';g.lineWi
 root.addEventListener('click',e=>{
   const b=e.target.closest('[data-p]');if(!b||b.disabled)return;const a=b.dataset.p,k=b.dataset.k,i=+b.dataset.i2;
   if(a!=='swap'&&a!=='redeem')swap='';
-  if(a==='view'){view=k;fight=null;opened=null;if(k==='shelf'&&!shelf)loadShelf();return paint()}
+  if(a==='view'){location.hash={day:'today'}[k]||k;return}
   if(a==='retry'){err='';paint();return load()}
-  if(a==='scratch'||a==='gold')return void send(a,{},()=>'').then(r=>{if(r){reveal={...r,gold:a==='gold'};paint();root.querySelector('.pl-scratch')?.scrollIntoView({block:'center'})}});
+  if(a==='scratch'||a==='gold'){const mine=reveal={wait:true,gold:a==='gold'};send(a,{},()=>'',d=>{if(a==='gold')d.scratch.gold.ready--;else{d.scratch.done=d.scratch.done||{text:'',wait:true};d.scratch.seven=(d.scratch.seven+1)%7}}).then(r=>{if(reveal!==mine)return;if(!r)reveal=null;else{Object.assign(mine,r);mine.wait=false}const p=root.querySelector('.pl-scratch .prize');if(r&&p&&!mine.open){const t=document.createElement('div');t.innerHTML=card({...mine,open:true},mine.gold);p.innerHTML=t.querySelector('.prize').innerHTML;art(p)}else paint()});paint();root.querySelector('.pl-scratch')?.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});return}
   if(a==='open'){reveal.open=true;return paint()}
   if(a==='hide'){reveal=null;return paint()}
-  if(a==='guess')return void send('guess',{day:data.guess.today.day,choice:i},()=>'已經送出，晚上 8 點公布。');
-  if(a==='answer')return void send('answer',{day:b.dataset.day});
+  if(a==='guess')return void send('guess',{day:data.guess.today.day,choice:i},()=>`已經送出，${clock(data.guess.hour)}公布。`,d=>{d.guess.today.mine=i});
+  if(a==='answer')return void send('answer',{day:b.dataset.day},null,d=>{d.guess.result.paid=true});
   if(a==='slot'){slot=k;return paint()}
-  if(a==='equip'){const eq=data.top.eq.slice();eq['cart'.indexOf(k[0])]=k;if(eq.join()===data.top.eq.join())return;return void send('equip',{eq},()=>'換好了。')}
-  if(a==='battle'){const f=data.top.foes[i];return duel('battle',{foe:i,no:3-data.top.left},{name:f.name,eqs:[f.eq]})}
+  if(a==='equip'){const eq=data.top.eq.slice();eq['cart'.indexOf(k[0])]=k;if(eq.join()===data.top.eq.join())return;return void send('equip',{eq},()=>'',d=>swapIn(d,eq))}
+  if(a==='battle'){const f=data.top.foes[i];return duel('battle',{foe:i,no:(data.top.max||3)-data.top.left},{name:f.name,eqs:[f.eq]})}
   if(a==='boss')return duel('boss',{},{name:data.top.boss.name,eqs:data.top.boss.eqs,boss:true});
-  if(a==='bosstier')return void send('bosstier',{at:i});
-  if(a==='pack'||a==='special')return void send(a,{},()=>'').then(r=>{if(r){opened=r.cards;paint()}});
+  if(a==='bosstier')return void send('bosstier',{at:i},null,d=>{d.top.boss.tiers.find(x=>x.at===i).state='claimed'},String(i));
+  if(a==='pack'||a==='special'){const mine=opened=[null,null,null];mine.want=new Set();send(a,{},()=>'',d=>{if(a==='pack')d.pack.done=true;else d.pack.special--}).then(r=>{if(opened!==mine)return;if(!r)opened=null;else r.cards.forEach((c,n)=>mine[n]={...c,open:mine.want.has(n)});paint()});paint();return}
+  if(a==='flip'||a==='flipall'){(a==='flip'?[i]:[0,1,2]).forEach(n=>{if(opened[n])opened[n].open=true;else{opened.want.add(n);b.classList.add('is-fly')}});if(opened.some(Boolean))paint();return}
+  if(a==='jump'){root.querySelector(k==='scratch'?'[data-p=scratch],.pl-scratch,.pl-seven':'.pl-quiz')?.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});return}
   if(a==='packend'){opened=null;return paint()}
-  if(a==='swap'){if(swap!==k){swap=k;return paint()}swap='';return void send('swap',{card:k},()=>'換到「'+b.dataset.n2+'」。')}
-  if(a==='target')return void send('target',{id:k},()=>'開始收集這件商品。');
+  if(a==='swap'){if(swap!==k){swap=k;return paint()}swap='';return void send('swap',{card:k},()=>'換到「'+b.dataset.n2+'」。',d=>{d.pack.dup-=d.pack.per;d.pack.pages.forEach(p=>p.cards.forEach(c=>{if(c.id===k)c.n=1}))},k)}
+  if(a==='target')return void send('target',{id:k},()=>'開始收集這件商品。',d=>{d.goods.target=k;const x=d.goods.items.find(y=>y.id===k);x.have+=d.goods.wait;d.goods.wait=0});
   if(a==='redeem'){if(swap!==k){swap=k;return paint()}swap='';return void send('redeem',{id:k},r=>'兌換成功：'+r.text+'。')}
   if(a==='melt')return void send('melt',{id:k});
-  if(a==='page')return void send('page',{page:i});
+  if(a==='page')return void send('page',{page:i},null,d=>{d.pack.pages[i].state='claimed'},String(i));
   if(a==='share')return void send('share',{on:!shelf.share},()=>shelf.share?'已經開放參觀。':'已經關閉參觀。');
-  if(a==='shelf')return void send('shelf',{at:i});
-  if(/^(weekpart|limited|rank)$/.test(a))send(a);
+  if(a==='shelf')return void send('shelf',{at:i},null,null,String(i));
+  if(/^(weekpart|limited|rank)$/.test(a))send(a,{},null,d=>{const t=d.top;if(a==='rank')t.last=null;else{const id=a==='limited'?'c.comet':t.part.id;t.parts.find(p=>p.id===id).own=true;if(a==='limited')t.limited=null;else t.part.own=true}});
 });
-window.addEventListener('wanye:play',e=>{on=e.detail;if(!on)return;paint();loadNews();const tk=token();if(openBy!==tk){openBy=tk;data=null;shelf=null}if(!data)load()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on&&data&&!busy&&!(reveal&&!reveal.open)&&!(window.PX_BATTLE&&PX_BATTLE.busy())){const d=new Date(Date.now()+288e5),now=d.toISOString().slice(0,10);if(now!==data.day||data.guess&&data.guess.today&&d.getUTCHours()>=data.guess.hour)load()}});
+window.addEventListener('wanye:play',e=>{
+  on=e.detail||'';if(!on)return;const v=on==='today'?'day':on;if(v!==view){view=v;fight=null;opened=null;swap=''}
+  const tk=token();if(openBy!==tk){openBy=tk;base=null;shelf=null;ops.length=0;try{const c=JSON.parse(localStorage.getItem(KEEP)||'null'),day=new Date(Date.now()+288e5).toISOString().slice(0,10);if(c&&c.token===tk&&c.d&&c.d.day===day)base=c.d}catch(x){}build();load()}
+  paint();loadNews();if(view==='shelf'&&!shelf&&!soon)loadShelf();if(!data&&!loading&&!soon)load();
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on&&data&&!ops.length&&!(reveal&&!reveal.open)&&!(window.PX_BATTLE&&PX_BATTLE.busy())){const d=new Date(Date.now()+288e5),now=d.toISOString().slice(0,10);if(now!==data.day||data.guess&&data.guess.today&&d.getUTCHours()>=data.guess.hour)load()}});
 })();

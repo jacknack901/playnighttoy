@@ -13,7 +13,7 @@ const START={gender:1,race:'race.human',hair:'hair.bob',outfit:'outfit.dress',ha
 const STYLE=[{hair:'hair.ahoge',outfit:'outfit.tee',hairC:0},{hair:'hair.bob',outfit:'outfit.dress',hairC:4}];
 const icon=window.PX_ICON;
 window.AVATAR_PIC=(id,c)=>{if(/^(shard|ticket|coupon|vip)$/.test(id)||id.includes(':')){tex(icon(id),c);return}const it=BY[id];if(!it)return;tex(it.slot==='kind'?N.pet(N.petLookDNA({kind:id,acc:'acc.none',c:0,c2:1}),2):it.slot==='acc'?N.pet(N.petLookDNA({...((activePet()||{}).look||{c:0,c2:1}),kind:(activePet()||{}).kind||'pet.cat',acc:id}),2):doll({...look,[it.slot]:id}),c)};
-const hashTab=()=>({today:'today',tasks:'task',look:'look',pet:'pet',bag:'bag',craft:'craft',trade:'trade',season:'season',shop:'shop'}[location.hash.slice(1)]||'today'),HASH={today:'today',task:'tasks',look:'look',pet:'pet',bag:'bag',craft:'craft',trade:'trade',season:'season',shop:'shop'};
+const hashTab=()=>({today:'today',top:'top',pack:'pack',goods:'goods',shelf:'shelf',tasks:'task',look:'look',pet:'pet',bag:'bag',craft:'craft',trade:'trade',season:'season',shop:'shop'}[location.hash.slice(1)]||'today'),PLAYTAB=/^(today|top|pack|goods|shelf)$/,HASH={today:'today',top:'top',pack:'pack',goods:'goods',shelf:'shelf',task:'tasks',look:'look',pet:'pet',bag:'bag',craft:'craft',trade:'trade',season:'season',shop:'shop'};
 let data=null,picked=false,shop=null,expired='',look={...START},saved='',slot='race',tab=hashTab(),busy='',ready=false,seq=0,buying=null,noServer=false,bagKind='all',craftKind='can',extra=null,extraBusy=false,extraErr='';
 const authed=()=>!!token()&&expired!==token(),member=()=>authed()&&data&&data.member,making=()=>!!member()&&!data.created,shopOn=()=>!!(member()&&data.created&&data.shopOpen);
 const own=id=>{const i=BY[id];if(!i)return false;return making()?i.starter&&i.slot!=='kind':!!(member()&&data.owned.includes(id))};
@@ -53,15 +53,24 @@ function paint(){
   if(tab==='shop'&&ready&&!shopOn()||tab==='bag'&&m&&!hasBag||/^(craft|trade|season)$/.test(tab)&&m&&!data.craft)tab='task';
   $('avPoints').textContent=m?num(data.points)+' 點':'';$('avPoints').parentNode.hidden=!done;
   $('avLogin').hidden=inn;$('avLoginText').textContent=expired?'登入已過期，請重新登入。':'任務、換裝和寵物都要先登入會員。';$('avLoginLink').href='./member.html?next='+HASH[tab];
-  $('avWait').hidden=!inn||!!m||noServer;$('avSoon').hidden=!(inn&&noServer&&!/^(task|today)$/.test(tab));
+  $('avWait').hidden=!inn||!!m||noServer;$('avSoon').hidden=!(inn&&noServer&&tab!=='task'&&!PLAYTAB.test(tab));
   $('avMake').hidden=!mk;$('avTabs').hidden=!(done||inn&&noServer);
   document.querySelectorAll('[data-tab]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.tab===tab);if(b.dataset.tab==='shop')b.hidden=!shopOn();if(b.dataset.tab==='bag')b.hidden=!hasBag;if(/^(craft|trade|season)$/.test(b.dataset.tab))b.hidden=!(m&&data.craft)});
   $('avGender').querySelectorAll('[data-gender]').forEach(b=>b.setAttribute('aria-pressed',picked&&+b.dataset.gender===look.gender));
-  const dayOn=(done||inn&&noServer)&&tab==='today';if($('avPlay').hidden===dayOn||dayOn!==!!window.PLAY_ON){$('avPlay').hidden=!dayOn;window.PLAY_ON=dayOn;window.dispatchEvent(new CustomEvent('wanye:play',{detail:dayOn}))}
+  const dayOn=(done||inn&&noServer)&&PLAYTAB.test(tab)?tab:'';if(dayOn!==(window.PLAY_ON||'')||$('avPlay').hidden===!!dayOn){$('avPlay').hidden=!dayOn;window.PLAY_ON=dayOn;window.dispatchEvent(new CustomEvent('wanye:play',{detail:dayOn}))}
   $('avTasks').hidden=!((done||inn&&noServer)&&tab==='task');$('avLook').hidden=!(mk&&picked||done&&(tab==='look'||tab==='shop'));$('avPet').hidden=!(done&&tab==='pet');$('avBag').hidden=!(done&&tab==='bag'&&hasBag);$('avCraft').hidden=!(done&&tab==='craft');$('avTrade').hidden=!(done&&tab==='trade');$('avSeason').hidden=!(done&&tab==='season');
   if(!$('avLook').hidden)paintLook();if(!$('avPet').hidden)paintPet();if(!$('avBag').hidden)paintBag();if(!$('avCraft').hidden)paintCraft();if(!$('avTrade').hidden)paintTrade();if(!$('avSeason').hidden)paintSeason();if(done&&/^(season|trade|bag)$/.test(tab)&&data.craft)loadExtra();
-  build();bar();
+  build();bar();icons();fly();
 }
+/* 分頁圖示只畫一次；寵物和衣櫃用自己的 */
+let drawn='';
+function icons(){
+  const k=JSON.stringify([!!member(),look,activePet()&&activePet().look]);if(k===drawn)return;drawn=k;
+  const how={today:c=>tex(icon('star:2'),c),top:c=>PX_TOP(['c.star','a.round','r.4','t.flat'],c),task:c=>tex(icon('ore:4'),c),pack:c=>PX_BOX('卡牌',c),goods:c=>PX_BOX('公仔',c),season:c=>tex(icon('coupon'),c),pet:c=>{const p=activePet();tex(p?petS(p,2,0):N.pet(N.petLookDNA({kind:'pet.cat',acc:'acc.none',c:3,c2:0}),2,0),c)},look:c=>tex(doll(look),c),bag:c=>tex(icon('cloth:1'),c),craft:c=>tex(icon('gear:1'),c),trade:c=>tex(icon('shard'),c),shelf:c=>PX_BOX('娃娃',c),shop:c=>tex(icon('vip'),c)};
+  document.querySelectorAll('[data-ti]').forEach(c=>{try{how[c.dataset.ti](c)}catch(e){}});
+}
+/* 正在存檔的按鈕轉圈圈，其他按鈕照常能按 */
+function fly(){flying.forEach(sel=>{if(sel[0]==='[')document.querySelectorAll(sel).forEach(b=>b.classList.add('is-fly'))})}
 function paintLook(){
   const list=slotsOf(),grid=$('avGrid');
   $('avNone').hidden=!!list.length;$('avNone').textContent=tab==='shop'?'目前沒有可以兌換的商品。':'衣櫃裡還沒有其他造型。完成任務就有機會拿到。';
@@ -220,6 +229,7 @@ function take(d,keep){
 }
 const orderLook=l=>Object.keys(START).reduce((o,k)=>(o[k]=l[k]??START[k],o),{});
 async function refresh(){
+  if(flying.size)return;
   const mine=++seq;let d=null;const tk=token();
   try{
     if(authed())try{d=await WANYE_RPC.write('getMyAvatarV281237',[tk,device()],45000)}catch(e){if(!DEAD.test(e.message||''))throw e;expired=tk;data=null}
@@ -228,8 +238,24 @@ async function refresh(){
   }catch(e){if(mine!==seq)return;if(MISSING.test(e.message||''))noServer=true;else say(e.message||'讀取失敗，請重新整理。',1)}
   paint();
 }
+/* 先改畫面、背景存檔。同一顆按鈕不會重複送；全部存完才用後端的結果校正畫面，失敗就重新讀取 */
+const flying=new Set();let line=Promise.resolve(),lastD=null,lastS=null,broke=false;
+function quick(key,name,args,done,patch){
+  if(flying.has(key))return Promise.resolve(false);
+  if(noServer){say('這個功能正在更新，請晚點再來。',1);return Promise.resolve(false)}
+  if(!authed()){location.href='./member.html?next='+HASH[tab];return Promise.resolve(false)}
+  flying.add(key);++seq;if(patch)patch();paint();const tk=token();
+  const job=line.then(async()=>{
+    let ok=false;
+    try{const d=await WANYE_RPC.write(name,[tk,device(),...args],60000);if(tk!==token())return false;if(d.season){lastS=d.season;delete d.season}lastD=d;ok=true;const t=typeof done==='function'?done(d):done;if(t)say(t+(d.gained?'，得到'+(d.gainedText||'抽獎券碎片 '+d.gained+' 個')+'。':/[。！]$/.test(t)?'':'。'))}
+    catch(e){broke=true;if(DEAD.test(e.message||'')){expired=token();data=null}say(e.message||'沒有成功，請再試一次。',1)}
+    flying.delete(key);
+    if(!flying.size){if(broke){broke=false;lastD=lastS=null;extra=null;refresh()}else{if(lastD)take(lastD,JSON.stringify(look)!==saved);if(lastS)extra=lastS;else if(extra&&ok)loadExtra(true);lastD=lastS=null}window.dispatchEvent(new CustomEvent('wanye:avatar-changed'))}
+    paint();return ok;
+  });line=job.catch(()=>false);return job;
+}
 async function send(id,name,args,done){
-  if(busy)return false;
+  if(busy)return false;if(flying.size)await line;if(busy)return false;
   if(noServer){say('這個功能正在更新，請晚點再來。',1);return false}
   if(!authed()){location.href='./member.html?next='+HASH[tab];return false}
   busy=id;++seq;paint();let ok=false;
@@ -264,11 +290,11 @@ async function confirmBuy(){
 /* ---- 操作 ---- */
 document.addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let b;
-  if(b=q('[data-tab]')){tab=b.dataset.tab;history.replaceState(null,'','#'+HASH[tab]);paint();return}
+  if(b=q('[data-tab]')){tab=b.dataset.tab;history.replaceState(null,'','#'+HASH[tab]);document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));b.scrollIntoView({inline:'center',block:'nearest'});paint();return}
   if(b=q('[data-gender]')){const g=+b.dataset.gender,first=!picked,o=STYLE[1-g],w=STYLE[g];if(g===look.gender&&!first)return;
     // 還穿著另一邊的預設造型才一起換；自己搭好的衣服和髮型不動
     const n={...look,gender:g};['hair','outfit','hairC'].forEach(k=>{if(look[k]===o[k])n[k]=w[k]});look=orderLook(n);picked=true;paint();return}
-  if(b=q('[data-claim]')){send('claim','claimSeasonV281243',[{line:b.dataset.claim,key:b.dataset.key}],d=>d.replayed?'這個獎勵已經領過了':'領到'+(d.gotText||'獎勵'));return}
+  if(b=q('[data-claim]')){const l=b.dataset.claim,k=b.dataset.key;quick(`[data-claim="${l}"][data-key="${k}"]`,'claimSeasonV281243',[{line:l,key:k}],d=>d.replayed?'這個獎勵已經領過了':'領到'+(d.gotText||'獎勵'),()=>{if(!extra)return;const c=extra.club||{},t=(l==='stamp'?c.stamp&&c.stamp.tiers:extra.season[l]&&extra.season[l].tiers||[]).find(x=>String(x.at)===k),g=l==='gift'&&extra.gifts.find(x=>x.id===k);if(t)t.state='claimed';if(g)g.state='claimed';if(l==='starter')c.starter=null;if(l==='ticket'&&c.ticket)c.ticket.ready=0});return}
   if(q('[data-extra]')){extraErr='';loadExtra(true);paint();return}
   if(q('[data-lucky]')){luckyId=luckyId||rid();send('lucky','drawLuckyV281243',[luckyId],d=>{showPrize(d);return ''}).then(ok=>{if(ok||!/逾時|連線|network|timeout/i.test(lastErr))luckyId=''});return}
   if(b=q('[data-craftkind]')){craftKind=b.dataset.craftkind;paintCraft();$('avCraftKinds').querySelector('[aria-pressed=true]').focus();return}
@@ -289,27 +315,30 @@ document.addEventListener('click',e=>{
   if(q('[data-final]')){const d=$('avFinalPic');tex(doll(look),d);$('avFinalText').textContent=[N.GENDER[look.gender],BY[look.race].name,BY[look.hair].name,BY[look.outfit].name].join('、');$('avFinalErr').hidden=true;$('avFinal').showModal();return}
   if(q('[data-final-ok]')){const b=q('[data-final-ok]');b.disabled=true;b.textContent='選定中…';send('make','createMyAvatarV281239',[look],'角色選定了，歡迎加入。').then(ok=>{b.disabled=false;b.textContent='確定，就用這個角色';if(ok){$('avFinal').close();scrollTo(0,0)}else if(!authed())$('avFinal').close();else{$('avFinalErr').textContent=lastErr;$('avFinalErr').hidden=false}});return}
   if(q('[data-undo]')){if(tryList().length){const v=JSON.parse(saved);look={...look};['race','hair','outfit','hat','back','hand'].forEach(k=>{if(!own(look[k]))look[k]=v[k]})}else look=JSON.parse(saved);paint();return}
-  if(q('[data-save]')){if(!authed()){location.href='./member.html?next=look';return}send('save','saveMyAvatarV281237',[look],'造型已儲存。');return}
+  if(q('[data-save]')){if(!authed()){location.href='./member.html?next=look';return}{const v=JSON.parse(JSON.stringify(look));saved=JSON.stringify(orderLook(v));say('換好了。');quick('save','saveMyAvatarV281237',[v],'')}return}
   if(b=q('[data-buy]'))return openBuy(b.dataset.buy);
   if(b=q('[data-hatch]')){send('hatch','hatchPetV281237',[b.dataset.hatch,$('avEggName')?.value.trim()||''],b.dataset.hatch==='keep'?'牠以後就跟著你了。':'');return}
-  if(b=q('[data-pet]')){const a=b.dataset.pet;const pid=b.dataset.id;if(a==='bath'&&pid===data.petId)ISLAND.bubble(999);send(a,'petActionV281237',[{petId:pid,action:a}],a==='feed'?'吃飽了':a==='bath'?'洗得香香的':'').then(ok=>{ISLAND.bubble(ok&&a==='bath'&&pid===data.petId?34:0)});return}
+  if(b=q('[data-pet]')){const a=b.dataset.pet;const pid=b.dataset.id;if(a==='bath'&&pid===data.petId)ISLAND.bubble(60);quick(`[data-pet="${a}"][data-id="${pid}"]`,'petActionV281237',[{petId:pid,action:a}],a==='feed'?'吃飽了':a==='bath'?'洗得香香的':'',()=>{const p=data.pets.find(x=>x.id===pid);if(!p)return;if(a==='feed'){p.fedToday=true;p.growth=Math.min(p.need,p.growth+1)}else if(a==='bath')p.bathedToday=true;else if(a==='use')data.petId=pid});return}
   if(q('[data-close]')||e.target.tagName==='DIALOG'){e.target.closest('dialog').close();return}
   if(q('[data-ok]'))confirmBuy();
 });
-document.addEventListener('change',e=>{const s=e.target.closest('[data-dress]');if(s)send('dress','petActionV281237',[{petId:s.dataset.dress,action:'dress',acc:s.value}],'換好了。')});
+document.addEventListener('change',e=>{const s=e.target.closest('[data-dress]');if(s){const id=s.dataset.dress,acc=s.value;quick('dress'+id+acc,'petActionV281237',[{petId:id,action:'dress',acc}],'換好了。',()=>{const p=data.pets.find(x=>x.id===id);if(p)p.look.acc=acc})}});
 $('avDlg').addEventListener('close',()=>{if(!busy)buying=null});
 
 window.addEventListener('hashchange',()=>{tab=hashTab();paint()});
 $('avSeason').addEventListener('input',e=>{if(e.target.id==='avVisit')visitText=e.target.value});
 $('avSeason').addEventListener('submit',e=>{if(!e.target.matches('[data-visit]'))return;e.preventDefault();if(busy)return;if(visitText.replace(/[\s-]/g,'').length!==6){say('請輸入 6 碼暗號。',true);return}send('claim','claimSeasonV281243',[{line:'visit',code:visitText}],d=>{visitText='';return d.replayed?'今天已經領過了':'領到'+(d.gotText||'獎勵')})});
-window.addEventListener('wanye:tasks-changed',()=>{extra=null;if(!busy)refresh()});
+let later=0;window.addEventListener('wanye:tasks-changed',()=>{clearTimeout(later);later=setTimeout(()=>{if(busy||flying.size)return;extra=null;refresh()},900)});
 window.addEventListener('wanye:expired',()=>{expired=token();data=null;extra=null;paint()});
 try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.token===token()&&c.data&&c.data.look)take(c.data)}catch(e){}
 ISLAND.mount($('avScene'),id=>{
+  if(id==='top'){tab='top';history.replaceState(null,'','#top');paint();$('avTabs').scrollIntoView({behavior:still?'auto':'smooth',block:'start'});return}
   if(id==='lucky'&&!(extra&&extra.lucky.odds.length)){location.href='./online.html?mode=timed';return}
   const T=id==='craft'?'craft':'trade';if(!authed()){location.href='./member.html?next='+T;return}
   if(!member()||!data.created)return;if(!data.craft)return say('這個功能正在更新，請晚點再來。',1);
   tab=T;history.replaceState(null,'','#'+HASH[tab]);paint();(id==='recycle'?$('avRecycle'):$('avTabs')).scrollIntoView({behavior:still?'auto':'smooth',block:'start'});
 });
+/* 背景存檔超過一下才顯示「儲存中」 */
+{let n=0,t=0;const e=$('avSync');window.addEventListener('wanye:rpc-write-start',x=>{if(/^get/.test(x.detail.action))return;n++;clearTimeout(t);t=setTimeout(()=>{e.hidden=!n},500)});window.addEventListener('wanye:rpc-write-end',x=>{if(/^get/.test(x.detail.action))return;n=Math.max(0,n-1);if(!n){clearTimeout(t);e.hidden=true}})}
 paint();refresh().then(island);
 })();

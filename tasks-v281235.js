@@ -143,11 +143,19 @@ function paint(){
   box.querySelectorAll('[data-pic]').forEach(c=>window.AVATAR_PIC&&window.AVATAR_PIC(c.dataset.pic,c));
   if(focus)document.getElementById(focus)?.focus();
 }
+/* 先改畫面、背景存檔 */
+const flying=new Set();let line=Promise.resolve();
+function quick(key,name,args,done,patch){
+  if(flying.has(key))return;flying.add(key);seq++;note='';error='';patch();note=done;store(data);paint();
+  line=line.then(async()=>{let d=null;try{d=await WANYE_RPC.write(name,[token(),device(),...args],60000)}catch(e){note='';error=e.message||'沒有成功，請再試一次。';if(DEAD.test(error)){expired=token();data=null;window.dispatchEvent(new CustomEvent('wanye:expired'))}}
+    flying.delete(key);if(d&&!flying.size){data=d;store(d);tell()}paint();if(!d&&authed())refresh()});
+}
 const tell=()=>window.dispatchEvent(new CustomEvent('wanye:tasks-changed'));
 const missing=e=>/不支援的公開 API|此 API 不允許|is not defined/.test(e&&e.message||'');
 async function refresh(){
   if(!window.WANYE_RPC)return;
-  const mine=++seq;loading=true;error='';paint();
+  if(flying.size)return;
+  const mine=++seq;loading=true;if(!flying.size&&!error)error='';paint();
   try{
     let d=null;const t=token();
     if(authed()){
@@ -203,11 +211,11 @@ function start(){
   const d=box();
   d.addEventListener('click',e=>{
     if(e.target.closest('[data-retry]'))return refresh();
-    if(e.target.closest('[data-checkin]'))return send('checkin','checkInMemberV281235',[],'簽到完成。');
+    if(e.target.closest('[data-checkin]'))return quick('checkin','checkInMemberV281235',[],'簽到完成。',()=>{data.checkin.done=true;data.tasks.filter(t=>t.type==='checkin'&&t.state==='doing').forEach(t=>{t.progress=Math.min(t.target,t.progress+1);if(t.progress>=t.target)t.state=t.reward==='shard'?'claimed':'ready'})});
     if(e.target.closest('[data-merge]')){const id='EX-'+Date.now()+'-'+Math.random().toString(36).slice(2);return send('merge','exchangeTicketV281240',[id],'合成成功，得到 1 張抽獎券。')}
     const b=e.target.closest('[data-tc]');if(!b)return;
     const t=data.tasks.find(x=>x.id===b.dataset.tc);if(!t)return;
-    if(t.type==='manual'||t.reward==='raffle'){open=t.id;note='';error='';paint();$('.tc-form input')?.focus()}else claim(t);
+    if(t.type==='manual'||t.reward==='raffle'){open=t.id;note='';error='';paint();$('.tc-form input')?.focus()}else quick('t'+t.id,'claimMemberTaskV281235',[{taskId:t.id}],'領取成功：'+t.rewardText+'。',()=>{t.state='claimed'});
   });
   d.addEventListener('input',e=>{const f=e.target.closest('[data-form]');if(f&&e.target.dataset.d)(drafts[f.dataset.form]||(drafts[f.dataset.form]={}))[e.target.dataset.d]=e.target.value});
   d.addEventListener('submit',e=>{e.preventDefault();if(e.target.matches('[data-claimform]'))return send('claim','claimSaleV281242',[$('#tcCode').value],'');const t=data.tasks.find(x=>x.id===e.target.dataset.form);if(t)claim(t)});

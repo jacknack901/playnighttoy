@@ -15,7 +15,29 @@
       s.src=url+'?'+q.toString(); document.head.appendChild(s);
     });
   }
-  function write(action,args,timeout){
+  // v28.12.51: the form route needs a second trip just to ask for the answer (~5.5s). The backend
+  // also takes a JSON POST and replies in the same trip (~3s). Used for the village and member
+  // actions, which the backend can safely receive twice; orders stay on the form route.
+  var DIRECT=/^(getDailyPlay|playDaily|getMyAvatar|saveMyAvatar|createMyAvatar|hatchPet|petAction|buyAvatarItem|getSeason|claimSeason|drawLucky|craftV|recycleV|buyShardItem|claimSale|exchangeTicket|getMemberTasks|claimMemberTask|checkInMember|getMyTimed|pickTimed|reportTimedPay|claimTimed)/;
+  function note(type,action){try{window.dispatchEvent(new CustomEvent('wanye:rpc-write-'+type,{detail:{action:String(action||'')}}))}catch(e){}}
+  async function direct(action,args,timeout){
+    const url=endpoint();if(!url)throw new Error('尚未設定 GAS 網址');
+    const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),timeout||30000),started=Date.now(),isRead=/^get/.test(action);let text='';
+    note('start',action);
+    try{
+      const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:action,args:Array.isArray(args)?args:[]}),signal:ctl.signal,keepalive:!isRead});
+      text=await res.text();
+    }catch(e){
+      if(ctl.signal.aborted)throw new Error('連線逾時，請再試一次');
+      if(isRead)return write(action,args,timeout,true);
+      throw new Error('連線中斷，請再按一次');
+    }finally{clearTimeout(timer);window.WANYE_LAST_WRITE={action:String(action),total:Date.now()-started,direct:true};note('end',action)}
+    let p=null;try{p=JSON.parse(text)}catch(e){}
+    if(!p){if(isRead)return write(action,args,timeout,true);throw new Error('連線中斷，請再按一次')}
+    if(p.ok)return p.data;throw new Error(p.error||'操作失敗');
+  }
+  function write(action,args,timeout,viaForm){
+    if(!viaForm&&DIRECT.test(String(action||''))&&window.fetch&&window.AbortController)return direct(String(action),args,timeout);
     return new Promise(function(resolve,reject){
       const url=endpoint(); if(!url){reject(new Error('尚未設定 GAS 網址'));return;}
       const requestId='v281_'+Date.now()+'_'+Math.random().toString(36).slice(2);
