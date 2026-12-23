@@ -293,6 +293,12 @@ async function send(id,name,args,done,stage){
   catch(e){if(show)show.fail();if(DEAD.test(e.message||'')){expired=token();data=null}say(MISSING.test(e.message||'')?'這個功能正在更新，請晚點再來。':e.message||'沒有成功，請再試一次。',1)}
   busy='';paint();if(ok&&!show)window.dispatchEvent(new CustomEvent('wanye:avatar-changed'));return ok;
 }
+/* 餵食冒愛心、洗澡冒泡泡，從寵物身上飄出來 */
+function puff(b,kind){
+  if(still)return;const c=b.closest('article')?.querySelector('canvas');if(!c)return;const r=c.getBoundingClientRect(),box=document.createElement('div');box.className='g-puff '+kind;box.setAttribute('aria-hidden','true');box.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height*.55}px`;
+  for(let i=0;i<12;i++){const e=document.createElement('i');e.style.cssText=`--x:${Math.round((Math.random()-.5)*r.width*1.3)}px;--y:${-Math.round(50+Math.random()*90)}px;--s:${(.6+Math.random()*.8).toFixed(2)};animation-delay:${i*55}ms`;box.append(e)}
+  document.body.append(box);setTimeout(()=>box.remove(),2200);
+}
 const need=()=>{if(noServer){say('這個功能正在更新，請晚點再來。',1);return true}if(!member()){say(authed()?'資料還在讀取，請稍等。':'請先登入會員。',1);return true}return false};
 
 /* ---- 兌換視窗 ---- */
@@ -354,7 +360,7 @@ document.addEventListener('click',e=>{
   if(b=q('[data-hatch]')){const keep=b.dataset.hatch==='keep',now=data.egg&&data.egg.now,name=$('avEggName')?.value.trim()||'';
     send('hatch','hatchPetV281237',[b.dataset.hatch,name],keep?'牠以後就跟著你了。':'',keep&&now?{kind:'join',title:'牠正在跑向你',icon:tex(petS(now,1,0)),lines:['正在幫牠登記名字…','牠很開心…'],end:d=>{const p=d.pets[d.pets.length-1];return{title:(p?p.name:name||BY[now.kind].name)+'加入了！',text:'牠以後就跟著你。每天餵牠、幫牠洗澡，5 天就會長大。',frames:three(i=>petS(now,1,i))}}}
       :{kind:'hatch',title:now?'換一顆新的蛋':'孵化中',icon:eggPic(),pace:3000,min:2300,lines:['蛋在動了…','聽到裡面有聲音…','蛋殼裂開了…','快出來了！'],end:d=>{const e=d.egg&&d.egg.now;return e?{title:'孵出'+BY[e.kind].name+'了！',text:`${N.PETC[e.look.c][0]}色，${N.MARK[e.look.mark]}，稀有度：${N.RARE[e.look.rare]}`,frames:three(i=>petS(e,1,i)),button:'看看牠'}:{title:'孵化完成'}}});return}
-  if(b=q('[data-pet]')){const a=b.dataset.pet;const pid=b.dataset.id;if(a==='bath'&&pid===data.petId)ISLAND.bubble(60);if(a==='feed'&&pid===data.petId)ISLAND.say('heart');quick(`[data-pet="${a}"][data-id="${pid}"]`,'petActionV281237',[{petId:pid,action:a}],a==='feed'?'吃飽了':a==='bath'?'洗得香香的':'',()=>{const p=data.pets.find(x=>x.id===pid);if(!p)return;if(a==='feed'){p.fedToday=true;p.growth=Math.min(p.need,p.growth+1)}else if(a==='bath')p.bathedToday=true;else if(a==='use')data.petId=pid});return}
+  if(b=q('[data-pet]')){const a=b.dataset.pet;const pid=b.dataset.id;if(a==='bath'&&pid===data.petId)ISLAND.bubble(60);if(a==='feed'&&pid===data.petId)ISLAND.say('heart');if(a!=='use'){puff(b,a);say(a==='feed'?'吃得好飽！獎勵正在放進背包…':'洗得香香的！獎勵正在放進背包…')}quick(`[data-pet="${a}"][data-id="${pid}"]`,'petActionV281237',[{petId:pid,action:a}],a==='feed'?'吃飽了':a==='bath'?'洗得香香的':'',()=>{const p=data.pets.find(x=>x.id===pid);if(!p)return;if(a!=='use')window.dispatchEvent(new CustomEvent('wanye:pet-done',{detail:a}));if(a==='feed'){p.fedToday=true;p.growth=Math.min(p.need,p.growth+1)}else if(a==='bath')p.bathedToday=true;else if(a==='use')data.petId=pid});return}
   if(q('[data-close]')||e.target.tagName==='DIALOG'){e.target.closest('dialog').close();return}
   if(q('[data-ok]'))confirmBuy();
 });

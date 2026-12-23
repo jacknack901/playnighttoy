@@ -441,7 +441,22 @@ function renderMember(type=MEMBER_VIEW){
   box.innerHTML=`<div class="member-content-head"><div><small>MEMBER RECORDS</small><b>${({preorders:'我的預購',shop:'商城訂單',purchases:'實體消費',points:'點數紀錄',kuji:'線上抽賞',japan:'日本代抽',activities:'活動報名'})[MEMBER_VIEW]||'會員紀錄'}</b></div><span>${list.length} 筆</span></div><div class="record-list">${list.length?list.map(x=>memberRecordHtml(MEMBER_VIEW,x)).join(''):'<div class="empty-box">目前沒有這一類紀錄</div>'}</div>`;
 }
 let MEMBER_LOGIN_LOADER_V281202={timer:null,startedAt:0,progress:0};
+/* v28.12.58：登入和註冊時，自己的角色走進村子。圖示程式還沒載入就用原本的動畫 */
+let MEMBER_SHOW_V281258=null;
+function memberShowV281258(title,lines){
+  if(!window.PX_SHOW||!window.PX)return null;
+  try{
+    let look={gender:1,race:'race.human',hair:'hair.bob',outfit:'outfit.dress',hat:'hat.none',back:'back.none',hand:'hand.none',hairC:4,skin:0,eye:1,face:0,cloth:0,cloth2:3};
+    try{const c=JSON.parse(localStorage.getItem('wanye:avatar')||'null');if(c?.data?.look&&c.data.created)look=c.data.look}catch(e){}
+    const pic=i=>{const s=PX.doll(PX.lookDNA(look),i),c=document.createElement('canvas');c.width=s.W;c.height=s.H;c.getContext('2d').putImageData(new ImageData(s.data(),s.W,s.H),0,0);return c};
+    const scene=new Image();scene.src='./assets/village-scene.png?v=281251a';
+    const usual=Math.max(2500,Math.min(15000,Number(localStorage.getItem('wanye:loginMs'))||5000));
+    return MEMBER_SHOW_V281258=PX_SHOW.open({kind:'walk',title,lines,frames:[pic(0),pic(1)],scene,pace:usual/1.9,min:700});
+  }catch(e){return null}
+}
+const helloV281258=r=>{const n=r?.data?.profile?.name||'';return {title:n?n+'，歡迎回來！':'歡迎回來！',text:'會員資料、點數都準備好了。',auto:900}};
 function memberLoginLoaderStartV281202(){
+  if(memberShowV281258('登入中',['正在敲村子的大門…','核對你的會員資料…','拿出你的點數卡…','快到了…']))return;
   const loader=$('#memberLoginLoader'),pct=$('#memberLoaderPercent'),bar=$('#memberLoaderBar'),note=$('#memberLoaderNote');
   if(!loader)return;
   clearInterval(MEMBER_LOGIN_LOADER_V281202.timer);
@@ -463,7 +478,8 @@ function memberLoginLoaderStartV281202(){
     if(note&&t>1.6)note.textContent='目前連線較慢，仍在確認中，請不要關閉頁面…';
   },90);
 }
-async function memberLoginLoaderFinishV281202(ok){
+async function memberLoginLoaderFinishV281202(ok,r){
+  if(MEMBER_SHOW_V281258){const s=MEMBER_SHOW_V281258;MEMBER_SHOW_V281258=null;if(ok)await s.ok(helloV281258(r));else s.fail();return}
   const loader=$('#memberLoginLoader'),pct=$('#memberLoaderPercent'),bar=$('#memberLoaderBar'),note=$('#memberLoaderNote');
   clearInterval(MEMBER_LOGIN_LOADER_V281202.timer);MEMBER_LOGIN_LOADER_V281202.timer=null;
   if(!loader){document.body.classList.remove('member-login-loading');return}
@@ -540,6 +556,7 @@ async function memberLogin(){
   if(known){
     S.member=known;MEMBER_PREVIEW_V281240=true;saveMemberContact({phone,lineId,name:known.data.profile.name||''});
     renderMember();setMemberSyncStateV281202('syncing','已先顯示上次資料，正在確認登入，請先不要離開這一頁');
+    if(/[?&]next=/.test(location.search))memberLoginLoaderStartV281202();
   }else memberLoginLoaderStartV281202();
   try{
     const r=await asked;
@@ -555,7 +572,7 @@ async function memberLogin(){
     saveFav();
     renderMember();
     setMemberSyncStateV281202(r.fast?'syncing':'ready',r.fast?'登入完成，正在背景補齊最新紀錄':'會員資料已同步');
-    if(!known)await memberLoginLoaderFinishV281202(true);
+    if(!known||MEMBER_SHOW_V281258)await memberLoginLoaderFinishV281202(true,r);
     toast('登入成功');
     if(r.fast)refreshMember({silent:true,keepCached:true}).catch(()=>{});
     else attachGroupKujiBackgroundV281129(phone,lineId);
@@ -563,7 +580,7 @@ async function memberLogin(){
     if(known){
       MEMBER_PREVIEW_V281240=false;S.member=null;localStorage.removeItem('wanye:memberContact');
       if(!/逾時|連線/.test(e.message||''))dropMemberVaultV281240();
-      renderMember();
+      renderMember();if(MEMBER_SHOW_V281258)await memberLoginLoaderFinishV281202(false);
     }else await memberLoginLoaderFinishV281202(false);
     if($('#memberLoginError')){$('#memberLoginError').textContent=e.message||'登入失敗';$('#memberLoginError').classList.remove('hidden')}
     toast(e.message||'登入失敗');
@@ -577,6 +594,7 @@ async function memberRegister(){
   if(!/^0?9\d{8}$/.test(phone.replace(/\D/g,''))&&!/^\d{8,15}$/.test(phone.replace(/\D/g,''))){const msg='請填寫正確手機號碼';if(err){err.textContent=msg;err.classList.remove('hidden')}return toast(msg)}
   if(lineId.replace(/^@+/,'').replace(/\s+/g,'').length<2){const msg='請填寫正確 LINE ID';if(err){err.textContent=msg;err.classList.remove('hidden')}return toast(msg)}
   if(b){b.disabled=true;b.textContent='建立會員中…'}
+  const show=memberShowV281258('辦理入村',['正在寫你的村民證…','蓋上村長的印章…','幫你準備背包…','快好了…']);MEMBER_SHOW_V281258=null;
   try{
     const r=await WANYE_RPC.write('memberPortalRegisterV281040',[{name,phone,lineId,referralCode:$('#memberRegisterReferral')?.value.trim()||''},S.deviceId],60000);
     if(!r?.ok||!r.memberToken||!r.data?.profile)throw new Error('會員註冊回傳資料不完整，請重新登入。');
@@ -589,11 +607,12 @@ async function memberRegister(){
     (r.preferences?.favorites||r.data?.preferences?.favorites||[]).forEach(x=>S.favorites.add(String(x.id||x.targetId)));
     saveFav();
     if($('#memberLineId'))$('#memberLineId').value=lineId;if($('#memberPhone'))$('#memberPhone').value=phone;if($('#rememberLineId'))$('#rememberLineId').checked=true;
-    renderMember();
+    renderMember();if(show)await show.ok({title:name+'，歡迎加入！',text:'你已經是頑夜村的村民了。',auto:1200});
     setMemberSyncStateV281202(r.fast?'syncing':'ready',r.fast?'會員建立完成，正在背景補齊紀錄':'會員資料已同步');
     toast(r.message||'會員註冊成功');
     if(r.fast)refreshMember({silent:true,keepCached:true}).catch(()=>{});
   }catch(e){
+    if(show)show.fail();
     let msg=e?.message||'會員註冊失敗';if(unsupportedMemberRpc(e))msg='會員註冊後端尚未更新，請先聯絡頑夜客服協助。';
     if(err){err.textContent=msg;err.classList.remove('hidden')}toast(msg);
   }finally{if(b){b.disabled=false;b.textContent='建立會員並登入'}}

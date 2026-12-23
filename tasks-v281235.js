@@ -150,6 +150,11 @@ function quick(key,name,args,done,patch){
   line=line.then(async()=>{let d=null;try{d=await WANYE_RPC.write(name,[token(),device(),...args],60000)}catch(e){note='';error=e.message||'沒有成功，請再試一次。';if(DEAD.test(error)){expired=token();data=null;window.dispatchEvent(new CustomEvent('wanye:expired'))}}
     flying.delete(key);if(d&&!flying.size){data=d;store(d);tell()}paint();if(!d&&authed())refresh()});
 }
+/* 在寵物頁餵食、洗澡：這裡馬上算完成，不等後端。後端回覆後會再讀一次真正的結果 */
+function petDone(type){
+  if(!data||!data.member)return;const l=data.tasks.filter(t=>t.type===type&&t.state==='doing'),day=data.tasks.some(t=>t.type===type&&t.repeat==='daily'&&t.state!=='doing');if(!l.length||day)return;
+  ++seq;loading=false;l.forEach(t=>{t.progress=Math.min(t.target,Number(t.progress||0)+1);if(t.progress>=t.target)t.state=t.reward==='shard'?'claimed':'ready'});note='';error='';store(data);paint();
+}
 const tell=()=>window.dispatchEvent(new CustomEvent('wanye:tasks-changed'));
 const missing=e=>/不支援的公開 API|此 API 不允許|is not defined/.test(e&&e.message||'');
 async function refresh(){
@@ -220,6 +225,7 @@ function start(){
   });
   d.addEventListener('input',e=>{const f=e.target.closest('[data-form]');if(f&&e.target.dataset.d)(drafts[f.dataset.form]||(drafts[f.dataset.form]={}))[e.target.dataset.d]=e.target.value});
   d.addEventListener('submit',e=>{e.preventDefault();if(e.target.matches('[data-claimform]'))return send('claim','claimSaleV281242',[$('#tcCode').value],'',{kind:'gift',title:'查詢消費紀錄',good:'補登完成！',icon:PX_PICS('coupon'),lines:['正在找你的消費紀錄…','計算點數…']});const t=data.tasks.find(x=>x.id===e.target.dataset.form);if(t)claim(t)});
+  window.addEventListener('wanye:pet-done',e=>petDone(e.detail));
   window.addEventListener('wanye:avatar-changed',()=>{if(!busy)refresh()});
   if(authed()){paint();refresh()}
 }
