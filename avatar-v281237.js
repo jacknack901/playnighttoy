@@ -13,7 +13,7 @@ const START={gender:1,race:'race.human',hair:'hair.bob',outfit:'outfit.dress',ha
 const STYLE=[{hair:'hair.ahoge',outfit:'outfit.tee',hairC:0},{hair:'hair.bob',outfit:'outfit.dress',hairC:4}];
 const icon=window.PX_ICON;
 window.AVATAR_PIC=(id,c)=>{if(/^(shard|ticket|coupon|vip)$/.test(id)||id.includes(':')){tex(icon(id),c);return}const it=BY[id];if(!it)return;tex(it.slot==='kind'?N.pet(N.petLookDNA({kind:id,acc:'acc.none',c:0,c2:1}),2):it.slot==='acc'?N.pet(N.petLookDNA({...((activePet()||{}).look||{c:0,c2:1}),kind:(activePet()||{}).kind||'pet.cat',acc:id}),2):doll({...look,[it.slot]:id}),c)};
-const hashTab=()=>({tasks:'task',look:'look',pet:'pet',bag:'bag',craft:'craft',trade:'trade',season:'season',shop:'shop'}[location.hash.slice(1)]||'task'),HASH={task:'tasks',look:'look',pet:'pet',bag:'bag',craft:'craft',trade:'trade',season:'season',shop:'shop'};
+const hashTab=()=>({today:'today',tasks:'task',look:'look',pet:'pet',bag:'bag',craft:'craft',trade:'trade',season:'season',shop:'shop'}[location.hash.slice(1)]||'today'),HASH={today:'today',task:'tasks',look:'look',pet:'pet',bag:'bag',craft:'craft',trade:'trade',season:'season',shop:'shop'};
 let data=null,picked=false,shop=null,expired='',look={...START},saved='',slot='race',tab=hashTab(),busy='',ready=false,seq=0,buying=null,noServer=false,bagKind='all',craftKind='can',extra=null,extraBusy=false,extraErr='';
 const authed=()=>!!token()&&expired!==token(),member=()=>authed()&&data&&data.member,making=()=>!!member()&&!data.created,shopOn=()=>!!(member()&&data.created&&data.shopOpen);
 const own=id=>{const i=BY[id];if(!i)return false;return making()?i.starter&&i.slot!=='kind':!!(member()&&data.owned.includes(id))};
@@ -53,10 +53,11 @@ function paint(){
   if(tab==='shop'&&ready&&!shopOn()||tab==='bag'&&m&&!hasBag||/^(craft|trade|season)$/.test(tab)&&m&&!data.craft)tab='task';
   $('avPoints').textContent=m?num(data.points)+' 點':'';$('avPoints').parentNode.hidden=!done;
   $('avLogin').hidden=inn;$('avLoginText').textContent=expired?'登入已過期，請重新登入。':'任務、換裝和寵物都要先登入會員。';$('avLoginLink').href='./member.html?next='+HASH[tab];
-  $('avWait').hidden=!inn||!!m||noServer;$('avSoon').hidden=!(inn&&noServer&&tab!=='task');
+  $('avWait').hidden=!inn||!!m||noServer;$('avSoon').hidden=!(inn&&noServer&&!/^(task|today)$/.test(tab));
   $('avMake').hidden=!mk;$('avTabs').hidden=!(done||inn&&noServer);
   document.querySelectorAll('[data-tab]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.tab===tab);if(b.dataset.tab==='shop')b.hidden=!shopOn();if(b.dataset.tab==='bag')b.hidden=!hasBag;if(/^(craft|trade|season)$/.test(b.dataset.tab))b.hidden=!(m&&data.craft)});
   $('avGender').querySelectorAll('[data-gender]').forEach(b=>b.setAttribute('aria-pressed',picked&&+b.dataset.gender===look.gender));
+  const dayOn=(done||inn&&noServer)&&tab==='today';if($('avPlay').hidden===dayOn||dayOn!==!!window.PLAY_ON){$('avPlay').hidden=!dayOn;window.PLAY_ON=dayOn;window.dispatchEvent(new CustomEvent('wanye:play',{detail:dayOn}))}
   $('avTasks').hidden=!((done||inn&&noServer)&&tab==='task');$('avLook').hidden=!(mk&&picked||done&&(tab==='look'||tab==='shop'));$('avPet').hidden=!(done&&tab==='pet');$('avBag').hidden=!(done&&tab==='bag'&&hasBag);$('avCraft').hidden=!(done&&tab==='craft');$('avTrade').hidden=!(done&&tab==='trade');$('avSeason').hidden=!(done&&tab==='season');
   if(!$('avLook').hidden)paintLook();if(!$('avPet').hidden)paintPet();if(!$('avBag').hidden)paintBag();if(!$('avCraft').hidden)paintCraft();if(!$('avTrade').hidden)paintTrade();if(!$('avSeason').hidden)paintSeason();if(done&&/^(season|trade|bag)$/.test(tab)&&data.craft)loadExtra();
   build();bar();

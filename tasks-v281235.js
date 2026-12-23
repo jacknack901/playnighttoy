@@ -52,7 +52,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 const ICON='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="8" y="2.5" width="8" height="4" rx="1"/><path d="m8.5 13.5 2.5 2.5 4.5-5"/></svg>';
 function mount(){
   const nav=$('.site-header .nav'),act=$('.site-header .head-actions');
-  if(nav&&!$('.tc-open',nav))nav.insertAdjacentHTML('beforeend',`<a class="tc-open" href="${HOME}#tasks">${ICON}<span>頑夜村</span><em class="tc-n" style="font-style:normal" hidden></em></a>`);
+  if(nav&&!$('.tc-open',nav))nav.insertAdjacentHTML('beforeend',`<a class="tc-open" href="${HOME}#today">${ICON}<span>頑夜村</span><em class="tc-n" style="font-style:normal" hidden></em></a>`);
   if(act&&!$('.tc-open',act))(act.firstElementChild||act).insertAdjacentHTML(act.firstElementChild?'afterend':'afterbegin',`<button class="tc-open tc-pill" type="button">${ICON}<span>頑夜村</span><em class="tc-n" style="font-style:normal" hidden></em></button>`);
   if(here())box().innerHTML='<div class="tc"><div class="tc-body"></div></div>';
 }
@@ -165,7 +165,7 @@ function claim(t){
 /* 登入頁：從頑夜村過來的，登入成功就帶回去 */
 function comeBack(){
   const to=new URLSearchParams(location.search).get('next');
-  if(document.body.dataset.page!=='member'||!/^(tasks|look|pet|bag|craft|trade|season|timed)$/.test(to||''))return;
+  if(document.body.dataset.page!=='member'||!/^(today|tasks|look|pet|bag|craft|trade|season|timed)$/.test(to||''))return;
   const old=token(),form=$('#memberLogin');
   if(form)form.insertAdjacentHTML('beforebegin','<p class="tc-ask">請先登入會員。登入後會自動回到'+(to==='timed'?'選籤抽':'頑夜村')+'。</p>');
   const timer=setInterval(()=>{if(token()&&token()!==old){clearInterval(timer);location.replace(to==='timed'?'./online.html?mode=timed':HOME+'#'+to)}},300);
@@ -175,9 +175,9 @@ function start(){
   document.addEventListener('click',e=>{
     const b=e.target.closest('.tc-open');if(!b||e.ctrlKey||e.metaKey||e.shiftKey)return;
     e.preventDefault();
-    if(!authed())location.href='./member.html?next=tasks';
-    else if(here())location.hash='tasks';
-    else location.href=HOME+'#tasks';
+    if(!authed())location.href='./member.html?next=today';
+    else if(here())location.hash='today';
+    else location.href=HOME+'#today';
   });
   const c=load();if(c&&c.token===token())data=c.data;badge();
   if(!here()){
