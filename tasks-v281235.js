@@ -60,7 +60,7 @@ function badge(){
   const n=authed()&&data&&data.member?data.tasks.filter(t=>t.state==='ready'&&!t.block).length+(data.checkin.show&&!data.checkin.done?1:0):0;
   document.querySelectorAll('.tc-n').forEach(e=>{e.hidden=!n;e.textContent=n;e.setAttribute('aria-label',n?n+' 個可領取':'')});
 }
-const UNIT={spend:['已消費','元'],orders:['已消費','天'],checkin:['已簽到','天'],feed:['已餵','天'],bath:['已洗澡','天'],invite:['已推薦','位']};
+const UNIT={spend:['已消費','元'],orders:['已消費','天'],checkin:['已簽到','天'],feed:['已餵','天'],bath:['已洗澡','天'],draw:['已參加','天'],invite:['已推薦','位']};
 function hint(t){
   const a=[];
   if(t.repeat!=='once')a.push(t.repeatText);
@@ -69,6 +69,7 @@ function hint(t){
   if(t.type==='invite')a.push('新會員達到推薦消費門檻後計算');
   if(/checkin|feed|bath/.test(t.type)&&t.repeat!=='daily'&&t.target>1)a.push('不用連續');
   if((t.type==='feed'||t.type==='bath')&&t.repeat!=='daily')a.push('每天算一次');
+  if(t.type==='draw')a.push('同一天只算一次，付款完成才計算');
   const until=t.until||t.end;if(until&&t.repeat!=='daily'&&!/claimed|held|denied/.test(t.state))a.push(until.slice(5).replace('-','/')+' 前要領取');
   if(t.left<=20&&!/claimed|held|denied|full/.test(t.state))a.push('剩 '+t.left+' 個名額');
   return a.join('，');
@@ -79,7 +80,7 @@ function action(t){
   if(t.block&&/ready|submit/.test(t.state))return b('還不能領',1);
   if(t.state==='ready')return open===t.id?'':b('領取');
   if(t.state==='submit')return open===t.id?'':b(t.rejected?'重新送出':'我完成了');
-  return {claimed:b('已領取',1),pending:b('審核中',1),held:b('保留中',1),denied:b('未通過',1),full:b('名額已滿',1),closed:b('抽獎已截止',1),doing:t.block?'':t.type==='checkin'&&!data.checkin.done?`<button class="tc-btn" type="button" data-checkin${busy?' disabled':''}>${busy==='checkin'?'簽到中…':'簽到'}</button>`:t.type==='feed'||t.type==='bath'?`<a class="tc-btn" href="#pet">${t.type==='feed'?'去餵食':'去洗澡'}</a>`:''}[t.state]||'';
+  return {claimed:b('已領取',1),pending:b('審核中',1),held:b('保留中',1),denied:b('未通過',1),full:b('名額已滿',1),closed:b('抽獎已截止',1),doing:t.block?'':t.type==='draw'?'<a class="tc-btn" href="./online.html?mode=timed">去選籤</a>':t.type==='checkin'&&!data.checkin.done?`<button class="tc-btn" type="button" data-checkin${busy?' disabled':''}>${busy==='checkin'?'簽到中…':'簽到'}</button>`:t.type==='feed'||t.type==='bath'?`<a class="tc-btn" href="#pet">${t.type==='feed'?'去餵食':'去洗澡'}</a>`:''}[t.state]||'';
 }
 function form(t){
   if(open!==t.id)return '';
