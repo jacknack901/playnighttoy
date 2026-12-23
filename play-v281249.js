@@ -132,7 +132,7 @@ const netFull=()=>{const f=data&&data.fish;return !!(f&&f.cast&&srv()>=f.ready)}
 const RN=['普通','少見','稀有','傳說'],WN={all:'全天',day:'白天',night:'晚上'};let haul=null;
 function fishHtml(){
   const f=data.fish;if(!f)return '<p>釣魚目前沒有開放。</p>';const full=netFull(),pull=haul&&haul.wait;let h='';
-  h+=`<section class="g-card fs-top"><canvas id="fsSea" role="img" aria-label="${f.cast?full?'網子滿了':'網子在海裡':'港邊，還沒撒網'}"></canvas><div class="fs-bar"><div>${pull?'<b class="pl-dots">正在把網子拉上來</b>':!f.cast?`<b>還沒撒網</b><p class="note">撒網後 ${span(f.minutes)}，回來收魚。</p>`:full?'<b>網子滿了！</b><p class="note">收網後會自動再撒下一網。</p>':`<b class="fs-time" data-left>${left()}</b><p class="note">時間到就能收網。滿了會一直等你，魚不會跑掉。</p>`}</div><button class="av-btn go" type="button" data-p="net"${pull||f.cast&&!full?' disabled':''}>${f.cast?'收網':'撒網'}</button></div></section>`;
+  h+=`<section class="g-card fs-top"><div class="fs-bar"><div>${pull?'<b class="pl-dots">正在把網子拉上來</b>':!f.cast?`<b>還沒撒網</b><p class="note">撒網後 ${span(f.minutes)}，回來收魚。</p>`:full?'<b>網子滿了！</b><p class="note">收網後會自動再撒下一網。</p>':`<b class="fs-time" data-left>${left()}</b><p class="note">時間到就能收網。滿了會一直等你，魚不會跑掉。</p>`}</div><button class="av-btn go" type="button" data-p="net"${pull||f.cast&&!full?' disabled':''}>${f.cast?'收網':'撒網'}</button></div></section>`;
   if(haul&&!haul.wait)h+=`<section class="g-card" id="fsHaul"><h2 role="status">這一網的收穫</h2><ul class="fs-got">${haul.catches.map((x,i)=>`<li class="r${x.chest?4:x.rare}" style="animation-delay:${i*.28}s"><canvas data-fish="${x.chest?'chest':esc(x.id)}" aria-hidden="true"></canvas><b>${esc(x.name)}</b><small>${x.chest?'寶箱打開':`${RN[x.rare]}，${x.cm} cm`}</small>${x.chest?'':`<small>貝殼 +${x.shell}</small>`}${x.fresh?'<em>圖鑑新增</em>':x.best?'<em>最大紀錄</em>':''}</li>`).join('')}</ul><div class="row" style="margin-top:12px"><button class="av-btn" type="button" data-p="haulend">收起來</button><span class="note">下一網已經撒好了。</span></div></section>`;
   h+=`<div class="g-two"><div class="g-col"><section class="g-card"><h2>貝殼商店</h2><p class="fs-sh"><canvas data-fish="shell" aria-hidden="true"></canvas>你有 <b>${num(f.shell)}</b> 個貝殼</p><ul class="fs-shop">${f.shop.map(x=>`<li><canvas ${x.goods?'data-box="公仔"':`data-i="${esc(x.icon)}"`} aria-hidden="true"></canvas><div><b>${esc(x.name)}</b><small>${x.left?`這週還能換 ${x.left} 次`:'這週換滿了，下週一再來'}</small></div><button class="av-btn go" type="button" data-p="shell" data-k="${esc(x.key)}"${!x.left||f.shell<x.price?' disabled':''}>${num(x.price)} 貝殼</button></li>`).join('')}</ul></section>
 <section class="g-card"><h2>本週漁獲</h2>${f.board.length?`<ol class="pl-board" style="padding:0;list-style:none">${f.board.map((x,i)=>`<li class="${x.me?'me':''}"><span>${i+1}</span>${esc(x.name)}${x.me?'（你）':''}<b>${num(x.n)}</b></li>`).join('')}</ol><p class="note">數字是這週釣到的魚換了幾個貝殼。${f.rank>10?`你目前第 ${f.rank} 名。`:''}</p>`:'<p>這週還沒有人收網。</p>'}</section></div>
@@ -141,7 +141,7 @@ function fishHtml(){
 <section class="g-card"><details data-k="fsodds"><summary>規則和機率</summary><p>一網有 ${f.count} 樣東西，每一樣分開計算。早上 6 點到晚上 6 點算白天，看的是收網的時間。</p><ul class="pl-odds">${f.odds.map(x=>`<li>${x.name}的魚，換 ${x.shell} 個貝殼<b>${x.chance}%</b></li>`).join('')}<li>寶箱<b>${f.chest.chance}%</b></li></ul><p class="note">同一種稀有度裡，當時會出現的每種魚機會一樣。${f.pity?`最慢再收 ${f.pity} 網，一定會有一條傳說的魚。`:''}</p><h3>寶箱打開是什麼</h3>${odds(f.chest.items)}</details></section>`;
   return `<div class="g-stack">${h}</div>`;
 }
-function sea(){const c=root.querySelector('#fsSea');if(!c||!window.PX_SEA)return;const f=data.fish;PX_SEA(c,{mode:haul&&haul.wait?'pull':!f.cast?'idle':netFull()?'full':'wait',from:f.ready-f.minutes*6e4,to:f.ready,now:srv,night:(h=>h>=18||h<6)(new Date(srv()+288e5).getUTCHours()),look:look()})}
+function sea(){if(!window.POND)return;const f=data&&data.fish;POND.net({mode:haul&&haul.wait?'pull':!f||!f.cast?'idle':netFull()?'full':'wait',now:srv})}
 /* 每秒更新倒數；時間到就換成「收網」並提醒一次 */
 let wasFull=null;
 setInterval(()=>{if(!data||!data.fish)return;const n=netFull();if(n!==wasFull){const ring=wasFull===false&&n&&!(haul&&haul.wait);wasFull=n;badge();if(ring){msg='網子滿了，可以收網了！';bad=false;toast()}if(on&&!(reveal&&!reveal.open)&&!opened&&(view==='fish'||view==='day'))paint()}else if(!n&&on)root.querySelectorAll('[data-left]').forEach(e=>e.textContent=left())},1000);
@@ -186,7 +186,7 @@ function paint(){
   let h='';const off=data&&view!=='day'&&!data.on[view];
   if(soon)h+='<p class="box">每日遊玩正在準備中，請晚點再來。</p>'+newsHtml();
   else if(off)h+='<p class="box">這個項目目前沒有開放。</p>';
-  else if(!data)h+=err?`<p class="av-err" role="alert">${esc(err)}</p><button class="av-btn" type="button" data-p="retry">重新讀取</button>`+newsHtml():G_LOAD({day:'正在準備今天的活動',top:'陀螺場開門中',pack:'正在拿卡冊',goods:'正在看有哪些商品',fish:'正在走到港邊'}[view])+(view==='day'?newsHtml():'');
+  else if(!data)h+=err?`<p class="av-err" role="alert">${esc(err)}</p><button class="av-btn" type="button" data-p="retry">重新讀取</button>`+newsHtml():G_LOAD({day:'正在準備今天的活動',top:'陀螺場開門中',pack:'正在拿卡冊',goods:'正在看有哪些商品',fish:'正在走到魚池'}[view])+(view==='day'?newsHtml():'');
   else h+=view==='top'?topHtml():view==='pack'?packHtml():view==='shelf'?shelfHtml():view==='goods'?goodsHtml():view==='fish'?fishHtml():`<div class="g-stack"><div class="g-two"><div class="g-col">${todoHtml()}${stripHtml()}</div>${sec(scratchHtml())}</div>${sec(guessHtml())}${sec(newsHtml())}</div>`;
   root.innerHTML=h;badge();
   art(root);sea();root.querySelectorAll('[data-p]').forEach(b=>{const p=b.dataset.p,k=b.dataset.k||b.dataset.i2||'';if(has(p,k))b.classList.add('is-fly')});
@@ -229,7 +229,7 @@ root.addEventListener('click',e=>{
   if(a==='page')return void send('page',{page:i},null,d=>{d.pack.pages[i].state='claimed'},String(i));
   if(a==='net'){const f=data.fish,go=d=>{d.fish.cast=true;d.fish.ready=srv()+d.fish.minutes*6e4};
     if(!f.cast)return void send('net',{},()=>`撒網了，${span(f.minutes)}後回來收。`,go);
-    const mine=haul={wait:true},t0=Date.now();void send('net',{},()=>'',null).then(async r=>{if(haul!==mine)return;if(r&&r.catches){await wait(still?0:Math.max(0,1500-(Date.now()-t0)));haul={catches:r.catches}}else haul=null;wasFull=netFull();paint();root.querySelector('#fsHaul')?.scrollIntoView({block:'center',behavior:still?'auto':'smooth'})});return paint()}
+    const mine=haul={wait:true},t0=Date.now();void send('net',{},()=>'',null).then(async r=>{if(haul!==mine)return;if(r&&r.catches){await wait(still?0:Math.max(0,1500-(Date.now()-t0)));haul={catches:r.catches};if(window.POND)POND.got(r.catches.filter(x=>!x.chest).sort((a,b)=>b.rare-a.rare||b.cm-a.cm)[0])}else haul=null;wasFull=netFull();paint();root.querySelector('#fsHaul')?.scrollIntoView({block:'nearest',behavior:still?'auto':'smooth'})});return paint()}
   if(a==='haulend'){haul=null;return paint()}
   if(a==='shell'){const x=data.fish.shop.find(y=>y.key===k);return void send('shell',{key:k,price:x.price},null,d=>{d.fish.shell-=x.price;d.fish.shop.find(y=>y.key===k).left--},k)}
   if(a==='book')return void send('book',{at:i},null,d=>{d.fish.book.find(x=>x.at===i).state='claimed'},String(i));

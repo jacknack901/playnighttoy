@@ -37,12 +37,13 @@ function build(){
 /* ---- 現在在村裡的人 ----
  * 頁面開著、看得到時才回報；間隔由後端決定。舊版後端沒有這個功能就安靜停用。 */
 let liveT=0,liveOff=false,liveBusy=false,liveSay='',liveBad=0;
+let pondN=0;const inPond=()=>!!(window.POND&&POND.on()),talkAll=(...a)=>{ISLAND.talk(...a);if(window.POND)POND.talk(...a)},hushAll=id=>{ISLAND.hush(id);if(window.POND)POND.hush(id)};
 const liveOn=()=>!liveOff&&!document.hidden&&!!(member()&&data.created);
 const lookKey=()=>{const p=activePet(),s=saved+JSON.stringify(p?[p.id,p.look,p.adult]:0);let h=7;for(let i=0;i<s.length;i++)h=h*31+s.charCodeAt(i)|0;return(h>>>0).toString(36)};
 function liveSoon(ms){clearTimeout(liveT);liveT=setTimeout(live,ms)}
 async function live(){
-  if(!liveOn()||liveBusy)return;const p=ISLAND.pos(),say=liveSay,tk=token();if(!p)return liveSoon(1500);liveBusy=true;liveSay='';let wait=15;
-  try{const d=await WANYE_RPC.write('getVillageLiveV281254',[tk,device(),{...p,e:say,v:lookKey(),chat:chatOpen(),c:chatSeq}],25000);if(tk===token()){liveBad=0;meId=d.me||meId;wait=d.next||15;ISLAND.live(d.people||[]);const n=$('gLive');n.hidden=false;n.querySelector('span').textContent=`線上 ${num(d.count||1)} 人`;$('gSay').hidden=false;setTimeout(()=>chatTake(d.chat),(d.people||[]).length*35)}}
+  if(!liveOn()||liveBusy)return;const p=inPond()?POND.pos():ISLAND.pos(),say=liveSay,tk=token();if(!p)return liveSoon(1500);liveBusy=true;liveSay='';let wait=15;
+  try{const d=await WANYE_RPC.write('getVillageLiveV281254',[tk,device(),{...p,e:say,v:lookKey(),chat:chatOpen(),c:chatSeq}],25000);if(tk===token()){liveBad=0;meId=d.me||meId;wait=d.next||15;ISLAND.live(d.people||[]);if(window.POND)pondN=POND.people(d.people||[],meId);const n=$('gLive');n.hidden=false;n.querySelector('span').textContent=inPond()?`魚池 ${num(pondN+1)} 人`:`線上 ${num(d.count||1)} 人`;$('gSay').hidden=false;setTimeout(()=>chatTake(d.chat),(d.people||[]).length*35)}}
   catch(e){if(MISSING.test(e.message||'')||DEAD.test(e.message||'')){liveOff=tk;ISLAND.live([]);ISLAND.live([]);$('gLive').hidden=$('gSay').hidden=true;chatShow(false)}else wait=Math.min(120,20*++liveBad)}
   liveBusy=false;if(!liveOff)liveSoon((liveSay?0.1:wait)*1000);
 }
@@ -63,9 +64,9 @@ function chatBadge(){const b=$('gTalkN');b.hidden=!chatNew;b.textContent=chatNew
 function chatTake(c){
   if(!c)return;$('gTalk').hidden=!c.on;if(!c.on){chatShow(false);return}
   if(c.seq<chatSeq)chatMsgs=chatMsgs.filter(m=>m.wait||m.bad);
-  const gone=new Set(c.gone||[]);if(gone.size)chatMsgs=chatMsgs.filter(m=>{if(!gone.has(m.n))return true;ISLAND.hush(m.id);return false});
+  const gone=new Set(c.gone||[]);if(gone.size)chatMsgs=chatMsgs.filter(m=>{if(!gone.has(m.n))return true;hushAll(m.id);return false});
   const fresh=(c.list||[]).filter(m=>!chatMsgs.some(x=>x.n===m.n)&&!chatHide.has(m.id));
-  fresh.forEach(m=>{chatMsgs.push(m);if(m.id!==meId&&!chatFirst&&Date.now()-m.t<60000){ISLAND.talk(m.id,m.m);if(!chatOpen())chatNew++}});
+  fresh.forEach(m=>{chatMsgs.push(m);if(m.id!==meId&&!chatFirst&&Date.now()-m.t<60000){talkAll(m.id,m.m);if(!chatOpen())chatNew++}});
   chatMsgs.sort((a,b)=>(a.n||1e12+a.no)-(b.n||1e12+b.no));chatMsgs=chatMsgs.slice(-60);chatSeq=c.seq;chatFirst=false;if(fresh.length||gone.size)chatPaint();chatBadge();
 }
 const hm=t=>new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hour12:false}).format(t);
@@ -77,10 +78,10 @@ function chatPaint(end){
 async function chatSend(text){
   text=text.replace(/\s+/g,' ').trim();if(!text)return;if([...text].length>40)return chatErr('一次最多 40 個字。');
   if(chatMsgs.some(m=>m.wait))return chatErr('上一句還在送，請稍等。');
-  chatErr('');const m={no:++chatNo,id:meId||'me',m:text,t:Date.now(),wait:true};chatMsgs.push(m);$('gText').value='';chatPaint(true);ISLAND.talk('',text);
+  chatErr('');const m={no:++chatNo,id:meId||'me',m:text,t:Date.now(),wait:true};chatMsgs.push(m);$('gText').value='';chatPaint(true);talkAll('',text);
   const args=[token(),device(),{text,requestId:rid()}];
   for(let i=0;i<2;i++)try{const d=await WANYE_RPC.write('sendVillageChatV281256',args,25000);meId=d.me;const had=chatMsgs.some(x=>x.n===d.message.n);chatMsgs=chatMsgs.filter(x=>x!==m);if(!had)chatMsgs.push(d.message);chatMsgs.sort((a,b)=>(a.n||1e12+a.no)-(b.n||1e12+b.no));chatPaint(true);if(!liveBusy)liveSoon(1500);return}
-  catch(e){const s=e.message||'';if(!i&&/逾時|中斷|連線/.test(s))continue;chatMsgs=chatMsgs.filter(x=>x!==m);ISLAND.talk('','沒有送出',true);chatErr(MISSING.test(s)?'聊天正在更新，請晚點再來。':s||'沒有送出，請再試一次。');if(!$('gText').value)$('gText').value=text;chatPaint();return}
+  catch(e){const s=e.message||'';if(!i&&/逾時|中斷|連線/.test(s))continue;chatMsgs=chatMsgs.filter(x=>x!==m);talkAll('','沒有送出',true);chatErr(MISSING.test(s)?'聊天正在更新，請晚點再來。':s||'沒有送出，請再試一次。');if(!$('gText').value)$('gText').value=text;chatPaint();return}
 }
 function chatErr(s){const e=$('gErr');e.textContent=s;e.hidden=!s}
 function chatMenu(n){
@@ -111,6 +112,7 @@ function paint(){
   const dayOn=(done||inn&&noServer)&&PLAYTAB.test(tab)?tab:'';if(dayOn!==(window.PLAY_ON||'')||$('avPlay').hidden===!!dayOn){$('avPlay').hidden=!dayOn;window.PLAY_ON=dayOn;window.dispatchEvent(new CustomEvent('wanye:play',{detail:dayOn}))}
   $('avTasks').hidden=!((done||inn&&noServer)&&tab==='task');$('avLook').hidden=!(mk&&picked||done&&(tab==='look'||tab==='shop'));$('avPet').hidden=!(done&&tab==='pet');$('avBag').hidden=!(done&&tab==='bag'&&hasBag);$('avCraft').hidden=!(done&&tab==='craft');$('avTrade').hidden=!(done&&tab==='trade');$('avSeason').hidden=!(done&&tab==='season');
   if(!$('avLook').hidden)paintLook();if(!$('avPet').hidden)paintPet();if(!$('avBag').hidden)paintBag();if(!$('avCraft').hidden)paintCraft();if(!$('avTrade').hidden)paintTrade();if(!$('avSeason').hidden)paintSeason();if(done&&/^(season|trade|bag)$/.test(tab)&&data.craft)loadExtra();
+  if(window.POND&&(done&&tab==='fish')!==POND.on()){const on=!POND.on();if(on)POND.me(look);POND.show(on);$('gLive').querySelector('span').textContent=on?`魚池 ${num(pondN+1)} 人`:'線上';if(!liveOff)liveSoon(250)}else if(inPond())POND.me(look);
   build();bar();icons();fly();head(mk?'look':tab);
 }
 const TITLE={today:'今天',top:'陀螺場',fish:'釣魚',task:'任務',pack:'卡片冊',goods:'換真商品',shelf:'展示櫃',season:'季票與回饋',pet:'寵物',look:'衣櫃',bag:'背包',craft:'合成工坊',trade:'雜貨店',shop:'點數造型'};
@@ -121,7 +123,7 @@ function head(k){
   const f=JSON.stringify(look);if(f!==faceKey){faceKey=f;tex(doll(look),$('gFace'))}
 }
 /* 換分頁後，畫面太下面就捲回視窗開頭；本來就看得到就不動 */
-function toWin(smooth){if($('gShell').getBoundingClientRect().top<60)$('gShell').scrollIntoView({behavior:smooth&&!still?'smooth':'auto',block:'start'});const w=$('gWin');w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop')}
+function toWin(smooth){if(tab==='fish')scrollTo({top:0,behavior:smooth&&!still?'smooth':'auto'});else if($('gShell').getBoundingClientRect().top<60)$('gShell').scrollIntoView({behavior:smooth&&!still?'smooth':'auto',block:'start'});const w=$('gWin');w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop')}
 function menu(on){document.body.classList.toggle('g-open',on);$('gMore').setAttribute('aria-expanded',on)}
 /* 分頁圖示只畫一次；寵物和衣櫃用自己的 */
 let drawn='';
@@ -363,14 +365,14 @@ async function confirmBuy(){
 document.addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let b;
   if(b=q('[data-tab]')){tab=b.dataset.tab;history.replaceState(null,'','#'+HASH[tab]);document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===tab));menu(false);paint();toWin();return}
-  if(b=q('[data-say]')){liveSay=b.dataset.say;ISLAND.say(liveSay);$('gSay').classList.remove('on');$('gHi').setAttribute('aria-expanded',false);if(!liveBusy)liveSoon(50);return}
+  if(b=q('[data-say]')){liveSay=b.dataset.say;ISLAND.say(liveSay);if(window.POND)POND.say(liveSay);$('gSay').classList.remove('on');$('gHi').setAttribute('aria-expanded',false);if(!liveBusy)liveSoon(50);return}
   if(q('#gTalk'))return chatShow(!chatOpen());
   if(q('#gChatX'))return chatShow(false);
   if(q('#gRuleOk')){try{localStorage.setItem(RULE,'1')}catch(x){}$('gRule').hidden=true;$('gForm').hidden=false;$('gText').focus();return}
   if(b=q('[data-quick]'))return void chatSend(b.textContent);
   if(b=q('[data-chatmenu]'))return chatMenu(+b.dataset.chatmenu);
-  if(b=q('[data-chathide]')){const m=chatMsgs.find(x=>x.n===+b.dataset.chathide);if(m){chatHide.add(m.id);ISLAND.hush(m.id);chatMsgs=chatMsgs.filter(x=>x.id!==m.id)}$('avDlg').close();chatPaint();return say('之後不會看到他的訊息。重新整理會恢復。')}
-  if(b=q('[data-chatreport]')){const n=+b.dataset.chatreport,m=chatMsgs.find(x=>x.n===n);if(m)ISLAND.hush(m.id);chatMsgs=chatMsgs.filter(x=>x.n!==n);$('avDlg').close();chatPaint();WANYE_RPC.write('reportVillageChatV281256',[token(),device(),n],25000).then(()=>say('已經檢舉，店家會處理。'),x=>say(x.message||'沒有送出，請再試一次。',1));return}
+  if(b=q('[data-chathide]')){const m=chatMsgs.find(x=>x.n===+b.dataset.chathide);if(m){chatHide.add(m.id);hushAll(m.id);chatMsgs=chatMsgs.filter(x=>x.id!==m.id)}$('avDlg').close();chatPaint();return say('之後不會看到他的訊息。重新整理會恢復。')}
+  if(b=q('[data-chatreport]')){const n=+b.dataset.chatreport,m=chatMsgs.find(x=>x.n===n);if(m)hushAll(m.id);chatMsgs=chatMsgs.filter(x=>x.n!==n);$('avDlg').close();chatPaint();WANYE_RPC.write('reportVillageChatV281256',[token(),device(),n],25000).then(()=>say('已經檢舉，店家會處理。'),x=>say(x.message||'沒有送出，請再試一次。',1));return}
   if(q('#gHi')){const on=$('gSay').classList.toggle('on');$('gHi').setAttribute('aria-expanded',on);return}
   if(q('#gMore'))return menu(!document.body.classList.contains('g-open'));
   if(q('[data-shade]'))return menu(false);
@@ -420,6 +422,7 @@ $('avSeason').addEventListener('submit',e=>{if(!e.target.matches('[data-visit]')
 let later=0;window.addEventListener('wanye:tasks-changed',()=>{clearTimeout(later);later=setTimeout(()=>{if(busy||flying.size)return;extra=null;refresh()},900)});
 window.addEventListener('wanye:expired',()=>{expired=token();data=null;extra=null;paint()});
 try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.token===token()&&c.data&&c.data.look)take(c.data)}catch(e){}
+if(window.POND)POND.mount(document.querySelector('.av-view'),ok=>{if(!ok)return say('這個位置有人了，選旁邊的。',1);liveSoon(400)});
 ISLAND.mount($('avScene'),id=>{
   if(id==='top'||id==='fish'){tab=id;history.replaceState(null,'','#'+id);paint();$('gShell').scrollIntoView({behavior:still?'auto':'smooth',block:'start'});return}
   if(id==='lucky'&&!(extra&&extra.lucky.odds.length)){location.href='./online.html?mode=timed';return}

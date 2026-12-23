@@ -86,18 +86,18 @@ function draw(){
     if(a.pet)q.push([a.py,()=>{shadow(a.px,a.py,a.ps===2?13:a.ps?11:9);sprite(a.pet[a.pm?Math.floor(t/2)%2:Math.floor((t+a.blink)/8)%2],PET,a.px,a.py,a.pdir,a.pm&&t%4<2?2:0);
       if(a===me&&bubble)for(let i=0;i<13;i++){const x=Math.round(a.px)-18+(i*17+t*2)%38-cam,y=Math.round(a.py)-(i*11+t*3)%40,k=i%3?3:5;g.fillStyle='#bfe9fb';g.fillRect(x+1,y,k-2,k);g.fillRect(x,y+1,k,k-2);g.fillStyle='#fff';g.fillRect(x+1,y+1,1,1)}}])}
   q.sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
-  const put=[];[...bubs].reverse().forEach(a=>{const b=a.talk,k=+cv.dataset.s||2;if(!b||performance.now()>b.until||solo||a!==me&&![...crew.values()].includes(a)){if(b)b.el.remove();a.talk=null;bubs.delete(a);return}
-    const x=(a.x-cam)*k,w=view*k,h=b.el.offsetWidth/2,H=b.el.offsetHeight,lo=h+4,hi=w-h-4;b.el.hidden=x<0||x>w;if(b.el.hidden)return;
-    let X=Math.max(lo,Math.min(hi,x)),Y=Math.max(4,(Math.round(a.y)-66)*k+cv.offsetTop-H);
-    // 泡泡互相讓開：先往上疊，上面沒位置就往旁邊移
-    const hit=(px,py)=>put.find(p=>Math.abs(p.x-px)<p.h+h+8&&py<p.y+p.H+12&&py+H+12>p.y);let o=hit(X,Y);
-    if(o){const ups=[o.y-H-12].filter(y=>y>=4&&!hit(X,y)),sides=[o.x-o.h-h-9,o.x+o.h+h+9].filter(v=>v>=lo&&v<=hi&&!hit(v,Y)).sort((p,q)=>Math.abs(p-x)-Math.abs(q-x)),down=o.y+o.H+13;
-      if(ups.length)Y=ups[0];else if(sides.length&&Math.abs(sides[0]-x)<h+30)X=sides[0];else if(!hit(X,down))Y=down}
-    put.push({x:X,y:Y,h,H});b.el.style.left=X+'px';b.el.style.top=Y+'px';b.el.style.setProperty('--tip',Math.max(8,Math.min(2*h-16,x-X+h-5))+'px')});
+  const k=+cv.dataset.s||2;bubs.forEach(a=>{const b=a.talk;if(!b||performance.now()>b.until||solo||a!==me&&![...crew.values()].includes(a)){if(b)b.el.remove();a.talk=null;bubs.delete(a)}});
+  PX_BUBS([...bubs].reverse().map(a=>({el:a.talk.el,x:(a.x-cam)*k,y:(Math.round(a.y)-66)*k+cv.offsetTop})),view*k);
   const s=+cv.dataset.s||2;signs.forEach(b=>{const x=(+b.dataset.x-cam)*s;b.hidden=solo||x<20||x>view*s-20;b.style.left=x+'px'});
 }
+/* 泡泡排版：l＝{el, x, y（頭頂）}，w＝畫面寬。互相讓開：先往上疊，上面沒位置就往旁邊移 */
+window.PX_BUBS=(l,w)=>{const put=[];l.forEach(({el,x,y})=>{el.hidden=x<0||x>w;if(el.hidden)return;const h=el.offsetWidth/2,H=el.offsetHeight,lo=h+4,hi=w-h-4;let X=Math.max(lo,Math.min(hi,x)),Y=Math.max(4,y-H);
+  const hit=(px,py)=>put.find(p=>Math.abs(p.x-px)<p.h+h+8&&py<p.y+p.H+12&&py+H+12>p.y),o=hit(X,Y);
+  if(o){const ups=[o.y-H-12].filter(v=>v>=4&&!hit(X,v)),sides=[o.x-o.h-h-9,o.x+o.h+h+9].filter(v=>v>=lo&&v<=hi&&!hit(v,Y)).sort((p,q)=>Math.abs(p-x)-Math.abs(q-x)),down=o.y+o.H+13;
+    if(ups.length)Y=ups[0];else if(sides.length&&Math.abs(sides[0]-x)<h+30)X=sides[0];else if(!hit(X,down))Y=down}
+  put.push({x:X,y:Y,h,H});el.style.left=X+'px';el.style.top=Y+'px';el.style.setProperty('--tip',Math.max(8,Math.min(2*h-16,x-X+h-5))+'px')})};
 function tick(){
-  if(document.hidden)return;t++;if(bubble&&bubble<999)bubble--;
+  if(document.hidden||document.body.classList.contains('g-pond'))return;t++;if(bubble&&bubble<999)bubble--;
   if(me)step(me);if(!solo)crew.forEach(step)
   const c=camTo();cam=Math.abs(c-cam)<2?c:cam+Math.round((c-cam)/6)||c;draw();
 }

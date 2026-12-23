@@ -203,7 +203,7 @@ body .av .pl-card.flip{animation:cflip .42s steps(6)}@keyframes cflip{from{trans
 @media(min-width:700px) and (max-width:1024px){.g-chat{left:auto;right:16px;width:400px}}
 
 /* ---- 釣魚 ---- */
-#fsSea{display:block;width:100%;height:auto;image-rendering:pixelated;background:#8fd6f2}body .av .fs-top{padding:0;overflow:hidden}
+#gPond{display:block;max-width:none;image-rendering:pixelated;cursor:pointer;touch-action:pan-y}#gPond[hidden]{display:none}.g-pond #avScene,.g-pond .av-sign,.g-pond .g-bub:not(.pd){display:none!important}#fsHaul{scroll-margin-bottom:calc(var(--av-nav,0px) + 16px);scroll-margin-top:96px}body .av .fs-top{padding:0;overflow:hidden}
 .fs-bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;padding:14px 18px}.fs-bar>div{flex:1;min-width:190px}.fs-bar b{font:400 24px/1.3 var(--pix)}.fs-bar .fs-time{font-size:32px;font-variant-numeric:tabular-nums}.fs-bar .av-btn{min-width:130px;min-height:54px;font-size:20px}
 .fs-got,.fs-book,.fs-shop{margin:0;padding:0;list-style:none}.fs-got{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin-top:12px!important}.fs-got li,.fs-book li{display:grid;justify-items:center;align-content:start;gap:2px;padding:10px 6px;text-align:center;background:#eef4fc;box-shadow:inset 0 0 0 3px #c5d3ea}.fs-got li{animation:fsPop .42s backwards}
 @keyframes fsPop{from{opacity:0;transform:translateY(26px) scale(.7)}70%{transform:translateY(-5px) scale(1.05)}}
@@ -213,3 +213,4 @@ body .av .pl-card.flip{animation:cflip .42s steps(6)}@keyframes cflip{from{trans
 .fs-sh{display:flex;align-items:center;gap:8px}.fs-sh canvas{width:39px;height:auto;image-rendering:pixelated}.fs-sh b{font:400 24px/1 var(--pix)}.fs-shop{margin-top:8px}.fs-shop li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:2px dotted #c5d3ea}.fs-shop li:last-child{border:0}.fs-shop canvas{flex:none;width:44px;height:44px;object-fit:contain;image-rendering:pixelated}.fs-shop li>div{flex:1;min-width:0;display:grid}.fs-shop .av-btn{min-width:104px;padding:0 10px}
 @media(max-width:480px){.fs-got{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fs-got b{font-size:17px}.fs-got small{font-size:13px}.fs-book{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fs-bar{padding:12px}.fs-bar .av-btn{flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){.fs-got li{animation:none}}
+.g-bub.pd{z-index:4}
