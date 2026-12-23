@@ -665,6 +665,9 @@ async function initMember(){
   initReferralV281226();
   ['#memberLineId','#memberPhone','#memberLoginPanel'].forEach(q=>{const e=$(q);if(e)['focus','pointerdown'].forEach(t=>e.addEventListener(t,warmMemberBackendV281239,{passive:true}))});
   MEMBER_SESSION_CONFIRMED=false;
+  const over=()=>{const e=$('#memberLoginError');try{sessionStorage.removeItem('wanye:expired')}catch(_){}if(e){e.textContent='登入已過期，請重新登入。';e.classList.remove('hidden')}};
+  window.addEventListener('wanye:expired',()=>{MEMBER_SESSION_CONFIRMED=false;MEMBER_PREVIEW_V281240=false;S.member=null;S.memberToken='';renderMember();showAuth('login');over()});
+  try{if(!S.memberToken&&sessionStorage.getItem('wanye:expired'))over()}catch(_){}
   const hasCached=!!(S.memberToken&&S.member?.data?.profile);
   MEMBER_PREVIEW_V281240=hasCached;
   renderMember();

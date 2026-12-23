@@ -43,15 +43,33 @@ const lookKey=()=>{const p=activePet(),s=saved+JSON.stringify(p?[p.id,p.look,p.a
 /* 兩條線同時跑：live 一直掛著等別人的變化；push 是自己一有動作就馬上送，不用等 live 回來。 */
 const liveId=Math.random().toString(36).slice(2,12);let liveW='',liveAt=0,liveQ=0,pushT=0,pushing=false,pushMore=false,sayAt=0,sayWas='';   // 舊版後端會被下一次回報蓋掉表情，所以多送幾秒
 function liveSoon(ms){clearTimeout(liveT);liveT=setTimeout(live,ms)}
-function pushSoon(ms=0){clearTimeout(pushT);pushT=setTimeout(push,ms)}
+/* 有即時連線時，位置和表情先走那邊，後端慢一點補記就好；now 是一定要馬上拿後端資料的（聊天） */
+function pushSoon(ms=0,now){rtSend();clearTimeout(pushT);pushT=setTimeout(push,RT.ok&&!now?Math.max(ms,1200):ms)}
+/* ---- 即時連線（rt-v281264.js）----
+ * roster、netsL 是後端給的名單和造型；RT 只負責把每個人搬到最新位置。名單上沒有的人不會顯示，偽造編號沒有用。 */
+let roster=[],netsL=[],rtE='',rtK=0,rtC=0,rtF='',askAt=0,askT=0;
+function rtSend(){
+  if(!member()||!data.created||document.hidden)return;const p=inPond()?POND.pos():ISLAND.pos();if(!p)return;if(liveSay){rtE=liveSay;rtK=Date.now()}
+  const f=p.f?p.f[1]:-1;if(rtF!==''&&f!==rtF&&f>0)rtC++;rtF=f;RT.send({x:p.x,y:p.y,s:p.f?p.f[0]*10+p.f[1]:-1,e:rtE,k:rtK,c:rtC});
+}
+function ask(){clearTimeout(askT);askT=setTimeout(()=>{askAt=Date.now();push()},Math.max(0,1500-(Date.now()-askAt)))}
+const placed=p=>{const r=RT.get(p.id);if(!r)return p;const o={...p,x:r.x,y:r.y,e:r.fresh?r.e||'':'',t:r.k||0};if(r.s>=0)o.f=[Math.floor(r.s/10),p.f?p.f[1]:r.s%10];else delete o.f;return o};
+function show(){const l=roster.map(placed),at=new Set(l.filter(p=>p.f).map(p=>p.id));ISLAND.live(l);if(window.POND)pondN=POND.people(l.concat(netsL.filter(x=>!at.has(x.id))),meId)}
+function rtNews(kind,id,was){
+  if(kind==='state'){if(!RT.ok)liveSoon(50);else rtSend();return}
+  if(kind==='all')return show();
+  if(kind==='gone'){if(roster.some(p=>p.id===id)){roster=roster.filter(p=>p.id!==id);ISLAND.drop(id);show()}return ask()}
+  const r=RT.get(id);if(!r)return;if(!roster.some(p=>p.id===id)||was&&was.c!==r.c)ask();show();
+}
+setInterval(()=>{if(RT.ok&&liveOn())rtSend()},1000);
 const liveMe=e=>{const p=inPond()?POND.pos():ISLAND.pos();return p&&{...p,e:e||'',v:lookKey(),chat:chatOpen(),c:chatSeq,d:liveId,q:++liveQ}};
 function liveTake(d){
   meId=d.me||meId;setTimeout(()=>chatTake(d.chat),(d.people||[]).length*35);
   if(d.at&&d.at<liveAt)return;liveAt=d.at||0;liveW=d.w||'';   // 晚到的舊資料不用
-  const nets=d.nets||[],l=d.people||[];ISLAND.live(l);if(window.POND)pondN=POND.people(l.concat(nets),meId);
+  roster=d.people||[];const nets=netsL=d.nets||[];if(!document.hidden)RT.start(d.rt,meId,rtNews);show();rtSend();
   const n=$('gLive'),z=nets.filter(x=>x.z).length;n.hidden=false;n.querySelector('span').textContent=inPond()?`魚池 ${num(pondN+1)} 人${z?`，${num(z)} 人掛機`:''}`:`線上 ${num(d.count||1)} 人`;$('gSay').hidden=false;
 }
-function liveFail(e){if(!MISSING.test(e.message||'')&&!DEAD.test(e.message||''))return false;liveOff=token();ISLAND.live([]);ISLAND.live([]);$('gLive').hidden=$('gSay').hidden=true;chatShow(false);return true}
+function liveFail(e){if(DEAD.test(e.message||''))RT.stop();if(!MISSING.test(e.message||'')&&!DEAD.test(e.message||''))return false;liveOff=token();ISLAND.live([]);ISLAND.live([]);$('gLive').hidden=$('gSay').hidden=true;chatShow(false);return true}
 async function push(){
   if(!liveOn())return;if(pushing){pushMore=true;return}const e=liveSay,tk=token(),me=liveMe(e);if(!me)return;pushing=true;liveSay='';if(e){sayAt=Date.now();sayWas=e}
   try{const d=await WANYE_RPC.write('getVillageLiveV281254',[tk,device(),me],25000);if(tk===token())liveTake(d)}catch(x){liveFail(x)}
@@ -59,13 +77,16 @@ async function push(){
 }
 async function live(){
   if(!liveOn()||liveBusy)return;const tk=token(),me=liveMe(!liveW&&Date.now()-sayAt<9000?sayWas:'');if(!me)return liveSoon(1000);liveBusy=true;let wait=8;const t0=Date.now();
-  try{const d=await WANYE_RPC.write('getVillageLiveV281254',[tk,device(),liveW?{...me,w:liveW}:me],40000);if(tk===token()){liveBad=0;wait=liveW||!d.w?d.next??8:0;liveTake(d)}}
+  try{const d=await WANYE_RPC.write('getVillageLiveV281254',[tk,device(),RT.ok?{...me,rt:1}:liveW?{...me,w:liveW}:me],40000);if(tk===token()){liveBad=0;wait=RT.ok||liveW||!d.w?d.next??8:0;liveTake(d)}}
   catch(e){if(!liveFail(e))wait=Math.min(60,5*++liveBad)}
   liveBusy=false;if(!liveOff)liveSoon(Math.max(wait*1000,300-(Date.now()-t0)));
 }
+let asked=false;try{asked=false;if(!token()&&sessionStorage.getItem('wanye:expired')){expired='x';sessionStorage.removeItem('wanye:expired')}}catch(e){}
+window.addEventListener('wanye:expired',()=>{RT.stop();expired=token()||'x';data=null;extra=null;asked=false;paint()});
+$('avLoginLink').addEventListener('click',e=>{e.preventDefault();WANYE_LOGIN.open(expired?'登入已過期，請重新登入。':'')});
 /* 切到別的 App、關掉頁面：馬上離開村子；回來再進來 */
-function leave(){clearTimeout(liveT);if(liveOff||!member()||!data.created||!navigator.sendBeacon)return;try{navigator.sendBeacon(window.WANWAN_GAS_EXEC_URL,JSON.stringify({action:'getVillageLiveV281254',args:[token(),device(),{off:true,d:liveId,q:liveQ}]}))}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)leave();else if(member()&&data.created){pushSoon();liveSoon(200)}});
+function leave(){clearTimeout(liveT);RT.stop();if(liveOff||!member()||!data.created||!navigator.sendBeacon)return;try{navigator.sendBeacon(window.WANWAN_GAS_EXEC_URL,JSON.stringify({action:'getVillageLiveV281254',args:[token(),device(),{off:true,d:liveId,q:liveQ}]}))}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leave();else if(member()&&data.created){RT.resume();pushSoon(0,true);liveSoon(200)}});
 addEventListener('pagehide',leave);
 
 /* ---- 聊天 ----
@@ -74,7 +95,7 @@ let chatSeq=0,meId='',chatMsgs=[],chatNew=0,chatFirst=true,chatNo=0;const chatHi
 const chatOpen=()=>!$('gChat').hidden;
 function chatShow(on){
   if(on===chatOpen())return;$('gChat').hidden=!on;$('gTalk').setAttribute('aria-expanded',on);document.body.classList.toggle('g-chatting',on);
-  if(on){chatNew=0;chatBadge();chatPaint(true);if(innerWidth<1025)scrollTo({top:0,behavior:still?'auto':'smooth'});if(!$('gRule').hidden)$('gRuleOk').focus({preventScroll:true});else if(matchMedia('(hover:hover)').matches)$('gText').focus({preventScroll:true});pushSoon()}else $('gTalk').focus({preventScroll:true});
+  if(on){chatNew=0;chatBadge();chatPaint(true);if(innerWidth<1025)scrollTo({top:0,behavior:still?'auto':'smooth'});if(!$('gRule').hidden)$('gRuleOk').focus({preventScroll:true});else if(matchMedia('(hover:hover)').matches)$('gText').focus({preventScroll:true});pushSoon(0,true)}else $('gTalk').focus({preventScroll:true});
 }
 function chatBadge(){const b=$('gTalkN');b.hidden=!chatNew;b.textContent=chatNew>9?'9+':chatNew}
 function chatTake(c){
@@ -96,7 +117,7 @@ async function chatSend(text){
   if(chatMsgs.some(m=>m.wait))return chatErr('上一句還在送，請稍等。');
   chatErr('');const m={no:++chatNo,id:meId||'me',m:text,t:Date.now(),wait:true};chatMsgs.push(m);$('gText').value='';snd('send');chatPaint(true);talkAll('',text);
   const args=[token(),device(),{text,requestId:rid()}];
-  for(let i=0;i<2;i++)try{const d=await WANYE_RPC.write('sendVillageChatV281256',args,25000);meId=d.me;const had=chatMsgs.some(x=>x.n===d.message.n);chatMsgs=chatMsgs.filter(x=>x!==m);if(!had)chatMsgs.push(d.message);chatMsgs.sort((a,b)=>(a.n||1e12+a.no)-(b.n||1e12+b.no));chatPaint(true);return}
+  for(let i=0;i<2;i++)try{const d=await WANYE_RPC.write('sendVillageChatV281256',args,25000);meId=d.me;const had=chatMsgs.some(x=>x.n===d.message.n);chatMsgs=chatMsgs.filter(x=>x!==m);if(!had)chatMsgs.push(d.message);chatMsgs.sort((a,b)=>(a.n||1e12+a.no)-(b.n||1e12+b.no));chatPaint(true);rtC++;rtSend();return}
   catch(e){const s=e.message||'';if(!i&&/逾時|中斷|連線/.test(s))continue;chatMsgs=chatMsgs.filter(x=>x!==m);talkAll('','沒有送出',true);chatErr(MISSING.test(s)?'聊天正在更新，請晚點再來。':s||'沒有送出，請再試一次。');if(!$('gText').value)$('gText').value=text;chatPaint();return}
 }
 function chatErr(s){const e=$('gErr');e.textContent=s;e.hidden=!s}
@@ -120,7 +141,7 @@ function paint(){
   const hasBag=!!(m&&data.bag);
   if(tab==='box'&&m&&done&&!data.box)tab='task';if(tab==='shop'&&ready&&!shopOn()||tab==='bag'&&m&&!hasBag||/^(craft|trade|season)$/.test(tab)&&m&&!data.craft)tab='task';
   $('avPoints').textContent=m?num(data.points):'';$('gCoins').hidden=!done;if(done&&data.bag){$('gShard').textContent=num(have('shard'));$('gTicket').textContent=num(have('ticket'))}$('gName').textContent=done?(activePet()?'和'+activePet().name+'一起逛村子':'歡迎回來'):mk?'先選定你的角色':inn?'讀取中…':'登入就能開始玩';
-  $('avLogin').hidden=$('gIntro').hidden=inn;$('avLoginText').textContent=expired?'登入已過期，請重新登入。':'任務、換裝和寵物都要先登入會員。';$('avLoginLink').href='./member.html?next='+HASH[tab];
+  $('avLogin').hidden=$('gIntro').hidden=inn;$('avLoginText').textContent=expired?'登入已過期，請重新登入。':'任務、換裝和寵物都要先登入會員。';$('avLoginLink').href='./member.html?next='+HASH[tab];if(expired&&!inn&&!asked){asked=true;WANYE_LOGIN.open('登入已過期，請重新登入。登入後會回到這一頁。')}
   {const w=$('avWait');w.hidden=!inn||!!m||noServer;if(!w.hidden&&!w.firstElementChild&&window.G_LOAD)w.innerHTML=G_LOAD('正在走進頑夜村')}$('avSoon').hidden=!(inn&&noServer&&tab!=='task'&&!PLAYTAB.test(tab));
   $('avMake').hidden=!mk;const nav=done||inn&&noServer;$('avTabs').hidden=$('gDock').hidden=!nav;$('gShell').classList.toggle('solo',!nav);$('gWin').hidden=!(nav||mk);$('gTitle').textContent=mk?'選定你的角色':TITLE[tab];$('gMore').classList.toggle('on',!/^(today|top|task|pet)$/.test(tab));if(window.G_NAV)G_NAV();
   document.querySelectorAll('[data-tab]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.tab===tab);if(b.dataset.tab==='shop')b.hidden=!shopOn();if(b.dataset.tab==='bag')b.hidden=!hasBag;if(b.dataset.tab==='box')b.hidden=!(m&&data.box&&data.box.on);if(/^(craft|trade|season)$/.test(b.dataset.tab))b.hidden=!(m&&data.craft)});
@@ -328,7 +349,7 @@ function quick(key,name,args,done,patch){
   const job=line.then(async()=>{
     let ok=false;
     try{const d=await WANYE_RPC.write(name,[tk,device(),...args],60000);if(tk!==token())return false;if(d.season){lastS=d.season;delete d.season}lastD=d;ok=true;const t=typeof done==='function'?done(d):done;if(t)say(t+(d.gained?'，得到'+(d.gainedText||'抽獎券碎片 '+d.gained+' 個')+'。':/[。！]$/.test(t)?'':'。'))}
-    catch(e){broke=true;if(DEAD.test(e.message||'')){expired=token();data=null}say(e.message||'沒有成功，請再試一次。',1)}
+    catch(e){broke=true;if(DEAD.test(e.message||'')){expired=token()||'x';data=null}say(e.message||'沒有成功，請再試一次。',1)}
     flying.delete(key);
     if(!flying.size){if(broke){broke=false;lastD=lastS=null;extra=null;refresh()}else{if(lastD)take(lastD,JSON.stringify(look)!==saved);if(lastS)extra=lastS;else if(extra&&ok)loadExtra(true);lastD=lastS=null}window.dispatchEvent(new CustomEvent('wanye:avatar-changed'))}
     paint();return ok;
@@ -345,7 +366,7 @@ async function send(id,name,args,done,stage){
   if(!authed()){location.href='./member.html?next='+HASH[tab];return false}
   const show=stage&&window.PX_SHOW?PX_SHOW.open(stage):null;busy=id;++seq;paint();let ok=false;
   try{const d=await WANYE_RPC.write(name,[token(),device(),...args],60000);if(d.season){extra=d.season;delete d.season}else extra=null;take(d,id!=='save');ok=true;if(typeof done==='function'&&!(show&&stage.own))done=done(d);if(show){window.dispatchEvent(new CustomEvent('wanye:avatar-changed'));await show.ok(stage.end(d,done))}else if(done)say(done+(d.gained?'，得到'+(d.gainedText||'抽獎券碎片 '+d.gained+' 個')+'。':/[。！]$/.test(done)||id==='buy'?'':'。'))}
-  catch(e){if(show)show.fail();if(DEAD.test(e.message||'')){expired=token();data=null}say(MISSING.test(e.message||'')?'這個功能正在更新，請晚點再來。':e.message||'沒有成功，請再試一次。',1)}
+  catch(e){if(show)show.fail();if(DEAD.test(e.message||'')){expired=token()||'x';data=null}say(MISSING.test(e.message||'')?'這個功能正在更新，請晚點再來。':e.message||'沒有成功，請再試一次。',1)}
   busy='';paint();if(ok&&!show)window.dispatchEvent(new CustomEvent('wanye:avatar-changed'));return ok;
 }
 /* 餵食冒愛心、洗澡冒泡泡，從寵物身上飄出來 */
@@ -441,7 +462,7 @@ addEventListener('wanye:top-photo',()=>{document.querySelectorAll('[data-ti=top]
 $('avSeason').addEventListener('input',e=>{if(e.target.id==='avVisit')visitText=e.target.value});
 $('avSeason').addEventListener('submit',e=>{if(!e.target.matches('[data-visit]'))return;e.preventDefault();if(busy)return;if(visitText.replace(/[\s-]/g,'').length!==6){say('請輸入 6 碼暗號。',true);return}send('claim','claimSeasonV281243',[{line:'visit',code:visitText}],d=>{visitText='';return d.replayed?'今天已經領過了':'領到'+(d.gotText||'獎勵')},{kind:'gift',title:'對暗號中',icon:picOf('mat.gear')||picOf('shard'),lines:['店員正在看你的暗號…'],end:(d,t)=>({title:'暗號正確！',text:t+'。'})})});
 let later=0;window.addEventListener('wanye:tasks-changed',()=>{clearTimeout(later);later=setTimeout(()=>{if(busy||flying.size)return;extra=null;refresh()},900)});
-window.addEventListener('wanye:expired',()=>{expired=token();data=null;extra=null;paint()});
+
 try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.token===token()&&c.data&&c.data.look)take(c.data)}catch(e){}
 if(window.POND)POND.mount(document.querySelector('.av-view'),ok=>{if(!ok)return say('這個位置有人了，選旁邊的。',1);snd('step');pushSoon(60)});
 ISLAND.mount($('avScene'),id=>{

@@ -127,6 +127,7 @@ window.ISLAND={
   /* 說話：id 是空的就是自己。泡泡用網頁文字，跟著人走 */
   talk(id,text,bad){const a=id?crew.get(id):me;if(!a)return;if(a.talk)a.talk.el.remove();const el=document.createElement('div');el.className='g-bub'+(id?'':' mine')+(bad?' bad':'');el.textContent=text;cv.parentNode.append(el);a.talk={el,until:performance.now()+4500+Math.min(5000,text.length*180)};bubs.delete(a);bubs.add(a);draw()},
   hush(id){const a=crew.get(id);if(a&&a.talk){a.talk.el.remove();a.talk=null}},
+  drop(id){const a=crew.get(id);if(a){if(a.talk){a.talk.el.remove();a.talk=null}crew.delete(id);if(still)draw()}},
   crew:()=>[...crew.values()].map(a=>({x:Math.round(a.x),y:Math.round(a.y),say:a.say||0,word:a.word}))
 };
 })();

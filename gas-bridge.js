@@ -18,25 +18,50 @@
   // v28.12.51: the form route needs a second trip just to ask for the answer (~5.5s). The backend
   // also takes a JSON POST and replies in the same trip (~3s). Used for the village and member
   // actions, which the backend can safely receive twice; orders stay on the form route.
-  var DIRECT=/^(gachaV|getVillageLive|sendVillageChat|reportVillageChat|getDailyPlay|playDaily|getMyAvatar|saveMyAvatar|createMyAvatar|hatchPet|petAction|buyAvatarItem|getSeason|claimSeason|drawLucky|craftV|recycleV|buyShardItem|claimSale|exchangeTicket|getMemberTasks|claimMemberTask|checkInMember|getMyTimed|pickTimed|reportTimedPay|claimTimed)/;
+  var DIRECT=/^(gachaV|getVillageLive|sendVillageChat|reportVillageChat|getDailyPlay|playDaily|getMyAvatar|saveMyAvatar|createMyAvatar|hatchPet|petAction|buyAvatarItem|getSeason|claimSeason|drawLucky|craftV|recycleV|buyShardItem|claimSale|exchangeTicket|getMemberTasks|claimMemberTask|checkInMember|getMyTimed|pickTimed|reportTimedPay|claimTimed|memberPortalLoginV281040|memberPortalRefreshV280)/;
   function note(type,action){try{window.dispatchEvent(new CustomEvent('wanye:rpc-write-'+type,{detail:{action:String(action||'')}}))}catch(e){}}
   async function direct(action,args,timeout){
     const url=endpoint();if(!url)throw new Error('尚未設定 GAS 網址');
-    const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),timeout||30000),started=Date.now(),isRead=/^get/.test(action);let text='';
+    const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),timeout||30000),started=Date.now(),isRead=/^(get|memberPortal)/.test(action);let text='';
     note('start',action);
     try{
       const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:action,args:Array.isArray(args)?args:[]}),signal:ctl.signal,keepalive:!isRead});
       text=await res.text();
     }catch(e){
       if(ctl.signal.aborted)throw new Error('連線逾時，請再試一次');
-      if(isRead)return write(action,args,timeout,true);
+      if(isRead)return send(action,args,timeout,true);
       throw new Error('連線中斷，請再按一次');
     }finally{clearTimeout(timer);window.WANYE_LAST_WRITE={action:String(action),total:Date.now()-started,direct:true};note('end',action)}
     let p=null;try{p=JSON.parse(text)}catch(e){}
-    if(!p){if(isRead)return write(action,args,timeout,true);throw new Error('連線中斷，請再按一次')}
+    if(!p){if(isRead)return send(action,args,timeout,true);throw new Error('連線中斷，請再按一次')}
     if(p.ok)return p.data;throw new Error(p.error||'操作失敗');
   }
+  // v28.12.64: one place decides "this login is over". The token is dropped at once, so no page
+  // shows a signed-in screen for seconds and then jumps back to the login form.
+  var TK='wanye:memberToken',SEEN='wanye:memberSeen',OVER=/查詢階段已失效|會員登入已失效|查詢裝置已變更|會員登入已更新|會員資料已停用或不存在/;
+  function tokenNow(){try{return localStorage.getItem(TK)||''}catch(e){return ''}}
+  function expire(silent){
+    try{localStorage.removeItem(TK);localStorage.removeItem('wanye:memberCache');localStorage.removeItem(SEEN);sessionStorage.setItem('wanye:expired','1')}catch(e){}
+    if(!silent)try{window.dispatchEvent(new Event('wanye:expired'))}catch(e){}
+  }
+  // New tokens (M2.) carry their own end date. Older ones die after 30 idle minutes.
+  function overdue(){
+    var t=tokenNow();if(!t)return false;
+    var m=/^M2\.([\w-]+)\./.exec(t);
+    if(m)try{return JSON.parse(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))[1]*1000<Date.now()}catch(e){return false}
+    var seen=0;try{seen=Number(localStorage.getItem(SEEN)||0)}catch(e){}
+    return seen>0&&Date.now()-seen>29*60000;
+  }
+  if(overdue())expire(true);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&overdue())expire()});
+  window.addEventListener('storage',function(e){if(e.key===TK&&e.oldValue&&!e.newValue)try{window.dispatchEvent(new Event('wanye:expired'))}catch(_){}});
   function write(action,args,timeout,viaForm){
+    var t=Array.isArray(args)&&args[0],mine=!!t&&t===tokenNow(),p=send(action,args,timeout,viaForm);
+    if(!mine)return p;
+    return p.then(function(d){if(tokenNow()===t&&!/^(getVillageLive|sendVillageChat|memberPortalLogout)/.test(action))try{localStorage.setItem(SEEN,String(Date.now()))}catch(e){}return d},
+      function(e){if(OVER.test(String(e&&e.message||''))&&tokenNow()===t)expire();throw e});
+  }
+  function send(action,args,timeout,viaForm){
     if(!viaForm&&DIRECT.test(String(action||''))&&window.fetch&&window.AbortController)return direct(String(action),args,timeout);
     return new Promise(function(resolve,reject){
       const url=endpoint(); if(!url){reject(new Error('尚未設定 GAS 網址'));return;}
