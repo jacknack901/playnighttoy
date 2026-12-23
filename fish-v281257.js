@@ -1,4 +1,4 @@
-/* 頑夜 TOY｜釣魚的圖和大魚池 v28.12.58
+/* 頑夜 TOY｜釣魚的圖和大魚池 v28.12.62
  * PX_FISH(編號, canvas, 剪影)：畫一條魚或寶箱。POND：大家一起釣魚的池塘。
  * 這裡只負責畫，釣到什麼由後端決定。圖案全部原創。 */
 (function(){
@@ -68,7 +68,7 @@ function ground(night){
 }
 /* 每個人站哪裡：先排好順序再分位置 */
 function seats(){
-  const l=[...folk.values()].map(p=>({k:p.id,p,s:p.s})).concat(me?[{k:myId||'~',p:me,s:mine}]:[]).sort((a,b)=>a.k<b.k?-1:1),used=new Set();
+  const l=[...folk.values()].map(p=>({k:p.id,p,s:p.s,z:p.z||0})).concat(me?[{k:myId||'~',p:me,s:mine,z:0}]:[]).sort((a,b)=>a.z-b.z||(a.k<b.k?-1:1)),used=new Set();
   l.forEach(x=>{let s=x.s;for(let n=0;n<26&&used.has(s);n++)s=(s+1)%26;used.add(s);x.p.at=s});return l.map(x=>x.p);
 }
 function paintNet(t,p,big){
@@ -87,8 +87,11 @@ function person(t,p,self){
   const now=Date.now(),c=p.c&&now-p.c.at<9000?p.c:null;
   if(c){const h=Math.min(1,(now-c.at)/300),fy=q.y-72-Math.round(h*8);if(c.r===3){g.fillStyle='rgba(255,214,90,.5)';for(let i=0;i<8;i++){const a=t/700+i/8*TAU;g.fillRect(Math.round(x+Math.cos(a)*24)-2,Math.round(fy+Math.sin(a)*15)-2,4,4)}}g.drawImage(get(c.id),Math.round(x-23*h),Math.max(-2,Math.round(fy-16*h)),46*h,32*h)}
   else if(p.w&&now-p.wa<7000)balloon(x+10,q.y-80,SAY[p.w]||SAY.heart);
+  else if(p.z)doze(x+15,q.y-38,t+b*300);
   else if(p.n===2&&!pull&&Math.floor(t/500)%2){g.fillStyle='#1d2b4f';g.fillRect(x+9,q.y-68,9,15);g.fillStyle='#ffd04a';g.fillRect(x+10,q.y-67,7,13);g.fillStyle='#1d2b4f';g.fillRect(x+12,q.y-65,3,6);g.fillRect(x+12,q.y-57,3,2)}
 }
+/* 掛機：頭上飄 Z */
+function doze(x,y,t){for(let i=0;i<2;i++){const k=(t/2600+i/2)%1,X=Math.round(x+k*9+Math.sin(k*7)*2),Y=Math.round(y-k*17),w=i?5:7;g.globalAlpha=k<.15?k/.15:k>.8?(1-k)/.2:1;for(const[o,c]of[[1,'#1d2b4f'],[0,'#fff']]){g.fillStyle=c;g.fillRect(X+o,Y+o,w,2);g.fillRect(X+o,Y+o+w-1,w,2);for(let j=0;j<w-2;j++)g.fillRect(X+o+w-2-j,Y+o+1+j,2,2)}g.globalAlpha=1}}
 const SAY={heart:['.rr.rr.','rrrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],star:['...y...','..yyy..','yyyyyyy','.yyyyy.','.yy.yy.','yy...yy'],hi:['b.bbb.b','b.....b','.......','b.....b','.b...b.','..bbb..'],wow:['..oo...','..oo...','..oo...','..oo...','.......','..oo...']},INKS={r:'#e2456d',y:'#f0a91b',b:'#2f62c4',o:'#e0562b'};
 function balloon(x,y,rows){y=Math.max(2,y);g.fillStyle='#1d2b4f';g.fillRect(x-1,y,15,13);g.fillRect(x,y-1,13,15);g.fillRect(x-1,y+13,4,4);g.fillStyle='#fff';g.fillRect(x,y,13,13);g.fillRect(x,y+13,2,3);rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(INKS[c]){g.fillStyle=INKS[c];g.fillRect(x+3+i,y+4+j,1,1)}}))}
 const nightNow=()=>{const h=new Date((net&&net.now?net.now():Date.now())+288e5).getUTCHours();return h>=18||h<6};
@@ -128,9 +131,9 @@ window.POND={
   say(w){if(me){me.w=w;me.wa=Date.now()}},
   /* 給後端的位置：村裡其他人會看到你站在池塘旁邊 */
   pos(){return{x:352+(me&&me.at>=0?me.at:Math.max(0,mine))*3,y:96+(mine%5)*8,f:[Math.max(0,me&&me.at>=0?me.at:mine),me?me.n:0]}},
-  people(list,id){myId=id||myId;const now=new Set();list.filter(p=>p.f).forEach(p=>{now.add(p.id);const k=JSON.stringify(p.look);let a=folk.get(p.id);if(!a){a={id:p.id,b:Math.floor(Math.random()*9)};folk.set(p.id,a)}if(a.k!==k){a.k=k;a.fr=folks(p.look)}a.s=p.f[0];a.n=p.f[1];a.miss=0;if(p.e&&a.et!==p.t){a.w=p.e;a.wa=Date.now()}a.et=p.t;if(p.c&&a.ct!==p.c.t){a.ct=p.c.t;a.c={id:p.c.id,r:p.c.r,at:Date.now()};if(shown&&window.SFX)SFX(p.c.r===3?'fish3':'splash',.4)}});folk.forEach((a,k)=>{if(!now.has(k))folk.delete(k)});if(auto&&shown){const o=mine;if(folk.size)near();auto=false;if(me&&o!==mine){cam=null;onMove(true)}}draw(performance.now());return folk.size},
+  people(list,id){myId=id||myId;const now=new Set();list.filter(p=>p.f).forEach(p=>{now.add(p.id);const k=JSON.stringify(p.look);let a=folk.get(p.id);if(!a){a={id:p.id,b:Math.floor(Math.random()*9)};folk.set(p.id,a)}if(a.k!==k){a.k=k;a.fr=folks(p.look)}a.s=p.f[0];a.n=p.f[1];a.z=p.z?1:0;a.miss=0;if(p.e&&a.et!==p.t){a.w=p.e;a.wa=Date.now()}a.et=p.t;if(p.c&&a.ct!==p.c.t){a.ct=p.c.t;a.c={id:p.c.id,r:p.c.r,at:Date.now()};if(shown&&window.SFX)SFX(p.c.r===3?'fish3':'splash',.4)}});folk.forEach((a,k)=>{if(!now.has(k))folk.delete(k)});if(auto&&shown){const o=mine;if(folk.size)near();auto=false;if(me&&o!==mine){cam=null;onMove(true)}}draw(performance.now());return folk.size},
   talk(id,text,bad){if(!shown||id&&!folk.has(id))return;talks=talks.filter(b=>{if(b.id!==id)return true;b.el.remove();return false});const el=document.createElement('div');el.className='g-bub pd'+(id?'':' mine')+(bad?' bad':'');el.textContent=text;cv.parentNode.append(el);talks.push({id,el,until:performance.now()+4500+Math.min(5000,text.length*180)});draw(performance.now())},
   hush(id){talks=talks.filter(b=>{if(b.id!==id)return true;b.el.remove();return false})},
-  folk:()=>[...folk.values()].map(p=>({s:p.at,n:p.n,c:p.c&&p.c.id,w:p.w})),at:()=>me&&me.at,cam:()=>cam
+  folk:()=>[...folk.values()].map(p=>({s:p.at,n:p.n,z:p.z,c:p.c&&p.c.id,w:p.w})),at:()=>me&&me.at,cam:()=>cam
 };
 })();
