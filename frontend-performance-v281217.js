@@ -15,8 +15,8 @@ var routeAssets={
     ['./ui-v281114.css?v=281240a','style'],['./member-v281212.css?v=281240a','style'],['./app-v281212-member.js?v=281240a','script']
   ],
   'online.html':[
-    ['./ui-v281114.css?v=281240a','style'],['./ui-online-clean-v281210.css?v=281129c','style'],['./ui-group-fix-v281213.css?v=281219','style'],
-    ['./app-v281108.js?v=281227a','script'],['./online-group-v281213.js?v=281244a','script']
+    ['./ui-v281114.css?v=281240a','style'],['./online-ui-v281263.css?v=281263a','style'],['./online-ui-v281263.js?v=281263a','script'],
+    ['./app-v281108.js?v=281263a','script'],['./online-group-v281213.js?v=281263a','script']
   ],
   'activities.html':[
     ['./ui-v281114.css?v=281240a','style'],['./app-v281029.js?v=281240a','script']
