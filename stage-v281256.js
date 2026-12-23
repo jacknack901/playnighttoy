@@ -59,15 +59,15 @@ function frame(now){
   if(d<0){const l=s.o.lines||[],i=t>11000?-1:Math.min(l.length-1,Math.floor(t/1900)),x=i<0?'網路比較慢，還在處理，請不要關掉。':l[i]||'';if(s.said!==x){s.said=x;$('p').textContent=x}}
   if(still&&d>=0&&d>300)return;s.raf=requestAnimationFrame(frame);
 }
-function reveal(){const s=S,r=s.res;$('h2').textContent=r.title||s.o.title;$('p').textContent=r.text||'';$('i').hidden=true;if(r.auto)s.timer=setTimeout(shut,r.auto);else{const b=$('button');b.textContent=r.button||'好';b.hidden=false;b.focus({preventScroll:true})}}
-function shut(){const s=S;if(!s)return;S=null;clearTimeout(s.timer);cancelAnimationFrame(s.raf);bits.length=0;if(dlg.open)dlg.close();if(s.end)s.end()}
+function reveal(){const s=S,r=s.res;if(s.hush){s.hush();SFX('win')}$('h2').textContent=r.title||s.o.title;$('p').textContent=r.text||'';$('i').hidden=true;if(r.auto)s.timer=setTimeout(shut,r.auto);else{const b=$('button');b.textContent=r.button||'好';b.hidden=false;b.focus({preventScroll:true})}}
+function shut(){const s=S;if(!s)return;S=null;if(s.hush)s.hush();clearTimeout(s.timer);cancelAnimationFrame(s.raf);bits.length=0;if(dlg.open)dlg.close();if(s.end)s.end()}
 $('button').addEventListener('click',shut);
 dlg.addEventListener('cancel',e=>{e.preventDefault();if(S&&S.at)shut()});
 dlg.addEventListener('click',e=>{if(e.target===dlg&&S&&S.at)shut()});
 window.PX_SHOW={
   open(o){
     shut();if(!dlg.isConnected)document.body.append(dlg);if(!KIND[o.kind])o.kind='gift';const s=S={o,id:++no,t0:performance.now(),p:0,pace:o.pace||2600,min:o.min===undefined?1100:o.min,shake:0,flash:0,said:null,res:null,done:false,at:0};
-    $('h2').textContent=o.title;$('p').textContent='';$('i').hidden=false;$('u').style.width='0';$('button').hidden=true;dlg.showModal();s.raf=requestAnimationFrame(frame);
+    $('h2').textContent=o.title;$('p').textContent='';$('i').hidden=false;$('u').style.width='0';$('button').hidden=true;dlg.showModal();if(window.SFX){SFX('start');const n={hatch:['crack',760],gacha:['crank',190]}[o.kind]||['tick',430];s.hush=SFX.loop(n[0],n[1])}s.raf=requestAnimationFrame(frame);
     return{ok:r=>new Promise(f=>{if(S!==s)return f();s.res=r||{};s.done=true;s.end=f}),fail:()=>{if(S===s)shut()}};
   },
   busy:()=>!!S

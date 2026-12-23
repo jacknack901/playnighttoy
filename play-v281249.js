@@ -8,7 +8,7 @@ const clock=h=>h===12?'中午 12 點':(h<18?'下午 ':'晚上 ')+(h-12)+' 點';
 const token=()=>localStorage.getItem('wanye:memberToken')||'',device=()=>localStorage.getItem('wanye:deviceId')||'',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const MISSING=/不支援的公開 API|此 API 不允許|is not defined/,DEAD=/失效|重新登入|停用|裝置|重新輸入/,TYPE={atk:'攻擊型',def:'防禦型',sta:'持久型',even:'平衡型'},SLOT=[['c','上蓋'],['a','輔助刃'],['r','固鎖'],['t','軸心']],KEY='wanye:play',KEEP='wanye:play2',copy=o=>JSON.parse(JSON.stringify(o));
 let on='',data=null,base=null,shelf=null,news=null,view='day',err='',soon=false,msg='',bad=false,seq=0,slot='all',fight=null,opened=null,reveal=null,swap='',loading=false,openBy='';
-const rid=()=>'DP-'+Date.now()+'-'+Math.random().toString(36).slice(2);const toast=()=>{const e=document.getElementById('avToast');if(!e||!msg)return;e.textContent=msg;e.className='av-toast'+(bad?' bad':'');e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,bad?6000:3200)};
+const rid=()=>'DP-'+Date.now()+'-'+Math.random().toString(36).slice(2);const snd=(n,v)=>n&&window.SFX&&SFX(n,v);const toast=()=>{const e=document.getElementById('avToast');if(!e||!msg)return;snd(bad?'bad':/網子滿了/.test(msg)?'bell':/^撒網/.test(msg)?'':/得到|換到|領/.test(msg)?'coin':'ok');e.textContent=msg;e.className='av-toast'+(bad?' bad':'');e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,bad?6000:3200)};
 
 /* 先改畫面、背景存檔：base 是後端給的，ops 是還沒存完的動作，畫面＝base 加上 ops 的預期結果。
  * 後端回覆後換成真正的結果；失敗就拿掉那個動作，畫面自動還原。 */
@@ -197,7 +197,7 @@ function foil(){
   const c=root.querySelector('.foil');if(!c||!reveal)return;const b=c.parentNode.getBoundingClientRect(),W=c.width=Math.max(200,Math.round(b.width)),H=c.height=Math.round(b.height)||100,g=c.getContext('2d',{willReadFrequently:true});
   g.fillStyle=reveal.gold?'#d9a520':'#9aa7bf';g.fillRect(0,0,W,H);g.fillStyle=reveal.gold?'#f1cd62':'#b9c4d8';for(let y=0;y<H;y+=16)for(let x=(y/16%2)*16;x<W;x+=32)g.fillRect(x,y,8,8);g.fillStyle='#1d2b4f';g.font='800 20px sans-serif';g.textAlign='center';g.fillText('用手指刮開',W/2,H/2+7);
   if(reveal.dots)reveal.dots.forEach(d=>rub(g,d));reveal.dots=reveal.dots||[];let down=false,last=null;
-  const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]},move=e=>{if(!down)return;const p=at(e),d=[...(last||p),...p];last=p;reveal.dots.push(d);rub(g,d)},up=()=>{if(!down)return;down=false;last=null;const a=g.getImageData(0,0,W,H).data;let n=0,t=0;for(let i=3;i<a.length;i+=64){t++;if(!a[i])n++}if(n/t>.4){reveal.open=true;paint()}};
+  const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]},move=e=>{if(!down)return;const p=at(e),d=[...(last||p),...p];last=p;reveal.dots.push(d);rub(g,d);snd('scratch')},up=()=>{if(!down)return;down=false;last=null;const a=g.getImageData(0,0,W,H).data;let n=0,t=0;for(let i=3;i<a.length;i+=64){t++;if(!a[i])n++}if(n/t>.4){reveal.open=true;snd(reveal.gold?'rare':'get');paint()}};
   c.addEventListener('pointerdown',e=>{down=true;c.setPointerCapture(e.pointerId);move(e)});c.addEventListener('pointermove',move);c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
 }
 function rub(g,d){g.save();g.globalCompositeOperation='destination-out';g.lineWidth=38;g.lineCap='round';g.beginPath();g.moveTo(d[0],d[1]);g.lineTo(d[2]+.1,d[3]);g.stroke();g.restore()}
@@ -208,17 +208,17 @@ root.addEventListener('click',e=>{
   if(a==='view'){location.hash={day:'today'}[k]||k;return}
   if(a==='retry'){err='';paint();return load()}
   if(a==='scratch'||a==='gold'){const mine=reveal={wait:true,gold:a==='gold'};send(a,{},()=>'',d=>{if(a==='gold')d.scratch.gold.ready--;else{d.scratch.done=d.scratch.done||{text:'',wait:true};d.scratch.seven=(d.scratch.seven+1)%7}}).then(r=>{if(reveal!==mine)return;if(!r)reveal=null;else{Object.assign(mine,r);mine.wait=false}const p=root.querySelector('.pl-scratch .prize');if(r&&p&&!mine.open){const t=document.createElement('div');t.innerHTML=card({...mine,open:true},mine.gold);p.innerHTML=t.querySelector('.prize').innerHTML;art(p)}else paint()});paint();root.querySelector('.pl-scratch')?.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});return}
-  if(a==='open'){reveal.open=true;return paint()}
+  if(a==='open'){snd(reveal.gold?'rare':'get');reveal.open=true;return paint()}
   if(a==='hide'){reveal=null;return paint()}
   if(a==='guess')return void send('guess',{day:data.guess.today.day,choice:i},()=>`已經送出，${clock(data.guess.hour)}公布。`,d=>{d.guess.today.mine=i});
   if(a==='answer')return void send('answer',{day:b.dataset.day},null,d=>{d.guess.result.paid=true});
   if(a==='slot'){slot=k;return paint()}
-  if(a==='equip'){const eq=data.top.eq.slice();eq['cart'.indexOf(k[0])]=k;if(eq.join()===data.top.eq.join())return;return void send('equip',{eq},()=>'',d=>swapIn(d,eq))}
+  if(a==='equip'){const eq=data.top.eq.slice();eq['cart'.indexOf(k[0])]=k;if(eq.join()===data.top.eq.join())return;snd('clack');return void send('equip',{eq},()=>'',d=>swapIn(d,eq))}
   if(a==='battle'){const f=data.top.foes[i];return duel('battle',{foe:i,no:(data.top.max||3)-data.top.left},{name:f.name,eqs:[f.eq]})}
   if(a==='boss')return duel('boss',{},{name:data.top.boss.name,eqs:data.top.boss.eqs,boss:true});
   if(a==='bosstier')return void send('bosstier',{at:i},null,d=>{d.top.boss.tiers.find(x=>x.at===i).state='claimed'},String(i));
-  if(a==='pack'||a==='special'){const mine=opened=[null,null,null];mine.want=new Set();send(a,{},()=>'',d=>{if(a==='pack')d.pack.done=true;else d.pack.special--}).then(r=>{if(opened!==mine)return;if(!r)opened=null;else r.cards.forEach((c,n)=>mine[n]={...c,open:mine.want.has(n)});paint()});paint();return}
-  if(a==='flip'||a==='flipall'){(a==='flip'?[i]:[0,1,2]).forEach(n=>{if(opened[n])opened[n].open=true;else{opened.want.add(n);b.classList.add('is-fly')}});if(opened.some(Boolean))paint();return}
+  if(a==='pack'||a==='special'){snd('pack');const mine=opened=[null,null,null];mine.want=new Set();send(a,{},()=>'',d=>{if(a==='pack')d.pack.done=true;else d.pack.special--}).then(r=>{if(opened!==mine)return;if(!r)opened=null;else r.cards.forEach((c,n)=>mine[n]={...c,open:mine.want.has(n)});paint()});paint();return}
+  if(a==='flip'||a==='flipall'){const w=(a==='flip'?[i]:[0,1,2]).map(n=>opened[n]).filter(x=>x&&!x.open);snd(w.some(x=>x.rare==='SR')?'rare':'flip');(a==='flip'?[i]:[0,1,2]).forEach(n=>{if(opened[n])opened[n].open=true;else{opened.want.add(n);b.classList.add('is-fly')}});if(opened.some(Boolean))paint();return}
   if(a==='jump'){root.querySelector(k==='scratch'?'[data-p=scratch],.pl-scratch,.pl-seven':'.pl-quiz')?.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});return}
   if(a==='packend'){opened=null;return paint()}
   if(a==='swap'){if(swap!==k){swap=k;return paint()}swap='';return void send('swap',{card:k},()=>'換到「'+b.dataset.n2+'」。',d=>{d.pack.dup-=d.pack.per;d.pack.pages.forEach(p=>p.cards.forEach(c=>{if(c.id===k)c.n=1}))},k)}
@@ -228,8 +228,8 @@ root.addEventListener('click',e=>{
   if(a==='melt')return void send('melt',{id:k});
   if(a==='page')return void send('page',{page:i},null,d=>{d.pack.pages[i].state='claimed'},String(i));
   if(a==='net'){const f=data.fish,go=d=>{d.fish.cast=true;d.fish.ready=srv()+d.fish.minutes*6e4};
-    if(!f.cast)return void send('net',{},()=>`撒網了，${span(f.minutes)}後回來收。`,go);
-    const mine=haul={wait:true},t0=Date.now();void send('net',{},()=>'',null).then(async r=>{if(haul!==mine)return;if(r&&r.catches){await wait(still?0:Math.max(0,1500-(Date.now()-t0)));haul={catches:r.catches};if(window.POND)POND.got(r.catches.filter(x=>!x.chest).sort((a,b)=>b.rare-a.rare||b.cm-a.cm)[0])}else haul=null;wasFull=netFull();paint();root.querySelector('#fsHaul')?.scrollIntoView({block:'nearest',behavior:still?'auto':'smooth'})});return paint()}
+    if(!f.cast){snd('cast');return void send('net',{},()=>`撒網了，${span(f.minutes)}後回來收。`,go)}
+    const mine=haul={wait:true},t0=Date.now(),hush=window.SFX?SFX.loop('reel',210):()=>{};void send('net',{},()=>'',null).then(async r=>{if(haul!==mine)return hush();if(r&&r.catches){await wait(still?0:Math.max(0,1500-(Date.now()-t0)));hush();snd('splash');r.catches.forEach((x,i)=>setTimeout(()=>snd(x.chest?'chest':'fish'+x.rare),(still?0:i*280)+180));haul={catches:r.catches};if(window.POND)POND.got(r.catches.filter(x=>!x.chest).sort((a,b)=>b.rare-a.rare||b.cm-a.cm)[0])}else{hush();haul=null}wasFull=netFull();paint();root.querySelector('#fsHaul')?.scrollIntoView({block:'nearest',behavior:still?'auto':'smooth'})});return paint()}
   if(a==='haulend'){haul=null;return paint()}
   if(a==='shell'){const x=data.fish.shop.find(y=>y.key===k);return void send('shell',{key:k,price:x.price},null,d=>{d.fish.shell-=x.price;d.fish.shop.find(y=>y.key===k).left--},k)}
   if(a==='book')return void send('book',{at:i},null,d=>{d.fish.book.find(x=>x.at===i).state='claimed'},String(i));

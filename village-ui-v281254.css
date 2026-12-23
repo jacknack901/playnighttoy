@@ -214,3 +214,7 @@ body .av .pl-card.flip{animation:cflip .42s steps(6)}@keyframes cflip{from{trans
 @media(max-width:480px){.fs-got{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fs-got b{font-size:17px}.fs-got small{font-size:13px}.fs-book{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fs-bar{padding:12px}.fs-bar .av-btn{flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){.fs-got li{animation:none}}
 .g-bub.pd{z-index:4}
+
+/* ---- 音效開關 ---- */
+body .av .g-sfx{position:absolute;right:10px;top:10px;z-index:5;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border:0;background:rgba(16,27,56,.86);color:#fff;font:400 17px/1 var(--pix);font-family:var(--pix)!important;cursor:pointer;touch-action:manipulation}.g-sfx:hover{background:#263a70}.g-sfx .x,.g-sfx[data-lv="0"] :is(.w1,.w2),.g-sfx[data-lv="1"] .w2{display:none}.g-sfx[data-lv="0"] .x{display:block}.av .g-sfx[hidden]{display:none}
+@media(min-width:1025px){body .av .g-sfx{right:max(16px,calc(50vw - 604px))}}

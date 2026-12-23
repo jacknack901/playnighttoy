@@ -66,7 +66,7 @@ function chatTake(c){
   if(c.seq<chatSeq)chatMsgs=chatMsgs.filter(m=>m.wait||m.bad);
   const gone=new Set(c.gone||[]);if(gone.size)chatMsgs=chatMsgs.filter(m=>{if(!gone.has(m.n))return true;hushAll(m.id);return false});
   const fresh=(c.list||[]).filter(m=>!chatMsgs.some(x=>x.n===m.n)&&!chatHide.has(m.id));
-  fresh.forEach(m=>{chatMsgs.push(m);if(m.id!==meId&&!chatFirst&&Date.now()-m.t<60000){talkAll(m.id,m.m);if(!chatOpen())chatNew++}});
+  fresh.forEach(m=>{chatMsgs.push(m);if(m.id!==meId&&!chatFirst&&Date.now()-m.t<60000){talkAll(m.id,m.m);snd('pop');if(!chatOpen())chatNew++}});
   chatMsgs.sort((a,b)=>(a.n||1e12+a.no)-(b.n||1e12+b.no));chatMsgs=chatMsgs.slice(-60);chatSeq=c.seq;chatFirst=false;if(fresh.length||gone.size)chatPaint();chatBadge();
 }
 const hm=t=>new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hour12:false}).format(t);
@@ -78,7 +78,7 @@ function chatPaint(end){
 async function chatSend(text){
   text=text.replace(/\s+/g,' ').trim();if(!text)return;if([...text].length>40)return chatErr('一次最多 40 個字。');
   if(chatMsgs.some(m=>m.wait))return chatErr('上一句還在送，請稍等。');
-  chatErr('');const m={no:++chatNo,id:meId||'me',m:text,t:Date.now(),wait:true};chatMsgs.push(m);$('gText').value='';chatPaint(true);talkAll('',text);
+  chatErr('');const m={no:++chatNo,id:meId||'me',m:text,t:Date.now(),wait:true};chatMsgs.push(m);$('gText').value='';snd('send');chatPaint(true);talkAll('',text);
   const args=[token(),device(),{text,requestId:rid()}];
   for(let i=0;i<2;i++)try{const d=await WANYE_RPC.write('sendVillageChatV281256',args,25000);meId=d.me;const had=chatMsgs.some(x=>x.n===d.message.n);chatMsgs=chatMsgs.filter(x=>x!==m);if(!had)chatMsgs.push(d.message);chatMsgs.sort((a,b)=>(a.n||1e12+a.no)-(b.n||1e12+b.no));chatPaint(true);if(!liveBusy)liveSoon(1500);return}
   catch(e){const s=e.message||'';if(!i&&/逾時|中斷|連線/.test(s))continue;chatMsgs=chatMsgs.filter(x=>x!==m);talkAll('','沒有送出',true);chatErr(MISSING.test(s)?'聊天正在更新，請晚點再來。':s||'沒有送出，請再試一次。');if(!$('gText').value)$('gText').value=text;chatPaint();return}
@@ -282,7 +282,7 @@ function bar(){
   else if(wear&&ready&&member()&&dirty)h=`<p><b>換裝還沒儲存</b></p><div class="av-row"><button class="av-btn" type="button" data-undo>還原</button><button class="av-btn go" type="button" data-save${busy?' disabled':''}>${busy==='save'?'儲存中…':'儲存'}</button></div>`;
   box.innerHTML=h;box.hidden=!h;
 }
-let toastT,lastErr='';const say=(s,bad)=>{if(bad)lastErr=s;const e=$('avToast');e.textContent=s;e.className='av-toast'+(bad?' bad':'');e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,bad?6000:3200)};
+let toastT,lastErr='';const snd=(n,v)=>window.SFX&&SFX(n,v);const say=(s,bad)=>{if(bad)lastErr=s;snd(bad?'bad':/得好飽|香香/.test(s)?'':'ok');const e=$('avToast');e.textContent=s;e.className='av-toast'+(bad?' bad':'');e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,bad?6000:3200)};
 
 /* ---- 連線 ---- */
 function take(d,keep){
@@ -365,7 +365,7 @@ async function confirmBuy(){
 document.addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let b;
   if(b=q('[data-tab]')){tab=b.dataset.tab;history.replaceState(null,'','#'+HASH[tab]);document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===tab));menu(false);paint();toWin();return}
-  if(b=q('[data-say]')){liveSay=b.dataset.say;ISLAND.say(liveSay);if(window.POND)POND.say(liveSay);$('gSay').classList.remove('on');$('gHi').setAttribute('aria-expanded',false);if(!liveBusy)liveSoon(50);return}
+  if(b=q('[data-say]')){liveSay=b.dataset.say;snd('hi');ISLAND.say(liveSay);if(window.POND)POND.say(liveSay);$('gSay').classList.remove('on');$('gHi').setAttribute('aria-expanded',false);if(!liveBusy)liveSoon(50);return}
   if(q('#gTalk'))return chatShow(!chatOpen());
   if(q('#gChatX'))return chatShow(false);
   if(q('#gRuleOk')){try{localStorage.setItem(RULE,'1')}catch(x){}$('gRule').hidden=true;$('gForm').hidden=false;$('gText').focus();return}
@@ -405,7 +405,7 @@ document.addEventListener('click',e=>{
   if(b=q('[data-hatch]')){const keep=b.dataset.hatch==='keep',now=data.egg&&data.egg.now,name=$('avEggName')?.value.trim()||'';
     send('hatch','hatchPetV281237',[b.dataset.hatch,name],keep?'牠以後就跟著你了。':'',keep&&now?{kind:'join',title:'牠正在跑向你',icon:tex(petS(now,1,0)),lines:['正在幫牠登記名字…','牠很開心…'],end:d=>{const p=d.pets[d.pets.length-1];return{title:(p?p.name:name||BY[now.kind].name)+'加入了！',text:'牠以後就跟著你。每天餵牠、幫牠洗澡，5 天就會長大。',frames:three(i=>petS(now,1,i))}}}
       :{kind:'hatch',title:now?'換一顆新的蛋':'孵化中',icon:eggPic(),pace:3000,min:2300,lines:['蛋在動了…','聽到裡面有聲音…','蛋殼裂開了…','快出來了！'],end:d=>{const e=d.egg&&d.egg.now;return e?{title:'孵出'+BY[e.kind].name+'了！',text:`${N.PETC[e.look.c][0]}色，${N.MARK[e.look.mark]}，稀有度：${N.RARE[e.look.rare]}`,frames:three(i=>petS(e,1,i)),button:'看看牠'}:{title:'孵化完成'}}});return}
-  if(b=q('[data-pet]')){const a=b.dataset.pet;const pid=b.dataset.id;if(a==='bath'&&pid===data.petId)ISLAND.bubble(60);if(a==='feed'&&pid===data.petId)ISLAND.say('heart');if(a!=='use'){puff(b,a);say(a==='feed'?'吃得好飽！獎勵正在放進背包…':'洗得香香的！獎勵正在放進背包…')}quick(`[data-pet="${a}"][data-id="${pid}"]`,'petActionV281237',[{petId:pid,action:a}],a==='feed'?'吃飽了':a==='bath'?'洗得香香的':'',()=>{const p=data.pets.find(x=>x.id===pid);if(!p)return;if(a!=='use')window.dispatchEvent(new CustomEvent('wanye:pet-done',{detail:a}));if(a==='feed'){p.fedToday=true;p.growth=Math.min(p.need,p.growth+1)}else if(a==='bath')p.bathedToday=true;else if(a==='use')data.petId=pid});return}
+  if(b=q('[data-pet]')){const a=b.dataset.pet;const pid=b.dataset.id;if(a==='bath'&&pid===data.petId)ISLAND.bubble(60);if(a==='feed'&&pid===data.petId)ISLAND.say('heart');if(a!=='use'){puff(b,a);snd(a==='feed'?'munch':'bubble');say(a==='feed'?'吃得好飽！獎勵正在放進背包…':'洗得香香的！獎勵正在放進背包…')}quick(`[data-pet="${a}"][data-id="${pid}"]`,'petActionV281237',[{petId:pid,action:a}],a==='feed'?'吃飽了':a==='bath'?'洗得香香的':'',()=>{const p=data.pets.find(x=>x.id===pid);if(!p)return;if(a!=='use')window.dispatchEvent(new CustomEvent('wanye:pet-done',{detail:a}));if(a==='feed'){p.fedToday=true;p.growth=Math.min(p.need,p.growth+1)}else if(a==='bath')p.bathedToday=true;else if(a==='use')data.petId=pid});return}
   if(q('[data-close]')||e.target.tagName==='DIALOG'){e.target.closest('dialog').close();return}
   if(q('[data-ok]'))confirmBuy();
 });
@@ -422,7 +422,7 @@ $('avSeason').addEventListener('submit',e=>{if(!e.target.matches('[data-visit]')
 let later=0;window.addEventListener('wanye:tasks-changed',()=>{clearTimeout(later);later=setTimeout(()=>{if(busy||flying.size)return;extra=null;refresh()},900)});
 window.addEventListener('wanye:expired',()=>{expired=token();data=null;extra=null;paint()});
 try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.token===token()&&c.data&&c.data.look)take(c.data)}catch(e){}
-if(window.POND)POND.mount(document.querySelector('.av-view'),ok=>{if(!ok)return say('這個位置有人了，選旁邊的。',1);liveSoon(400)});
+if(window.POND)POND.mount(document.querySelector('.av-view'),ok=>{if(!ok)return say('這個位置有人了，選旁邊的。',1);snd('step');liveSoon(400)});
 ISLAND.mount($('avScene'),id=>{
   if(id==='top'||id==='fish'){tab=id;history.replaceState(null,'','#'+id);paint();$('gShell').scrollIntoView({behavior:still?'auto':'smooth',block:'start'});return}
   if(id==='lucky'&&!(extra&&extra.lucky.odds.length)){location.href='./online.html?mode=timed';return}
