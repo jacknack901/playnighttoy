@@ -1,0 +1,232 @@
+/* 頑夜 TOY｜打怪的畫面 v28.12.66
+ * 勝負、掉落、數值全部由後端決定，這裡只播放過程和顯示。掛機畫面裡的打怪是動畫，實際收益以後端的時間計算為準。 */
+(function(){
+'use strict';
+const css=document.createElement('style');css.textContent=`
+.hn{display:grid;gap:18px;--r0:#8d9ab8;--r1:#3fa877;--r2:#4a80ea;--r3:#9a58dc;--r4:#e8981c;--r5:#e0475c}.hn [hidden]{display:none!important}.hn canvas{image-rendering:pixelated}
+.hn-view{position:relative;height:236px;overflow:hidden;background:#cdf1fb;box-shadow:0 0 0 3px var(--ink)}.hn-view>canvas{display:block;position:absolute;left:0;top:0}
+.hn-top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:8px;padding:8px;pointer-events:none}.hn-top>span{padding:4px 10px;background:rgba(16,27,56,.88);color:#fff;font:400 16px/1.35 var(--pix)}.hn-top>span:last-child{text-align:right;max-width:64%}
+.hn-bars{position:absolute;left:10px;right:10px;top:44px;display:grid;grid-template-columns:1fr 1fr;gap:14px}.hn-bars p{margin:0;color:#fff;font:400 14px/1.4 var(--pix);text-shadow:0 1px 0 #101b38,1px 0 0 #101b38,-1px 0 0 #101b38,0 -1px 0 #101b38}.hn-bars div:last-child{text-align:right}.hn-bars i{display:block;height:12px;background:#101b38;box-shadow:0 0 0 2px #101b38}.hn-bars u{display:block;height:100%;background:#4fc06f;box-shadow:inset 0 -4px 0 #2f8f50}.hn-bars div:last-child u{margin-left:auto;background:#e8576b;box-shadow:inset 0 -4px 0 #b33346}
+.hn-skip{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:6px}.hn-skip button{min-height:44px;min-width:56px;padding:0 10px;border:0;background:var(--gold);color:var(--ink);font:400 16px/1 var(--pix);cursor:pointer;box-shadow:inset 0 -4px 0 var(--gold2)}
+.hn-loot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center}.hn-loot h2{margin:0!important}.hn-got{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px}.hn-got span{display:inline-flex;gap:5px;align-items:center;font:400 17px/1.5 var(--pix);color:var(--ink)}.hn-got canvas{width:24px;height:24px}
+.hn-bar{grid-column:1/-1;height:14px;background:#d5dff2;box-shadow:inset 0 3px 0 rgba(29,43,79,.16)}.hn-bar u{display:block;height:100%;background:var(--gold);box-shadow:inset 0 -4px 0 var(--gold2)}
+.hn-go{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px}.hn-go .av-btn{min-height:60px;font-size:18px;white-space:nowrap;min-width:0}.hn-go small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:400}.hn-go .av-btn{flex-direction:column;line-height:1.25;padding:4px 4px 8px}.hn-auto{grid-column:1/-1;display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px}.hn .hn-auto input{width:24px!important;height:24px!important;min-height:0!important;padding:0!important;margin:0;flex:none;accent-color:#1d2b4f;box-shadow:none!important;appearance:auto}
+.hn-me{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}.hn-me b{font:400 24px/1.2 var(--pix);color:var(--ink)}.hn-me span{font-size:15px;color:#46557f}.hn-xp{flex-basis:100%;height:10px;background:#d5dff2}.hn-xp u{display:block;height:100%;background:#8a63e0}
+.hn-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px;margin:10px 0 0;padding:0;list-style:none;font-size:15px}.hn-st li{display:flex;justify-content:space-between;gap:6px;border-bottom:2px dotted #cfdaf0}.hn-st b{font:400 17px/1.5 var(--pix)}
+.hn-tabs{display:flex;flex-wrap:wrap;gap:8px}.hn-tabs button{flex:1 1 52px;padding:0 4px;min-height:48px;border:0;background:#dbe5f8;color:var(--ink);font:400 18px/1 var(--pix);cursor:pointer;box-shadow:inset 0 -4px 0 #b4c4e4}.hn-tabs button[aria-pressed=true]{background:var(--ink);color:var(--gold);box-shadow:inset 0 -4px 0 #101b38}
+.hn-wear{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0 0;padding:0;list-style:none}.hn-wear li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px;background:var(--paper)}.hn-wear b{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere}.hn-wear small{display:block;font-size:14px;color:#46557f}.hn-wear .av-btn{grid-column:1/-1;min-height:46px;padding:0 6px 4px;font-size:16px;white-space:nowrap}
+.hn-it{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;padding:0;border:0;background:var(--b,#eef1f7);box-shadow:inset 0 0 0 3px var(--c,#b4c4e4);cursor:pointer}.hn-it canvas{width:78%;height:auto}.hn-it em{position:absolute;right:4px;bottom:3px;font:400 14px/1 var(--pix);color:var(--ink);text-shadow:0 0 0 #fff,1px 1px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff}.hn-it i{position:absolute;left:4px;top:3px;font:400 14px/1.2 var(--pix);color:#1c6540;font-style:normal;text-shadow:1px 1px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff}.hn-it .lk{left:auto;right:4px;color:#8a4b00}.hn-it.no{cursor:default;text-align:center;color:#5b6783;font:400 15px/1.2 var(--pix)}
+.hn-bag{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px;margin-top:10px}.hn-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.hn-act .av-btn{flex:1 1 130px;padding:0 8px 4px;font-size:17px;white-space:nowrap}
+.hn-eq{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:8px 0 14px}.hn-eq div{display:grid;min-width:0;align-content:start;justify-items:center;gap:2px;text-align:center;font-size:14px;line-height:1.35}
+.hn-sk{display:grid;gap:10px;margin:0;padding:0;list-style:none}.hn-sk li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:8px;background:var(--paper);box-shadow:inset 4px 0 0 var(--c)}.hn-sk canvas{width:48px;height:48px}.hn-sk .no canvas{filter:grayscale(1);opacity:.5}.hn-sk b{font-size:16px}.hn-sk small{display:block;font-size:14px;line-height:1.5;color:#46557f}.hn-sk>li>div:last-child{display:grid;gap:6px}.hn-sk .av-btn{min-height:44px;padding:0 12px 4px;font-size:16px}
+.hn-day{display:grid;gap:4px;margin:6px 0 10px;padding:0;list-style:none}.hn-day li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:3px dotted #cfdaf0}.hn-day .ok{color:#1c6540}
+.hn-rk{width:100%;border-collapse:collapse;font-size:16px}.hn-rk :is(td,th){padding:9px 6px;border-bottom:3px dotted #cfdaf0;text-align:left}.hn-rk :is(td,th):nth-child(n+3){text-align:right}.hn-rk .me td{background:#fff1c2;font-weight:700}
+.hn-sum{display:grid;gap:12px;padding:18px}.hn-sum .hn-bag{grid-template-columns:repeat(4,minmax(0,1fr));margin:0}.hn-sum ul{margin:0;padding:0;list-style:none}.hn-sum .af{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}.hn-sum .af li{display:flex;justify-content:space-between;border-bottom:2px dotted #cfdaf0}.hn-one{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center}.up{color:#1c6540}.dn{color:#a3262f}
+@media(max-width:480px){.hn-wear{gap:8px}.hn-wear li{grid-template-columns:46px minmax(0,1fr);padding:6px}.hn-st{grid-template-columns:repeat(2,minmax(0,1fr))}.hn-loot{grid-template-columns:1fr}.hn-loot .av-btn{width:100%}.hn-view{height:214px}}`;
+document.head.append(css);
+
+window.HUNT_UI=A=>{
+const {esc}=A,R=HN_ART,KEY='wanye:hunt',$=id=>document.getElementById(id),still=A.still;
+let d=null,tok='',loading=false,err='',busy='',tab='gear',root=null,shown=false,rank=null,auto=false,speed=1,fight=null,ids={},sel=0;
+const UNIT=['','萬','億','兆','京','垓','秭','穰','溝','澗','正','載'];
+const n=v=>{v=Math.floor(Number(v)||0);if(v<1e4)return v.toLocaleString('zh-TW');const u=Math.floor((String(v.toExponential()).split('e+')[1]|0)/4);if(u>=UNIT.length)return v.toExponential(2).replace('e+','×10^');const x=v/Math.pow(1e4,u);return(x>=100?Math.floor(x):Math.floor(x*10)/10)+UNIT[u]};
+const off=x=>x?' disabled':'',srv=()=>Date.now()+(d?d.off:0),rcol=r=>`--c:${R.RC[r]};--b:${R.RB[r]}`;
+const mins=()=>d?Math.max(0,Math.min(d.capMin,(srv()-d.at)/6e4)):0,span=m=>m>=60?Math.floor(m/60)+' 小時'+(Math.floor(m%60)?' '+Math.floor(m%60)+' 分':''):Math.floor(m)+' 分鐘';
+const cv=(k,v,x='')=>`<canvas data-h="${k}" data-v="${esc(v)}" ${x}aria-hidden="true"></canvas>`,blit=(c,s)=>{c.width=s.width;c.height=s.height;c.getContext('2d').drawImage(s,0,0)};
+const pool=new Map(),reg=it=>{pool.set(it.slot+'.'+it.r+'.'+it.seed,it);return it.slot+'.'+it.r+'.'+it.seed};
+const pics=e=>e.querySelectorAll('canvas[data-h]').forEach(c=>{const v=c.dataset.v;try{blit(c,c.dataset.h==='g'?R.gear(pool.get(v)):c.dataset.h==='b'?R.book(v):c.dataset.h==='m'?R.mob(+v,+v%10===0):R.coin(v))}catch(x){}});
+const remember=()=>{try{localStorage.setItem(KEY,JSON.stringify({t:A.token().slice(-20),at:d.at-d.off,cap:d.capMin,day:d.daily.now[0]>0||d.daily.got?new Date(Date.now()+288e5).toISOString().slice(0,10):''}))}catch(e){}tell()};
+/* 給「今天」頁和選單紅點用：null 沒玩過或關閉 */
+function ready(){try{const m=JSON.parse(localStorage.getItem(KEY)||'null');if(!m||m.t!==A.token().slice(-20))return{done:false,full:false};return{done:m.day===new Date(Date.now()+288e5).toISOString().slice(0,10),full:(Date.now()-m.at)/6e4>=Math.min(m.cap,120)}}catch(e){return{done:false,full:false}}}
+const tell=()=>{if(!A.on()){if(window.HUNT_DONE!==undefined){window.HUNT_DONE=window.HUNT_READY=undefined;window.dispatchEvent(new Event('wanye:box'))}return}const r=ready(),k=JSON.stringify(r);document.querySelectorAll('.hn-n').forEach(e=>{e.hidden=!r.full;e.textContent=1;e.setAttribute('aria-label','掛機的寶物可以收了')});if(window.HUNT_READY!==k){window.HUNT_READY=k;window.HUNT_DONE=r.done;window.dispatchEvent(new Event('wanye:box'))}};
+const take=h=>{d=h;if(d.on){d.off=d.now-Date.now();remember()}};
+let mine=0;
+async function load(){
+  if(loading||!A.token())return;loading=true;err='';const t=A.token(),k=++mine;paint();
+  try{const r=await WANYE_RPC.write('getHuntV281266',[t,A.device()],45000);if(t!==A.token()||k!==mine)return;tok=t;take(r.hunt)}
+  catch(e){if(k!==mine)return;if(!A.dead(e.message||''))err=/不支援的公開 API|此 API 不允許|is not defined/.test(e.message||'')?'打怪正在準備中，請晚點再來。':(e.message||'讀取失敗，請再試一次。')}
+  finally{loading=false;paint()}
+}
+/* 一次只送一個；網路斷掉後再按，用同一個編號，後端才認得是重送 */
+let line=Promise.resolve();
+function call(action,p={},o={}){
+  const job=line.then(async()=>{
+    const key=action+JSON.stringify(p),id=ids[key]=ids[key]||A.rid(),t=A.token();
+    try{const r=await WANYE_RPC.write('huntV281266',[t,A.device(),{...p,action,requestId:id}],60000);delete ids[key];if(t!==A.token())return null;++mine;if(!o.hold)take(r.hunt);if(r.points!==undefined)A.points(r.points);if(o.hold)r.apply=()=>take(r.hunt);return r}
+    catch(e){const m=e.message||'沒有成功，請再試一次。';if(!/逾時|連線|中斷|network|fetch|timeout/i.test(m))delete ids[key];if(!A.dead(m)){A.say(m,1);if(!o.quiet)await reload()}return null}
+  });line=job.catch(()=>null);return job}
+async function reload(){try{const r=await WANYE_RPC.write('getHuntV281266',[A.token(),A.device()],45000);take(r.hunt)}catch(e){}paint()}
+async function act(key,action,p,o){if(busy||fight)return null;busy=key;paint();const r=await call(action,p,o);busy='';paint();return r}
+
+/* ======================== 畫面 ======================== */
+const it=(x,o='')=>`<button type="button" class="hn-it" style="${rcol(x.r)}" data-hn="item" data-id="${x.id}" aria-label="${esc(d.rules.rare[x.r]+' '+R.gearName(x)+' '+x.lv+' 級')}"${o}>${cv('g',reg(x))}<em>${x.lv}</em>${x.lock?'<i class="lk">鎖</i>':''}${better(x)?'<i>▲</i>':''}</button>`;
+const better=x=>{const w=d.wear[x.slot];return x.id&&(!w||x.score>w.score)&&w!==x};
+const pile=(k,v)=>`<span>${cv('c',k)}${v}</span>`;
+function lootText(){const m=mins(),q=d.rate;return pile('gold',n(q.gold*m))+pile('xp',n(q.xp*m))+pile('box',Math.floor(d.carry[0]+q.gear*m)+' 件裝備')+(q.book?`<span>${cv('b','slam')}${Math.floor(d.carry[1]+q.book*m)} 本技能書</span>`:'')}
+function html(){
+  if(!d)return err?`<div class="av-msg"><span>${esc(err)}</span><button class="av-btn go" type="button" data-hn="retry">重新讀取</button></div>`:(window.G_LOAD?G_LOAD('正在走到野外'):'讀取中…');
+  if(!d.on)return '<p class="av-lead">打怪目前沒有開放。</p>';
+  const m=mins(),nx=d.next,tr=d.rules.trait[nx.trait],q=d.quick,z=R.zone(nx.st),bs=!!busy||!!fight;
+  return `<div class="g-two"><div class="g-col">
+<div class="hn-view" id="hnView"><canvas id="hnCv" role="img" aria-label="你的角色正在打怪"></canvas><div class="hn-top"><span id="hnZone">${esc(z.name)}</span><span id="hnMob"></span></div><div class="hn-skip" id="hnSkip" hidden><button type="button" data-hn="speed">${speed} 倍</button><button type="button" data-hn="skip">跳過</button></div><div class="hn-bars" id="hnBars" hidden><div><p>你</p><i><u id="hnHp"></u></i></div><div><p id="hnFoe"></p><i><u id="hnMhp"></u></i></div></div></div>
+<section class="g-card"><div class="hn-go"><button class="av-btn go" type="button" data-hn="fight"${off(bs)}>${busy==='fight'?'走過去…':`闖第 ${nx.st} 關`}<small>${nx.boss?'Boss，首勝有大獎':esc(R.mobName(nx.st))}</small></button><button class="av-btn" type="button" data-hn="quick"${off(bs||!q.free&&(!q.pay||!q.left))}>加速 ${q.hours} 小時<small>${q.free?'今天免費 1 次':q.pay&&q.left?`${q.cost} 點，剩 ${q.left} 次`:'明天再來'}</small></button><label class="hn-auto"><input type="checkbox" id="hnAuto"${auto?' checked':''}>打贏就自動往下打，直到輸為止</label></div>
+<p class="note">${esc(tr[0])}怪：${esc(tr[1])}。輸了不會損失東西。</p></section>
+<section class="g-card hn-loot"><div><h2>掛機寶物</h2><p id="hnTime">${m>=d.capMin?`滿 ${span(d.capMin)} 了，先收成才會繼續累積`:`已經掛機 ${span(m)}，最多累積 ${span(d.capMin)}`}</p><div class="hn-got" id="hnGot">${lootText()}</div></div><button class="av-btn go" type="button" data-hn="collect"${off(bs||m<1)}>${busy==='collect'?'收成中…':'收成'}</button><div class="hn-bar"><u id="hnFill" style="width:${m/d.capMin*100}%"></u></div></section>
+<section class="g-card"><div class="hn-me"><b>戰力 ${n(d.stat.power)}</b><span>${d.lv} 級</span><span>經驗 ${n(d.xp)} / ${n(d.need)}</span><div class="hn-xp"><u style="width:${Math.min(100,d.xp/d.need*100)}%"></u></div></div>
+<ul class="hn-st">${[['攻擊',n(d.stat.atk)],['生命',n(d.stat.hp)],['防禦',n(d.stat.def)],['暴擊率',d.stat.crit+'%'],['暴擊傷害',d.stat.cd+'%'],['吸血',d.stat.leech+'%']].map(x=>`<li>${x[0]}<b>${x[1]}</b></li>`).join('')}</ul>
+<p class="note" style="margin-top:8px">${d.pet?`寵物陪你打，攻擊和生命 +${d.pet}%。`:'養一隻寵物，攻擊和生命 +5%，長大後 +10%。'}${d.vip?`會員等級讓掛機金幣和經驗 +${d.vip}%。`:'會員等級越高，掛機金幣和經驗越多。'}</p></section>
+</div><div class="g-col"><div class="hn-tabs" role="group" aria-label="打怪選單">${[['gear','裝備'],['skill','技能'],['day','每日'],['rank','排行'],['rule','規則']].map(x=>`<button type="button" data-hn="tab" data-id="${x[0]}" aria-pressed="${tab===x[0]}">${x[1]}</button>`).join('')}</div>${({gear:gearTab,skill:skillTab,day:dayTab,rank:rankTab,rule:ruleTab})[tab]()}</div></div>`;
+}
+const wealth=()=>`<div class="hn-got">${pile('gold',n(d.gold)+' 金幣')}${pile('dust',n(d.dust)+' 鐵屑')}</div>`;
+function gearTab(){
+  const up=d.bag.some(better),low=d.bag.filter(x=>x.r<=sel&&!x.lock&&!better(x)).length;
+  return `<section class="g-card"><h2>身上的裝備</h2>${wealth()}<ul class="hn-wear">${d.wear.map((w,k)=>{const c=d.cost[k],top=d.slotLv[k]>=d.upTop,can=d.gold>=c[0]&&d.dust>=c[1]&&!top;return `<li>${w?it(w):`<div class="hn-it no">空</div>`}<div><b>${w?esc(R.gearName(w)):d.rules.slot[k]}</b><small>強化 +${d.slotLv[k]}</small><small>${top?'':`${n(c[0])} 金、${n(c[1])} 屑`}</small></div><button class="av-btn${can?' go':''}" type="button" data-hn="up" data-id="${k}"${off(!!fight||!can)}>${top?'先升級角色':'強化'}</button></li>`}).join('')}</ul><p class="note">強化跟著部位走，換裝備不會消失。一定成功，不會失敗或爆裝。</p></section>
+<section class="g-card"><h2>打怪背包 ${d.bag.length} / ${d.bagMax}</h2><div class="hn-act" style="margin-top:4px"><button class="av-btn${up?' go':''}" type="button" data-hn="best"${off(!up||!!busy||!!fight)}>一鍵換上最強</button><button class="av-btn" type="button" data-hn="sweep"${off(!low||!!busy||!!fight)}>分解 ${low} 件${d.rules.rare[sel]}${sel?'以下':''}</button><button class="av-btn" type="button" data-hn="lvl" aria-label="改變要分解的稀有度">改選${d.rules.rare[(sel+1)%4]}</button></div>${d.bag.length?`<div class="hn-bag">${d.bag.map(x=>it(x)).join('')}</div>`:'<p class="av-lead" style="margin-top:10px!important">收成或打 Boss 就會掉裝備。</p>'}<p class="note" style="margin-top:10px">▲ 比身上的強。右下角是裝備等級。滿了會自動分解最弱的，上鎖的不會。</p></section>`}
+function skillTab(){
+  const by=id=>d.skills.find(k=>k.id===id);
+  return `<section class="g-card"><h2>出招順序</h2><p class="note">左邊的先放。放招要等冷卻，沒招可放時用普通攻擊。</p><div class="hn-eq">${[0,1,2,3,4].map(i=>{const k=d.eq[i]&&by(d.eq[i]);return i>=d.slots?`<div><span class="hn-it no">${d.slotLvs[i]} 級<br>開放</span></div>`:k?`<div><button type="button" class="hn-it" style="${rcol(k.r+1)}" data-hn="unuse" data-id="${k.id}" aria-label="拿下${k.name}">${cv('b',k.id)}<em>${k.lv}</em></button>${k.name}</div>`:'<div><span class="hn-it no">空</span></div>'}).join('')}</div><p class="note">點一下可以拿下來。</p></section>
+<section class="g-card"><h2>技能書 ${d.skills.filter(k=>k.lv).length} / ${d.skills.length}</h2><p class="note">打到第 10 關以後，掛機和 Boss 都會掉技能書。沒學過的直接學會，重複的用來升級，每級效果 +12%。心法裝不裝都有效，每級效果固定增加。</p><ul class="hn-sk">${d.skills.slice().sort((a,b)=>(b.lv>0)-(a.lv>0)||b.r-a.r).map(k=>{const top=k.lv>=d.skTop,on=d.eq.includes(k.id);return `<li class="${k.lv?'':'no'}" style="${rcol(k.r+1)}">${cv('b',k.id)}<div><b>${k.name}${k.lv?`　${k.lv} 級`:''}</b><small>${esc(k.desc)}${k.cd?`。冷卻 ${k.cd} 回合`:k.passive?'，每級都加':''}</small><small>${k.lv?top?'已經滿級':`技能書 ${k.have} / ${k.need}`:'還沒打到'}</small></div><div>${k.lv?`${top?'':`<button class="av-btn${k.have>=k.need?' go':''}" type="button" data-hn="learn" data-id="${k.id}"${off(k.have<k.need||!!fight)}>升級</button>`}${k.passive?'':on?'<small>使用中</small>':`<button class="av-btn" type="button" data-hn="use" data-id="${k.id}"${off(!!fight)}>裝上</button>`}`:''}</div></li>`}).join('')}</ul></section>`}
+function dayTab(){const D=d.daily,T=['收成掛機寶物 1 次','闖關 3 次，輸贏都算','強化裝備 1 次'],ok=D.now.every((x,i)=>x>=D.need[i]);
+  return `<section class="g-card"><h2>每日三件事</h2><ul class="hn-day">${T.map((x,i)=>`<li class="${D.now[i]>=D.need[i]?'ok':''}"><span>${x}</span><b>${Math.min(D.now[i],D.need[i])} / ${D.need[i]}</b></li>`).join('')}</ul><p>獎勵：1 小時的掛機收入、3 件精良以上的裝備、2 本技能書。</p><div class="hn-act"><button class="av-btn go" type="button" data-hn="daily"${off(!ok||D.got||!!busy||!!fight)}>${D.got?'今天領過了':ok?'領取獎勵':'還沒完成'}</button></div></section>
+<section class="g-card"><h2>抽獎券碎片</h2><p>${d.shard.per?`每隻 Boss 第一次打贏，送抽獎券碎片 ${d.shard.per} 個。這個月拿了 ${d.shard.got} / ${d.shard.cap} 個。`:'目前 Boss 沒有送抽獎券碎片。'}</p><p class="note">碎片放在村裡的背包，滿 10 個可以合成 1 張抽獎券。每月有上限，全店送完也會提早結束。</p></section>`}
+function rankTab(){if(!rank){getRank();return '<section class="g-card"><p role="status">正在讀取排行…</p></section>'}
+  return `<section class="g-card"><h2>最高關卡</h2><p class="note">${rank.me?`你是第 ${rank.me} 名，共 ${rank.total} 人。`:'打贏第 1 關就會上榜。'}大約 5 分鐘更新一次。</p>${rank.list.length?`<table class="hn-rk"><thead><tr><th>名次</th><th>玩家</th><th>關卡</th><th>戰力</th></tr></thead><tbody>${rank.list.map((x,i)=>`<tr class="${x.me?'me':''}"><td>${i+1}</td><td>${esc(x.name)}</td><td>${n(x.st)}</td><td>${n(x.power)}</td></tr>`).join('')}</tbody></table>`:'<p>還沒有人上榜。</p>'}</section>`}
+async function getRank(){if(getRank.on)return;getRank.on=true;try{rank=await WANYE_RPC.write('getHuntRankV281266',[A.token(),A.device()],40000)}catch(e){rank={me:0,total:0,list:[]};A.dead(e.message||'')||A.say('排行沒有讀到，請再點一次。',1);setTimeout(()=>rank=null,50)}getRank.on=false;if(tab==='rank')paint()}
+function ruleTab(){const r=d.rules;return `<section class="g-card"><h2>規則和機率</h2><ul class="pl-odds">${r.rare.map((x,i)=>`<li style="color:${['#51608a','#1c6b45','#2457c5','#7432b8','#8a5200','#b02439'][i]}">${x}裝備<b>${r.rate[i]}%</b></li>`).join('')}</ul><p style="margin-top:10px">再 ${d.pity[0]} 件內一定有史詩以上，再 ${d.pity[1]} 件內一定有傳說以上。</p><h3>技能書</h3><ul class="pl-odds">${['普通','稀有','史詩','傳說'].map((x,i)=>`<li>${x}<b>${r.book[i]}%</b></li>`).join('')}</ul><p style="margin-top:10px">再 ${d.pity[2]} 本內一定有傳說。</p>
+<h3>怎麼玩</h3><ul style="padding-left:20px;line-height:1.8"><li>關掉網頁也會繼續掛機，最多累積 ${span(d.capMin)}。</li><li>打到越後面，掛機的金幣、經驗和裝備等級越高。</li><li>每 10 關一隻 Boss，每 4 回合會放重擊。40 回合內沒打倒就算輸。</li><li>稀有以上的裝備有詞條，可以用鐵屑重洗。</li></ul><h3>花點數</h3><p>${d.quick.pay?`只有「加速」可以用會員點數，每次 ${d.quick.cost} 點，每天最多 ${d.quick.max} 次。不花點數也能玩到所有內容。`:'目前打怪不能花點數。'}裝備、金幣和技能書不能換成點數或現金。</p></section>`}
+function paint(){
+  if(!root||root.hidden)return;const ae=document.activeElement,fk=ae&&root.contains(ae)&&ae.dataset.hn?[ae.dataset.hn,ae.dataset.id]:null,old=$('hnCv');
+  root.innerHTML=`<div class="hn">${html()}</div>`;pics(root);
+  if(old&&$('hnCv')){old.setAttribute('role','img');$('hnCv').replaceWith(old)}
+  if(fk){const e=root.querySelector(`[data-hn="${fk[0]}"]${fk[1]?`[data-id="${fk[1]}"]`:''}`);if(e)e.focus({preventScroll:true})}
+  stage()
+}
+
+/* ======================== 場景動畫 ======================== */
+const S=2,H=118;let W=0,ctx=null,ax={x:0,t:0,kill:0,mob:null,phase:'walk',hit:0,mx:0,pops:[],fx:[],shake:0,hero:0,lunge:0,flash:0};
+function stage(){
+  const v=$('hnView'),c=$('hnCv');if(!v||!c)return;const w=v.clientWidth,h=v.clientHeight,dpr=Math.min(3,window.devicePixelRatio||1),k=Math.round(w*dpr);
+  if(c.width!==k||c.dataset.h!==String(h)){c.width=k;c.height=Math.round(h*dpr);c.dataset.h=h;c.style.width=w+'px';c.style.height=h+'px'}
+  W=w/S;ctx=c.getContext('2d');ctx.setTransform(S*dpr,0,0,S*dpr,0,0);ctx.imageSmoothingEnabled=false;const lb=$('hnBars'),sk=$('hnSkip');if(lb)lb.hidden=!fight;if(sk)sk.hidden=!fight||!fight.now;label();draw()}
+const label=()=>{const e=$('hnMob');if(!e||!d)return;const f=fight&&fight.now;e.textContent=f?`第 ${f.st} 關${f.boss?' Boss':''}`:`${R.mobName(ax.seed||1)}`;const z=$('hnZone');if(z)z.textContent=R.zone(f?f.st:Math.max(1,d.st)).name;const o=$('hnFoe');if(o&&f)o.textContent=R.mobName(f.st,f.boss)};
+const spawn=()=>{ax.seed=Math.max(1,d.st)*1000+ax.kill%37;ax.mob=R.mob(ax.seed);ax.mx=W+30;ax.phase='walk';ax.hit=0;ax.need=2+ax.kill%2;label()};
+const pop=(t,x,y,c,big)=>{ax.pops.push({t,x,y,c,big,a:0});if(ax.pops.length>12)ax.pops.shift()};
+const COL={slam:'#ff9a4d',combo:'#8fd0ff',fire:'#ff6a3d',ice:'#8fe6ff',drain:'#ff6f9c',pierce:'#ffd04a',bolt:'#fff27a',finish:'#c88bff',meteor:'#ff8b3d',burn:'#ff8b3d',heal:'#7fe39a',guard:'#9cc4ff',roar:'#ff5a5a',hit:'#ffffff'};
+const TX=()=>Math.min(W-34,W*.7),HX=()=>Math.max(30,W*.26);
+function idleTick(){
+  if(!ax.mob)spawn();const tx=TX();
+  if(ax.phase==='walk'){ax.x+=2;ax.mx-=6;if(ax.mx<=tx){ax.mx=tx;ax.phase='hit';ax.wait=2}}
+  else if(ax.phase==='hit'){if(--ax.wait<=0){ax.lunge=4;ax.flash=2;ax.hit++;ax.wait=6;const crit=(ax.kill*7+ax.hit)%6===0;pop(n(d.stat.atk*(crit?d.stat.cd/100:1)*(.9+.2*((ax.kill*13+ax.hit*5)%10)/10)),tx,H-62,crit?'#ffd04a':'#fff',crit);ax.fx.push({k:'hit',x:tx,y:H-46,a:0});if(ax.hit>=ax.need){ax.phase='die';ax.wait=5;ax.fx.push({k:'coins',x:tx,y:H-40,a:0})}}}
+  else if(--ax.wait<=0){ax.kill++;spawn()}
+}
+function step(){ax.t++;if(ax.lunge)ax.lunge--;if(ax.flash)ax.flash--;if(ax.shake)ax.shake--;if(ax.hurt)ax.hurt--;ax.pops.forEach(p=>p.a++);ax.pops=ax.pops.filter(p=>p.a<11);ax.fx.forEach(p=>p.a++);ax.fx=ax.fx.filter(p=>p.a<7)}
+function draw(){
+  if(!ctx||!d||!W)return;const g=ctx,f=fight&&fight.now,st=f?f.st:Math.max(1,d.st),bg=R.scene(st,W,H),sx=Math.floor(ax.x)%(bg.width),q=ax.shake?(ax.shake%2?2:-2):0;
+  g.clearRect(0,0,W,H);g.save();g.translate(q,0);g.drawImage(bg,-sx,0);if(sx+W>bg.width)g.drawImage(bg,bg.width-sx,0);
+  const hero=A.hero(ax.t%14<7?0:1),w=d.wear[0],hx=HX()+(ax.lunge?[0,4,9,12,6][ax.lunge]:0)-(ax.hurt?4:0),fy=H-10,sh=(x,a)=>{g.fillStyle='rgba(20,28,60,.24)';g.fillRect(Math.round(x-a),fy-2,a*2,3);g.fillRect(Math.round(x-a+3),fy-3,a*2-6,5)};
+  sh(hx,16);if(hero)g.drawImage(hero,Math.round(hx-hero.width/2),fy-hero.height+1+(ax.phase==='walk'&&!f&&ax.t%4<2?-1:0));
+  if(w){const p=R.gear(w);g.save();g.translate(Math.round(hx+15),fy-20);g.rotate(ax.lunge?[0,.9,1.2,.5,-.5][ax.lunge]:-.15);g.drawImage(p,-6,-24);g.restore()}
+  const mob=f?R.mob(f.st,f.boss):ax.mob,mx=f?fight.mx:ax.mx;
+  if(mob&&!(f&&fight.dead>5)&&!(!f&&ax.phase==='die'&&ax.wait<2)){const dead=f?fight.dead:ax.phase==='die'?6-ax.wait:0,k=f&&f.boss?1.35:1,sq=ax.t%10<5?0:1,mw=mob.width*k,mh=mob.height*k*(1-dead*.13);sh(mx,18*k);g.save();if(dead)g.globalAlpha=Math.max(0,1-dead*.17);if(ax.flash&&!dead)g.filter='brightness(1.9)';g.drawImage(mob,Math.round(mx-mw/2+(f&&fight.mlunge?-fight.mlunge*3:0)+(ax.flash?2:0)),Math.round(fy-mh+2+sq),Math.round(mw),Math.round(mh-sq));g.restore()}
+  if(f&&f.sh){g.strokeStyle='rgba(156,196,255,.9)';g.lineWidth=2;g.beginPath();g.ellipse(hx,fy-24,24,29,0,0,7);g.stroke()}
+  ax.fx.forEach(p=>{const a=p.a,x=p.x,y=p.y,c=COL[p.k]||'#fff',P=(X,Y,s,cc)=>{g.fillStyle=cc||c;g.fillRect(Math.round(x+X),Math.round(y+Y),s,s)};
+    if(p.k==='coins')for(let i=0;i<6;i++)g.drawImage(R.coin(i%3?'gold':'xp'),Math.round(x-6+(i-2.5)*a*3),Math.round(y-Math.sin(Math.min(1,a/6)*3.1)*24+a*3),10,10);
+    else if(p.k==='bolt'){g.fillStyle=a%2?'#fff':c;let X=x;for(let i=0;i<9;i++){g.fillRect(Math.round(X),i*8,4,9);X+=(i*7%3-1)*5}}
+    else if(p.k==='meteor')for(let i=0;i<3;i++){P(-40+a*7+i*13,-60+a*10-i*8,8,'#ffd04a');P(-44+a*7+i*13,-66+a*10-i*8,6)}
+    else if(p.k==='fire'||p.k==='burn')for(let i=0;i<9;i++)P(Math.sin(i*2.4)*14,14-a*5-(i%4)*5,5-(a>>1),i%2?'#ffd04a':c);
+    else if(p.k==='ice')for(let i=0;i<8;i++){const t=i*.785;P(Math.cos(t)*a*4,Math.sin(t)*a*4,4,i%2?'#fff':c)}
+    else if(p.k==='heal'||p.k==='guard'||p.k==='roar')for(let i=0;i<7;i++)P((i-3)*7,12-a*6-(i*5%9),4);
+    else{for(let i=0;i<14;i++){const t=-2.2+i*.16;P(Math.cos(t+a*.25)*20-4,Math.sin(t+a*.25)*20,a<4?4:2,i%3?c:'#fff')}}});
+  g.textAlign='center';g.lineJoin='round';ax.pops.forEach(p=>{const s=p.big?12:8.5;g.font=`400 ${s}px "PN Pixel","PN Pixel Full","Noto Sans TC",sans-serif`;g.globalAlpha=p.a>8?.5:1;g.lineWidth=2.6;g.strokeStyle='#101b38';const X=Math.max(16,Math.min(W-16,p.x)),y=Math.max(f?(p.big?56:52):18,p.y-Math.min(14,p.a*2.6));g.strokeText(p.t,X,y);g.fillStyle=p.c;g.fillText(p.t,X,y);g.globalAlpha=1});
+  g.restore()}
+setInterval(()=>{if(document.hidden||!shown||!root||root.hidden||!d||!d.on||!ctx||still)return;const r=$('hnView');if(!r)return;const b=r.getBoundingClientRect();if(!fight&&(b.bottom<0||b.top>innerHeight))return;step();if(fight)fightTick();else if(!busy||busy!=='fight')idleTick();else{ax.x+=2;if(ax.mx<W+40)ax.mx+=8}draw()},85);
+setInterval(()=>{tell();if(document.hidden||!shown||!root||root.hidden||!d||!d.on)return;const m=mins(),g=$('hnGot');if(!g)return;const c=root.querySelector('[data-hn=collect]');if(c&&!busy&&!fight)c.disabled=m<1;$('hnFill').style.width=m/d.capMin*100+'%';$('hnTime').textContent=m>=d.capMin?`滿 ${span(d.capMin)} 了，先收成才會繼續累積`:`已經掛機 ${span(m)}，最多累積 ${span(d.capMin)}`;const t=lootText();if(g.dataset.t!==t){g.dataset.t=t;g.innerHTML=t;pics(g)}},1000);
+addEventListener('resize',()=>{if(shown)stage()});
+
+/* ---- 播放戰鬥 ---- */
+const NAME={};
+function bars(){const f=fight.now;$('hnHp')&&($('hnHp').style.width=fight.hp/10+'%',$('hnMhp').style.width=fight.mh/10+'%');void f}
+function startFight(r){return new Promise(done=>{fight={r,i:0,done,now:null};d.skills.forEach(k=>NAME[k.id]=k.name);nextFight()})}
+function nextFight(){const l=fight.r.huntDone.fights;fight.now=l[fight.i];fight.e=0;fight.wait=0;fight.dead=0;fight.hp=1000;fight.mh=1000;fight.mx=still?TX():W+40;fight.go=!still;fight.mlunge=0;ax.pops=[];ax.fx=[];paint();bars();if(still)fightAll()}
+function fightAll(){fight.i=fight.r.huntDone.fights.length-1;const o=fight.done;fight=null;ax.mob=null;o()}
+function play(e){
+  const [who,what,v,fl,hp,mh]=e,tx=TX(),hx=HX();fight.hp=hp;fight.mh=mh;bars();
+  if(who===0){
+    if(fl===3){pop('+'+n(v),hx,H-66,'#7fe39a');ax.fx.push({k:'heal',x:hx,y:H-34,a:0});A.snd('drop',.6)}
+    else if(fl===4){pop('護盾',hx,H-66,'#9cc4ff');fight.now.sh=true;ax.fx.push({k:'guard',x:hx,y:H-34,a:0})}
+    else if(fl===5){pop('戰吼！',hx,H-66,'#ff9a9a',true);ax.fx.push({k:'roar',x:hx,y:H-34,a:0})}
+    else if(fl===6){pop(n(v),tx+10,H-52,'#ffae6b');ax.fx.push({k:'burn',x:tx,y:H-40,a:0})}
+    else{ax.lunge=4;if(fl===2){pop('閃開',tx,H-62,'#dfe7ff')}else{ax.flash=2;if(what!=='hit')pop(NAME[what]||'',hx,H-70,COL[what]||'#fff');pop(n(v),tx+(fight.e%3-1)*9,H-62,fl===1?'#ffd04a':'#fff',fl===1);ax.fx.push({k:COL[what]?what:'hit',x:tx,y:H-44,a:0});if(fl===1||what!=='hit')ax.shake=2;A.snd(fl===1?'clash':'clack',fl===1?.6:.5)}}
+  }else if(fl===7)pop('凍住',tx,H-62,'#8fe6ff');
+  else{fight.mlunge=4;if(v){ax.hurt=2;if(what==='big'){ax.shake=4;pop('重擊',tx,H-74,'#ff9a9a',true)}pop('-'+n(v),hx,H-62,'#ff9a9a');}else{pop('擋下',hx,H-62,'#9cc4ff')}if(v)fight.now.sh=false}
+}
+function fightTick(){
+  const f=fight.now;if(!f)return;if(fight.mlunge)fight.mlunge--;
+  if(fight.go){ax.x+=2;fight.mx-=7*speed;if(fight.mx<=TX()){fight.mx=TX();fight.go=false;fight.wait=1}return}
+  if(fight.end){if(fight.dead&&fight.dead<8)fight.dead++;if(--fight.wait<=0){fight.end=false;if(f.win&&fight.i+1<fight.r.huntDone.fights.length){fight.i++;nextFight()}else fightAll()}return}
+  if(--fight.wait>0)return;
+  const go=()=>{const e=f.log[fight.e++];if(e)play(e);return e};const e=go();if(speed>2)go();
+  if(!e||fight.e>=f.log.length){fight.end=true;fight.wait=Math.max(3,Math.round(9/speed));if(f.win){fight.dead=1;ax.fx.push({k:'coins',x:TX(),y:H-40,a:0});A.snd(f.boss?'win':'coin')}else A.snd('lose')}
+  else fight.wait=Math.max(1,Math.round((f.log[fight.e][0]===e[0]&&f.log[fight.e][1]===e[1]?2:4)/speed))}
+
+/* ======================== 視窗 ======================== */
+function dlg(h,label){let e=$('hnDlg');if(!e){e=document.createElement('dialog');e.id='hnDlg';e.className='av-dlg';document.body.append(e);e.addEventListener('click',x=>{if(x.target===e||x.target.closest('[data-hnclose]'))e.close();else{const b=x.target.closest('[data-hn]');if(b)click(b)}})}
+  e.innerHTML=`<div class="hn hn-sum">${h}</div>`;e.setAttribute('aria-label',label);pics(e);if(!e.open)e.showModal();return e}
+const shut=()=>{const e=$('hnDlg');if(e&&e.open)e.close()};
+const affs=x=>x.aff.length?`<ul class="af">${x.aff.map(a=>`<li><span>${d.rules.affix[a[0]]}</span><b>+${a[1]}%</b></li>`).join('')}</ul>`:'<p class="note">普通裝備沒有詞條。</p>';
+const melt=x=>Math.round([2,5,14,40,130,420][x.r]*(1+x.lv/25));
+function itemDlg(id){
+  const w=d.wear.find(x=>x&&x.id===id),x=w||d.bag.find(y=>y.id===id);if(!x)return shut();const o=!w&&d.wear[x.slot],df=(k)=>{if(w)return '';const q=x[k]-(o?o[k]:0);return q?` <span class="${q>0?'up':'dn'}">${q>0?'▲':'▼'}${n(Math.abs(q))}</span>`:''},cost=Math.round(melt(x)*.8);
+  dlg(`<div class="hn-one"><div class="hn-it" style="${rcol(x.r)}">${cv('g',reg(x))}</div><div><h2>${esc(R.gearName(x))}</h2><p>${d.rules.rare[x.r]}${d.rules.slot[x.slot]}，${x.lv} 級${w?'，穿在身上':''}</p></div></div><ul>${[['攻擊','atk'],['生命','hp'],['防禦','def']].filter(q=>x[q[1]]||o&&o[q[1]]).map(q=>`<li>${q[0]} <b>${n(x[q[1]])}</b>${df(q[1])}</li>`).join('')}<li>評分 <b>${n(x.score)}</b>${df('score')}</li></ul>${affs(x)}
+<div class="hn-act">${w?'':`<button class="av-btn go" type="button" data-hn="wear" data-id="${x.id}">換上</button><button class="av-btn" type="button" data-hn="lock" data-id="${x.id}">${x.lock?'解鎖':'上鎖'}</button><button class="av-btn" type="button" data-hn="melt" data-id="${x.id}"${off(x.lock)}>分解，+${n(melt(x))} 鐵屑</button>`}${x.r?`<button class="av-btn" type="button" data-hn="roll" data-id="${x.id}" data-c="${cost}"${off(d.dust<cost)}>重洗，${n(cost)} 鐵屑</button>`:''}<button class="av-btn" type="button" data-hnclose>關閉</button></div>${x.r?'<p class="note">重洗會換掉全部詞條，基本數值也會有小幅變動，不能還原。</p>':''}`,R.gearName(x))}
+function resDlg(r,title,more){
+  const q=r.huntDone,cnt=q.n.map((c,i)=>c?`${d.rules.rare[i]} ${c}`:'').filter(Boolean).reverse().join('、');
+  const g=[q.gold?pile('gold','+'+n(q.gold)):'',q.xp?pile('xp','+'+n(q.xp)):'',q.dust?pile('dust','+'+n(q.dust)):''].join('');
+  dlg(`<h2>${title}</h2>${more||''}${q.up?`<p><b class="up">升了 ${q.up} 級，現在 ${d.lv} 級！</b></p>`:''}<div class="hn-got">${g}</div>${q.items.length?`<p>裝備：${cnt}</p><div class="hn-bag">${q.items.slice(0,8).map(x=>`<div class="hn-it" style="${rcol(x.r)}">${cv('g',reg(x))}<em>${x.lv}</em></div>`).join('')}</div>`:''}${q.books.length?`<p>技能書</p><div class="hn-bag">${q.books.map(b=>{const k=d.skills.find(y=>y.id===b.id);return `<div><div class="hn-it" style="${rcol(k.r+1)}">${cv('b',b.id)}<em>×${b.n}</em></div><small>${b.isNew?'<b class="up">新學會 </b>':''}${k.name}</small></div>`}).join('')}</div>`:''}${q.auto?`<p class="note">背包滿了，自動分解最弱的 ${q.auto} 件。</p>`:''}${q.shard?`<p><b>另外得到抽獎券碎片 ${q.shard} 個，放進村裡的背包了。</b></p>`:q.full?'<p class="note">這個月全店的碎片送完了，下個月再來。</p>':q.late?'<p class="note">碎片沒有發成功，請聯絡店家補發。</p>':''}<div class="hn-act">${d.bag.some(better)?'<button class="av-btn go" type="button" data-hn="best2">換上最強的</button>':''}<button class="av-btn${d.bag.some(better)?'':' go'}" type="button" data-hnclose>收下</button></div>`,title);
+  if(q.shard)A.refresh();const best=Math.max(-1,...q.items.map(x=>x.r));A.snd(best>=4?'fish3':best>=3?'rare':'chest')}
+/* ======================== 操作 ======================== */
+async function doFight(){
+  if(busy||fight||!d)return;busy='fight';paint();
+  const r=await call('fight',{st:d.next.st,n:auto?5:1},{hold:true});busy='';if(!r||!r.huntDone){if(r&&r.apply)r.apply();return paint()}
+  await startFight(r);r.apply();paint();const l=r.huntDone.fights,last=l[l.length-1];
+  if(last.win&&last.boss)return void resDlg(r,`打倒第 ${last.st} 關 Boss！`,`<p>${esc(R.mobName(last.st,true))}</p>`);
+  if(last.win){if(auto&&shown&&!root.hidden&&!document.hidden){setTimeout(()=>{if(auto&&shown)doFight()},1500);return}return A.say(`過了第 ${last.st} 關，得到 ${n(r.huntDone.gold)} 金幣。`)}
+  auto=false;paint();const tips=[];if(d.bag.some(better))tips.push('背包裡有更強的裝備');if(d.wear.some((w,k)=>d.gold>=d.cost[k][0]&&d.dust>=d.cost[k][1]&&d.slotLv[k]<d.upTop))tips.push('可以強化裝備');if(d.skills.some(k=>k.lv&&k.lv<d.skTop&&k.have>=k.need))tips.push('有技能可以升級');
+  dlg(`<h2>第 ${last.st} 關沒過</h2><p>${last.late?'40 回合內沒有打倒，需要更高的攻擊。':`怪物還剩 ${Math.ceil(last.log[last.log.length-1][5]/10)}% 血。`}${l.length>1?`這次過了 ${l.length-1} 關。`:''}</p><p>${tips.length?'變強的方法：'+tips.join('、')+'。':'先掛機一陣子，收成後再來挑戰。'}</p><div class="hn-act">${tips.length?'<button class="av-btn go" type="button" data-hn="stronger">去變強</button>':''}<button class="av-btn" type="button" data-hnclose>關閉</button></div>`,'闖關結果')}
+/* 強化連按：先改畫面，停手後一次送出 */
+let ups={},upT=0;const upCost=v=>[Math.round(45*Math.pow(1.072,v)+25*v),Math.round(3*Math.pow(1.035,v)+v*.6)];
+function flushUp(){clearTimeout(upT);const l=ups;ups={};return Promise.all(Object.keys(l).map(k=>call('up',{slot:+k,n:l[k]}))).then(()=>{if(!Object.keys(ups).length)paint()})}
+const swapEq=list=>{d.eq=list;paint();call('skills',{list}).then(r=>r&&paint())};
+async function click(b){
+  const a=b.dataset.hn,id=b.dataset.id;
+  if(a==='retry')return void load();
+  if(a==='tab'){tab=id;if(id==='rank')rank=null;return paint()}
+  if(a==='speed'){speed=speed===1?2:speed===2?4:1;b.textContent=speed+' 倍';return}
+  if(a==='skip'){if(fight&&fight.now)fightAll();return}
+  if(a==='item'){if(fight)return;return itemDlg(+id)}
+  if(a==='lvl'){sel=(sel+1)%4;return paint()}
+  if(a==='up'){const k=+id,c=d.cost[k];if(fight||d.gold<c[0]||d.dust<c[1]||(ups[k]||0)>=50)return;d.gold-=c[0];d.dust-=c[1];d.slotLv[k]++;d.cost[k]=upCost(d.slotLv[k]);ups[k]=(ups[k]||0)+1;A.snd('perfect',.5);paint();clearTimeout(upT);upT=setTimeout(flushUp,700);return}
+  if(Object.keys(ups).length)await flushUp();
+  if(a==='fight')return void doFight();
+  if(a==='collect'){const r=await act('collect','collect');if(r&&r.huntDone)resDlg(r,'收成了 '+span(r.huntDone.min||0)+'的寶物');return}
+  if(a==='daily'){const r=await act('daily','daily');if(r&&r.huntDone)resDlg(r,'每日獎勵');return}
+  if(a==='quick'){const q=d.quick;if(q.free){const r=await act('quick','quick');if(r&&r.huntDone)resDlg(r,`加速 ${q.hours} 小時`);return}
+    return void dlg(`<h2>用點數加速</h2><p>馬上得到 ${q.hours} 小時的掛機寶物，需要 <b>${q.cost} 點</b>。你有 ${A.num(A.have())} 點，今天還能加速 ${q.left} 次。</p><p class="note">掉什麼裝備看機率，機率寫在「規則」。扣掉的點數不能退回。</p><div class="hn-act"><button class="av-btn go" type="button" data-hn="quickpay"${off(A.have()<q.cost)}>${A.have()<q.cost?'點數不夠':`用 ${q.cost} 點加速`}</button><button class="av-btn" type="button" data-hnclose>先不要</button></div>`,'用點數加速')}
+  if(a==='quickpay'){shut();const q=d.quick,r=await act('quick','quick',{paid:true,cost:q.cost});if(r&&r.huntDone)resDlg(r,`加速 ${q.hours} 小時`);return}
+  if(a==='best'||a==='best2'){shut();const r=await act('best','best');if(r&&r.huntDone){A.say(`換上 ${r.huntDone.worn} 件，戰力 ${n(d.stat.power)}。`);tab='gear';paint()}return}
+  if(a==='sweep'){const r=await act('sweep','sweep',{r:sel});if(r&&r.huntDone)A.say(`分解 ${r.huntDone.gone} 件，得到 ${n(r.huntDone.dust)} 鐵屑。`);return}
+  if(a==='stronger'){shut();tab=d.bag.some(better)||d.wear.some((w,k)=>d.gold>=d.cost[k][0]&&d.dust>=d.cost[k][1])?'gear':'skill';paint();const e=root.querySelector('.hn-tabs');if(e)e.scrollIntoView({block:'start'});return}
+  if(a==='wear'){const i=d.bag.findIndex(x=>x.id===+id);if(i<0)return;const x=d.bag[i],o=d.wear[x.slot];d.bag.splice(i,1);d.wear[x.slot]=x;if(o)d.bag.push(o);shut();A.snd('get');paint();const p=d.stat.power;return void call('wear',{id:+id}).then(r=>{if(r){paint();A.say(`戰力 ${n(p)} → ${n(d.stat.power)}`)}})}
+  if(a==='lock'){const x=d.bag.find(y=>y.id===+id);if(!x)return;x.lock=x.lock?0:1;itemDlg(+id);paint();return void call('lock',{id:+id})}
+  if(a==='melt'){const i=d.bag.findIndex(y=>y.id===+id);if(i<0)return;d.dust+=melt(d.bag[i]);d.bag.splice(i,1);shut();A.snd('burst',.5);paint();return void call('melt',{id:+id}).then(()=>paint())}
+  if(a==='roll'){b.disabled=true;b.textContent='重洗中…';const r=await call('roll',{id:+id,cost:+b.dataset.c});paint();if(r&&r.huntDone&&r.huntDone.to){itemDlg(+id);A.snd(r.huntDone.to.score>r.huntDone.from.score?'rare':'flip')}else shut();return}
+  if(a==='learn'){const k=d.skills.find(y=>y.id===id);if(!k||k.have<k.need)return;k.have-=k.need;k.lv++;k.need++;A.snd('perfect');paint();return void call('learn',{id}).then(()=>paint())}
+  if(a==='use'){if(d.eq.length>=d.slots)return A.say('欄位滿了，先點上面的技能拿下來。',1);return swapEq(d.eq.concat(id))}
+  if(a==='unuse'){if(fight)return;return swapEq(d.eq.filter(x=>x!==id))}
+}
+document.addEventListener('change',e=>{if(e.target.id==='hnAuto')auto=e.target.checked});
+document.addEventListener('click',e=>{const b=e.target.closest('#avHunt [data-hn]');if(b&&!b.disabled)click(b)});
+addEventListener('pagehide',()=>{if(Object.keys(ups).length)flushUp()});
+return{ready,tell,show(el,on){root=el;const first=on&&!shown;shown=on;if(!on){auto=false;shut();if(fight)fightAll();return}if(A.token()!==tok){d=null;rank=null}if(first)err='';if(!d&&!loading&&!err)load();else if(first&&d){paint();if(!busy&&!fight&&Date.now()-(d?d.now-d.off:0)>6e4)reload()}}}
+};
+})();

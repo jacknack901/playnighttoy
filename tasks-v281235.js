@@ -236,7 +236,7 @@ function claim(t){
 /* 登入頁：從頑夜村過來的，登入成功就帶回去 */
 function comeBack(){
   const to=new URLSearchParams(location.search).get('next');
-  if(document.body.dataset.page!=='member'||!/^(today|top|fish|pack|goods|shelf|tasks|look|pet|bag|craft|trade|season|timed)$/.test(to||''))return;
+  if(document.body.dataset.page!=='member'||!/^(today|hunt|top|fish|pack|goods|shelf|tasks|look|pet|bag|craft|trade|season|timed)$/.test(to||''))return;
   const old=token(),form=$('#memberLogin');
   if(form)form.insertAdjacentHTML('beforebegin','<p class="tc-ask">請先登入會員。登入後會自動回到'+(to==='timed'?'選籤抽':'頑夜村')+'。</p>');
   const timer=setInterval(()=>{if(token()&&token()!==old){clearInterval(timer);location.replace(to==='timed'?'./online.html?mode=timed':HOME+'#'+to)}},300);
