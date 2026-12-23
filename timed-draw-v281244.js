@@ -1,4 +1,4 @@
-/* 頑夜 TOY｜定時抽 v28.12.44：自己選籤，時間到一起開獎 */
+/* 頑夜 TOY｜選籤抽 v28.12.46：自己選籤；即時開獎或時間到一起開獎 */
 (function(){
 'use strict';
 const $=s=>document.querySelector(s),root=()=>$('#timedRoot');if(!root())return;
@@ -13,7 +13,7 @@ const p2=n=>String(n).padStart(2,'0'),when=ms=>{const d=new Date(ms+288e5);retur
 const left=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?`${d} 天 ${h} 小時`:h?`${h} 小時 ${m} 分`:`${m} 分 ${p2(s%60)} 秒`};
 const phase=s=>s.status==='done'?'done':s.start>now()?'soon':s.drawAt>now()?'open':'drawing';
 const cost=(s,n)=>s.mode==='cash'?`NT$ ${num(s.price*n)}`:`${num(s.price*n)} 張抽獎券`;
-const clock=s=>{const p=phase(s);return p==='soon'?`${when(s.start)} 開始選籤`:p==='open'?`再 <b data-left="${s.drawAt}">${left(s.drawAt-now())}</b> 開獎`:p==='drawing'?'開獎中，請稍等…':`${when(s.drawAt)} 已開獎`};
+const clock=s=>{const p=phase(s);if(s.now&&p!=='soon')return p==='open'?`選了就開，再 <b data-left="${s.drawAt}">${left(s.drawAt-now())}</b> 結束`:p==='drawing'?'結束中，請稍等…':'已結束，全部公布';return p==='soon'?`${when(s.start)} 開始選籤`:p==='open'?`再 <b data-left="${s.drawAt}">${left(s.drawAt-now())}</b> 開獎`:p==='drawing'?'開獎中，請稍等…':`${when(s.drawAt)} 已開獎`};
 const pic=p=>img(p.image)?`<img src="${img(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:p.icon?`<canvas data-px="${esc(p.icon)}" aria-hidden="true"></canvas>`:`<i aria-hidden="true">${esc(p.grade.slice(0,2))}</i>`;
 
 /* 選籤列放在頁面最外層，才能固定在畫面底部 */
@@ -21,7 +21,7 @@ const bar=document.createElement('div');bar.id='timedPick';bar.className='td';do
 /* 像素圖只在需要時載入 */
 let px=null;
 function pics(){
-  const list=[...root().querySelectorAll('[data-px]')];if(!list.length)return;
+  const list=[...root().querySelectorAll('[data-px]'),...document.querySelectorAll('.td-show [data-px]')];if(!list.length)return;
   const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
   px=px||(window.PX_THUMB?Promise.resolve():load('./pixel-avatar-v281237.js?v=281243a').then(()=>load('./pixel-icons-v281244.js?v=281244a')));
   px.then(()=>list.forEach(c=>{try{window.PX_THUMB(c.dataset.px,c)}catch(e){}})).catch(()=>{px=null});
@@ -33,7 +33,7 @@ async function load(quiet){
   try{
     const d=await WANYE_RPC.read('getTimedListV281244',[seq=(seq+1)%8],30000);skew=d.now-Date.now();data=d;err='';try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}
     const s=set();if(s)s.taken.forEach(n=>picked.delete(n));
-  }catch(e){if(!quiet||!data)err=MISSING.test(e.message||'')?'定時抽正在準備中，請晚點再來。':e.message||'讀取失敗。'}
+  }catch(e){if(!quiet||!data)err=MISSING.test(e.message||'')?'選籤抽正在準備中，請晚點再來。':e.message||'讀取失敗。'}
   loading=false;paint();
 }
 async function loadMine(){
@@ -51,7 +51,7 @@ async function send(id,name,args,done){
 
 function card(s){
   const p=phase(s),n=s.taken.length,my=mine?mine.picks.filter(x=>x.setId===s.id&&/已付款|待/.test(x.pay)).length:0,cover=img(s.image)?`<img src="${img(s.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:s.prizes[0]?pic(s.prizes[0]):'';
-  return `<article class="td-card"><div class="td-cover">${cover}<span class="td-tag ${p}">${{soon:'即將開始',open:'選籤中',drawing:'開獎中',done:'已開獎'}[p]}</span></div><div class="td-info"><h3>${esc(s.name)}</h3><p class="td-price">${cost(s,1)} <small>／支</small></p><p>${clock(s)}</p><div class="td-bar"><i style="width:${n/s.total*100}%"></i></div><p>已選 ${n} / ${s.total} 支${my?`，你有 ${my} 支`:''}</p><button class="td-btn go" type="button" data-open="${esc(s.id)}">${p==='open'?'去選籤':p==='done'?'看開獎結果':'看獎項'}</button></div></article>`;
+  return `<article class="td-card"><div class="td-cover">${cover}<span class="td-tag ${p}">${{soon:'即將開始',open:s.now?'即時開獎':'定時開獎',drawing:s.now?'結束中':'開獎中',done:s.now?'已結束':'已開獎'}[p]}</span></div><div class="td-info"><h3>${esc(s.name)}</h3><p class="td-price">${cost(s,1)} <small>／支</small></p><p>${clock(s)}</p><div class="td-bar"><i style="width:${n/s.total*100}%"></i></div><p>已選 ${n} / ${s.total} 支${s.now&&p==='open'?'，剩 '+(s.total-n)+' 支':''}${my?`，你有 ${my} 支`:''}</p><button class="td-btn go" type="button" data-open="${esc(s.id)}">${p==='open'?(s.now?'去抽':'去選籤'):p==='done'?'看開獎結果':'看獎項'}</button></div></article>`;
 }
 function myPicks(id){
   if(!authed())return '';if(!mine)return '<p role="status">讀取你的籤…</p>';
@@ -62,36 +62,57 @@ function myPicks(id){
 }
 function pay(g){
   if(g.pay==='待付款')return `<div class="td-pay"><p>應付 <b>NT$ ${num(g.rows.reduce((a,x)=>a+x.amount,0))}</b>。請向官方 LINE 索取匯款帳號，匯款後在這裡填後五碼。<b>開獎前沒有填，這些籤會作廢。</b></p><form data-pay="${esc(g.orderId)}"><label>匯款帳號後五碼<input inputmode="numeric" maxlength="5" autocomplete="off" required></label><button class="td-btn go"${busy?' disabled':''}>送出</button><a class="td-btn" href="${esc(window.WANWAN_OFFICIAL_LINE_URL||'#')}" target="_blank" rel="noopener">官方 LINE</a></form></div>`;
-  return {待確認:'<p>已收到後五碼，等店家確認收款。</p>',未付款作廢:'<p>開獎前沒有付款，已作廢。</p>',已退券:'<p>這一套已取消，抽獎券已退回背包。</p>',已取消:'<p>已取消。</p>',待退款:'<p>這一套已取消，店家會聯絡你退款。</p>',已退款:'<p>已退款。</p>'}[g.pay]||(g.drawAt>now()?`<p>${when(g.drawAt)} 開獎</p>`:'');
+  return {待確認:'<p>已收到後五碼，等店家確認收款。</p>',未付款作廢:'<p>開獎前沒有付款，已作廢。</p>',已退券:'<p>這一套已取消，抽獎券已退回背包。</p>',已取消:'<p>已取消。</p>',待退款:'<p>這一套已取消，店家會聯絡你退款。</p>',已退款:'<p>已退款。</p>'}[g.pay]||(!g.now&&g.drawAt>now()?`<p>${when(g.drawAt)} 開獎</p>`:'');
 }
 function detail(s){
   const p=phase(s),taken=new Set(s.taken),wait=new Set(s.waiting),own=new Set(mine?mine.picks.filter(x=>x.setId===s.id&&/已付款|待/.test(x.pay)).map(x=>x.no):[]),r=s.result;
+  const gone=s.prizes.map(()=>0);if(s.now&&r)s.taken.forEach(k=>{if(r[k]!==undefined)gone[r[k]]++});const rest=s.total-s.taken.length,live=s.now&&p!=='done';
   const cell=i=>{const me=own.has(i),t=taken.has(i),z=r&&r[i]!==undefined?s.prizes[r[i]]:null;
     if(p==='done')return `<div class="td-no done${me?' me':''}${t?'':' free'}"><b>${i}</b><small>${wait.has(i)?'待確認':z?esc(z.grade):''}</small></div>`;
+    if(live&&t)return `<div class="td-no done${me?' me':''}"><b>${i}</b><small>${z?esc(z.grade):''}</small></div>`;
     return `<button type="button" class="td-no${me?' me':t?' taken':''}" data-no="${i}" aria-pressed="${picked.has(i)}"${t||me||p!=='open'||busy?' disabled':''} aria-label="${i} 號${me?'，你選的':t?'，已被選走':''}"><b>${i}</b><small>${me?'我的':t?'已選':''}</small></button>`};
-  return `<button class="td-btn" type="button" data-back>← 回定時抽列表</button><div class="td-head"><div><h2>${esc(s.name)}</h2><p class="td-price">${cost(s,1)} <small>／支，每人最多 ${s.limit} 支</small></p></div><p class="td-clock ${p}">${clock(s)}</p></div>${s.desc?`<p class="td-desc">${esc(s.desc)}</p>`:''}
+  return `<button class="td-btn" type="button" data-back>← 回選籤抽列表</button><div class="td-head"><div><h2>${esc(s.name)}</h2><p class="td-price">${cost(s,1)} <small>／支，每人最多 ${s.limit} 支</small></p></div><p class="td-clock ${p}">${clock(s)}</p></div>${s.desc?`<p class="td-desc">${esc(s.desc)}</p>`:''}
 ${p==='done'?myPicks(s.id):''}
-<h3>獎項，共 ${s.total} 支籤，每支都有獎</h3><ul class="td-prizes">${s.prizes.map(z=>`<li>${pic(z)}<div><b>${esc(z.grade)}</b><span>${esc(z.name)}</span><small>${z.qty} 支，${+(z.qty/s.total*100).toFixed(2)}%</small></div></li>`).join('')}</ul>
-<h3>${p==='done'?'開獎結果':p==='open'?'選你要的籤':'籤盤'}</h3>${p==='open'?'<p>現在選，時間到才開獎。選好後不能換號，也不能取消。</p>':''}${wait.size?'<p>有籤還在確認匯款，確認後會公布其他結果。</p>':''}<div class="td-board">${Array.from({length:s.total},(_,i)=>cell(i+1)).join('')}</div>
+<h3>獎項，共 ${s.total} 支籤，每支都有獎</h3><ul class="td-prizes">${s.prizes.map((z,k)=>`<li class="${live&&gone[k]>=z.qty?'out':''}">${pic(z)}<div><b>${esc(z.grade)}</b><span>${esc(z.name)}</span><small>${live?`剩 ${z.qty-gone[k]} / ${z.qty} 支，${rest?`現在 ${+((z.qty-gone[k])/rest*100).toFixed(2)}%`:'已抽完'}`:`${z.qty} 支，${+(z.qty/s.total*100).toFixed(2)}%`}</small></div></li>`).join('')}</ul>
+<h3>${p==='done'?'開獎結果':p==='open'?'選你要的籤':'籤盤'}</h3>${p==='open'?`<p>${s.now?'送出後馬上開獎。扣掉的抽獎券不會退，也不能重抽。':'現在選，時間到才開獎。選好後不能換號，也不能取消。'}</p>`:''}${wait.size?'<p>有籤還在確認匯款，確認後會公布其他結果。</p>':''}<div class="td-board">${Array.from({length:s.total},(_,i)=>cell(i+1)).join('')}</div>
 ${p==='done'?'':myPicks(s.id)}
-<details class="td-fair"><summary>怎麼確定沒有作弊？</summary><p>每支籤的獎項在開放選籤時就決定了，當時會公布下面這組驗證碼。開獎後會公布原始資料，重新計算會得到同一組驗證碼，代表中途沒有改過。</p><p class="td-code">驗證碼：${esc(s.commit)}</p>${s.proof?`<button class="td-btn" type="button" data-proof>用我的手機驗證</button><p role="status">${esc(proofText)}</p>`:'<p>開獎後就能在這裡驗證。</p>'}</details>`;
+<details class="td-fair"><summary>怎麼確定沒有作弊？</summary><p>每支籤的獎項在開放選籤時就決定了，當時會公布下面這組驗證碼。${s.now?'整套抽完或結束後':'開獎後'}會公布原始資料，重新計算會得到同一組驗證碼，代表中途沒有改過。</p><p class="td-code">驗證碼：${esc(s.commit)}</p>${s.proof?`<button class="td-btn" type="button" data-proof>用我的手機驗證</button><p role="status">${esc(proofText)}</p>`:`<p>${s.now?'整套抽完或結束後':'開獎後'}就能在這裡驗證。</p>`}</details>`;
 }
 function pickBar(s){
   const p=phase(s),n=picked.size,own=mine?mine.picks.filter(x=>x.setId===s.id&&/已付款|待/.test(x.pay)).length:0,have=mine?mine.tickets:0,room=s.limit-own,short=authed()&&mine&&s.mode==='ticket'&&have<n*s.price;
-  return `${p==='open'&&n?`<div class="td-pick">${confirming?`<div><b>確定選 ${[...picked].sort((a,b)=>a-b).join('、')} 號？</b><span>${s.mode==='cash'?`應付 ${cost(s,n)}。`:`會用掉 ${cost(s,n)}。`}送出後不能換號，也不能取消。</span>${s.mode==='cash'?`<label class="td-adult"><input type="checkbox" data-adult${adult?' checked':''}> 我已滿 18 歲，或家長已經同意</label>`:''}</div><button class="td-btn" type="button" data-no-go>再想想</button><button class="td-btn go" type="button" data-send${busy||s.mode==='cash'&&!adult?' disabled':''}>${busy==='pick'?'送出中…':'確定送出'}</button>`:`<div><b>已選 ${n} 支：${[...picked].sort((a,b)=>a-b).join('、')}</b><span>${!authed()?'登入會員後才能送出':short?`需要 ${cost(s,n)}，你有 ${num(have)} 張`:n>room?`你還能選 ${Math.max(0,room)} 支`:cost(s,n)+(s.mode==='ticket'&&mine?`，你有 ${num(have)} 張`:'')}</span></div><button class="td-btn" type="button" data-clear>清除</button>${authed()?`<button class="td-btn go" type="button" data-ask${!mine||short||n>room||busy?' disabled':''}>下一步</button>`:'<a class="td-btn go" href="./member.html?next=timed">登入</a>'}`}</div>`:''}`;
+  return `${p==='open'&&n?`<div class="td-pick">${confirming?`<div><b>確定選 ${[...picked].sort((a,b)=>a-b).join('、')} 號？</b><span>${s.mode==='cash'?`應付 ${cost(s,n)}。`:`會用掉 ${cost(s,n)}。`}${s.now?'送出後馬上開獎，不能重抽。':'送出後不能換號，也不能取消。'}</span>${s.mode==='cash'?`<label class="td-adult"><input type="checkbox" data-adult${adult?' checked':''}> 我已滿 18 歲，或家長已經同意</label>`:''}</div><button class="td-btn" type="button" data-no-go>再想想</button><button class="td-btn go" type="button" data-send${busy||s.mode==='cash'&&!adult?' disabled':''}>${busy==='pick'?(s.now?'開獎中…':'送出中…'):s.now?'馬上開獎':'確定送出'}</button>`:`<div><b>已選 ${n} 支：${[...picked].sort((a,b)=>a-b).join('、')}</b><span>${!authed()?'登入會員後才能送出':short?`需要 ${cost(s,n)}，你有 ${num(have)} 張`:n>room?`你還能選 ${Math.max(0,room)} 支`:cost(s,n)+(s.mode==='ticket'&&mine?`，你有 ${num(have)} 張`:'')}</span></div><button class="td-btn" type="button" data-clear>清除</button>${authed()?`<button class="td-btn go" type="button" data-ask${!mine||short||n>room||busy?' disabled':''}>下一步</button>`:'<a class="td-btn go" href="./member.html?next=timed">登入</a>'}`}</div>`:''}`;
 }
 function paint(){
   const box=root(),s=set(),open=[...box.querySelectorAll('details')].map(d=>d.open),act=document.activeElement,no=act&&act.dataset?act.dataset.no:'',form=box.querySelector('[data-pay] input'),typed=form&&form.value,typedId=form&&form.closest('form').dataset.pay;
   const note=msg?`<p class="td-msg${bad?' bad':''}" role="${bad?'alert':'status'}">${esc(msg)}</p>`:'';
   if(!data)box.innerHTML=err?`<p class="td-msg bad" role="alert">${esc(err)}</p><button class="td-btn" type="button" data-reload>重新讀取</button>`:'<p role="status">讀取中…</p>';
   else if(s)box.innerHTML=note+detail(s);
-  else box.innerHTML=`<div class="td-top"><div><h2>定時抽</h2><p>自己選籤，時間到一起開獎。</p></div>${authed()?`<p class="td-own">${mine?`抽獎券 <b>${num(mine.tickets)}</b> 張`:''}</p>`:'<a class="td-btn" href="./member.html?next=timed">登入看我的籤</a>'}</div>${note}${data.sets.length?`<div class="td-list">${data.sets.map(card).join('')}</div>`:'<p class="td-empty">目前沒有開放的套組。新的一套上架後會出現在這裡。</p>'}${myPicks('')}`;
+  else box.innerHTML=`<div class="td-top"><div><h2>選籤抽</h2><p>自己選籤。有的選了就開，有的時間到一起開。</p></div>${authed()?`<p class="td-own">${mine?`抽獎券 <b>${num(mine.tickets)}</b> 張`:''}</p>`:'<a class="td-btn" href="./member.html?next=timed">登入看我的籤</a>'}</div>${note}${data.sets.length?`<div class="td-list">${data.sets.map(card).join('')}</div>`:'<p class="td-empty">目前沒有開放的套組。新的一套上架後會出現在這裡。</p>'}${myPicks('')}`;
   bar.innerHTML=s?pickBar(s):'';box.classList.toggle('picking',!!bar.firstElementChild);
   box.querySelectorAll('details').forEach((d,i)=>{d.open=!!open[i]});if(typed){const f=box.querySelector(`[data-pay="${CSS.escape(typedId)}"] input`);if(f)f.value=typed}
   if(no){const b=box.querySelector(`[data-no="${no}"]`);if(b)b.focus({preventScroll:true})}
   const c=document.getElementById('timedCount');if(c){const k=data?data.sets.filter(x=>phase(x)==='open').length:0;c.hidden=!k;c.textContent=k}
   pics();
 }
+/* 送出失敗時回頭查一次：伺服器其實已經收到的話，直接顯示結果，不讓人重抽或以為券不見 */
+async function recover(s,list){
+  const why=msg;await loadMine();if(!mine)return;
+  const got=list.map(n=>mine.picks.find(x=>x.setId===s.id&&x.no===n&&/已付款|待/.test(x.pay))).filter(Boolean);
+  if(got.length!==list.length){msg=why;bad=true;return paint()}
+  picked.clear();reqId='';adult=false;confirming=false;bad=false;msg=`剛才連線中斷，但已經完成：${list.join('、')} 號。沒有重複扣款或扣券。`;paint();
+  if(s.now&&got.every(x=>x.prize))openShow(got.map(x=>({no:x.no,grade:x.prize.split(' ')[0],name:x.prize.split(' ').slice(1).join(' '),icon:x.icon,image:x.image,real:x.give==='待交貨'})));
+}
+/* 即時開獎：先蓋著，點一下翻開；也可以全部打開 */
+const show=document.createElement('dialog');show.className='td td-show';show.setAttribute('aria-label','開獎結果');document.body.append(show);
+let cards=[];
+function openShow(list){cards=list.map(x=>({...x,open:false}));paintShow();if(!show.open)show.showModal()}
+function paintShow(){
+  const all=cards.every(c=>c.open);
+  show.innerHTML=`<h2>${all?'開獎結果':'點籤打開'}</h2><div class="td-flip">${cards.map((c,i)=>c.open?`<div class="td-tk open" role="status"><b>${c.no} 號</b>${pic(c)}<strong>${esc(c.grade)}</strong><span>${esc(c.name)}</span></div>`:`<button type="button" class="td-tk" data-tk="${i}" aria-label="打開 ${c.no} 號籤"><b>${c.no} 號</b><em>點我打開</em></button>`).join('')}</div>${all?`<p>${cards.some(c=>!c.real)?'虛擬獎品請到「我的籤」按領取。':''}${cards.some(c=>c.real)?'實體獎品請到店或聯絡客服領取。':''}</p>`:''}<div class="td-row">${all?'<button class="td-btn go" type="button" data-shut>完成</button>':'<button class="td-btn go" type="button" data-all>全部打開</button>'}</div>`;
+  pics();
+}
+show.addEventListener('click',e=>{const b=e.target.closest('[data-tk]');if(b){const i=+b.dataset.tk;cards[i].open=true;paintShow();(show.querySelector('[data-tk]')||show.querySelector('[data-shut]')).focus()}else if(e.target.closest('[data-all]')){cards.forEach(c=>c.open=true);paintShow();show.querySelector('[data-shut]').focus()}else if(e.target.closest('[data-shut]'))show.close()});
+show.addEventListener('close',()=>{paint();const m=root().querySelector('.td-mine');if(m)m.scrollIntoView({block:'center'})});
 async function verify(s){
   proofText='計算中…';paint();
   try{
@@ -114,7 +135,7 @@ function go(id){openId=id;picked.clear();confirming=false;msg='';proofText='';pa
   if(q('[data-ask]')){confirming=true;reqId='';return paint()}
   if(q('[data-no-go]')){confirming=false;return paint()}
   if(q('[data-send]')){const s=set(),list=[...picked].sort((x,y)=>x-y);reqId=reqId||'TD-'+Date.now()+'-'+Math.random().toString(36).slice(2);
-    return void send('pick','pickTimedV281244',[{setId:s.id,numbers:list,requestId:reqId,adult}],d=>`選籤成功：${(d.picked||list).join('、')} 號。${s.mode==='cash'?'請在開獎前完成匯款，並在「我的籤」填後五碼。':when(s.drawAt)+' 開獎。'}`).then(ok=>{if(ok){picked.clear();reqId='';adult=false;paint()}})}
+    return void send('pick','pickTimedV281244',[{setId:s.id,numbers:list,requestId:reqId,adult}],d=>{if(d.opened){openShow(d.opened);return `已開出 ${d.opened.map(o=>o.no).join('、')} 號。結果在「我的籤」。`}return `選籤成功：${(d.picked||list).join('、')} 號。${s.mode==='cash'?'請在開獎前完成匯款，並在「我的籤」填後五碼。':when(s.drawAt)+' 開獎。'}`}).then(ok=>{if(ok){picked.clear();reqId='';adult=false;paint()}else if(authed())recover(s,list)})}
   if(b=q('[data-claim]'))return void send('claim','claimTimedV281244',[b.dataset.claim],d=>d.gotText?`領到${/^\d/.test(d.gotText)?' ':''}${d.gotText}，已放進頑夜村的背包。`:'已經領過了。');
   if(q('[data-proof]'))return void verify(set());
 }));
