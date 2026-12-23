@@ -55,7 +55,7 @@ const NPC=[[0,{gender:1,race:'race.cat',hair:'hair.buns',outfit:'outfit.baker',h
 let cv,g,view=214,cam=0,t=0,me=null,others=[],npcs=[],solo=false,bubble=0,signs=[],onGo=()=>{};
 const camTo=()=>Math.max(0,Math.min(W-view,Math.round((me?me.x:300)-view/2)));
 function size(){
-  const w=cv.parentNode.clientWidth||390,s=Math.max(w<700?2:3,Math.ceil(w/W));view=Math.min(W,Math.ceil(w/s));cv.width=view;cv.height=H;cv.style.width=view*s+'px';cv.style.height=H*s+'px';cv.dataset.s=s;cam=camTo();draw();
+  const w=cv.parentNode.clientWidth||390,s=Math.max(w>1700?3:2,Math.ceil(w/W));cv.parentNode.style.setProperty('--s',s);view=Math.min(W,Math.ceil(w/s));cv.width=view;cv.height=H;cv.style.width=view*s+'px';cv.style.height=H*s+'px';cv.dataset.s=s;cam=camTo();draw();
 }
 function step(a){
   if(a.tx!==null){const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);if(d<=a.speed){a.x=a.tx;a.y=a.ty;a.tx=null;a.wait=rnd(12,60);if(a.then){const k=a.then;a.then=null;k()}}else{a.x+=dx/d*a.speed;a.y+=dy/d*a.speed;if(Math.abs(dx)>1)a.dir=dx>0?1:-1}}
