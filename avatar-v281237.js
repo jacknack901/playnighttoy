@@ -1,4 +1,4 @@
-/* 頑夜 TOY｜創角、衣櫃、寵物、造型商城 v28.12.43
+/* 頑夜 TOY｜創角、衣櫃、寵物、造型商城 v28.12.44
  * 創角只有一次，選定後綁定帳號。擁有、價格、扣點、能不能改都由後端判斷，這裡只負責顯示。 */
 (function(){
 'use strict';
@@ -11,29 +11,7 @@ const PCOLOR=[['c','主色',N.PETC],['c2','配色',N.PETC],['eye','眼睛',N.EYE
 const BY={};Object.entries(N.ITEMS).forEach(([slot,l])=>l.forEach(x=>BY[x[0]]={id:x[0],slot,name:x[1],price:x[2],starter:x.length>3||x[2]===0}));
 const START={gender:1,race:'race.human',hair:'hair.bob',outfit:'outfit.dress',hat:'hat.none',back:'back.none',hand:'hand.none',hairC:4,skin:0,eye:1,face:0,cloth:0,cloth2:3};
 const STYLE=[{hair:'hair.ahoge',outfit:'outfit.tee',hairC:0},{hair:'hair.bob',outfit:'outfit.dress',hairC:4}];
-/* 背包物品圖：形狀:顏色，例如 gem:3。全部原創 */
-const HUE=[[2,72,58],[28,86,58],[47,90,60],[125,45,52],[208,72,58],[272,52,60],[338,72,72],[220,12,66]];
-const mat=id=>{const[a,b]=id.split(':'),s=N.Sprite(26,26),c=N.ramp(...(HUE[+b]||HUE[7])),w=N.ramp(28,46,44),g=N.ramp(215,14,72),y=N.ramp(45,80,64),L=N.ramp(200,30,94),S=(p,k=c,o={sh:2})=>s.part(p,k,o);
-  if(a==='gem'){S([[8,5],[18,5],[23,11],[13,23],[3,11]]);s.tone([[8,5],[18,5],[16,11],[10,11]],1);s.tone([[16,11],[23,11],[13,23]],-1)}
-  else if(a==='ore'){S([[5,11],[11,5],[18,6],[23,13],[21,21],[6,22],[2,17]],g);[[8,12],[15,10],[13,17]].forEach(p=>s.stamp(p[0],p[1],['.h.','hcc','.d.'],{h:[c,5],c:[c,3],d:[c,2]}))}
-  else if(a==='wood'){S([[3,12],[17,5],[23,9],[23,15],[9,22],[3,18]],w);S(N.oval(6.5,16,4.5,5),c,{sh:1});s.stamp(5,15,['dd','dd'],{d:[c,1]})}
-  else if(a==='leaf'){S(N.spline([[22,3,1],[20,15],[11,21],[5,19],[5,12],[12,5]]));s.line([[19,6],[4,22]],c,1)}
-  else if(a==='cloth'){S([[3,8],[19,4],[23,17],[7,22]]);s.line([[6,10],[18,7]],c,5);s.line([[8,19],[20,16]],c,5);S([[3,8],[8,7],[7,13]],c,{sh:0})}
-  else if(a==='yarn'){S(N.oval(13,13,9.5,9.5));s.line([[6,9],[17,20]],c,1);s.line([[9,6],[20,16]],c,1);s.line([[6,17],[17,6]],c,5);s.line([[20,20],[24,23]],c,3)}
-  else if(a==='feather'){S(N.spline([[22,3,1],[21,12],[13,20],[7,20],[6,14],[13,6]]));s.line([[20,5],[3,23]],L,2);s.dot(17,15,c,0);s.dot(9,10,c,0)}
-  else if(a==='star'){const p=[];for(let i=0;i<10;i++){const q=i*Math.PI/5-Math.PI/2,k=i%2?5:11;p.push([13+Math.cos(q)*k,13.5+Math.sin(q)*k])}S(p);s.stamp(10,11,['e..e','e..e'],{e:[c,0]})}
-  else if(a==='bottle'){S(N.oval(13,16,8,7.5),L);S([[10,5],[16,5],[16,11],[10,11]],L);S([[9,2],[17,2],[17,6],[9,6]],w,{sh:1});s.paint([[4,14],[22,14],[22,24],[4,24]],c);s.stamp(9,13,['w.','w.'],{w:[L,5]})}
-  else if(a==='gear'){for(let i=0;i<8;i++){const q=i*Math.PI/4,x=13+Math.cos(q)*9,z=13+Math.sin(q)*9;S(N.oval(x,z,3,3),c,{sh:1})}S(N.oval(13,13,8,8));S(N.oval(13,13,3.4,3.4),N.ramp(230,20,34),{sh:0,hi:0})}
-  else if(a==='candy'){S([[2,7],[8,11],[8,15],[2,19]],c,{sh:1});S([[24,7],[18,11],[18,15],[24,19]],c,{sh:1});S(N.oval(13,13,7,6.5));s.line([[10,8],[10,18]],L,4);s.line([[15,8],[15,18]],L,4)}
-  else{S(N.oval(8,8,6.5,6.5));S([[10,12],[13,9],[23,19],[20,22]],c,{sh:1});S([[17,20],[20,17],[22,19],[17,23]],c,{sh:1});S(N.oval(7.5,7.5,2.2,2.2),y,{sh:0})}
-  return s};
-/* 給任務中心畫獎勵圖 */
-const icon=id=>{if(id.includes(':'))return mat(id);const s=N.Sprite(30,24),y=N.ramp(45,88,62),d=N.ramp(28,70,46),k=N.ramp(350,72,58);
-  if(id==='ticket'){s.part([[2,4],[28,4],[28,9],[26,12],[28,15],[28,20],[2,20],[2,15],[4,12],[2,9]],y,{sh:1});for(let i=6;i<19;i+=3)s.stamp(20,i,['d'],{d:[d,3]});s.stamp(8,9,['r.r','rrr','.r.'],{r:[k,3]});s.stamp(22,11,['rr','rr'],{r:[k,3]})}
-  else if(id==='coupon'){const g=N.ramp(158,56,52),w=N.ramp(150,30,95);s.part([[2,5],[28,5],[28,19],[2,19]],g,{sh:1});s.part([[4,7],[19,7],[19,17],[4,17]],w,{sh:0,line:0});s.stamp(8,8,['..r..','.rrrr','r.r..','.rrr.','..r.r','rrrr.','..r..'],{r:[g,1]});for(let i=7;i<18;i+=3)s.stamp(22,i,['w'],{w:[w,5]})}
-  else if(id==='vip'){const p=N.ramp(264,54,60);s.part([[2,5],[28,5],[28,19],[2,19]],p,{sh:1});s.stamp(11,7,['...y...','..yyy..','yyyyyyy','.yyyyy.','.yy.yy.','yy...yy'],{y:[y,4]})}
-  else{s.part([[9,3],[20,5],[18,10],[23,13],[17,21],[8,19],[10,13],[6,9]],y,{sh:1});s.stamp(12,10,['r.r','rrr','.r.'],{r:[k,3]})}
-  return s};
+const icon=window.PX_ICON;
 window.AVATAR_PIC=(id,c)=>{if(/^(shard|ticket|coupon|vip)$/.test(id)||id.includes(':')){tex(icon(id),c);return}const it=BY[id];if(!it)return;tex(it.slot==='kind'?N.pet(N.petLookDNA({kind:id,acc:'acc.none',c:0,c2:1}),2):it.slot==='acc'?N.pet(N.petLookDNA({...((activePet()||{}).look||{c:0,c2:1}),kind:(activePet()||{}).kind||'pet.cat',acc:id}),2):doll({...look,[it.slot]:id}),c)};
 const hashTab=()=>({tasks:'task',look:'look',pet:'pet',bag:'bag',craft:'craft',trade:'trade',season:'season',shop:'shop'}[location.hash.slice(1)]||'task'),HASH={task:'tasks',look:'look',pet:'pet',bag:'bag',craft:'craft',trade:'trade',season:'season',shop:'shop'};
 let data=null,picked=false,shop=null,expired='',look={...START},saved='',slot='race',tab=hashTab(),busy='',ready=false,seq=0,buying=null,noServer=false,bagKind='all',craftKind='can',extra=null,extraBusy=false,extraErr='';
@@ -125,7 +103,7 @@ function paintBag(){
 }
 function openItem(id){
   const x=bagList().find(i=>i.id===id);if(!x)return;
-  const go=x.id==='shard'?['task','去合成抽獎券']:x.id==='ticket'?['trade','去抽獎']:x.kind==='wear'?(x.slot==='acc'?['pet','去幫寵物換上']:['look','去衣櫃換上']):null;
+  const go=x.id==='shard'?['task','去合成抽獎券']:x.id==='ticket'?['timed','去選籤']:x.kind==='wear'?(x.slot==='acc'?['pet','去幫寵物換上']:['look','去衣櫃換上']):null;
   $('avDlgBody').innerHTML=`<h2>${esc(x.name)}</h2><canvas id="avDlgPic" aria-hidden="true"></canvas><p class="av-sum">${x.kind==='wear'?'已擁有':`持有 <b>${num(x.qty)} 個</b>`}</p>${x.desc?`<p>${esc(x.desc)}</p>`:''}<div class="av-row"><button class="av-btn" type="button" data-close>關閉</button>${go?`<button class="av-btn go" type="button" data-goto="${go[0]}" data-slotto="${x.slot||''}">${go[1]}</button>`:''}</div>`;
   AVATAR_PIC(x.icon,$('avDlgPic'));$('avDlg').setAttribute('aria-label',x.name);$('avDlg').showModal();
 }
@@ -150,7 +128,7 @@ function paintSeason(){
 }
 function luckyHtml(){
   if(!extra)return '<h2 id="avLucky">抽獎機</h2>'+waiting();
-  const k=extra.lucky,n=have('ticket');if(!k.odds.length)return '';
+  const k=extra.lucky,n=have('ticket');if(!k.odds.length)return `<h2 id="avLucky">抽獎券</h2><div class="av-lucky"><div><canvas data-i="ticket" aria-hidden="true"></canvas><p class="av-sum">你有 <b>${num(n)} 張抽獎券</b></p></div><p>到「定時抽」選你要的籤，時間到一起開獎。</p><a class="av-btn go" href="./online.html?mode=timed">去選籤</a></div>`;
   return `<h2 id="avLucky">抽獎機</h2><div class="av-lucky"><div><canvas data-i="ticket" aria-hidden="true"></canvas><p class="av-sum">你有 <b>${num(n)} 張抽獎券</b></p></div><p>再抽 ${k.pity-k.since} 次內，一定會得到 1 件造型。</p><button class="av-btn go" type="button" data-lucky${busy||n<1?' disabled':''}>${busy==='lucky'?'抽獎中…':n?'用 1 張抽一次':'沒有抽獎券'}</button><details><summary>獎項和機率</summary><table><tbody>${k.odds.map(x=>`<tr><th scope="row">${esc(x.name)}</th><td>${x.chance}%</td></tr>`).join('')}</tbody></table><p>造型從這些裡面隨機一件，不會重複：${esc(k.pool.join('、'))}。全部都有了，就改送抽獎券碎片 10 個。</p></details>${k.log.length?`<details><summary>我的抽獎紀錄</summary><ul class="av-log">${k.log.map(l=>`<li><span>${esc(l.at)}</span><b>${esc(l.text)}</b>${l.status==='已發放'?'':`<span>${l.status==='待領取'?'到店給店員看，就能領取':esc(l.status)}</span>`}</li>`).join('')}</ul></details>`:''}</div>`;
 }
 
@@ -289,7 +267,7 @@ document.addEventListener('click',e=>{
   if(q('[data-ask-ok]'))return confirmAsk();
   if(b=q('[data-bagkind]')){bagKind=b.dataset.bagkind;paintBag();$('avBagKinds').querySelector('[aria-pressed=true]').focus();return}
   if(b=q('[data-bagitem]'))return openItem(b.dataset.bagitem);
-  if(b=q('[data-goto]')){tab=b.dataset.goto;if(b.dataset.slotto)slot=b.dataset.slotto;if($('avDlg').open)$('avDlg').close();history.replaceState(null,'','#'+HASH[tab]);paint();$('avTabs').scrollIntoView({block:'start'});return}
+  if(b=q('[data-goto]')){if(b.dataset.goto==='timed'){location.href='./online.html?mode=timed';return}tab=b.dataset.goto;if(b.dataset.slotto)slot=b.dataset.slotto;if($('avDlg').open)$('avDlg').close();history.replaceState(null,'','#'+HASH[tab]);paint();$('avTabs').scrollIntoView({block:'start'});return}
   if(b=q('[data-slot]')){slot=b.dataset.slot;paint();$('avSlots').querySelector('[aria-pressed=true]').focus();return}
   if(b=q('[data-pc]')){buying.pet[b.dataset.pc]=+b.dataset.v;const k=b.dataset.pc,v=b.dataset.v;paintBuy();$('avDlgBody').querySelector(`[data-pc="${k}"][data-v="${v}"]`)?.focus();return}
   if(b=q('[data-color]')){const k=b.dataset.color,v=b.dataset.v;look={...look,[k]:+v};paint();$('avGrid').querySelector(`[data-color="${k}"][data-v="${v}"]`)?.focus();return}
@@ -313,6 +291,7 @@ window.addEventListener('wanye:tasks-changed',()=>{extra=null;if(!busy)refresh()
 window.addEventListener('wanye:expired',()=>{expired=token();data=null;extra=null;paint()});
 try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.token===token()&&c.data&&c.data.look)take(c.data)}catch(e){}
 ISLAND.mount($('avScene'),id=>{
+  if(id==='lucky'&&!(extra&&extra.lucky.odds.length)){location.href='./online.html?mode=timed';return}
   const T=id==='craft'?'craft':'trade';if(!authed()){location.href='./member.html?next='+T;return}
   if(!member()||!data.created)return;if(!data.craft)return say('這個功能正在更新，請晚點再來。',1);
   tab=T;history.replaceState(null,'','#'+HASH[tab]);paint();(id==='recycle'?$('avRecycle'):$('avTabs')).scrollIntoView({behavior:still?'auto':'smooth',block:'start'});

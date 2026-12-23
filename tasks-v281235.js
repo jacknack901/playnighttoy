@@ -111,7 +111,7 @@ function paint(){
   let h=note?`<p class="tc-note" role="status">${esc(note)}</p>`:'';
   if(error)h+=`<p class="tc-note bad" role="alert">${esc(error)}</p>`;
   if(on&&data.checkin.show)h+=`<div class="tc-bar"><div><b>${data.checkin.done?'今天簽到好了':'今天還沒簽到'}</b><p>${data.checkin.done?'明天再來。':'每天可以簽到一次。'}</p></div><button class="tc-btn" type="button" data-checkin${data.checkin.done||busy?' disabled':''}>${busy==='checkin'?'簽到中…':data.checkin.done?'已簽到':'簽到'}</button></div>`;
-  if(on&&data.wallet){const k=data.wallet,ok=k.shards>=k.per;h+=`<div class="tc-wallet"><div><canvas data-pic="shard" aria-hidden="true"></canvas><div><b>碎片 ${num(k.shards)} / ${k.per}</b><span>${ok?'可以合成 '+Math.floor(k.shards/k.per)+' 張抽獎券':'再 '+(k.per-k.shards)+' 個就能合成抽獎券'}</span></div></div><div><canvas data-pic="ticket" aria-hidden="true"></canvas><div><b>抽獎券 ${num(k.tickets)} 張</b><span>到「商店」的抽獎機使用</span></div></div>${ok?`<button class="tc-btn" type="button" data-merge${k.block||busy?' disabled':''}>${busy==='merge'?'合成中…':'合成 1 張'}</button>`:''}${k.block?`<p style="color:#8a4b00">${esc(k.block)}</p>`:''}</div>`}
+  if(on&&data.wallet){const k=data.wallet,ok=k.shards>=k.per;h+=`<div class="tc-wallet"><div><canvas data-pic="shard" aria-hidden="true"></canvas><div><b>碎片 ${num(k.shards)} / ${k.per}</b><span>${ok?'可以合成 '+Math.floor(k.shards/k.per)+' 張抽獎券':'再 '+(k.per-k.shards)+' 個就能合成抽獎券'}</span></div></div><div><canvas data-pic="ticket" aria-hidden="true"></canvas><div><b>抽獎券 ${num(k.tickets)} 張</b><span>到「線上抽賞 → 定時抽」選籤</span></div></div>${ok?`<button class="tc-btn" type="button" data-merge${k.block||busy?' disabled':''}>${busy==='merge'?'合成中…':'合成 1 張'}</button>`:''}${k.block?`<p style="color:#8a4b00">${esc(k.block)}</p>`:''}</div>`}
   if(on&&data.debt)h+=`<p class="tc-note bad">之前退貨時有 ${num(data.debt)} 點扣不到，之後得到的點數會先抵扣。</p>`;
   const all=data?merge(data.tasks):[];
   const group=(title,list)=>list.length?`<h3>${title}</h3><ul class="tc-list">${list.map(row).join('')}</ul>`:'';
@@ -164,10 +164,10 @@ function claim(t){
 /* 登入頁：從頑夜村過來的，登入成功就帶回去 */
 function comeBack(){
   const to=new URLSearchParams(location.search).get('next');
-  if(document.body.dataset.page!=='member'||!/^(tasks|look|pet|bag|craft|trade|season)$/.test(to||''))return;
+  if(document.body.dataset.page!=='member'||!/^(tasks|look|pet|bag|craft|trade|season|timed)$/.test(to||''))return;
   const old=token(),form=$('#memberLogin');
-  if(form)form.insertAdjacentHTML('beforebegin','<p class="tc-ask">請先登入會員。登入後會自動回到頑夜村。</p>');
-  const timer=setInterval(()=>{if(token()&&token()!==old){clearInterval(timer);location.replace(HOME+'#'+to)}},300);
+  if(form)form.insertAdjacentHTML('beforebegin','<p class="tc-ask">請先登入會員。登入後會自動回到'+(to==='timed'?'定時抽':'頑夜村')+'。</p>');
+  const timer=setInterval(()=>{if(token()&&token()!==old){clearInterval(timer);location.replace(to==='timed'?'./online.html?mode=timed':HOME+'#'+to)}},300);
 }
 function start(){
   mount();comeBack();

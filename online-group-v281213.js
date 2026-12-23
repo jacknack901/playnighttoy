@@ -57,10 +57,11 @@ function stateOf(x){
   return {key:'open',label:'集單中',remain};
 }
 function switchMode(mode,scroll){
-  if(!['regular','group','japan'].includes(mode))mode='regular';
+  if(!['regular','timed','group','japan'].includes(mode))mode='regular';
   $$('.online-mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
-  ['regular','group','japan'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('is-active',id===mode)});
+  ['regular','timed','group','japan'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('is-active',id===mode)});
   if(mode==='group')loadGroups(false);
+  if(mode==='timed'&&window.WANYE_LOAD_TIMED)window.WANYE_LOAD_TIMED();
   const mobile=window.matchMedia&&window.matchMedia('(max-width:820px)').matches;
   if(scroll){
     requestAnimationFrame(()=>{
@@ -221,6 +222,7 @@ async function submitGroup(){
     setTimeout(async()=>{await loadGroups(true);active=groups.find(x=>String(x.id)===String(active?.id))||active;renderNumberBoard()},180);
   }catch(e){
     msg.textContent=e&&e.message||'送出失敗';msg.className='group-msg bad';btn.disabled=false;btn.textContent='確認送出集單';
+    if(/被選走/.test(msg.textContent)){const id=active.id;await loadGroups(true);const x=groups.find(g=>String(g.id)===String(id));if(x&&active){active=x;boardItems(x).forEach(n=>{if(n.reserved)selected.delete(n.number)});renderNumberBoard();updateSummary()}}
   }
 }
 document.addEventListener('click',e=>{
@@ -242,7 +244,7 @@ window.addEventListener('pageshow',()=>{
 });
 window.addEventListener('DOMContentLoaded',()=>{
   const qsMode=new URLSearchParams(location.search).get('mode');
-  const mode=['regular','group','japan'].includes(qsMode)?qsMode:'regular';
+  const mode=['regular','timed','group','japan'].includes(qsMode)?qsMode:'regular';
   const mobile=window.matchMedia&&window.matchMedia('(max-width:820px)').matches;
   if('scrollRestoration' in history)history.scrollRestoration='manual';
   if(mobile){
