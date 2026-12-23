@@ -18,9 +18,8 @@ function house(kind){
     P([[14,30],[78,30],[78,74],[14,74]],wood);P([[20,36],[72,36],[72,54],[20,54]],R(28,38,30),{sh:0});P([[8,52],[84,52],[84,60],[8,60]],wall,{sh:1});
     for(let i=0;i<8;i++)P([[10+i*9,14],[19+i*9,14],[20+i*9,32],[14.5+i*9,37],[9+i*9,32]],i%2?b:a,{sh:1});
     s.stamp(26,45,['.rr.','rrrr','rrrr','.rr.'],{r:[R(2,72,58),3]});s.stamp(36,44,['.b.','bbb','bbb','bbb'],{b:[R(205,70,60),3]});s.stamp(46,45,['yyyy','yyyy','yyyy'],{y:[R(46,90,62),3]});s.stamp(57,44,['.g.','ggg','ggg','.g.'],{g:[R(130,48,52),3]})}
-  else if(kind==='top'){const a=R(268,46,46),b=R(4,72,56),y=R(46,90,62),m=R(222,16,60);
+  else if(kind==='top'){const a=R(268,46,46),b=R(4,72,56),y=R(46,90,62);
     P([[12,34],[80,34],[80,74],[12,74]],a);P([[6,26],[86,26],[82,38],[10,38]],b,{sh:2});for(let i=0;i<4;i++)P([[10+i*20,26],[20+i*20,26],[19+i*20,38],[11+i*20,38]],R(40,40,96),{sh:0});
-    P(N.oval(46,14,13,12),m,{sh:2});P([[46,3],[50,12],[59,14],[50,17],[46,26],[42,17],[33,14],[42,12]],R(210,78,58),{sh:1});P(N.oval(46,14,3.5,3.5),y,{sh:0});
     P([[34,50],[58,50],[58,74],[34,74]],dark);P([[18,46],[28,46],[28,58],[18,58]],y,{sh:0});P([[64,46],[74,46],[74,58],[64,58]],y,{sh:0})}
   else if(kind==='lucky'){const a=R(46,88,62),b=R(330,70,68),c=R(262,46,60);
     P([[20,34],[72,34],[72,74],[20,74]],c);P([[46,2],[86,30],[80,38],[12,38],[6,30]],b,{sh:2,hi:2});P([[46,2],[56,34],[36,34]],a,{sh:1});s.stamp(44,0,['.y.','yyy','.y.'],{y:[a,5]});P(N.oval(46,53,12,12),glass,{sh:1});[[41,57,2],[49,58,350],[45,52,130],[52,52,208],[39,51,46]].forEach(o=>P(N.oval(o[0],o[1],3,3),R(o[2],76,62),{sh:0}));P([[38,66],[54,66],[54,74],[38,74]],a,{sh:1})}
@@ -45,7 +44,9 @@ const SPOT=[{id:'trade',x:120,name:'雜貨店',kind:'shop'},{id:'recycle',x:650,
  for(let i=0;i<54;i++){const x=Math.floor(r()*W),y=i%3?122+Math.floor(r()*15):90+Math.floor(r()*5),c=['#fff','#ffd768','#ff9fbd'][i%3];f(g,c,x-1,y,3,1);f(g,c,x,y-1,1,3);f(g,'#e8963e',x,y,1,1)}
  const lf=R(136,46,56),bk=R(24,40,46),tree=n=>{const s=N.Sprite(40,52);s.part([[17,34],[22,34],[23,49],[16,49]],bk,{sh:1});s.part(N.spline([[20,3],[30,8],[35,19],[33,30],[26,36],[13,36],[6,30],[4,19],[9,8]]),lf,{sh:3,hi:2});if(n)[[13,14],[26,20],[16,27],[24,10]].forEach(p=>s.stamp(p[0],p[1],['rr','rr'],{r:[R(354,74,62),3]}));return tex(s)};
  for(const[x,n]of[[-8,1],[34,0],[190,0],[222,1],[372,1],[404,0],[556,1],[582,0],[724,1],[752,0],[900,1]])g.drawImage(tree(n),x,36);for(let x=4;x<W;x+=9)if(![120,300,480,650,830].some(c=>Math.abs(c-x)<54)){f(g,'#fff6e2',x,84,3,8);f(g,'#d9c39a',x+2,84,1,8);f(g,'#fff6e2',x-3,87,9,2)}
- for(const s of SPOT)g.drawImage(house(s.kind),s.x-46,14)}
+ for(const s of SPOT)g.drawImage(house(s.kind),s.x-46,14)
+ // 陀螺場的招牌用真正的陀螺圖；畫圖程式晚一點才載入
+ addEventListener('DOMContentLoaded',()=>{if(!window.PX_PART_NOW)return;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(PX_PART_NOW('c.star'),284,10,32,32)})}
 
 /* ---- 角色 ---- */
 const FR=[0,1,2],dolls=l=>{const d=N.lookDNA(l);return FR.map(i=>tex(N.doll(d,i)))},petsOf=(p,st)=>{const d=N.petLookDNA({...p.look,kind:p.kind});return FR.map(i=>tex(N.pet(d,st,i)))};

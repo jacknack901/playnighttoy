@@ -1,43 +1,105 @@
-/* 頑夜 TOY｜陀螺零件像素圖。結構是上蓋、輔助刃、固鎖、軸心；圖案全部原創。 */
+/* 頑夜 TOY｜陀螺零件圖。金屬和塑膠質感用打光算出來，造型全部原創；後台有放實品照的零件改用照片。 */
 (function(){
 'use strict';
-const N=window.PX,R=(h,s,l)=>N.ramp(h,s,l),C=22,TAU=Math.PI*2;
+const N=window.PX,R=(h,s,l)=>N.ramp(h,s,l),C=22,TAU=Math.PI*2,Z=240,M=Z/2;
 const pol=(n,f,o=0)=>Array.from({length:n},(_,i)=>{const[a,r]=f(i,n);const q=(a+o)*TAU;return[C+Math.cos(q)*r,C+Math.sin(q)*r]});
-/* 每片刀刃：起點、尖端、收回，skew 決定旋向 */
-const blades=(k,inn,out,skew,wide=.5)=>pol(k*3,i=>{const b=Math.floor(i/3)/k,s=i%3;return s===0?[b,inn]:s===1?[b+(wide+skew)/k,out]:[b+wide/k*1.6,inn]});
-const circle=r=>N.oval(C,C,r,r);
-const CAP={
-  star:[R(210,78,58),s=>blades(5,11,18.5,0,.3)],fang:[R(356,70,54),s=>blades(3,12,19,.3,.5)],shell:[R(135,42,46),s=>pol(8,i=>[i/8,i%2?16:17.5])],
-  wind:[R(178,58,52),s=>blades(6,12.5,18.5,.2,.5)],flame:[R(24,86,56),s=>blades(4,11.5,19,.22,.55)],moon:[R(268,50,60),s=>blades(2,12,19.5,.12,.6)],comet:[R(45,86,58),s=>blades(3,12.5,20,.1,.42)]
-};
-const AID={round:s=>circle(17),slash:s=>blades(9,15,19,.24,.5),wall:s=>pol(8,i=>[i/8+(i%2?.03:-.03)+.06,18.5]),wheel:s=>circle(19),heavy:s=>pol(6,i=>[i/6,19])};
-const STEEL=R(215,14,66),DARK=R(225,20,36),GOLD=R(45,82,60),LIGHT=R(205,40,88);
-function cap(s,k){const[c,f]=CAP[k];s.part(f(),c,{sh:2});s.part(circle(7.5),k==='comet'?DARK:STEEL,{sh:1});s.part(pol(6,i=>[i/6,3.6]),k==='comet'?GOLD:c,{sh:1});s.dot(C-1,C-1,LIGHT,5)}
-function aid(s,k){s.part(AID[k](),STEEL,{sh:2});s.part(circle(k==='wheel'?14.5:13),DARK,{sh:0})}
-function lock(s,n,r=20.5){const hi=/h$/.test(n);n=parseInt(n,10);const c=hi?R(24,52,46):R(222,16,46);if(n===1){s.part(N.oval(C+4,C,r-4,r-7),c,{sh:1});return}s.part(pol(n*4,i=>{const b=Math.floor(i/4)/n,k=i%4;return[b+[0,.12,.38,.5][k]/n*1.2,k===1||k===2?r:r-4]}),c,{sh:1})}
-function tip(s,k){   // 軸心側面
-  const c={flat:R(210,30,60),rush:R(356,70,56),gear:R(28,60,52),ball:R(135,42,50),needle:R(268,50,62),wide:R(45,70,58),low:R(330,66,58),hex:R(190,56,46)}[k];
-  s.part([[11,8],[33,8],[33,14],[11,14]],DARK,{sh:1});s.part([[13,14],[31,14],[28,22],[16,22]],c,{sh:2});
-  if(k==='ball')s.part(N.oval(C,28,7,7),LIGHT,{sh:2});else if(k==='needle')s.part([[18,22],[26,22],[22,38]],LIGHT,{sh:1});
-  else if(k==='wide')s.part([[16,22],[28,22],[34,32],[10,32]],LIGHT,{sh:2});else if(k==='gear'){s.part([[14,22],[30,22],[30,32],[14,32]],LIGHT,{sh:1});for(let x=15;x<30;x+=4)s.part([[x,30],[x+3,30],[x+3,35],[x,35]],c,{sh:0})}
-  else if(k==='hex'){s.part([[14,22],[30,22],[33,28],[30,34],[14,34],[11,28]],LIGHT,{sh:2});s.line([[18,23],[18,33]],c,2);s.line([[26,23],[26,33]],c,2)}else if(k==='low')s.part([[12,22],[32,22],[32,28],[12,28]],LIGHT,{sh:2});
-  else s.part(k==='rush'?[[13,22],[31,22],[31,34],[13,34]]:[[16,22],[28,22],[28,33],[16,33]],LIGHT,{sh:2});
+const mk=(w=Z,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const sm=x=>{x=x<0?0:x>1?1:x;return x*x*(3-2*x)},mod=x=>x-Math.floor(x);
+const hsl=(h,s,l)=>{s/=100;l/=100;const f=n=>{const k=(n+h/30)%12;return 255*(l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1)))};return[f(0),f(8),f(4)]};
+function blur(a,r){const n=Z,t=new Float32Array(n*n),k=1/(2*r+1);
+  for(let y=0;y<n;y++){let s=0;const o=y*n;for(let x=-r;x<=r;x++)s+=x>=0?a[o+x]:0;for(let x=0;x<n;x++){t[o+x]=s*k;s+=(x+r+1<n?a[o+x+r+1]:0)-(x-r>=0?a[o+x-r]:0)}}
+  for(let x=0;x<n;x++){let s=0;for(let y=0;y<=r;y++)s+=t[y*n+x];for(let y=0;y<n;y++){a[y*n+x]=s*k;s+=(y+r+1<n?t[(y+r+1)*n+x]:0)-(y-r>=0?t[(y-r)*n+x]:0)}}}
+/* 一層零件：畫出外形，算高度與法線，再打光。o：c 顏色、metal 金屬、bevel 倒角、drop 影子、brush 髮絲紋 */
+function layer(g,path,o){
+  const m=mk(),x=m.getContext('2d',{willReadFrequently:true});x.translate(M,M);x.beginPath();path(x);x.fill('evenodd');
+  const id=x.getImageData(0,0,Z,Z),d=id.data,h=new Float32Array(Z*Z);for(let i=0;i<h.length;i++)h[i]=d[i*4+3]/255;
+  const b=o.bevel||4;blur(h,b);blur(h,Math.max(1,b>>1));const [r0,g0,b0]=o.c,K=b*(o.metal?1.7:1.3);
+  for(let y=1;y<Z-1;y++)for(let q=1;q<Z-1;q++){const i=y*Z+q;if(!d[i*4+3])continue;
+    const nx=(h[i-1]-h[i+1])*K,ny=(h[i-Z]-h[i+Z])*K,l=1/Math.hypot(nx,ny,1),X=nx*l,Y=ny*l,W=l,dx=q-M,dy=y-M,a=Math.atan2(dy,dx),rr=Math.hypot(dx,dy);
+    let v,sp;const lit=-X*.5-Y*.66+W*.56;
+    if(o.metal){const ring=o.brush===0?0:Math.pow(Math.abs(Math.cos(a+.95)),7)*.52+Math.pow(Math.abs(Math.cos(a-.5)),18)*.26+(((rr*7.3|0)*37%11)/11-.5)*.055;v=.34+lit*.72+ring*W;sp=Math.pow(Math.max(0,lit),9)*1.5+Math.max(0,-(X*.8+Y*.3)-.55)*.5}
+    else{v=.42+lit*.86;sp=Math.pow(Math.max(0,-X*.42-Y*.6+W*.68),26)*.75+(dx*.5+dy<-8&&rr<(o.gloss||0)?.2*sm(1-rr/o.gloss)+.08:0)}
+    v*=1-.16*(rr/M);d[i*4]=r0*v+255*sp;d[i*4+1]=g0*v+255*sp;d[i*4+2]=b0*v+255*sp}
+  x.putImageData(id,0,0);g.save();g.shadowColor='rgba(4,8,20,.62)';g.shadowBlur=o.drop===undefined?7:o.drop;g.shadowOffsetY=o.drop===0?0:3;g.drawImage(m,0,0);g.restore();
 }
-function put(s,c){c.width=s.W;c.height=s.H;const g=c.getContext('2d'),d=g.createImageData(s.W,s.H);d.data.set(s.data());g.putImageData(d,0,0)}
+/* 外形工具：半徑 0～118，角度以圈為單位 */
+const polar=(f,n=720)=>x=>{for(let i=0;i<=n;i++){const a=i/n*TAU,r=f(i/n);x[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}x.closePath()};
+const disc=r=>x=>{x.moveTo(r,0);x.arc(0,0,r,0,TAU);x.closePath()};
+const arcs=(k,r1,r2,a,w)=>x=>{for(let i=0;i<k;i++){const p=(i/k+a)*TAU,q=p+w/k*TAU;x.moveTo(Math.cos(p)*r2,Math.sin(p)*r2);x.arc(0,0,r2,p,q);x.arc(0,0,r1,q,p,true);x.closePath()}};
+const holes=(k,r,s,a=0)=>x=>{for(let i=0;i<k;i++){const p=(i/k+a)*TAU,u=Math.cos(p)*r,v=Math.sin(p)*r;x.moveTo(u+s,v);x.arc(u,v,s,0,TAU);x.closePath()}};
+const poly=(k,r,r2,a=0)=>x=>{const n=r2?k*2:k;for(let i=0;i<n;i++){const p=(i/n+a)*TAU,q=r2&&i%2?r2:r;x[i?'lineTo':'moveTo'](Math.cos(p)*q,Math.sin(p)*q)}x.closePath()};
+const all=(...f)=>x=>f.forEach(k=>k(x));
+/* 刀刃輪廓：k 片，從 inn 升到 out，up 起升、keep 停留、down 收回（合計不超過 1） */
+const edge=(k,inn,out,up,keep,down,o=0,bow=0)=>polar(t=>{const p=mod(t*k+o);const v=p<up?sm(p/up):p<up+keep?1-bow*Math.pow((p-up)/keep-.25,2):p<up+keep+down?(1-bow*.56)*(1-sm((p-up-keep)/down)):0;return inn+(out-inn)*v});
+const STEEL=[196,204,216],DARK=[74,80,94],BLACK=[42,46,58],GOLD=[222,178,84],CHROME=[214,220,230];
+const CAP={ // 主色、副色、刀刃、上層、開孔、中央圖樣
+  star:{c:hsl(214,82,46),e:edge(5,82,113,.16,.42,.2,0,.5),u:edge(5,58,92,.3,.2,.3,.1),n:5,m:poly(5,25,11,-.05)},
+  fang:{c:hsl(356,78,43),e:edge(3,78,116,.08,.5,.3,0,.9),u:edge(3,56,98,.12,.3,.45,.06),n:3,m:x=>{for(let i=0;i<3;i++){const p=i/3*TAU;x.moveTo(Math.cos(p)*26,Math.sin(p)*26);x.quadraticCurveTo(Math.cos(p+.9)*20,Math.sin(p+.9)*20,Math.cos(p+1.5)*8,Math.sin(p+1.5)*8);x.lineTo(Math.cos(p+.2)*7,Math.sin(p+.2)*7);x.closePath()}}},
+  shell:{c:hsl(146,62,30),e:edge(8,100,111,.12,.62,.12),u:edge(4,72,90,.14,.5,.14,.2),n:8,m:all(poly(6,25,0),poly(6,14,0))},
+  wind:{c:hsl(182,78,36),e:edge(6,88,112,.5,.12,.2),u:edge(6,60,88,.6,.05,.2,.35),n:6,m:x=>{for(let i=0;i<4;i++){const p=i/4*TAU;x.moveTo(Math.cos(p)*7,Math.sin(p)*7);x.quadraticCurveTo(Math.cos(p+.2)*20,Math.sin(p+.2)*20,Math.cos(p+1.1)*26,Math.sin(p+1.1)*26);x.quadraticCurveTo(Math.cos(p+.95)*16,Math.sin(p+.95)*16,Math.cos(p+1.2)*7,Math.sin(p+1.2)*7);x.closePath()}}},
+  flame:{c:hsl(22,92,48),e:edge(4,80,116,.1,.34,.3,0,.7),u:edge(8,60,88,.4,.08,.3,.15),n:4,m:poly(8,26,12)},
+  moon:{c:hsl(268,56,46),e:edge(2,86,115,.14,.62,.16,0,.35),u:edge(2,62,96,.2,.4,.25,.35),n:6,m:x=>{x.arc(-1,0,24,.6,TAU-.6);x.arc(9,0,18,TAU-.9,.9,true);x.closePath()}},
+  comet:{c:hsl(225,40,18),gold:1,e:edge(3,84,117,.3,.3,.14,0,.4),u:edge(6,60,94,.35,.1,.3,.1),n:9,m:poly(4,27,9)}
+};
+function cap(g,k){const c=CAP[k]||CAP.star,metal=c.gold?GOLD:STEEL,ring=x=>{x.moveTo(50,0);x.arc(0,0,50,0,TAU)};
+  layer(g,all(c.e,ring),{c:metal,metal:1,bevel:5,drop:9});
+  layer(g,arcs(c.n,74,80,.04,.5),{c:BLACK,bevel:1,drop:0});                    // 刻溝
+  layer(g,all(c.u,ring),{c:c.c,bevel:4,gloss:112,drop:6});                     // 彩色護片
+  layer(g,holes(c.n,64,c.n>6?3.2:4.2,.5/c.n),{c:DARK,metal:1,bevel:1,drop:0});
+  layer(g,all(disc(54),disc(43)),{c:c.gold?GOLD:CHROME,metal:1,bevel:3,drop:5});
+  layer(g,disc(43),{c:BLACK,bevel:4,gloss:44,drop:0});
+  layer(g,all(disc(39),disc(33)),{c:c.c,bevel:2,drop:2});
+  layer(g,c.m,{c:c.gold?GOLD:CHROME,metal:1,brush:0,bevel:3,drop:4});
+  layer(g,disc(5),{c:c.c,bevel:2,drop:2})}
+const AID={round:disc(101),slash:edge(9,90,109,.12,.3,.3),wall:edge(4,94,108,.12,.6,.12,.3),wheel:disc(110),heavy:edge(6,96,110,.1,.55,.1,.2)};
+function aid(g,k,solo){const p=AID[k]||AID.round,heavy=k==='heavy'||k==='wheel';layer(g,all(p,disc(solo?46:40)),{c:heavy?[150,156,168]:DARK,metal:heavy?1:0,bevel:5,gloss:0});
+  if(k==='wheel'){layer(g,arcs(10,72,92,.03,.62),{c:BLACK,bevel:2,drop:0})}else layer(g,arcs(k==='slash'?9:k==='wall'?4:6,74,82,.1,.55),{c:heavy?BLACK:[104,112,130],bevel:2,drop:0});
+  if(solo){layer(g,all(disc(66),disc(46)),{c:CHROME,metal:1,bevel:4});layer(g,arcs(3,38,48,.05,.35),{c:DARK,metal:1,bevel:2})}}
+const RAT={1:200,3:8,4:205,5:45,7:285,9:152};
+function lock(g,n,solo){const hi=/h$/.test(n);n=parseInt(n,10)||4;const c=hi?hsl(26,86,46):hsl(RAT[n]||215,n===4?16:64,n===4?44:40),out=solo?106:111;
+  layer(g,all(n===1?polar(t=>76+(out-76)*Math.pow(.5+.5*Math.cos(t*TAU),3)):edge(n,solo?72:80,out,.16,n>6?.34:.24,.16),disc(solo?38:30)),{c,bevel:6,gloss:solo?104:0});
+  if(solo){layer(g,all(disc(62),disc(38)),{c:CHROME,metal:1,bevel:5});layer(g,arcs(3,34,44,.08,.4),{c:DARK,metal:1,bevel:3});if(n>1)layer(g,holes(n,86,4.5,.28/n),{c:BLACK,bevel:2,drop:0});if(hi)layer(g,all(disc(70),disc(65)),{c:GOLD,metal:1,bevel:2,drop:2})}}
+/* 軸心側面：一圈一圈車出來的形狀。[上緣 y, 下緣 y, 上半徑, 下半徑, 顏色, 金屬, 直紋數] */
+const TIP={flat:[212,50,44],rush:[356,76,44],gear:[26,82,46],ball:[146,60,34],needle:[268,56,48],wide:[45,88,48],low:[328,70,46],hex:[190,74,38]};
+function tip(g,k){const [h,s,l]=TIP[k]||TIP.flat,c=hsl(h,s,l),w=[232,236,242],b=[[34,58,62,62,DARK,1,0],[58,64,66,66,CHROME,1,0],[64,96,66,60,c,0,18],[96,104,48,48,DARK,1,0],[104,136,50,40,c,0,0]];
+  if(k==='flat')b.push([136,186,27,25,w,0,0]);else if(k==='rush')b.push([136,180,34,34,w,0,0],[180,188,34,30,c,0,0]);else if(k==='low')b.push([136,164,42,42,w,0,0],[164,172,42,38,c,0,0]);else if(k==='wide')b.push([136,150,26,26,w,0,0],[150,182,34,56,w,0,0],[182,190,56,52,c,0,0]);
+  else if(k==='gear')b.push([136,186,36,36,w,0,9]);else if(k==='hex')b.push([136,150,32,40,w,0,0],[150,176,40,40,w,0,3],[176,188,40,28,w,0,3]);else if(k==='needle')b.push([136,152,24,20,w,0,0],[152,206,16,2,CHROME,1,0]);else for(let i=0;i<14;i++){const a=i/14*Math.PI,z=(i+1)/14*Math.PI;b.push([164-Math.cos(a)*30,164-Math.cos(z)*30,Math.sin(a)*30,Math.sin(z)*30,w,2,0])}
+  const im=g.getImageData(0,0,Z,Z),d=im.data;for(const[y0,y1,r0,r1,q,mt,rib]of b)for(let y=Math.floor(y0);y<y1;y++){if(y<0||y>=Z)continue;const u=(y+.5-y0)/(y1-y0),r=r0+(r1-r0)*Math.min(1,Math.max(0,u));for(let x=Math.ceil(M-r);x<=M+r;x++){let nx=(x-M)/(r+.01),a=Math.asin(Math.max(-1,Math.min(1,nx)));if(rib){const n=rib*2,f=Math.round(a/Math.PI*n)/n*Math.PI;nx=rib===3?Math.sin(f):nx+Math.sin(a*n)*.28}
+    const W=Math.sqrt(Math.max(0,1-Math.min(1,nx*nx))),ny=mt===2?(y-164)/30:0;let v=.3+W*.62-nx*.24-ny*.24,sp=Math.pow(Math.max(0,1-Math.abs(nx+.42)*2.6),3)*(mt?.55:.34)*(1-Math.max(0,ny));if(mt===1)v+=Math.max(0,1-Math.abs(nx-.55)*4)*.3;if(u<.12&&mt!==2)v*=1.18;if(u>.88&&mt!==2)v*=.72;
+    const i=(y*Z+x)*4,e=Math.min(1,(r-Math.abs(x-M))+.5);if(e<=0)continue;d[i]=q[0]*v+255*sp;d[i+1]=q[1]*v+255*sp;d[i+2]=q[2]*v+255*sp;d[i+3]=Math.max(d[i+3],255*e)}}
+  g.putImageData(im,0,0)}
+/* 實品照：後台上傳後由 PX_TOP_PHOTOS 帶進來 */
+const PHOTO={},MEM=new Map();
+const ready=id=>{const p=PHOTO[id];return p&&p.ok?p.img:null};
+window.PX_TOP_PHOTOS=map=>{let gone=false;for(const id in PHOTO)if(!map[id]){delete PHOTO[id];gone=true}for(const id in map){if(!/^https:\/\//.test(map[id])||PHOTO[id]&&PHOTO[id].url===map[id])continue;const p=PHOTO[id]={url:map[id],ok:false,img:new Image()};p.img.referrerPolicy='no-referrer';p.img.onload=()=>{if(PHOTO[id]!==p)return;p.ok=true;MEM.clear();dispatchEvent(new Event('wanye:top-photo'))};p.img.src=map[id]}if(gone){MEM.clear();dispatchEvent(new Event('wanye:top-photo'))}};
+const memo=(k,f)=>{let c=MEM.get(k);if(!c){c=mk();f(c.getContext('2d',{willReadFrequently:/^t\./.test(k)}));MEM.set(k,c)}return c};
+const show=(src,c)=>{c.width=c.height=Z;c.style.imageRendering='auto';c.getContext('2d').drawImage(src,0,0)};
+/* 還沒算過的圖排隊畫，每次最多佔 12 毫秒，畫面不會停住 */
+const line=[],WANT=new WeakMap();let busy=false;
+const pump=()=>{const t=performance.now();while(line.length&&performance.now()-t<12){const[k,f,c]=line.shift();if(WANT.get(c)===k)show(f(),c)}busy=!!line.length;if(busy)setTimeout(pump,0)};
+const paint=(k,f,c)=>{WANT.set(c,k);if(MEM.has(k))return show(MEM.get(k),c);c.width=c.height=Z;c.style.imageRendering='auto';line.push([k,f,c]);if(!busy){busy=true;setTimeout(pump,0)}};
+const keyOf=eq=>ready(eq[0])?eq[0]:'top:'+eq.slice(0,3).join();
+const id2=(eq,i)=>String(eq[i]).slice(2);
+const whole=eq=>ready(eq[0])?part(eq[0]):memo('top:'+eq.slice(0,3).join(),g=>{lock(g,id2(eq,2));aid(g,id2(eq,1));cap(g,id2(eq,0))});
+const part=id=>memo(id,g=>{const p=ready(id),k=id.slice(2);if(p){g.imageSmoothingQuality='high';g.save();g.shadowColor='rgba(4,8,20,.55)';g.shadowBlur=8;g.shadowOffsetY=3;g.fillStyle='#1c2233';g.beginPath();id[0]==='t'?g.roundRect?g.roundRect(8,8,Z-16,Z-16,26):g.rect(8,8,Z-16,Z-16):g.arc(M,M,M-7,0,TAU);g.fill();g.restore();g.save();g.clip();g.drawImage(p,6,6,Z-12,Z-12);g.restore()}else if(id[0]==='c')cap(g,k);else if(id[0]==='a')aid(g,k,1);else if(id[0]==='r')lock(g,k,1);else tip(g,k)});
+addEventListener('wanye:top-photo',()=>{document.querySelectorAll('canvas[data-part]').forEach(c=>PX_PART(c.dataset.part,c));document.querySelectorAll('canvas[data-top]').forEach(c=>PX_TOP(c.dataset.top.split(','),c))});
 /* 組好的陀螺（從上往下看） */
-window.PX_TOP=(eq,c)=>{const s=N.Sprite(44,44),k=i=>String(eq[i]).slice(2);lock(s,k(2));aid(s,k(1));cap(s,k(0));put(s,c)};
-/* 對戰畫面用：預先轉好 16 個角度，放在 canvas 陣列 */
-window.PX_TOP_FRAMES=eq=>{const a=document.createElement('canvas');PX_TOP(eq,a);return Array.from({length:16},(_,i)=>{const c=document.createElement('canvas');c.width=c.height=44;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.translate(22,22);g.rotate(i/16*TAU);g.drawImage(a,-22,-22);return c})};
-/* 單一零件 */
-window.PX_PART=(id,c)=>{const s=N.Sprite(44,44),k=id.slice(2);if(id[0]==='c')cap(s,k);else if(id[0]==='a')aid(s,k);else if(id[0]==='r'){lock(s,k,19);s.part(circle(9),STEEL,{sh:1});s.part(circle(4.5),DARK,{sh:0})}else tip(s,k);put(s,c)};
+window.PX_TOP=(eq,c)=>paint(keyOf(eq),()=>whole(eq),c);
+window.PX_PART=(id,c)=>paint(id,()=>part(id),c);
+window.PX_PART_NOW=id=>part(id);
+/* 對戰畫面用：預先轉好 24 個角度。dark 是側面厚度用的暗色版 */
+window.PX_TOP_FRAMES=eq=>{const a=whole(eq),S=150,turn=(src,i,k)=>{const c=mk(S),g=c.getContext('2d');g.imageSmoothingQuality='high';g.translate(S/2,S/2);g.rotate(i/24*TAU);g.drawImage(src,-S/2,-S/2,S,S);if(k){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(14,18,32,.78)';g.fillRect(0,0,S,S)}return c};
+  const l=Array.from({length:24},(_,i)=>turn(a,i));l.dark=l.map((_,i)=>i%3?null:turn(a,i,1));return l};
+function put(s,c){c.width=s.W;c.height=s.H;const g=c.getContext('2d'),d=g.createImageData(s.W,s.H);d.data.set(s.data());g.putImageData(d,0,0)}
 /* 展示櫃的盒子：依類別換顏色和圖樣 */
+const LIGHT8=R(205,40,88);
 const BOX={公仔:[210,58,58],PVC:[210,58,58],景品:[190,50,52],盲盒:[340,66,64],扭蛋:[28,80,58],一番賞:[4,70,56],卡牌:[265,46,60],娃娃:[326,60,74],周邊:[150,40,50]};
 window.PX_BOX=(cat,c)=>{const s=N.Sprite(32,34),b=R(...(BOX[cat]||[220,16,60])),w=R(45,40,92),K=R(230,20,34);
   if(cat==='扭蛋'){s.part(N.oval(16,18,12,12),b,{sh:2});s.part([[4,18],[28,18],[25,27],[16,30],[7,27]],w,{sh:2});s.line([[4,18],[27,18]],K,1)}
   else if(cat==='卡牌'){s.part([[9,4],[27,7],[24,30],[6,27]],w,{sh:1});s.part([[5,6],[22,4],[25,27],[8,30]],b,{sh:1});s.part(pol5(15,17,6),w,{sh:0})}
   else{s.part([[4,9],[16,4],[28,9],[28,27],[16,32],[4,27]],b,{sh:1});s.tone([[4,9],[16,4],[28,9],[16,14]],1);s.tone([[16,14],[28,9],[28,27],[16,32]],-1);
     if(cat==='盲盒')s.stamp(7,14,['.ww.','w..w','...w','..w.','....','..w.'],{w:[w,4]});else if(cat==='一番賞')s.stamp(7,15,['w...w','.w.w.','..w..','.w.w.','w...w'],{w:[w,4]});
-    else if(cat==='娃娃')s.stamp(7,15,['w...w','wwwww','wkwkw','wwwww','.www.'],{w:[w,4],k:[K,1]});else{s.part([[6,13],[14,16],[14,27],[6,24]],LIGHT,{sh:0});s.stamp(8,17,['.kk.','.kk.','kkkk','.kk.','.kk.'],{k:[K,2]})}}
+    else if(cat==='娃娃')s.stamp(7,15,['w...w','wwwww','wkwkw','wwwww','.www.'],{w:[w,4],k:[K,1]});else{s.part([[6,13],[14,16],[14,27],[6,24]],LIGHT8,{sh:0});s.stamp(8,17,['.kk.','.kk.','kkkk','.kk.','.kk.'],{k:[K,2]})}}
   put(s,c)};
 const pol5=(x,y,r)=>Array.from({length:10},(_,i)=>{const q=i*Math.PI/5-Math.PI/2,k=i%2?r*.45:r;return[x+Math.cos(q)*k,y+Math.sin(q)*k]});
 })();

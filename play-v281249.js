@@ -15,7 +15,7 @@ const rid=()=>'DP-'+Date.now()+'-'+Math.random().toString(36).slice(2);const toa
 const ops=[],failed={};let running=false,stamp=0;
 const same=(a,x)=>a+JSON.stringify({...x,power:0,eq:0});   // 斷線後再按，用同一個編號，後端才認得是重送
 const has=(a,x)=>ops.some(o=>o.action===a&&(x===undefined||o.k===x));
-function build(){if(!base){data=null;return}data=copy(base);ops.forEach(o=>{if(o.patch)try{o.patch(data)}catch(e){}})}
+function build(){if(!base){data=null;return}data=copy(base);if(data.top)PX_TOP_PHOTOS(data.top.photo||{});ops.forEach(o=>{if(o.patch)try{o.patch(data)}catch(e){}})}
 function merge(d){
   const b=base||{};['scratch','top','pack','guess','goods'].forEach(k=>{if(!d[k])return;const old=b[k]||{};if(k==='scratch'&&!d[k].gold)d[k].gold=old.gold;if(k==='top'&&d[k].limited===undefined)d[k].limited=old.limited;if(k==='pack'&&d[k].special===undefined){d[k].special=old.special||0;d[k].wait=old.wait||0}b[k]=d[k]});
   if(d.today&&b.goods){b.goods.done=d.today.done;b.goods.todo=d.today.todo;b.goods.wait=d.today.wait}['day','now','on','hold','days'].forEach(k=>{if(d[k]!==undefined)b[k]=d[k]});base=b;keep();
