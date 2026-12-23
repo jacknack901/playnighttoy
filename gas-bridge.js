@@ -18,7 +18,7 @@
   // v28.12.51: the form route needs a second trip just to ask for the answer (~5.5s). The backend
   // also takes a JSON POST and replies in the same trip (~3s). Used for the village and member
   // actions, which the backend can safely receive twice; orders stay on the form route.
-  var DIRECT=/^(getDailyPlay|playDaily|getMyAvatar|saveMyAvatar|createMyAvatar|hatchPet|petAction|buyAvatarItem|getSeason|claimSeason|drawLucky|craftV|recycleV|buyShardItem|claimSale|exchangeTicket|getMemberTasks|claimMemberTask|checkInMember|getMyTimed|pickTimed|reportTimedPay|claimTimed)/;
+  var DIRECT=/^(getVillageLive|getDailyPlay|playDaily|getMyAvatar|saveMyAvatar|createMyAvatar|hatchPet|petAction|buyAvatarItem|getSeason|claimSeason|drawLucky|craftV|recycleV|buyShardItem|claimSale|exchangeTicket|getMemberTasks|claimMemberTask|checkInMember|getMyTimed|pickTimed|reportTimedPay|claimTimed)/;
   function note(type,action){try{window.dispatchEvent(new CustomEvent('wanye:rpc-write-'+type,{detail:{action:String(action||'')}}))}catch(e){}}
   async function direct(action,args,timeout){
     const url=endpoint();if(!url)throw new Error('尚未設定 GAS 網址');

@@ -40,6 +40,21 @@ async function island(){
   const mine=member()&&data.created?JSON.stringify(orderLook(data.look)):'';ISLAND.people((d.people||[]).filter(p=>JSON.stringify(orderLook(p.look))!==mine));
 }
 
+/* ---- 現在在村裡的人 ----
+ * 頁面開著、看得到時才回報；間隔由後端決定。舊版後端沒有這個功能就安靜停用。 */
+let liveT=0,liveOff=false,liveBusy=false,liveSay='',liveBad=0;
+const liveOn=()=>!liveOff&&!document.hidden&&!!(member()&&data.created);
+const lookKey=()=>{const p=activePet(),s=saved+JSON.stringify(p?[p.id,p.look,p.adult]:0);let h=7;for(let i=0;i<s.length;i++)h=h*31+s.charCodeAt(i)|0;return(h>>>0).toString(36)};
+function liveSoon(ms){clearTimeout(liveT);liveT=setTimeout(live,ms)}
+async function live(){
+  if(!liveOn()||liveBusy)return;const p=ISLAND.pos(),say=liveSay,tk=token();if(!p)return liveSoon(1500);liveBusy=true;liveSay='';let wait=15;
+  try{const d=await WANYE_RPC.write('getVillageLiveV281254',[tk,device(),{...p,e:say,v:lookKey()}],25000);if(tk===token()){liveBad=0;wait=d.next||15;ISLAND.live(d.people||[]);const n=$('gLive');n.hidden=false;n.querySelector('span').textContent=`線上 ${num(d.count||1)} 人`;$('gSay').hidden=false}}
+  catch(e){if(MISSING.test(e.message||'')||DEAD.test(e.message||'')){liveOff=tk;ISLAND.live([]);ISLAND.live([]);$('gLive').hidden=$('gSay').hidden=true}else wait=Math.min(120,20*++liveBad)}
+  liveBusy=false;if(!liveOff)liveSoon((liveSay?0.1:wait)*1000);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(member()||0)&&data.created)liveSoon(400);else clearTimeout(liveT)});
+addEventListener('pagehide',()=>{if(liveOff||!member()||!data.created||!navigator.sendBeacon)return;try{navigator.sendBeacon(window.WANWAN_GAS_EXEC_URL,JSON.stringify({action:'getVillageLiveV281254',args:[token(),device(),{off:true}]}))}catch(e){}});
+
 /* ---- 畫面 ---- */
 const tryList=()=>['race','hair','outfit','hat','back','hand'].map(s=>look[s]).filter(id=>!own(id));
 const tag=id=>{const p=priceOf(id);return own(id)?'':!p?'':p.left===0?'已兌完':num(p.price)+' 點'};
@@ -301,6 +316,8 @@ async function confirmBuy(){
 document.addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let b;
   if(b=q('[data-tab]')){tab=b.dataset.tab;history.replaceState(null,'','#'+HASH[tab]);document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===tab));menu(false);paint();toWin();return}
+  if(b=q('[data-say]')){liveSay=b.dataset.say;ISLAND.say(liveSay);$('gSay').classList.remove('on');$('gHi').setAttribute('aria-expanded',false);if(!liveBusy)liveSoon(50);return}
+  if(q('#gHi')){const on=$('gSay').classList.toggle('on');$('gHi').setAttribute('aria-expanded',on);return}
   if(q('#gMore'))return menu(!document.body.classList.contains('g-open'));
   if(q('[data-shade]'))return menu(false);
   if(b=q('[data-gender]')){const g=+b.dataset.gender,first=!picked,o=STYLE[1-g],w=STYLE[g];if(g===look.gender&&!first)return;
@@ -354,5 +371,6 @@ ISLAND.mount($('avScene'),id=>{
 });
 /* 背景存檔超過一下才顯示「儲存中」 */
 {let n=0,t=0;const e=$('avSync');window.addEventListener('wanye:rpc-write-start',x=>{if(/^get/.test(x.detail.action))return;n++;clearTimeout(t);t=setTimeout(()=>{e.hidden=!n},500)});window.addEventListener('wanye:rpc-write-end',x=>{if(/^get/.test(x.detail.action))return;n=Math.max(0,n-1);if(!n){clearTimeout(t);e.hidden=true}})}
-paint();refresh().then(island);
+paint();refresh().then(()=>{island();liveSoon(300)});
+$('avScene').addEventListener('click',()=>{if(!liveBusy&&!liveOff)liveSoon(1200)});
 })();
