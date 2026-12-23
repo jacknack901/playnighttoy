@@ -46,14 +46,30 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .tc-wallet{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;max-width:820px;margin-bottom:16px;padding:14px;border:2px solid #1d2b4f;border-radius:12px;background:#fff}.tc-wallet>div{display:flex;gap:10px;align-items:center}.tc-wallet canvas{width:44px;height:auto;image-rendering:pixelated}.tc-wallet b{display:block;font-size:17px;line-height:1.35;color:#11275c}.tc-wallet span{font-size:13px;color:#52648a}.tc-wallet .tc-btn{margin-left:auto}.tc-wallet p{flex-basis:100%}
 .tc-one{display:flex;flex-direction:column;align-items:flex-end}.tc-gain{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:flex-end}.tc-claim{max-width:820px;margin-top:22px;padding:14px;border:2px solid #dbe3f1;border-radius:12px;background:#fff}.tc-claim form{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tc-claim input{flex:1;min-width:170px;min-height:46px;padding:0 12px;border:1px solid #b8c3d9;border-radius:8px;font:inherit;font-size:17px;letter-spacing:.08em;text-transform:uppercase}
 .tc-ask{margin:0 0 16px;padding:12px 14px;border:2px solid #1d2b4f;border-radius:10px;background:#fff4cf;color:#1d2b4f;font-size:15px;font-weight:700}
-@media(max-width:340px){.head-actions .tc-pill .ui-icon{display:none}}
+.tc-house{display:block;image-rendering:pixelated;flex:none}
+.head-actions .tc-pill{border-color:#11275c;background:#11275c;color:#fff;font-size:15px}.head-actions .tc-pill .tc-house{width:28px;height:28px}
+.site-header .nav a.tc-main{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 14px 0 10px;border-radius:12px;background:#11275c;color:#fff!important}.site-header .nav a.tc-main:hover{background:#1d3d85}.site-header .nav a.tc-main .tc-house{width:28px;height:28px}
+.bottom-nav.tc-six{grid-template-columns:repeat(6,1fr)!important}.bottom-nav a.tc-low{position:relative!important;overflow:visible!important;justify-content:flex-end!important;padding:0 0 6px!important;box-sizing:border-box;color:#11275c!important;font-size:12px!important;font-weight:900!important;white-space:nowrap}
+.tc-low i{position:absolute;left:50%;top:-29px;display:grid;place-items:center;width:56px;height:56px;margin-left:-28px;border:3px solid #11275c;border-radius:50%;background:#ffd768;box-shadow:0 0 0 4px #fff,0 5px 12px rgba(17,39,92,.28);box-sizing:border-box}.tc-low .tc-house{width:42px;height:42px;margin-top:-4px}.tc-low .tc-n{position:absolute;left:calc(50% + 14px);top:-31px;box-shadow:0 0 0 2px #fff}
+.tc-low[aria-current] i{background:#11275c;border-color:#ffd768}body[data-page=avatar] .tc-low i{top:-7px;width:36px;height:36px;margin-left:-18px;border-width:2px;box-shadow:none}body[data-page=avatar] .tc-low .tc-house{width:28px;height:28px;margin-top:-2px}body[data-page=avatar] .tc-low .tc-n{top:-9px}
+.tc-hero{display:block;margin:14px 0;border:3px solid #11275c;border-radius:16px;overflow:hidden;background:#8fd6f2 url(./assets/village-scene.png?v=281251a) right -8px bottom/auto 100% no-repeat;image-rendering:pixelated;color:#fff!important;text-decoration:none}.tc-hero>div{box-sizing:border-box;width:min(56%,520px);min-height:168px;padding:16px 18px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;background:#11275c}.tc-hero h2{margin:0;font-size:26px;line-height:1.2;color:#fff}.tc-hero p{margin:0;font-size:15px;line-height:1.55;color:#dbe5fb}.tc-go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:#ffd768;color:#11275c;font-size:16px;font-weight:900}
+@media(min-width:1025px) and (max-width:1200px){.site-header .store-btn{display:none!important}}
+@media(min-width:760px){.tc-hero{background-position:right 40%;background-size:max(51%,450px) auto}.tc-hero>div{width:50%;min-height:210px;padding:22px 30px}.tc-hero h2{font-size:34px}.tc-hero p{font-size:17px}}
+.tc-hero:focus-visible,.tc-low:focus-visible{outline:3px solid #7ea4f0;outline-offset:2px}
 </style>`);
 
-const ICON='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="8" y="2.5" width="8" height="4" rx="1"/><path d="m8.5 13.5 2.5 2.5 4.5-5"/></svg>';
+const ICON='<img class="tc-house" src="./assets/village-icon.png?v=281251a" width="28" height="28" alt="">';
 function mount(){
   const nav=$('.site-header .nav'),act=$('.site-header .head-actions');
-  if(nav&&!$('.tc-open',nav))nav.insertAdjacentHTML('beforeend',`<a class="tc-open" href="${HOME}#today">${ICON}<span>頑夜村</span><em class="tc-n" style="font-style:normal" hidden></em></a>`);
+  if(nav&&!$('.tc-open',nav))nav.insertAdjacentHTML('afterbegin',`<a class="tc-open tc-main" href="${HOME}#today">${ICON}<span>頑夜村</span><em class="tc-n" style="font-style:normal" hidden></em></a>`);
   if(act&&!$('.tc-open',act))(act.firstElementChild||act).insertAdjacentHTML(act.firstElementChild?'afterend':'afterbegin',`<button class="tc-open tc-pill" type="button">${ICON}<span>頑夜村</span><em class="tc-n" style="font-style:normal" hidden></em></button>`);
+  // 手機底部選單：凸起的主按鈕
+  const low=$('.bottom-nav');
+  if(low&&!$('.tc-open',low)&&low.children.length>=2){low.children[1].insertAdjacentHTML('afterend',`<a class="tc-open tc-low" href="${HOME}#today"${here()?' aria-current="page"':''}><i>${ICON}</i>頑夜村<em class="tc-n" hidden></em></a>`);low.classList.add('tc-six');if(here())low.querySelectorAll('.active').forEach(a=>a.classList.remove('active'))}
+  // 首頁輪播下方的村莊橫幅
+  const top=$('#homeBannerShell');
+  if(top&&!$('.tc-hero')){let done=false;try{done=JSON.parse(localStorage.getItem('wanye:play')||'{}').day===new Date(Date.now()+288e5).toISOString().slice(0,10)}catch(e){}
+    top.insertAdjacentHTML('afterend',`<a class="tc-open tc-hero" href="${HOME}#today"><div><h2>頑夜村</h2><p>${done?'今天玩過了。晚上 8 點回來看猜商品的答案。':'免費刮刮樂、陀螺挑戰 Boss，集碎片換店裡的真商品。'}</p><span class="tc-go">${done?'回到村裡':'進村玩今天的'}</span></div></a>`)}
   if(here())box().innerHTML='<div class="tc"><div class="tc-body"></div></div>';
 }
 function badge(){
