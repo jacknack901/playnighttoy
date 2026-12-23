@@ -56,7 +56,9 @@ const SPOT=[{id:'trade',x:120,name:'雜貨店',kind:'shop'},{id:'recycle',x:650,
 /* ---- 角色 ---- */
 const FR=[0,1,2],dolls=l=>{const d=N.lookDNA(l);return FR.map(i=>tex(N.doll(d,i)))},petsOf=(p,st)=>{const d=N.petLookDNA({...p.look,kind:p.kind});return FR.map(i=>tex(N.pet(d,st,i)))};
 const actor=o=>({x:250,y:112,tx:null,ty:null,wait:rnd(5,40),dir:1,speed:1.6,pet:null,ps:1,px:0,py:0,pdir:1,blink:Math.floor(rnd(0,30)),emo:0,...o});
-const bubs=new Set();
+const bubs=new Set(),tags=new Map();let myName='';
+/* 腳下的人物名稱：用網頁文字，跟著人走 */
+function nameTags(all,k){const on=new Set(all);tags.forEach((e,a)=>{if(!on.has(a)||solo){e.remove();tags.delete(a)}});if(solo)return;all.forEach(a=>{const n=a===me?myName:a.name;if(!n)return;let e=tags.get(a);if(!e){e=document.createElement('span');e.className='g-tag'+(a===me?' mine':'');cv.parentNode.append(e);tags.set(a,e)}if(e.textContent!==n)e.textContent=n;const x=(Math.round(a.x)-cam)*k;e.hidden=x<-60||x>view*k+60;e.style.transform=`translate(${x}px,${Math.min((Math.round(a.y)+3)*k+cv.offsetTop,cv.parentNode.clientHeight-23)}px) translateX(-50%)`;e.style.zIndex=1})}
 let cv,g,view=214,cam=0,t=0,me=null,crew=new Map(),solo=false,bubble=0,signs=[],onGo=()=>{};
 const camTo=()=>Math.max(0,Math.min(W-view,Math.round((me?me.x:300)-view/2)));
 function size(){
@@ -86,7 +88,7 @@ function draw(){
     if(a.pet)q.push([a.py,()=>{shadow(a.px,a.py,a.ps===2?13:a.ps?11:9);sprite(a.pet[a.pm?Math.floor(t/2)%2:Math.floor((t+a.blink)/8)%2],PET,a.px,a.py,a.pdir,a.pm&&t%4<2?2:0);
       if(a===me&&bubble)for(let i=0;i<13;i++){const x=Math.round(a.px)-18+(i*17+t*2)%38-cam,y=Math.round(a.py)-(i*11+t*3)%40,k=i%3?3:5;g.fillStyle='#bfe9fb';g.fillRect(x+1,y,k-2,k);g.fillRect(x,y+1,k,k-2);g.fillStyle='#fff';g.fillRect(x+1,y+1,1,1)}}])}
   q.sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
-  const k=+cv.dataset.s||2;bubs.forEach(a=>{const b=a.talk;if(!b||performance.now()>b.until||solo||a!==me&&![...crew.values()].includes(a)){if(b)b.el.remove();a.talk=null;bubs.delete(a)}});
+  const k=+cv.dataset.s||2;nameTags(all,k);bubs.forEach(a=>{const b=a.talk;if(!b||performance.now()>b.until||solo||a!==me&&![...crew.values()].includes(a)){if(b)b.el.remove();a.talk=null;bubs.delete(a)}});
   PX_BUBS([...bubs].reverse().map(a=>({el:a.talk.el,x:(a.x-cam)*k,y:(Math.round(a.y)-66)*k+cv.offsetTop})),view*k);
   const s=+cv.dataset.s||2;signs.forEach(b=>{const x=(+b.dataset.x-cam)*s;b.hidden=solo||x<20||x>view*s-20;b.style.left=x+'px'});
 }
@@ -111,6 +113,7 @@ window.ISLAND={
   /* 自己：fr 三張角色圖，pet 三張寵物圖，ps 寵物大小 */
   me(fr,pet,ps){if(!fr){me=null}else{if(!me){me=actor({speed:3,x:Math.round(rnd(200,400)),y:Math.round(rnd(100,128))});me.px=me.x+48;me.py=me.y;me.pdir=-1}me.fr=fr;me.pet=pet;me.ps=ps}draw()},
   solo(v){if(solo===v)return;solo=v;if(v&&me){me.x=250;me.y=118;me.tx=null;me.px=me.x+48;me.py=me.y}cam=camTo();draw()},
+  name(n){if(myName===n)return;myName=n;if(g)draw()},
   bubble(n){bubble=n},
   pos:()=>me?{x:Math.round(me.tx??me.x),y:Math.round(me.ty??me.y)}:null,
   say(w){if(me){me.word=w;me.say=80;if(still)draw()}},
@@ -118,11 +121,12 @@ window.ISLAND={
   live(list){
     const now=new Set(list.map(p=>p.id));crew.forEach((a,k)=>{if(now.has(k))a.miss=0;else if(++a.miss>1)crew.delete(k)});
     const max=innerWidth<700?12:24,fresh=[];
+    list.forEach(p=>{const o=crew.get(p.id);if(o)o.name=p.w||''});
     list.forEach(p=>{const a=crew.get(p.id),key=JSON.stringify([p.look,p.pet]);
       if(a&&a.key===key){if(Math.abs(p.x-a.x)+Math.abs(p.y-a.y)>3){a.tx=p.x;a.ty=p.y;a.speed=Math.max(3,Math.min(8,Math.abs(p.x-a.x)/40));if(still){a.x=p.x;a.y=p.y;a.tx=null}}if(p.e&&p.t!==a.said){a.said=p.t;a.word=p.e;a.say=80}}
       else if(a||crew.size+fresh.length<max)fresh.push([p,key,a])});
     const next=()=>{const f=fresh.shift();if(!f){if(still)draw();return}
-      const [p,key,o]=f;try{const a=actor({fr:dolls(p.look),x:o?o.x:p.x,y:o?o.y:p.y,live:true,miss:0,key,speed:3,said:p.t,dir:p.x<470?1:-1});if(p.e){a.word=p.e;a.say=80}if(p.pet){a.ps=p.pet.adult?2:1;a.pet=petsOf(p.pet,a.ps);a.px=a.x-a.dir*30;a.py=a.y+2;a.pdir=a.dir}crew.set(p.id,a);if(o)a.talk=o.talk}catch(e){}setTimeout(next,30)};next();
+      const [p,key,o]=f;try{const a=actor({fr:dolls(p.look),x:o?o.x:p.x,y:o?o.y:p.y,live:true,name:p.w||'',miss:0,key,speed:3,said:p.t,dir:p.x<470?1:-1});if(p.e){a.word=p.e;a.say=80}if(p.pet){a.ps=p.pet.adult?2:1;a.pet=petsOf(p.pet,a.ps);a.px=a.x-a.dir*30;a.py=a.y+2;a.pdir=a.dir}crew.set(p.id,a);if(o)a.talk=o.talk}catch(e){}setTimeout(next,30)};next();
   },
   /* 說話：id 是空的就是自己。泡泡用網頁文字，跟著人走 */
   talk(id,text,bad){const a=id?crew.get(id):me;if(!a)return;if(a.talk)a.talk.el.remove();const el=document.createElement('div');el.className='g-bub'+(id?'':' mine')+(bad?' bad':'');el.textContent=text;cv.parentNode.append(el);a.talk={el,until:performance.now()+4500+Math.min(5000,text.length*180)};bubs.delete(a);bubs.add(a);draw()},

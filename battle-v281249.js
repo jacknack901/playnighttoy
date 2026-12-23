@@ -57,8 +57,8 @@ async function countdown(a,b){
       g.fillStyle='#1d2b4f';g.fillRect(x-34,y-24,68,27);g.fillStyle=m>0?'#5b93d3':S.boss?'#8b2f56':'#d9605a';g.fillRect(x-31,y-21,62,21);g.fillStyle='rgba(255,255,255,.4)';g.fillRect(x-31,y-21,62,5);g.fillStyle='#ffc52e';g.fillRect(x-7,y-16,14,11);g.fillStyle='#39425c';g.fillRect(x-6,y+3,12,10);
       const L=go?Math.min(1,u*3)*70:6+S.pull*5,hx=x-m*34;g.fillStyle='#e6edf7';g.fillRect(m>0?hx-L:hx,y-13,L,4);g.fillStyle='#ffd04a';g.fillRect(m>0?hx-L-9:hx+L,y-20,9,17)})};
   S.pull=0;
-  for(const n of ['3','2','1']){S.pull++;S.shake=2;snd('beep');call.textContent=n+'…';if(!await anim(620,u=>{two(u);S.big=[n,'#fff',Math.round(104-Math.min(1,u*5)*24),118]}))return false}
-  call.textContent='GO SHOOT！';snd('go');S.flash=.5;S.shake=5;return await anim(620,u=>{two(u,true);S.big=['GO SHOOT！','#ffd04a',Math.round(30+Math.min(1,u*6)*16),112]})&&(S.big=null,true);
+  for(const n of ['3','2','1']){S.pull++;S.shake=2;snd('beep');call.textContent=n+'…';if(!await anim(360,u=>{two(u);S.big=[n,'#fff',Math.round(104-Math.min(1,u*5)*24),118]}))return false}
+  call.textContent='GO SHOOT！';snd('go');S.flash=.5;S.shake=5;return await anim(380,u=>{two(u,true);S.big=['GO SHOOT！','#ffd04a',Math.round(30+Math.min(1,u*6)*16),112]})&&(S.big=null,true);
 }
 /* 進場 */
 async function enter(a,b,at){
@@ -123,7 +123,7 @@ window.PX_BATTLE={
     for(let pw=null;!r;){
       if(pw===null)pw=await ask();if(id!==run)return;if(pw===null){run++;dlg.close();return}
       foot.innerHTML='';const word=pw>=95?'力道完美！':pw>=70?'力道很好！':'力道普通。';call.textContent=word+'準備…';snd(pw>=95?'perfect':'clack');const job=o.fire(pw);
-      let wait=true;job.then(()=>wait=false,()=>wait=false);foot.innerHTML='';if(!await countdown(a,bs[0])||id!==run)return;S.big=null;snd('launch');await anim(260,u=>launcher(a,0,u,true));if(id!==run)return;foot.innerHTML='';call.textContent=S.boss?`${o.foe.name}第 1 顆上場`:'兩顆陀螺進場';first=await warm(a,bs[0],()=>wait);
+      let wait=true;job.then(()=>wait=false,()=>wait=false);foot.innerHTML='';if(!await countdown(a,bs[0])||id!==run)return;S.big=null;snd('launch');await anim(180,u=>launcher(a,0,u,true));if(id!==run)return;foot.innerHTML='';call.textContent=S.boss?`${o.foe.name}第 1 顆上場`:'兩顆陀螺進場';first=await warm(a,bs[0],()=>wait);
       r=await job;if(id!==run)return;
       if(!r){call.textContent=o.error()||'沒有成功，請再試一次。';foot.innerHTML=btn('關閉','quit')+btn('再試一次','again',1);const k=await new Promise(ok=>{foot.onclick=e=>{const b=e.target.closest('[data-b]');if(b){foot.onclick=null;ok(b.dataset.b)}}});if(k==='quit'){run++;dlg.close();return}}
     }

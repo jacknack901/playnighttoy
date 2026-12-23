@@ -39,12 +39,12 @@ const remember=()=>{try{localStorage.setItem(KEY,JSON.stringify({t:A.token().sli
 /* 給「今天」頁和選單紅點用：null 沒玩過或關閉 */
 function ready(){try{const m=JSON.parse(localStorage.getItem(KEY)||'null');if(!m||m.t!==A.token().slice(-20))return{done:false,full:false};return{done:m.day===new Date(Date.now()+288e5).toISOString().slice(0,10),full:(Date.now()-m.at)/6e4>=Math.min(m.cap,120)}}catch(e){return{done:false,full:false}}}
 const tell=()=>{if(!A.on()){if(window.HUNT_DONE!==undefined){window.HUNT_DONE=window.HUNT_READY=undefined;window.dispatchEvent(new Event('wanye:box'))}return}const r=ready(),k=JSON.stringify(r);document.querySelectorAll('.hn-n').forEach(e=>{e.hidden=!r.full;e.textContent=1;e.setAttribute('aria-label','掛機的寶物可以收了')});if(window.HUNT_READY!==k){window.HUNT_READY=k;window.HUNT_DONE=r.done;window.dispatchEvent(new Event('wanye:box'))}};
-const take=h=>{d=h;if(d.on){d.off=d.now-Date.now();remember()}};
+const take=h=>{d=h;if(d.on){d.off=d.now-Date.now();remember()}dispatchEvent(new Event('wanye:hunt'))};
 let mine=0;
 async function load(){
   if(loading||!A.token())return;loading=true;err='';const t=A.token(),k=++mine;paint();
   try{const r=await WANYE_RPC.write('getHuntV281266',[t,A.device()],45000);if(t!==A.token()||k!==mine)return;tok=t;take(r.hunt)}
-  catch(e){if(k!==mine)return;if(!A.dead(e.message||''))err=/不支援的公開 API|此 API 不允許|is not defined/.test(e.message||'')?'打怪正在準備中，請晚點再來。':(e.message||'讀取失敗，請再試一次。')}
+  catch(e){if(k!==mine)return;setTimeout(()=>dispatchEvent(new Event('wanye:hunt')),0);if(!A.dead(e.message||''))err=/不支援的公開 API|此 API 不允許|is not defined/.test(e.message||'')?'打怪正在準備中，請晚點再來。':(e.message||'讀取失敗，請再試一次。')}
   finally{loading=false;paint()}
 }
 /* 一次只送一個；網路斷掉後再按，用同一個編號，後端才認得是重送 */
@@ -227,6 +227,6 @@ async function click(b){
 document.addEventListener('change',e=>{if(e.target.id==='hnAuto')auto=e.target.checked});
 document.addEventListener('click',e=>{const b=e.target.closest('#avHunt [data-hn]');if(b&&!b.disabled)click(b)});
 addEventListener('pagehide',()=>{if(Object.keys(ups).length)flushUp()});
-return{ready,tell,show(el,on){root=el;const first=on&&!shown;shown=on;if(!on){auto=false;shut();if(fight)fightAll();return}if(A.token()!==tok){d=null;rank=null}if(first)err='';if(!d&&!loading&&!err)load();else if(first&&d){paint();if(!busy&&!fight&&Date.now()-(d?d.now-d.off:0)>6e4)reload()}}}
+return{core:{data:()=>A.token()===tok?d:null,err:()=>err,load(){if(A.token()!==tok)d=null;if(!d&&!loading)load()},call,srv,n,cv,pics,reg,rcol,dlg,shut,resDlg,busy:()=>!!busy||!!fight,flush:()=>Object.keys(ups).length?flushUp():Promise.resolve()},ready,tell,show(el,on){root=el;const first=on&&!shown;shown=on;if(!on){auto=false;shut();if(fight)fightAll();return}if(A.token()!==tok){d=null;rank=null}if(first)err='';if(!d&&!loading&&!err)load();else if(first&&d){paint();if(!busy&&!fight&&Date.now()-(d?d.now-d.off:0)>6e4)reload()}}}
 };
 })();

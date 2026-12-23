@@ -108,8 +108,9 @@ function draw(t){
   // 先畫後面的人，再畫網子，最後畫前面的人
   const back=all.filter(p=>SPOTS[p.at][1]<=0).sort((a,b)=>spot(a.at).y-spot(b.at).y),front=all.filter(p=>SPOTS[p.at][1]>0).sort((a,b)=>spot(a.at).y-spot(b.at).y);
   back.forEach(p=>person(t,p,p===me));all.forEach(p=>p!==me&&paintNet(t,p));if(me)paintNet(t,me,true);front.forEach(p=>person(t,p,p===me));
+  if(me&&window.POND.rod)window.POND.rod(g,spot(me.at),t);
   if(night){g.fillStyle='rgba(16,24,66,.2)';g.fillRect(Math.round(cam),0,view,PH)}
-  const s=+cv.dataset.s||2;talks=talks.filter(b=>{const p=b.id?folk.get(b.id):me;if(performance.now()<b.until&&p)return true;b.el.remove();return false});
+  const s=+cv.dataset.s||2;nameTags(all,s);talks=talks.filter(b=>{const p=b.id?folk.get(b.id):me;if(performance.now()<b.until&&p)return true;b.el.remove();return false});
   if(window.PX_BUBS)PX_BUBS([...talks].reverse().map(b=>{const q=spot((b.id?folk.get(b.id):me).at);return{el:b.el,x:(q.x-cam)*s,y:(q.y-66)*s}}),view*s);
 }
 function loop(t){raf=0;if(!shown)return;if(!document.hidden&&t-last>70){last=t;draw(t)}raf=requestAnimationFrame(loop)}
@@ -117,12 +118,15 @@ const folks=look=>{const d=N.lookDNA(look);return[0,1].map(i=>tex(N.doll(d,i)))}
 /* 自動站到其他人旁邊，手機一打開就看得到人；沒人就站中間。自己點過位置後就不再自動換 */
 let auto=true;
 function near(){const o=[...folk.values()].map(p=>spot(p.at??p.s)),used=new Set([...folk.values()].map(p=>p.at??p.s)),l=SPOTS.map((_,i)=>i).filter(i=>!used.has(i)),d=i=>{const q=spot(i);return(o.length?Math.min(...o.map(p=>Math.abs(p.x-q.x)+Math.abs(p.y-q.y)*.25)):0)+Math.abs(q.x-CX)*(o.length?.1:1)+(SPOTS[i][1]>0?20:0)+Math.random()*8};mine=l.map(i=>[d(i),i]).sort((a,b)=>a[0]-b[0])[0][1]}
+const tags=new Map();let myName='';
+function nameTags(all,s){const on=new Set(all);tags.forEach((e,a)=>{if(!on.has(a)){e.remove();tags.delete(a)}});all.forEach(a=>{const n=a===me?myName:a.name;if(!n)return;let e=tags.get(a);if(!e){e=document.createElement('span');e.className='g-tag pd'+(a===me?' mine':'');cv.parentNode.append(e);tags.set(a,e)}if(e.textContent!==n)e.textContent=n;const q=spot(a.at);e.style.transform=`translate(${(q.x-cam)*s}px,${(q.y+3)*s}px) translateX(-50%)`})}
 window.POND={
+  name(n){myName=n},
   /* 放進村莊的舞台裡。move：自己換位置時呼叫 */
   mount(box,move){onMove=move;cv=document.createElement('canvas');cv.id='gPond';cv.hidden=true;cv.setAttribute('role','img');cv.setAttribute('aria-label','大魚池。大家圍著池塘撒網，點岸邊可以換位置。');box.append(cv);g=cv.getContext('2d');addEventListener('resize',size);
     cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,c:cam,m:0};cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(!drag)return;const d=e.clientX-drag.x;drag.m=Math.max(drag.m,Math.abs(d));if(drag.m>6){cam=limit(drag.c-d/(+cv.dataset.s));if(still)draw(performance.now())}});
     const end=e=>{const d=drag;drag=null;if(!d||d.m>6||e.type==='pointercancel'||!me)return;const r=cv.getBoundingClientRect(),s=+cv.dataset.s,x=(e.clientX-r.left)/s+cam,y=(e.clientY-r.top)/s,l=SPOTS.map((_,i)=>{const q=spot(i);return[Math.hypot(q.x-x,(q.y-22-y)*.8),i]}).sort((a,b)=>a[0]-b[0]);if(l[0][0]>70||l[0][1]===me.at)return;if([...folk.values()].some(p=>p.at===l[0][1]))return onMove(false);mine=l[0][1];auto=false;me.go=true;draw(performance.now());onMove(true)};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)},
-  show(on){if(on===shown||!cv)return;shown=on;cv.hidden=!on;document.body.classList.toggle('g-pond',on);if(on){if(auto)near();cam=null;size();if(!still&&!raf)raf=requestAnimationFrame(loop)}else{cv.parentNode.style.height='';talks.forEach(b=>b.el.remove());talks=[]}dispatchEvent(new Event('resize'))},
+  show(on){if(on===shown||!cv)return;shown=on;cv.hidden=!on;document.body.classList.toggle('g-pond',on);if(on){if(auto)near();cam=null;size();if(!still&&!raf)raf=requestAnimationFrame(loop)}else{cv.parentNode.style.height='';talks.forEach(b=>b.el.remove());talks=[];tags.forEach(e=>e.remove());tags.clear()}dispatchEvent(new Event('resize'))},
   on:()=>shown,
   me(look){const k=JSON.stringify(look);if(me&&me.k===k)return;me=Object.assign(me||{b:0,n:0},{k,fr:folks(look)});draw(performance.now())},
   /* {mode:'idle'|'wait'|'full'|'pull', now()} */
@@ -131,7 +135,7 @@ window.POND={
   say(w){if(me){me.w=w;me.wa=Date.now()}},
   /* 給後端的位置：村裡其他人會看到你站在池塘旁邊 */
   pos(){return{x:352+(me&&me.at>=0?me.at:Math.max(0,mine))*3,y:96+(mine%5)*8,f:[Math.max(0,me&&me.at>=0?me.at:mine),me?me.n:0]}},
-  people(list,id){myId=id||myId;const now=new Set();list.filter(p=>p.f).forEach(p=>{now.add(p.id);const k=JSON.stringify(p.look);let a=folk.get(p.id);if(!a){a={id:p.id,b:Math.floor(Math.random()*9)};folk.set(p.id,a)}if(a.k!==k){a.k=k;a.fr=folks(p.look)}a.s=p.f[0];a.n=p.f[1];a.z=p.z?1:0;a.miss=0;if(p.e&&a.et!==p.t){a.w=p.e;a.wa=Date.now()}a.et=p.t;if(p.c&&a.ct!==p.c.t){a.ct=p.c.t;a.c={id:p.c.id,r:p.c.r,at:Date.now()};if(shown&&window.SFX)SFX(p.c.r===3?'fish3':'splash',.4)}});folk.forEach((a,k)=>{if(!now.has(k))folk.delete(k)});if(auto&&shown){const o=mine;if(folk.size)near();auto=false;if(me&&o!==mine){cam=null;onMove(true)}}draw(performance.now());return folk.size},
+  people(list,id){myId=id||myId;const now=new Set();list.filter(p=>p.f).forEach(p=>{now.add(p.id);const k=JSON.stringify(p.look);let a=folk.get(p.id);if(!a){a={id:p.id,b:Math.floor(Math.random()*9)};folk.set(p.id,a)}if(a.k!==k){a.k=k;a.fr=folks(p.look)}a.name=p.w||'';a.s=p.f[0];a.n=p.f[1];a.z=p.z?1:0;a.miss=0;if(p.e&&a.et!==p.t){a.w=p.e;a.wa=Date.now()}a.et=p.t;if(p.c&&a.ct!==p.c.t){a.ct=p.c.t;a.c={id:p.c.id,r:p.c.r,at:Date.now()};if(shown&&window.SFX)SFX(p.c.r===3?'fish3':'splash',.4)}});folk.forEach((a,k)=>{if(!now.has(k))folk.delete(k)});if(auto&&shown){const o=mine;if(folk.size)near();auto=false;if(me&&o!==mine){cam=null;onMove(true)}}draw(performance.now());return folk.size},
   talk(id,text,bad){if(!shown||id&&!folk.has(id))return;talks=talks.filter(b=>{if(b.id!==id)return true;b.el.remove();return false});const el=document.createElement('div');el.className='g-bub pd'+(id?'':' mine')+(bad?' bad':'');el.textContent=text;cv.parentNode.append(el);talks.push({id,el,until:performance.now()+4500+Math.min(5000,text.length*180)});draw(performance.now())},
   hush(id){talks=talks.filter(b=>{if(b.id!==id)return true;b.el.remove();return false})},
   folk:()=>[...folk.values()].map(p=>({s:p.at,n:p.n,z:p.z,c:p.c&&p.c.id,w:p.w})),at:()=>me&&me.at,cam:()=>cam

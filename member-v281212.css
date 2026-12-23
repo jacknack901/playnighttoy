@@ -216,3 +216,5 @@ body[data-page="member"] .member-primary-btn{color:#fff!important}
 }
 .mc-credit{margin-top:14px;padding-top:14px;border-top:1px solid #e9eef6}.mc-credit h3{margin:0}
 @media(max-width:620px){.mc-tier th,.mc-tier td{padding:7px 3px!important;font-size:13px}.mc-tier td .tier-badge{margin-right:4px}}
+
+.mc-nick{min-height:36px;margin-left:8px;padding:0 12px;border:1px solid #11275c;border-radius:9px;background:#fff;color:#11275c;font:inherit;font-size:14px;font-weight:700;cursor:pointer}

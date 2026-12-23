@@ -105,7 +105,7 @@ addEventListener('wanye:top-photo',()=>{document.querySelectorAll('canvas[data-p
 window.PX_TOP=(eq,c)=>paint(kTop(eq),()=>whole(eq),c,ready(eq[0])?[eq[0]]:eq.slice(0,3));
 window.PX_PART=(id,c)=>paint(kPart(id),()=>part(id),c,[id]);
 /* 對戰前先把圖抓好 */
-window.PX_TOP_LOAD=eqs=>new Promise(ok=>{const ids=[...new Set(eqs.flatMap(e=>[...e]))],t=Date.now(),go=()=>!wait(ids)||Date.now()-t>4000?ok():setTimeout(go,60);go()});
+window.PX_TOP_LOAD=eqs=>new Promise(ok=>{const ids=[...new Set(eqs.flatMap(e=>[...e]))],t=Date.now(),go=()=>!wait(ids)||Date.now()-t>1500?ok():setTimeout(go,60);go()});
 window.PX_PART_NOW=id=>part(id);
 /* 對戰畫面用：預先轉好 24 個角度。dark 是側面厚度用的暗色版 */
 window.PX_TOP_FRAMES=eq=>{const a=whole(eq),S=150,turn=(src,i,k)=>{const c=mk(S),g=c.getContext('2d');g.imageSmoothingQuality='high';g.translate(S/2,S/2);g.rotate(i/24*TAU);g.drawImage(src,-S/2,-S/2,S,S);if(k){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(14,18,32,.78)';g.fillRect(0,0,S,S)}return c};

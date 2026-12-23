@@ -397,9 +397,13 @@ function memberProfileHtmlV281226(d,c,contact,points){
     ${f.usedCode&&f.myStatus!=='已發放'?`<p class="mc-sub">你是朋友推薦加入的，累積消費滿 ${money(f.minSpend)} 可以得到 ${f.myPoints} 點。</p>`:''}
   </section>`:'';
   return `${tier}<section class="mc-card"><h3>我的資料</h3><dl class="mc-info">
-    ${row('姓名',esc(c.name||'—'))}${row('手機',esc(c.phoneMasked||'—'))}${row('LINE ID',esc(m?.lineId||contact.lineId||'—'))}${row('加入日期',esc(String(c.memberJoinedAt||'—').slice(0,10)))}
+    ${m?.village?row('人物名稱',m.village.created?`${esc(m.village.show)} <button type="button" class="mc-nick" onclick="WANYE.editNick()">${m.village.nick?'改名':'取名字'}</button>`:'<a href="./avatar.html#today">先到頑夜村選角色</a>'):''}${row('姓名',esc(c.name||'—'))}${row('手機',esc(c.phoneMasked||'—'))}${row('LINE ID',esc(m?.lineId||contact.lineId||'—'))}${row('加入日期',esc(String(c.memberJoinedAt||'—').slice(0,10)))}
     ${row('可用點數',Number(points||0).toLocaleString()+' 點')}${row('已使用點數',Number(c.redeemedPoints||0).toLocaleString()+' 點')}${row('累積消費',money(c.totalSpend||0))}${row('最近消費',esc(String(c.lastSpendAt||'尚無紀錄').slice(0,10)))}
   </dl><p class="mc-sub">資料有誤請聯絡 <a href="https://lin.ee/sUCSbJV" target="_blank" rel="noopener">官方 LINE</a> 修改。</p></section>${refer}`;
+}
+function editNickV281268(){
+  const c=S.member?.data?.memberCenter;if(!c?.village||!window.NICK)return;
+  NICK.open(c.village,{say:toast,dead:toast,done:r=>{c.village=r.name;try{localStorage.removeItem('wanye:avatar')}catch(e){}renderMember()}});
 }
 async function copyReferralV281226(kind){
   const code=S.member?.data?.memberCenter?.referral?.code;if(!code)return;
@@ -694,6 +698,6 @@ async function submitWish(){if(!S.memberToken){toast('請先登入會員後再�
 async function shopMore(){if(!S.hasMore)return;$('#shopMore').disabled=true;$('#shopMore').textContent='載入中…';await fetchShop(false)}
 function initFollow(){const e=$('#homeFollow');if(e)e.innerHTML=['寶可夢','航海王','戰鬥陀螺','三麗鷗'].map(x=>`<a class="chip" href="./shop.html?ip=${encodeURIComponent(x)}">＋ ${x}</a>`).join('')}
 async function registerSW(){return true}
-window.WANYE={copyReferral:copyReferralV281226,memberLogin,memberRegister,showAuth,memberLogout,memberTab,memberPreorderFilter:setMemberPreorderFilterV2812121,memberConfirmPreorderPickup:memberConfirmPreorderPickupV28121510,openWish,submitWish,shopMore,openSearch,openCart,openProduct,openDraw,submitOnlineOrder,openActivitySignup,submitActivitySignup,openJapanProxyReservation,submitJapanProxyReservation,updateJapanProxyEstimate:updateJapanProxyEstimateV281039};
+window.WANYE={copyReferral:copyReferralV281226,editNick:editNickV281268,memberLogin,memberRegister,showAuth,memberLogout,memberTab,memberPreorderFilter:setMemberPreorderFilterV2812121,memberConfirmPreorderPickup:memberConfirmPreorderPickupV28121510,openWish,submitWish,shopMore,openSearch,openCart,openProduct,openDraw,submitOnlineOrder,openActivitySignup,submitActivitySignup,openJapanProxyReservation,submitJapanProxyReservation,updateJapanProxyEstimate:updateJapanProxyEstimateV281039};
 document.addEventListener('DOMContentLoaded',()=>{bindGlobal();initFollow();registerSW();const p=document.body.dataset.page,immediate=(p==='online'&&$('#onlineGrid .draw-card'))||(p==='home'&&($('#homeKujiGrid .draw-card')||$('#homeEvents .activity-card')))||(p==='member'&&!!S.member);if(!immediate&&p!=='shop')showPageLoader(p);else hidePageLoader();const run=p==='home'?initHome:p==='shop'?initShop:p==='kuji'?initKuji:p==='online'?initOnline:p==='activities'?initActivities:p==='member'?initMember:null;const done=()=>{hidePageLoader();idleTask(warmShopCache);if(p==='home')setTimeout(()=>showDailyKujiIfNeeded(false),420)};if(run)Promise.resolve(run()).catch(e=>{console.error(e);if(!(p==='shop'&&$('#shopGrid .product-card')))toast('部分資料載入失敗')}).finally(done);else done();syncCounts()});
 })();
