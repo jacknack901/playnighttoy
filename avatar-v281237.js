@@ -13,7 +13,7 @@ const START={gender:1,race:'race.human',hair:'hair.bob',outfit:'outfit.dress',ha
 const STYLE=[{hair:'hair.ahoge',outfit:'outfit.tee',hairC:0},{hair:'hair.bob',outfit:'outfit.dress',hairC:4}];
 const icon=window.PX_ICON;
 window.AVATAR_PIC=(id,c)=>{if(/^(shard|ticket|coupon|vip)$/.test(id)||id.includes(':')){tex(icon(id),c);return}const it=BY[id];if(!it)return;tex(it.slot==='kind'?N.pet(N.petLookDNA({kind:id,acc:'acc.none',c:0,c2:1}),2):it.slot==='acc'?N.pet(N.petLookDNA({...((activePet()||{}).look||{c:0,c2:1}),kind:(activePet()||{}).kind||'pet.cat',acc:id}),2):doll({...look,[it.slot]:id}),c)};
-const hashTab=()=>({today:'today',top:'top',pack:'pack',goods:'goods',shelf:'shelf',tasks:'task',look:'look',pet:'pet',bag:'bag',craft:'craft',trade:'trade',season:'season',shop:'shop'}[location.hash.slice(1)]||'today'),PLAYTAB=/^(today|top|pack|goods|shelf)$/,HASH={today:'today',top:'top',pack:'pack',goods:'goods',shelf:'shelf',task:'tasks',look:'look',pet:'pet',bag:'bag',craft:'craft',trade:'trade',season:'season',shop:'shop'};
+const hashTab=()=>({today:'today',top:'top',fish:'fish',pack:'pack',goods:'goods',shelf:'shelf',tasks:'task',look:'look',pet:'pet',bag:'bag',craft:'craft',trade:'trade',season:'season',shop:'shop'}[location.hash.slice(1)]||'today'),PLAYTAB=/^(today|top|fish|pack|goods|shelf)$/,HASH={today:'today',top:'top',fish:'fish',pack:'pack',goods:'goods',shelf:'shelf',task:'tasks',look:'look',pet:'pet',bag:'bag',craft:'craft',trade:'trade',season:'season',shop:'shop'};
 let data=null,picked=false,shop=null,expired='',look={...START},saved='',slot='race',tab=hashTab(),busy='',ready=false,seq=0,buying=null,noServer=false,bagKind='all',craftKind='can',craftPick=false,extra=null,extraBusy=false,extraErr='';
 const authed=()=>!!token()&&expired!==token(),member=()=>authed()&&data&&data.member,making=()=>!!member()&&!data.created,shopOn=()=>!!(member()&&data.created&&data.shopOpen);
 const own=id=>{const i=BY[id];if(!i)return false;return making()?i.starter&&i.slot!=='kind':!!(member()&&data.owned.includes(id))};
@@ -113,7 +113,7 @@ function paint(){
   if(!$('avLook').hidden)paintLook();if(!$('avPet').hidden)paintPet();if(!$('avBag').hidden)paintBag();if(!$('avCraft').hidden)paintCraft();if(!$('avTrade').hidden)paintTrade();if(!$('avSeason').hidden)paintSeason();if(done&&/^(season|trade|bag)$/.test(tab)&&data.craft)loadExtra();
   build();bar();icons();fly();head(mk?'look':tab);
 }
-const TITLE={today:'今天',top:'陀螺場',task:'任務',pack:'卡片冊',goods:'換真商品',shelf:'展示櫃',season:'季票與回饋',pet:'寵物',look:'衣櫃',bag:'背包',craft:'合成工坊',trade:'雜貨店',shop:'點數造型'};
+const TITLE={today:'今天',top:'陀螺場',fish:'釣魚',task:'任務',pack:'卡片冊',goods:'換真商品',shelf:'展示櫃',season:'季票與回饋',pet:'寵物',look:'衣櫃',bag:'背包',craft:'合成工坊',trade:'雜貨店',shop:'點數造型'};
 /* 視窗標題的圖示、狀態列的大頭照 */
 let faceKey='';
 function head(k){
@@ -127,7 +127,7 @@ function menu(on){document.body.classList.toggle('g-open',on);$('gMore').setAttr
 let drawn='';
 function icons(){
   const k=JSON.stringify([!!member(),look,activePet()&&activePet().look]);if(k===drawn)return;drawn=k;
-  const how={today:c=>tex(icon('star:2'),c),top:c=>PX_TOP(['c.star','a.round','r.4','t.flat'],c),task:c=>tex(icon('ore:4'),c),pack:c=>PX_BOX('卡牌',c),goods:c=>PX_BOX('公仔',c),season:c=>tex(icon('coupon'),c),pet:c=>{const p=activePet();tex(p?petS(p,2,0):N.pet(N.petLookDNA({kind:'pet.cat',acc:'acc.none',c:3,c2:0}),2,0),c)},look:c=>tex(doll(look),c),bag:c=>tex(icon('cloth:1'),c),craft:c=>tex(icon('gear:1'),c),trade:c=>tex(icon('shard'),c),ticket:c=>tex(icon('ticket'),c),shelf:c=>PX_BOX('娃娃',c),shop:c=>tex(icon('vip'),c)};
+  const how={today:c=>tex(icon('star:2'),c),top:c=>PX_TOP(['c.star','a.round','r.4','t.flat'],c),fish:c=>{const f=document.createElement('canvas');PX_FISH('f05',f);c.width=30;c.height=26;c.getContext('2d').drawImage(f,-8,-3)},task:c=>tex(icon('ore:4'),c),pack:c=>PX_BOX('卡牌',c),goods:c=>PX_BOX('公仔',c),season:c=>tex(icon('coupon'),c),pet:c=>{const p=activePet();tex(p?petS(p,2,0):N.pet(N.petLookDNA({kind:'pet.cat',acc:'acc.none',c:3,c2:0}),2,0),c)},look:c=>tex(doll(look),c),bag:c=>tex(icon('cloth:1'),c),craft:c=>tex(icon('gear:1'),c),trade:c=>tex(icon('shard'),c),ticket:c=>tex(icon('ticket'),c),shelf:c=>PX_BOX('娃娃',c),shop:c=>tex(icon('vip'),c)};
   document.querySelectorAll('[data-ti]').forEach(c=>{try{how[c.dataset.ti](c)}catch(e){}});
 }
 /* 正在存檔的按鈕轉圈圈，其他按鈕照常能按 */
@@ -421,7 +421,7 @@ let later=0;window.addEventListener('wanye:tasks-changed',()=>{clearTimeout(late
 window.addEventListener('wanye:expired',()=>{expired=token();data=null;extra=null;paint()});
 try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.token===token()&&c.data&&c.data.look)take(c.data)}catch(e){}
 ISLAND.mount($('avScene'),id=>{
-  if(id==='top'){tab='top';history.replaceState(null,'','#top');paint();$('gShell').scrollIntoView({behavior:still?'auto':'smooth',block:'start'});return}
+  if(id==='top'||id==='fish'){tab=id;history.replaceState(null,'','#'+id);paint();$('gShell').scrollIntoView({behavior:still?'auto':'smooth',block:'start'});return}
   if(id==='lucky'&&!(extra&&extra.lucky.odds.length)){location.href='./online.html?mode=timed';return}
   const T=id==='craft'?'craft':'trade';if(!authed()){location.href='./member.html?next='+T;return}
   if(!member()||!data.created)return;if(!data.craft)return say('這個功能正在更新，請晚點再來。',1);

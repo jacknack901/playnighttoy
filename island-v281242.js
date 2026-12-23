@@ -23,12 +23,17 @@ function house(kind){
     P([[34,50],[58,50],[58,74],[34,74]],dark);P([[18,46],[28,46],[28,58],[18,58]],y,{sh:0});P([[64,46],[74,46],[74,58],[64,58]],y,{sh:0})}
   else if(kind==='lucky'){const a=R(46,88,62),b=R(330,70,68),c=R(262,46,60);
     P([[20,34],[72,34],[72,74],[20,74]],c);P([[46,2],[86,30],[80,38],[12,38],[6,30]],b,{sh:2,hi:2});P([[46,2],[56,34],[36,34]],a,{sh:1});s.stamp(44,0,['.y.','yyy','.y.'],{y:[a,5]});P(N.oval(46,53,12,12),glass,{sh:1});[[41,57,2],[49,58,350],[45,52,130],[52,52,208],[39,51,46]].forEach(o=>P(N.oval(o[0],o[1],3,3),R(o[2],76,62),{sh:0}));P([[38,66],[54,66],[54,74],[38,74]],a,{sh:1})}
+  else if(kind==='fish'){const w1=R(203,62,58),w=R(28,46,52),sand=R(42,56,78);
+    P(N.oval(46,58,42,17),sand,{sh:1});P(N.oval(46,58,37,13.5),w1,{sh:2,hi:2});[[22,54],[58,64],[66,55],[34,66]].forEach(p=>s.line([p,[p[0]+7,p[1]]],w1,5));
+    for(const x of[37,51])P([[x,60],[x+4,60],[x+4,72],[x,72]],w,{sh:1});P([[34,48],[58,48],[60,76],[32,76]],w,{sh:1});for(let y=53;y<76;y+=5)s.line([[34,y],[58,y]],w,1);
+    for(const x of[14,18,76,80])s.line([[x,60],[x+(x<40?-2:2),43]],R(120,44,42),2);for(const x of[12,78])P(N.oval(x+1,43,1.8,4),R(24,50,36),{sh:0,line:0});
+    s.stamp(66,50,['rr.','www'],{r:[R(4,76,58),3],w:[R(40,40,96),4]});s.stamp(20,58,['.bb.b','bbbbb','.bb.b'],{b:[R(212,48,34),2]})}
   else{const g=R(150,40,46),m=R(215,16,64);
     P([[18,34],[74,34],[74,74],[18,74]],g);P([[12,24],[80,24],[80,37],[12,37]],R(150,42,36),{sh:1});P([[30,44],[62,44],[62,56],[30,56]],R(150,40,20),{sh:0});
     s.stamp(41,60,['..ww..','.w..w.','w.....','w....w','.w..w.','..ww..'],{w:[R(50,40,96),4]});P(N.oval(26,74,5,5),m,{sh:1});P(N.oval(66,74,5,5),m,{sh:1});P([[66,12],[78,12],[78,26],[66,26]],m,{sh:1})}
   return tex(s);
 }
-const SPOT=[{id:'trade',x:120,name:'雜貨店',kind:'shop'},{id:'recycle',x:650,name:'回收站',kind:'bin'},{id:'craft',x:830,name:'合成工坊',kind:'craft'},{id:'lucky',x:480,name:'抽獎機',kind:'lucky'},{id:'top',x:300,name:'陀螺場',kind:'top'}];
+const SPOT=[{id:'trade',x:120,name:'雜貨店',kind:'shop'},{id:'recycle',x:650,name:'回收站',kind:'bin'},{id:'craft',x:830,name:'合成工坊',kind:'craft'},{id:'lucky',x:480,name:'抽獎機',kind:'lucky'},{id:'top',x:300,name:'陀螺場',kind:'top'},{id:'fish',x:390,name:'釣魚',kind:'fish'}];
 {const g=bg.getContext('2d'),r=N.rng(21);
  f(g,'#8fd6f2',0,0,W,H);f(g,'#aee3f6',0,16,W,30);f(g,'#cbeefa',0,28,W,18);
  const cl=R(205,60,97),cloud=k=>{const s=N.Sprite(44,20);[[11,13,8,5],[21,9,9,8],[32,13,8,5],[21,15,17,4]].forEach(o=>s.part(N.oval(o[0],o[1],o[2]*k,o[3]*k),cl,{line:0,hi:0,sh:1}));return tex(s)};
@@ -43,7 +48,7 @@ const SPOT=[{id:'trade',x:120,name:'雜貨店',kind:'shop'},{id:'recycle',x:650,
  for(let i=0;i<120;i++)f(g,['#e3cb90','#f9ecc4'][i%2],Math.floor(r()*W),103+Math.floor(r()*9),2,1);
  for(let i=0;i<54;i++){const x=Math.floor(r()*W),y=i%3?122+Math.floor(r()*15):90+Math.floor(r()*5),c=['#fff','#ffd768','#ff9fbd'][i%3];f(g,c,x-1,y,3,1);f(g,c,x,y-1,1,3);f(g,'#e8963e',x,y,1,1)}
  const lf=R(136,46,56),bk=R(24,40,46),tree=n=>{const s=N.Sprite(40,52);s.part([[17,34],[22,34],[23,49],[16,49]],bk,{sh:1});s.part(N.spline([[20,3],[30,8],[35,19],[33,30],[26,36],[13,36],[6,30],[4,19],[9,8]]),lf,{sh:3,hi:2});if(n)[[13,14],[26,20],[16,27],[24,10]].forEach(p=>s.stamp(p[0],p[1],['rr','rr'],{r:[R(354,74,62),3]}));return tex(s)};
- for(const[x,n]of[[-8,1],[34,0],[190,0],[222,1],[372,1],[404,0],[556,1],[582,0],[724,1],[752,0],[900,1]])g.drawImage(tree(n),x,36);for(let x=4;x<W;x+=9)if(![120,300,480,650,830].some(c=>Math.abs(c-x)<54)){f(g,'#fff6e2',x,84,3,8);f(g,'#d9c39a',x+2,84,1,8);f(g,'#fff6e2',x-3,87,9,2)}
+ for(const[x,n]of[[-8,1],[34,0],[190,0],[222,1],[556,1],[582,0],[724,1],[752,0],[900,1]])g.drawImage(tree(n),x,36);for(let x=4;x<W;x+=9)if(![120,300,390,480,650,830].some(c=>Math.abs(c-x)<54)){f(g,'#fff6e2',x,84,3,8);f(g,'#d9c39a',x+2,84,1,8);f(g,'#fff6e2',x-3,87,9,2)}
  for(const s of SPOT)g.drawImage(house(s.kind),s.x-46,14)
  // 陀螺場的招牌用真正的陀螺圖；畫圖程式晚一點才載入
  addEventListener('DOMContentLoaded',()=>{if(window.PX_TOP_LOAD)PX_TOP_LOAD([['c.star']]).then(()=>{g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(PX_PART_NOW('c.star'),284,10,32,32);if(still)draw()})})}
