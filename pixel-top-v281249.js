@@ -33,7 +33,7 @@ const all=(...f)=>x=>f.forEach(k=>k(x));
 const edge=(k,inn,out,up,keep,down,o=0,bow=0)=>polar(t=>{const p=mod(t*k+o);const v=p<up?sm(p/up):p<up+keep?1-bow*Math.pow((p-up)/keep-.25,2):p<up+keep+down?(1-bow*.56)*(1-sm((p-up-keep)/down)):0;return inn+(out-inn)*v});
 const STEEL=[196,204,216],DARK=[74,80,94],BLACK=[42,46,58],GOLD=[222,178,84],CHROME=[214,220,230];
 /* 後台自己加的零件（編號 u1、u2…）還沒放照片時，用編號決定造型和顏色 */
-const own=k=>{const m=/^u(\d+)$/.exec(k);return m?+m[1]:0},pickOf=(o,n)=>{const k=Object.keys(o);return k[(n-1)%k.length]},hue=(n,s,l)=>hsl(n*137%360,s,l);
+const own=k=>{const m=/^u(\d+)$/.exec(k);return m?+m[1]:0},hue=(n,s,l)=>hsl(n*137%360,s,l);
 const CAP={ // 主色、副色、刀刃、上層、開孔、中央圖樣
   star:{c:hsl(214,82,46),e:edge(5,82,113,.16,.42,.2,0,.5),u:edge(5,58,92,.3,.2,.3,.1),n:5,m:poly(5,25,11,-.05)},
   fang:{c:hsl(356,78,43),e:edge(3,78,116,.08,.5,.3,0,.9),u:edge(3,56,98,.12,.3,.45,.06),n:3,m:x=>{for(let i=0;i<3;i++){const p=i/3*TAU;x.moveTo(Math.cos(p)*26,Math.sin(p)*26);x.quadraticCurveTo(Math.cos(p+.9)*20,Math.sin(p+.9)*20,Math.cos(p+1.5)*8,Math.sin(p+1.5)*8);x.lineTo(Math.cos(p+.2)*7,Math.sin(p+.2)*7);x.closePath()}}},
@@ -43,7 +43,7 @@ const CAP={ // 主色、副色、刀刃、上層、開孔、中央圖樣
   moon:{c:hsl(268,56,46),e:edge(2,86,115,.14,.62,.16,0,.35),u:edge(2,62,96,.2,.4,.25,.35),n:6,m:x=>{x.arc(-1,0,24,.6,TAU-.6);x.arc(9,0,18,TAU-.9,.9,true);x.closePath()}},
   comet:{c:hsl(225,40,18),gold:1,e:edge(3,84,117,.3,.3,.14,0,.4),u:edge(6,60,94,.35,.1,.3,.1),n:9,m:poly(4,27,9)}
 };
-function cap(g,k){const n=own(k),c=n?{...CAP[pickOf(CAP,n*3)],c:hue(n,70,40)}:CAP[k]||CAP.star,metal=c.gold?GOLD:STEEL,ring=x=>{x.moveTo(50,0);x.arc(0,0,50,0,TAU)};
+function cap(g,k){const n=own(k),c=n?{...CAP[KEYS.c[(n*3-1)%7]],c:hue(n,70,40)}:CAP[k]||CAP.star,metal=c.gold?GOLD:STEEL,ring=x=>{x.moveTo(50,0);x.arc(0,0,50,0,TAU)};
   layer(g,all(c.e,ring),{c:metal,metal:1,bevel:5,drop:9});
   layer(g,arcs(c.n,74,80,.04,.5),{c:BLACK,bevel:1,drop:0});                    // 刻溝
   layer(g,all(c.u,ring),{c:c.c,bevel:4,gloss:112,drop:6});                     // 彩色護片
@@ -53,17 +53,20 @@ function cap(g,k){const n=own(k),c=n?{...CAP[pickOf(CAP,n*3)],c:hue(n,70,40)}:CA
   layer(g,all(disc(39),disc(33)),{c:c.c,bevel:2,drop:2});
   layer(g,c.m,{c:c.gold?GOLD:CHROME,metal:1,brush:0,bevel:3,drop:4});
   layer(g,disc(5),{c:c.c,bevel:2,drop:2})}
+CAP.thunder={...CAP.fang,c:hsl(48,92,46)};CAP.frost={...CAP.star,c:hsl(198,70,58)};CAP.sakura={...CAP.star,c:hsl(338,72,66)};CAP.tide={...CAP.wind,c:hsl(212,82,38)};CAP.mecha={...CAP.shell,c:hsl(214,12,42)};CAP.wing={...CAP.flame,c:hsl(8,84,48)};CAP.jade={...CAP.shell,c:hsl(160,60,38)};
 const AID={round:disc(101),slash:edge(9,90,109,.12,.3,.3),wall:edge(4,94,108,.12,.6,.12,.3),wheel:disc(110),heavy:edge(6,96,110,.1,.55,.1,.2)};
-function aid(g,k,solo){if(own(k))k=pickOf(AID,own(k));const p=AID[k]||AID.round,heavy=k==='heavy'||k==='wheel';layer(g,all(p,disc(solo?46:40)),{c:heavy?[150,156,168]:DARK,metal:heavy?1:0,bevel:5,gloss:0});
-  if(k==='wheel'){layer(g,arcs(10,72,92,.03,.62),{c:BLACK,bevel:2,drop:0})}else layer(g,arcs(k==='slash'?9:k==='wall'?4:6,74,82,.1,.55),{c:heavy?BLACK:[104,112,130],bevel:2,drop:0});
+AID.saw=AID.slash;AID.gust=AID.slash;AID.magnet=AID.wheel;
+function aid(g,k,solo){if(own(k))k=KEYS.a[(own(k)-1)%5];const p=AID[k]||AID.round,heavy=k==='heavy'||k==='wheel'||k==='magnet';layer(g,all(p,disc(solo?46:40)),{c:heavy?[150,156,168]:DARK,metal:heavy?1:0,bevel:5,gloss:0});
+  if(k==='wheel'||k==='magnet'){layer(g,arcs(10,72,92,.03,.62),{c:BLACK,bevel:2,drop:0})}else layer(g,arcs(k==='slash'?9:k==='wall'?4:6,74,82,.1,.55),{c:heavy?BLACK:[104,112,130],bevel:2,drop:0});
   if(solo){layer(g,all(disc(66),disc(46)),{c:CHROME,metal:1,bevel:4});layer(g,arcs(3,38,48,.05,.35),{c:DARK,metal:1,bevel:2})}}
-const RAT={1:200,3:8,4:205,5:45,7:285,9:152};
+const RAT={1:200,3:8,4:205,5:45,7:285,9:152,2:330,6:100,8:255};
 function lock(g,n,solo){const w=own(n),hi=/h$/.test(n);n=w?[3,4,5,6,7,9][w%6]:parseInt(n,10)||4;const c=w?hue(w,58,42):hi?hsl(26,86,46):hsl(RAT[n]||215,n===4?16:64,n===4?44:40),out=solo?106:111;
   layer(g,all(n===1?polar(t=>76+(out-76)*Math.pow(.5+.5*Math.cos(t*TAU),3)):edge(n,solo?72:80,out,.16,n>6?.34:.24,.16),disc(solo?38:30)),{c,bevel:6,gloss:solo?104:0});
   if(solo){layer(g,all(disc(62),disc(38)),{c:CHROME,metal:1,bevel:5});layer(g,arcs(3,34,44,.08,.4),{c:DARK,metal:1,bevel:3});if(n>1)layer(g,holes(n,86,4.5,.28/n),{c:BLACK,bevel:2,drop:0});if(hi)layer(g,all(disc(70),disc(65)),{c:GOLD,metal:1,bevel:2,drop:2})}}
 /* 軸心側面：一圈一圈車出來的形狀。[上緣 y, 下緣 y, 上半徑, 下半徑, 顏色, 金屬, 直紋數] */
 const TIP={flat:[212,50,44],rush:[356,76,44],gear:[26,82,46],ball:[146,60,34],needle:[268,56,48],wide:[45,88,48],low:[328,70,46],hex:[190,74,38]};
-function tip(g,k){const n=own(k);if(n)k=pickOf(TIP,n);const [h,s,l]=n?[n*137%360,66,44]:TIP[k]||TIP.flat,c=hsl(h,s,l),w=[232,236,242],b=[[34,58,62,62,DARK,1,0],[58,64,66,66,CHROME,1,0],[64,96,66,60,c,0,18],[96,104,48,48,DARK,1,0],[104,136,50,40,c,0,0]];
+TIP.dome=[200,70,42];TIP.spike=[0,70,46];TIP.cup=[120,45,38];
+function tip(g,k){const n=own(k);if(n)k=KEYS.t[(n-1)%8];const [h,s,l]=n?[n*137%360,66,44]:TIP[k]||TIP.flat,c=hsl(h,s,l),w=[232,236,242],b=[[34,58,62,62,DARK,1,0],[58,64,66,66,CHROME,1,0],[64,96,66,60,c,0,18],[96,104,48,48,DARK,1,0],[104,136,50,40,c,0,0]];
   if(k==='flat')b.push([136,186,27,25,w,0,0]);else if(k==='rush')b.push([136,180,34,34,w,0,0],[180,188,34,30,c,0,0]);else if(k==='low')b.push([136,164,42,42,w,0,0],[164,172,42,38,c,0,0]);else if(k==='wide')b.push([136,150,26,26,w,0,0],[150,182,34,56,w,0,0],[182,190,56,52,c,0,0]);
   else if(k==='gear')b.push([136,186,36,36,w,0,9]);else if(k==='hex')b.push([136,150,32,40,w,0,0],[150,176,40,40,w,0,3],[176,188,40,28,w,0,3]);else if(k==='needle')b.push([136,152,24,20,w,0,0],[152,206,16,2,CHROME,1,0]);else for(let i=0;i<14;i++){const a=i/14*Math.PI,z=(i+1)/14*Math.PI;b.push([164-Math.cos(a)*30,164-Math.cos(z)*30,Math.sin(a)*30,Math.sin(z)*30,w,2,0])}
   const im=g.getImageData(0,0,Z,Z),d=im.data;for(const[y0,y1,r0,r1,q,mt,rib]of b)for(let y=Math.floor(y0);y<y1;y++){if(y<0||y>=Z)continue;const u=(y+.5-y0)/(y1-y0),r=r0+(r1-r0)*Math.min(1,Math.max(0,u));for(let x=Math.ceil(M-r);x<=M+r;x++){let nx=(x-M)/(r+.01),a=Math.asin(Math.max(-1,Math.min(1,nx)));if(rib){const n=rib*2,f=Math.round(a/Math.PI*n)/n*Math.PI;nx=rib===3?Math.sin(f):nx+Math.sin(a*n)*.28}
@@ -75,7 +78,7 @@ const PHOTO={},MEM=new Map();
 const ready=id=>{const p=PHOTO[id];return p&&p.ok?p.img:null};
 /* 內建的產品圖：自己做的 3D 模型算出來的，造型原創。用到才下載；還沒到之前先不畫，抓不到才用程式畫的版本 */
 const Q=400,keep=(k,f)=>{let c=MEM.get(k);if(!c)MEM.set(k,c=f());return c};
-const PIC={},KEYS={c:Object.keys(CAP),a:Object.keys(AID),r:['4','1','1h','3','5','7','9'],t:Object.keys(TIP)};
+const PIC={},KEYS={c:Object.keys(CAP).slice(0,7),a:Object.keys(AID).slice(0,5),r:['4','1','1h','3','5','7','9'],t:Object.keys(TIP).slice(0,8)}; // 只留最早那幾款，自訂零件的樣子才不會變
 /* 後台自己加的零件借用內建造型，再換顏色 */
 const base=id=>{const n=own(id.slice(2)),k=KEYS[id[0]];return n?id[0]+'.'+k[(n*(id[0]==='c'?3:1)-1)%k.length]:id};
 const pic=id=>{const b=base(id);let p=PIC[b];if(!p){p=PIC[b]={img:new Image(),ok:false,bad:false};p.img.decoding='async';p.img.onload=()=>{p.ok=true;soon()};p.img.onerror=()=>{p.bad=true;soon()};p.img.src='./assets/top/'+b+'.webp?v=281257a'}return p};

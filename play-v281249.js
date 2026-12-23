@@ -85,8 +85,8 @@ function newsHtml(){
 function todoHtml(){
   const t=data.top,l=[];if(data.scratch)l.push(['刮刮樂',!!data.scratch.done,'','day','star:2']);if(t){l.push([`陀螺 ${t.max||3} 場`,!t.left,`還有 ${t.left} 場`,'top','T']);if(t.boss)l.push([`挑戰 Boss ${t.boss.name}`,t.boss.done,`你的勝率約 ${t.boss.chance}%`,'top','B'])}
   if(data.fish)l.unshift([data.fish.cast?'收魚網':'撒魚網',data.fish.cast&&!netFull(),netFull()?'網子滿了，快來收':'撒網後 '+span(data.fish.minutes)+'可以收','fish','F']);
-  if(data.pack)l.push(['免費卡包',data.pack.done,'開 3 張','pack','C']);if(data.guess&&data.guess.today)l.push(['猜商品',data.guess.today.mine>=0,'','day','cloth:4']);const n=l.filter(x=>x[1]).length;
-  return `<section class="pl-todo"><h2>今天的事 ${n} / ${l.length}</h2><ul>${l.map(x=>`<li class="${x[1]?'ok':''}"><canvas ${x[4]==='T'?`data-top="${esc(t.eq.join())}"`:x[4]==='B'?`data-top="${esc(t.boss.eqs[1].join())}"`:x[4]==='F'?'data-fish="f05"':x[4]==='C'?'data-box="卡牌"':`data-i="${x[4]}"`} aria-hidden="true"></canvas><div><b>${esc(x[0])}</b>${x[2]&&!x[1]?`<small>${esc(x[2])}</small>`:''}</div>${x[1]?x[4]==='F'?`<button class="av-btn" type="button" data-p="view" data-k="fish"><span data-left>${left()}</span></button>`:'<span>完成</span>':x[3]==='day'?`<button class="av-btn go" type="button" data-p="jump" data-k="${x[0]==='刮刮樂'?'scratch':'guess'}">去玩</button>`:`<button class="av-btn go" type="button" data-p="view" data-k="${x[3]}">去玩</button>`}</li>`).join('')}</ul></section>`;
+  if(typeof window.BOX_FREE==='boolean')l.unshift(['盲盒',!window.BOX_FREE,'今天免費開 1 個','box','O']);if(data.pack)l.push(['免費卡包',data.pack.done,'開 3 張','pack','C']);if(data.guess&&data.guess.today)l.push(['猜商品',data.guess.today.mine>=0,'','day','cloth:4']);const n=l.filter(x=>x[1]).length;
+  return `<section class="pl-todo"><h2>今天的事 ${n} / ${l.length}</h2><ul>${l.map(x=>`<li class="${x[1]?'ok':''}"><canvas ${x[4]==='T'?`data-top="${esc(t.eq.join())}"`:x[4]==='B'?`data-top="${esc(t.boss.eqs[1].join())}"`:x[4]==='F'?'data-fish="f05"':x[4]==='O'?'data-i="boxkey"':x[4]==='C'?'data-box="卡牌"':`data-i="${x[4]}"`} aria-hidden="true"></canvas><div><b>${esc(x[0])}</b>${x[2]&&!x[1]?`<small>${esc(x[2])}</small>`:''}</div>${x[1]?x[4]==='F'?`<button class="av-btn" type="button" data-p="view" data-k="fish"><span data-left>${left()}</span></button>`:'<span>完成</span>':x[3]==='day'?`<button class="av-btn go" type="button" data-p="jump" data-k="${x[0]==='刮刮樂'?'scratch':'guess'}">去玩</button>`:`<button class="av-btn go" type="button" data-p="view" data-k="${x[3]}">去玩</button>`}</li>`).join('')}</ul></section>`;
 }
 
 /* ---- 陀螺 ---- */
@@ -237,6 +237,7 @@ root.addEventListener('click',e=>{
   if(a==='shelf')return void send('shelf',{at:i},null,null,String(i));
   if(/^(weekpart|limited|rank)$/.test(a))send(a,{},null,d=>{const t=d.top;if(a==='rank')t.last=null;else{const id=a==='limited'?'c.comet':t.part.id;t.parts.find(p=>p.id===id).own=true;if(a==='limited')t.limited=null;else t.part.own=true}});
 });
+window.addEventListener('wanye:box',()=>{if(on)paint()});
 window.addEventListener('wanye:play',e=>{
   on=e.detail||'';if(!on)return;const v=on==='today'?'day':on;if(v!==view){view=v;fight=null;opened=null;swap='';if(haul&&!haul.wait)haul=null}
   const tk=token();if(openBy!==tk){openBy=tk;base=null;shelf=null;haul=null;wasFull=null;ops.length=0;try{const c=JSON.parse(localStorage.getItem(KEEP)||'null'),day=new Date(Date.now()+288e5).toISOString().slice(0,10);if(c&&c.token===tk&&c.d&&c.d.day===day)base=c.d}catch(x){}build();load()}
