@@ -132,7 +132,7 @@ function paint(){
   if(on&&data.debt)h+=`<p class="tc-note bad">之前退貨時有 ${num(data.debt)} 點扣不到，之後得到的點數會先抵扣。</p>`;
   const all=data?merge(data.tasks):[];
   const group=(title,list)=>list.length?`<h3>${title}</h3><ul class="tc-list">${list.map(row).join('')}</ul>`:'';
-  if(!data)h+=loading?'<p role="status">正在讀取任務…</p>':error?'<button class="tc-btn ghost" type="button" data-retry>重新讀取</button>':'';
+  if(!data)h+=loading?(window.G_LOAD?G_LOAD('正在翻任務板'):'<p role="status">正在讀取任務…</p>'):error?'<button class="tc-btn ghost" type="button" data-retry>重新讀取</button>':'';
   else if(!all.length)h+='<p>目前沒有任務，有新任務會放在這裡。</p>';
   else if(on)h+=group('可以領取',all.filter(t=>t.state==='ready'&&!t.block))+group('進行中',all.filter(t=>/doing|submit|pending|held/.test(t.state)||t.state==='ready'&&t.block))+group('已完成或已結束',all.filter(t=>/claimed|full|closed|denied/.test(t.state)));
   else h+=group('現在的任務',all);
@@ -171,11 +171,12 @@ async function refresh(){
   }
   loading=false;paint();
 }
-async function send(id,name,args,done){
-  if(busy)return;
+const PX_PICS=id=>{const c=document.createElement('canvas');try{window.AVATAR_PIC(id,c)}catch(e){return null}return c};
+async function send(id,name,args,done,stage){
+  if(busy)return;const show=stage&&window.PX_SHOW?PX_SHOW.open(stage):null;
   busy=id;note='';error='';++seq;loading=false;paint();
-  try{const d=await WANYE_RPC.write(name,[token(),device(),...args],60000);data=d;open='';delete drafts[id];store(d);tell();const now=d.tasks.find(x=>x.id===id);note=d.claimed?(d.replayed?'這筆消費之前就補登過了。':`補登完成：消費 ${num(d.claimed.amount)} 元${d.claimed.points?'，得到 '+num(d.claimed.points)+' 點':''}。`):d.gained?'簽到完成，得到'+(d.gainedText||'抽獎券碎片 '+d.gained+' 個')+'。':now&&now.state==='pending'?'已送出，店家確認後就會發獎。':now&&now.state==='held'?'已登記，過了退貨期會自動發放。':done}
-  catch(e){if(DEAD.test(e.message||'')){expired=token();open='';window.dispatchEvent(new CustomEvent('wanye:expired'))}else error=e.message||'沒有成功，請再試一次。'}
+  try{const d=await WANYE_RPC.write(name,[token(),device(),...args],60000);data=d;open='';delete drafts[id];store(d);tell();const now=d.tasks.find(x=>x.id===id);note=d.claimed?(d.replayed?'這筆消費之前就補登過了。':`補登完成：消費 ${num(d.claimed.amount)} 元${d.claimed.points?'，得到 '+num(d.claimed.points)+' 點':''}。`):d.gained?'簽到完成，得到'+(d.gainedText||'抽獎券碎片 '+d.gained+' 個')+'。':now&&now.state==='pending'?'已送出，店家確認後就會發獎。':now&&now.state==='held'?'已登記，過了退貨期會自動發放。':done;if(show){busy='';paint();await show.ok({title:stage.good,text:note})}}
+  catch(e){if(show)show.fail();if(DEAD.test(e.message||'')){expired=token();open='';window.dispatchEvent(new CustomEvent('wanye:expired'))}else error=e.message||'沒有成功，請再試一次。'}
   busy='';paint();$('.tc').scrollIntoView({block:'nearest'});
 }
 function claim(t){
@@ -212,13 +213,13 @@ function start(){
   d.addEventListener('click',e=>{
     if(e.target.closest('[data-retry]'))return refresh();
     if(e.target.closest('[data-checkin]'))return quick('checkin','checkInMemberV281235',[],'簽到完成。',()=>{data.checkin.done=true;data.tasks.filter(t=>t.type==='checkin'&&t.state==='doing').forEach(t=>{t.progress=Math.min(t.target,t.progress+1);if(t.progress>=t.target)t.state=t.reward==='shard'?'claimed':'ready'})});
-    if(e.target.closest('[data-merge]')){const id='EX-'+Date.now()+'-'+Math.random().toString(36).slice(2);return send('merge','exchangeTicketV281240',[id],'合成成功，得到 1 張抽獎券。')}
+    if(e.target.closest('[data-merge]')){const id='EX-'+Date.now()+'-'+Math.random().toString(36).slice(2);return send('merge','exchangeTicketV281240',[id],'合成成功，得到 1 張抽獎券。',{kind:'craft',title:'合成抽獎券',good:'抽獎券做好了！',icon:PX_PICS('ticket'),mats:[0,1,2,3,4].map(()=>PX_PICS('shard')),lines:['把 10 個碎片拼起來…','壓平、蓋章…']})}
     const b=e.target.closest('[data-tc]');if(!b)return;
     const t=data.tasks.find(x=>x.id===b.dataset.tc);if(!t)return;
     if(t.type==='manual'||t.reward==='raffle'){open=t.id;note='';error='';paint();$('.tc-form input')?.focus()}else quick('t'+t.id,'claimMemberTaskV281235',[{taskId:t.id}],'領取成功：'+t.rewardText+'。',()=>{t.state='claimed'});
   });
   d.addEventListener('input',e=>{const f=e.target.closest('[data-form]');if(f&&e.target.dataset.d)(drafts[f.dataset.form]||(drafts[f.dataset.form]={}))[e.target.dataset.d]=e.target.value});
-  d.addEventListener('submit',e=>{e.preventDefault();if(e.target.matches('[data-claimform]'))return send('claim','claimSaleV281242',[$('#tcCode').value],'');const t=data.tasks.find(x=>x.id===e.target.dataset.form);if(t)claim(t)});
+  d.addEventListener('submit',e=>{e.preventDefault();if(e.target.matches('[data-claimform]'))return send('claim','claimSaleV281242',[$('#tcCode').value],'',{kind:'gift',title:'查詢消費紀錄',good:'補登完成！',icon:PX_PICS('coupon'),lines:['正在找你的消費紀錄…','計算點數…']});const t=data.tasks.find(x=>x.id===e.target.dataset.form);if(t)claim(t)});
   window.addEventListener('wanye:avatar-changed',()=>{if(!busy)refresh()});
   if(authed()){paint();refresh()}
 }

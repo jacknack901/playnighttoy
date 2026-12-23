@@ -41,10 +41,10 @@ async function loadMine(){
   try{const d=await WANYE_RPC.write('getMyTimedV281244',[tk,device()],45000);if(tk===token())mine=d}catch(e){if(DEAD.test(e.message||'')){dead=tk;mine=null}}
   paint();
 }
-async function send(id,name,args,done){
-  if(busy)return false;busy=id;msg='';bad=false;paint();let ok=false;const tk=token();
-  try{const d=await WANYE_RPC.write(name,[tk,device(),...args],60000);if(tk!==token())return false;mine=d;msg=done(d);ok=true}
-  catch(e){msg=e.message||'沒有成功，請再試一次。';bad=true;if(DEAD.test(msg)){dead=tk;mine=null;msg='登入已過期，請重新登入。'}}
+async function send(id,name,args,done,stage){
+  if(busy)return false;const show=stage&&window.PX_SHOW?PX_SHOW.open(stage):null;busy=id;msg='';bad=false;paint();let ok=false;const tk=token();
+  try{const d=await WANYE_RPC.write(name,[tk,device(),...args],60000);if(tk!==token()){if(show)show.fail();return false}mine=d;if(show)await show.ok(stage.end(d));msg=done(d);ok=true}
+  catch(e){if(show)show.fail();msg=e.message||'沒有成功，請再試一次。';bad=true;if(DEAD.test(msg)){dead=tk;mine=null;msg='登入已過期，請重新登入。'}}
   busy='';confirming=false;paint();load(true);
   const m=root().querySelector('.td-msg');if(m)m.scrollIntoView({block:'nearest'});return ok;
 }
@@ -123,6 +123,8 @@ async function verify(s){
   }catch(e){proofText='這個瀏覽器不能驗證，請換一個瀏覽器再試。'}
   paint();
 }
+/* 演出用的籤 */
+function ticketPic(c){c.width=40;c.height=60;const g=c.getContext('2d'),f=(k,x,y,w,h)=>{g.fillStyle=k;g.fillRect(x,y,w,h)};f('#1d2b4f',0,0,40,60);f('#ffd04a',3,3,34,54);f('#fffaf0',8,11,24,32);f('#d9363e',18,18,4,4);[[16,20],[22,20],[14,24],[24,24],[17,27],[21,27],[18,22]].forEach(p=>f('#d9363e',p[0],p[1],3,3));f('#1d2b4f',12,48,16,3)}
 function go(id){openId=id;picked.clear();confirming=false;msg='';proofText='';paint();try{const u=new URL(location.href);u.searchParams.set('mode','timed');id?u.searchParams.set('set',id):u.searchParams.delete('set');history.replaceState(null,'',u.pathname+u.search)}catch(e){}$('#timed').scrollIntoView({block:'start'})}
 
 [root(),bar].forEach(el=>el.addEventListener('click',e=>{
@@ -135,7 +137,7 @@ function go(id){openId=id;picked.clear();confirming=false;msg='';proofText='';pa
   if(q('[data-ask]')){confirming=true;reqId='';return paint()}
   if(q('[data-no-go]')){confirming=false;return paint()}
   if(q('[data-send]')){const s=set(),list=[...picked].sort((x,y)=>x-y);reqId=reqId||'TD-'+Date.now()+'-'+Math.random().toString(36).slice(2);
-    return void send('pick','pickTimedV281244',[{setId:s.id,numbers:list,requestId:reqId,adult}],d=>{const last=d.last?` 你選走最後一支，多拿到最後賞「${d.last.name}」！`:'';if(d.opened){openShow(d.last?[...d.opened,d.last]:d.opened);return `已開出 ${d.opened.map(o=>o.no).join('、')} 號。${last}結果在「我的籤」。`}return `選籤成功：${(d.picked||list).join('、')} 號。${s.mode==='cash'?'請在開獎前完成匯款，並在「我的籤」填後五碼。':when(s.drawAt)+' 開獎。'}${last}`}).then(ok=>{if(ok){picked.clear();reqId='';adult=false;paint()}else if(authed())recover(s,list)})}
+    return void send('pick','pickTimedV281244',[{setId:s.id,numbers:list,requestId:reqId,adult}],d=>{const last=d.last?` 你選走最後一支，多拿到最後賞「${d.last.name}」！`:'';if(d.opened){openShow(d.last?[...d.opened,d.last]:d.opened);return `已開出 ${d.opened.map(o=>o.no).join('、')} 號。${last}結果在「我的籤」。`}return `選籤成功：${(d.picked||list).join('、')} 號。${s.mode==='cash'?'請在開獎前完成匯款，並在「我的籤」填後五碼。':when(s.drawAt)+' 開獎。'}${last}`},{kind:'ticket',title:s.now?'開獎中':'送出你的籤',icon:PX_SHOW_PIC&&PX_SHOW_PIC(ticketPic),min:s.now?1700:1100,lines:s.now?['正在撕開你的籤…','核對獎項…']:['正在保留你選的號碼…'],end:d=>d.opened?{title:'開出來了！',text:'點籤看你抽到什麼。',auto:900}:{title:'選籤成功！',text:(d.picked||list).join('、')+' 號是你的了。'}}).then(ok=>{if(ok){picked.clear();reqId='';adult=false;paint()}else if(authed())recover(s,list)})}
   if(b=q('[data-claim]'))return void send('claim','claimTimedV281244',[b.dataset.claim],d=>d.gotText?`領到${/^\d/.test(d.gotText)?' ':''}${d.gotText}，已放進頑夜村的背包。`:'已經領過了。');
   if(q('[data-proof]'))return void verify(set());
 }));

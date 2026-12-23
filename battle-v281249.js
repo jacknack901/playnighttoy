@@ -45,11 +45,20 @@ function frame(){
 }
 function after(){for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.18;p.t--;g.fillStyle=p.c;g.fillRect(Math.round(p.x),Math.round(p.y),p.t>10?3:2,p.t>10?3:2);if(p.t<=0)sparks.splice(i,1)}
   if(S.flash>0){g.fillStyle=`rgba(255,255,255,${S.flash})`;g.fillRect(-9,-9,W+18,H+18);S.flash-=.09}
-  if(S.big){g.font='900 34px sans-serif';g.textAlign='center';g.lineWidth=7;g.strokeStyle='#1d2b4f';g.fillStyle=S.big[1];g.strokeText(S.big[0],CX,128);g.fillText(S.big[0],CX,128)}}
+  if(S.big){g.font=`400 ${S.big[2]||38}px "PN Pixel","PN Pixel Full","Noto Sans TC",sans-serif`;g.textAlign='center';g.lineWidth=7;g.strokeStyle='#1d2b4f';g.fillStyle=S.big[1];const y=S.big[3]||128;g.lineJoin='round';g.strokeText(S.big[0],CX,y);g.fillText(S.big[0],CX,y)}}
 /* 跑一段動畫；換場或跳過時立刻結束 */
 const anim=(ms,f)=>new Promise(done=>{const id=run,t0=performance.now(),go=t=>{if(id!==run)return done(false);const u=clamp((t-t0)/ms*(S.fast?2.2:1),0,1);frame();f(u);after();u<1?requestAnimationFrame(go):done(true)};requestAnimationFrame(go)});
 const lerp=(a,b,u)=>a+(b-a)*u,ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
 
+/* 倒數：3、2、1、GO SHOOT！兩邊的發射器一起拉緊。這段時間後端已經在算，玩家不用另外等 */
+async function countdown(a,b){
+  const two=(u,go)=>{g.fillStyle='rgba(12,18,40,.5)';g.fillRect(-9,-9,W+18,H+18);[[a,92,1],[b,W-92,-1]].forEach(([fr,x,m])=>{const q=go?0:Math.sin(u*Math.PI)*2,y=150+q;drawTop(fr,x,y+30,performance.now()/(go?20:120)*m,{s:1.35,air:true});
+      g.fillStyle='#1d2b4f';g.fillRect(x-34,y-24,68,27);g.fillStyle=m>0?'#5b93d3':S.boss?'#8b2f56':'#d9605a';g.fillRect(x-31,y-21,62,21);g.fillStyle='rgba(255,255,255,.4)';g.fillRect(x-31,y-21,62,5);g.fillStyle='#ffc52e';g.fillRect(x-7,y-16,14,11);g.fillStyle='#39425c';g.fillRect(x-6,y+3,12,10);
+      const L=go?Math.min(1,u*3)*70:6+S.pull*5,hx=x-m*34;g.fillStyle='#e6edf7';g.fillRect(m>0?hx-L:hx,y-13,L,4);g.fillStyle='#ffd04a';g.fillRect(m>0?hx-L-9:hx+L,y-20,9,17)})};
+  S.pull=0;
+  for(const n of ['3','2','1']){S.pull++;S.shake=2;call.textContent=n+'…';if(!await anim(620,u=>{two(u);S.big=[n,'#fff',Math.round(104-Math.min(1,u*5)*24),118]}))return false}
+  call.textContent='GO SHOOT！';S.flash=.5;S.shake=5;return await anim(620,u=>{two(u,true);S.big=['GO SHOOT！','#ffd04a',Math.round(30+Math.min(1,u*6)*16),112]})&&(S.big=null,true);
+}
 /* 進場 */
 async function enter(a,b,at){
   let sa=0,sb=0;return await anim(430,u=>{const y=ease(u);sa+=1.6;sb-=1.6;drawTop(a,lerp(70,at[0]-60,y),lerp(-30,at[1],y*y),sa,{s:lerp(1.7,1,y),air:u<.9});drawTop(b,lerp(W-70,at[0]+60,y),lerp(-30,at[1],y*y),sb,{s:lerp(1.7,1,y),air:u<.9})})&&[[at[0]-60,at[1]],[at[0]+60,at[1]]];
@@ -63,8 +72,8 @@ async function warm(a,b,busy){
   return pos;
 }
 async function round(r,a,b,start){
-  const pts=[0,1,2,3].map(()=>{const q=rnd(0,TAU),d=rnd(.1,.55);return[CX+Math.cos(q)*RX*d,CY+Math.sin(q)*RY*d]}),side=[rnd(38,62),rnd(38,62),rnd(38,62)],sgn=Math.random()<.5?1:-1;let sa=0,sb=0;S.big=null;S.cheer=0;
-  const from=start||await enter(a,b,pts[0]);if(!from)return false;
+  const pts=[0,1,2,3].map(()=>{const q=rnd(0,TAU),d=rnd(.1,.55);return[CX+Math.cos(q)*RX*d,CY+Math.sin(q)*RY*d]}),side=[rnd(38,62),rnd(38,62),rnd(38,62)],sgn=Math.random()<.5?1:-1;let sa=0,sb=0;S.big=start?null:['GO SHOOT！','#ffd04a',40];S.cheer=0;
+  const from=start||await enter(a,b,pts[0]);S.big=null;if(!from)return false;
   let pa=from[0],pb=from[1];
   for(let i=0;i<4;i++){
     const m=pts[i],A=pa,B=pb,dash=i===3,w=i?side[i-1]*sgn*(i%2?1:-1):0,trail=[[],[]];
@@ -106,14 +115,14 @@ window.PX_BATTLE={
     const id=++run;S={me:o.me,foe:o.foe,boss:!!o.foe.boss,shake:0,flash:0,big:null,cheer:0,fast:false};sparks.length=0;const a=PX_TOP_FRAMES(o.me.eq),bs=o.foe.eqs.map(PX_TOP_FRAMES);S.meDoll=o.me.look?doll(o.me.look):null;S.foeDoll=doll(S.boss?BOSS:NPC);
     T('me').textContent=o.me.name;T('foe').textContent=o.foe.name;T('score').textContent='0：0';dlg.classList.toggle('boss',S.boss);if(!dlg.open)dlg.showModal();
     const btn=(t,k,go)=>`<button type="button" class="av-btn${go?' go':''}" data-b="${k}">${t}</button>`;
-    const ask=()=>new Promise(ok=>{let p=0;const t0=performance.now();call.textContent=S.boss?`${o.foe.name}：「讓我看看你組的陀螺。」`:'指針到綠色時按發射。';foot.innerHTML=btn('先不打','quit')+btn('發射！','fire',1);foot.querySelector('[data-b=fire]').focus();
+    const ask=()=>new Promise(ok=>{let p=0;const t0=performance.now();call.textContent=S.boss?`${o.foe.name}：「讓我看看你組的陀螺。」`:'指針到綠色時按下去，力道最強。';foot.innerHTML=btn('先不打','quit')+btn('發射！','fire',1);foot.querySelector('[data-b=fire]').focus();
       const go=t=>{if(id!==run||!dlg.open)return ok(null);p=.5+.5*Math.sin((t-t0)/420-1.57);frame();launcher(a,p,0,false);after();S.raf=requestAnimationFrame(go)};S.raf=requestAnimationFrame(go);
       foot.onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;cancelAnimationFrame(S.raf);foot.onclick=null;ok(b.dataset.b==='fire'?power(p):null)}});
     let r=null,first=null;
     for(let pw=null;!r;){
       if(pw===null)pw=await ask();if(id!==run)return;if(pw===null){run++;dlg.close();return}
-      foot.innerHTML='';call.textContent=pw>=95?'完美發射！':pw>=70?'漂亮的發射！':'發射！';const job=o.fire(pw);
-      let wait=true;job.then(()=>wait=false,()=>wait=false);await anim(520,u=>launcher(a,0,u,true));if(id!==run)return;foot.innerHTML='';call.textContent=S.boss?`${o.foe.name}第 1 顆上場`:'兩顆陀螺進場';first=await warm(a,bs[0],()=>wait);
+      foot.innerHTML='';const word=pw>=95?'力道完美！':pw>=70?'力道很好！':'力道普通。';call.textContent=word+'準備…';const job=o.fire(pw);
+      let wait=true;job.then(()=>wait=false,()=>wait=false);foot.innerHTML='';if(!await countdown(a,bs[0])||id!==run)return;S.big=null;await anim(260,u=>launcher(a,0,u,true));if(id!==run)return;foot.innerHTML='';call.textContent=S.boss?`${o.foe.name}第 1 顆上場`:'兩顆陀螺進場';first=await warm(a,bs[0],()=>wait);
       r=await job;if(id!==run)return;
       if(!r){call.textContent=o.error()||'沒有成功，請再試一次。';foot.innerHTML=btn('關閉','quit')+btn('再試一次','again',1);const k=await new Promise(ok=>{foot.onclick=e=>{const b=e.target.closest('[data-b]');if(b){foot.onclick=null;ok(b.dataset.b)}}});if(k==='quit'){run++;dlg.close();return}}
     }

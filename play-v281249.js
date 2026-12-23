@@ -56,7 +56,7 @@ async function pump(){
 
 /* ---- 今天 ---- */
 const odds=l=>`<ul class="pl-odds">${l.map(x=>`<li><canvas data-i="${esc(x.icon)}" aria-hidden="true"></canvas>${esc(x.name)}<b>${x.chance}%</b></li>`).join('')}</ul>`;
-function card(r,gold){return `<div class="pl-scratch${gold?' gold':''}"><div class="prize" role="status">${r.wait?'<b class="pl-dots">開獎中</b>':r.part?`<canvas data-part="${esc(r.part)}" aria-hidden="true"></canvas>`:r.icon?`<canvas data-i="${esc(r.icon)}" aria-hidden="true"></canvas>`:''}<span>${esc(r.text||'')}</span></div>${r.open?'':'<canvas class="foil" aria-hidden="true"></canvas>'}</div>`}
+function card(r,gold){return `<div class="pl-scratch${gold?' gold':''}"><div class="prize" role="status">${r.wait?'<b class="pl-spin" aria-hidden="true"></b><b class="pl-dots">開獎中</b>':r.part?`<canvas data-part="${esc(r.part)}" aria-hidden="true"></canvas>`:r.icon?`<canvas data-i="${esc(r.icon)}" aria-hidden="true"></canvas>`:''}<span>${esc(r.text||'')}</span></div>${r.open?'':'<canvas class="foil" aria-hidden="true"></canvas>'}</div>`}
 function scratchHtml(){
   const s=data.scratch;if(!s)return '';const g=s.gold,f=s.done;let h='<h2>每日刮刮樂</h2>';
   if(reveal)h+=card(reveal,reveal.gold)+(reveal.open?reveal.wait?'<p style="margin-top:8px">結果馬上出來。</p>':`<p style="margin-top:8px"><b>獎品已經放進背包。</b>${reveal.seven?'含第 7 天的加送。':''}</p><button class="av-btn" type="button" data-p="hide" style="margin-top:8px">收起來</button>`:`<button class="av-btn" type="button" data-p="open" style="margin-top:8px">直接打開</button>`);
@@ -128,14 +128,14 @@ function duel(action,x,foe){
 const cd=(c,cls='')=>`<div class="pl-card ${c.rare} ${cls}"><canvas data-i="${esc(c.id)}" aria-hidden="true"></canvas><b>${esc(c.name)}</b><small>${c.fresh?'新的！':c.rare||''}</small></div>`;
 function packHtml(){
   const p=data.pack;if(!p)return '<p>卡包目前沒有開放。</p>';const can=p.dup>=p.per;
-  return `<div class="g-stack"><section class="g-card">${opened?`<h2>開出來的卡片</h2><div class="pl-cards" role="status" style="max-width:360px">${opened.map((c,i)=>c&&c.open?cd(c):`<button type="button" class="pl-card back${c?' ready':''}" data-p="flip" data-i2="${i}" aria-label="翻開第 ${i+1} 張"><i>頑</i></button>`).join('')}</div>${opened.every(c=>c&&c.open)?'<button class="av-btn" type="button" data-p="packend" style="margin-top:8px">收進卡冊</button>':'<button class="av-btn" type="button" data-p="flipall" style="margin-top:8px">全部翻開</button>'}`:`<h2>今天的卡包</h2>${p.done?'<p>今天開過了，明天再來開 3 張。</p>':`<div class="row"><button class="av-btn go" type="button" data-p="pack">免費開 3 張</button><span class="note">每張 ${p.rate?`N ${100-p.rate[0]-p.rate[1]}%、R ${p.rate[1]}%、SR ${p.rate[0]}%`:'都有機會是 SR'}</span></div>`}`}
+  return `<div class="g-stack"><section class="g-card">${opened?`<h2>開出來的卡片</h2><div class="pl-cards" role="status" style="max-width:360px">${opened.map((c,i)=>c&&c.open?cd(c,Date.now()-(c.seen=c.seen||Date.now())<500?'flip':''):`<button type="button" class="pl-card back${c?' ready':''}" data-p="flip" data-i2="${i}" aria-label="翻開第 ${i+1} 張"><i>頑</i></button>`).join('')}</div>${opened.every(c=>c&&c.open)?'<button class="av-btn" type="button" data-p="packend" style="margin-top:8px">收進卡冊</button>':'<button class="av-btn" type="button" data-p="flipall" style="margin-top:8px">全部翻開</button>'}`:`<h2>今天的卡包</h2>${p.done?'<p>今天開過了，明天再來開 3 張。</p>':`<div class="row"><button class="av-btn go" type="button" data-p="pack">免費開 3 張</button><span class="note">每張 ${p.rate?`N ${100-p.rate[0]-p.rate[1]}%、R ${p.rate[1]}%、SR ${p.rate[0]}%`:'都有機會是 SR'}</span></div>`}`}
 <h3>特別卡包 ${num(p.special)} 包</h3><p class="note">在店裡買卡牌滿 100 元送 1 包，保證有 1 張 SR。${p.wait?`還有 ${num(p.wait)} 包在退貨期內。`:''}</p>${p.special&&!opened?`<button class="av-btn go" type="button" data-p="special" style="margin-top:8px">開 1 包</button>`:''}</section>
 <section class="g-card"><h2>卡冊</h2><p class="note">集滿一頁送${esc(p.reward.map(r=>r.name).join('和'))}。你有 ${num(p.dup)} 張重複的，${p.per} 張可以換 1 張指定的${can?'，請點一張還沒有的卡片。':'。'}</p>
 <div class="pl-pages" style="margin-top:14px">${p.pages.map((g,i)=>`<div class="pl-page"><div class="row"><h3 style="margin:0">第 ${i+1} 頁，${g.cards.filter(c=>c.n).length} / 9</h3>${g.state==='ready'?`<button class="av-btn go" type="button" data-p="page" data-i2="${i}">領取整頁獎勵</button>`:g.state==='claimed'?'<span class="note">已領取</span>':''}</div><div class="pl-cards">${g.cards.map(c=>c.n?`<div class="pl-card ${c.rare}"><canvas data-i="${esc(c.id)}" aria-hidden="true"></canvas><b>${esc(c.name)}</b><small>${c.rare}${c.n>1?' ×'+c.n:''}</small></div>`:can?`<button type="button" class="pl-card no" data-p="swap" data-k="${esc(c.id)}" data-n2="${esc(c.name)}"><canvas data-i="${esc(c.id)}" aria-hidden="true"></canvas><b>${swap===c.id?'再按一次換':'換這張'}</b><small>${c.rare}</small></button>`:`<div class="pl-card no"><canvas data-i="${esc(c.id)}" aria-hidden="true"></canvas><b>？？？</b><small>${c.rare}</small></div>`).join('')}</div></div>`).join('')}</div></section></div>`;
 }
 const things=l=>`<ul class="pl-shelf">${l.map(x=>`<li>${img(x.img)?`<img src="${img(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<canvas data-box="${esc(x.cat)}" aria-hidden="true"></canvas>`}<span>${esc(x.name)}${x.qty>1?' ×'+x.qty:''}</span></li>`).join('')}</ul>`;
 function shelfHtml(){
-  const s=shelf;if(!s)return err?`<p>${esc(err)}</p>`:'<p role="status">讀取中…</p>';
+  const s=shelf;if(!s)return err?`<p>${esc(err)}</p>`:G_LOAD('正在打開展示櫃');
   return `<div class="g-stack"><section class="g-card"><h2>我的展示櫃，${num(s.items.length)} 款</h2><p class="note">在店裡結帳時報會員，買的公仔、盲盒、一番賞和卡牌會自動擺進來。</p>${s.items.length?`<div style="margin-top:10px">${things(s.items)}</div>`:'<div class="box" style="margin-top:10px"><b>櫃子還是空的</b><p>下次結帳時，記得跟店員說手機號碼。</p></div>'}
 <ul class="pl-odds" style="margin-top:10px">${s.tiers.map(t=>`<li>滿 ${t.at} 款：${esc(t.rewards.map(r=>r.name).join('、'))}<b>${t.state==='ready'?`<button class="av-btn go" type="button" data-p="shelf" data-i2="${t.at}">領取</button>`:t.state==='claimed'?'已領取':'還沒達成'}</b></li>`).join('')}</ul></section>
 <section class="g-card"><h2>讓別人參觀</h2><p class="note">打開後，其他會員看得到櫃子裡的商品名稱和你遮住的姓名，例如「陳＊夜」。看不到價格和日期。可以隨時關掉。</p><button class="av-btn${s.share?'':' go'}" type="button" data-p="share" style="margin-top:8px">${s.share?'關閉參觀':'開放參觀'}</button></section>
@@ -165,7 +165,7 @@ function paint(){
   let h='';const off=data&&view!=='day'&&!data.on[view];
   if(soon)h+='<p class="box">每日遊玩正在準備中，請晚點再來。</p>'+newsHtml();
   else if(off)h+='<p class="box">這個項目目前沒有開放。</p>';
-  else if(!data)h+=err?`<p class="av-err" role="alert">${esc(err)}</p><button class="av-btn" type="button" data-p="retry">重新讀取</button>`+newsHtml():'<p role="status">讀取中…</p>'+(view==='day'?newsHtml():'');
+  else if(!data)h+=err?`<p class="av-err" role="alert">${esc(err)}</p><button class="av-btn" type="button" data-p="retry">重新讀取</button>`+newsHtml():G_LOAD({day:'正在準備今天的活動',top:'陀螺場開門中',pack:'正在拿卡冊',goods:'正在看有哪些商品'}[view])+(view==='day'?newsHtml():'');
   else h+=view==='top'?topHtml():view==='pack'?packHtml():view==='shelf'?shelfHtml():view==='goods'?goodsHtml():`<div class="g-stack"><div class="g-two"><div class="g-col">${todoHtml()}${stripHtml()}</div>${sec(scratchHtml())}</div>${sec(guessHtml())}${sec(newsHtml())}</div>`;
   root.innerHTML=h;badge();
   art(root);root.querySelectorAll('[data-p]').forEach(b=>{const p=b.dataset.p,k=b.dataset.k||b.dataset.i2||'';if(has(p,k))b.classList.add('is-fly')});
@@ -202,7 +202,8 @@ root.addEventListener('click',e=>{
   if(a==='packend'){opened=null;return paint()}
   if(a==='swap'){if(swap!==k){swap=k;return paint()}swap='';return void send('swap',{card:k},()=>'換到「'+b.dataset.n2+'」。',d=>{d.pack.dup-=d.pack.per;d.pack.pages.forEach(p=>p.cards.forEach(c=>{if(c.id===k)c.n=1}))},k)}
   if(a==='target')return void send('target',{id:k},()=>'開始收集這件商品。',d=>{d.goods.target=k;const x=d.goods.items.find(y=>y.id===k);x.have+=d.goods.wait;d.goods.wait=0});
-  if(a==='redeem'){if(swap!==k){swap=k;return paint()}swap='';return void send('redeem',{id:k},r=>'兌換成功：'+r.text+'。')}
+  if(a==='redeem'){if(swap!==k){swap=k;return paint()}swap='';const it=data.goods.items.find(x=>x.id===k),im=root.querySelector(`[data-p="redeem"][data-k="${CSS.escape(k)}"]`)?.closest('li')?.querySelector('canvas'),show=PX_SHOW.open({kind:'gift',title:'兌換中',icon:im||PX_SHOW_PIC(c=>PX_BOX(it?it.cat:'公仔',c)),lines:['正在確認碎片…','幫你保留商品…']});
+    return void send('redeem',{id:k},()=>'').then(r=>r?show.ok({title:'兌換成功！',text:r.text+'。到店裡報手機號碼就能領。'}):show.fail())}
   if(a==='melt')return void send('melt',{id:k});
   if(a==='page')return void send('page',{page:i},null,d=>{d.pack.pages[i].state='claimed'},String(i));
   if(a==='share')return void send('share',{on:!shelf.share},()=>shelf.share?'已經開放參觀。':'已經關閉參觀。');
