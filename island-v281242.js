@@ -46,7 +46,7 @@ const SPOT=[{id:'trade',x:120,name:'雜貨店',kind:'shop'},{id:'recycle',x:650,
  for(const[x,n]of[[-8,1],[34,0],[190,0],[222,1],[372,1],[404,0],[556,1],[582,0],[724,1],[752,0],[900,1]])g.drawImage(tree(n),x,36);for(let x=4;x<W;x+=9)if(![120,300,480,650,830].some(c=>Math.abs(c-x)<54)){f(g,'#fff6e2',x,84,3,8);f(g,'#d9c39a',x+2,84,1,8);f(g,'#fff6e2',x-3,87,9,2)}
  for(const s of SPOT)g.drawImage(house(s.kind),s.x-46,14)
  // 陀螺場的招牌用真正的陀螺圖；畫圖程式晚一點才載入
- addEventListener('DOMContentLoaded',()=>{if(!window.PX_PART_NOW)return;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(PX_PART_NOW('c.star'),284,10,32,32)})}
+ addEventListener('DOMContentLoaded',()=>{if(window.PX_TOP_LOAD)PX_TOP_LOAD([['c.star']]).then(()=>{g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(PX_PART_NOW('c.star'),284,10,32,32);if(still)draw()})})}
 
 /* ---- 角色 ---- */
 const FR=[0,1,2],dolls=l=>{const d=N.lookDNA(l);return FR.map(i=>tex(N.doll(d,i)))},petsOf=(p,st)=>{const d=N.petLookDNA({...p.look,kind:p.kind});return FR.map(i=>tex(N.pet(d,st,i)))};

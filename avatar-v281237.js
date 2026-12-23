@@ -363,7 +363,7 @@ $('avDlg').addEventListener('close',()=>{if(!busy)buying=null});
 
 window.addEventListener('hashchange',()=>{tab=hashTab();menu(false);paint();toWin()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('g-open')){menu(false);$('gMore').focus()}});
-addEventListener('wanye:top-photo',()=>head(tab));
+addEventListener('wanye:top-photo',()=>{document.querySelectorAll('[data-ti=top]').forEach(c=>PX_TOP(['c.star','a.round','r.4','t.flat'],c));setTimeout(()=>head(tab),60)});
 $('avSeason').addEventListener('input',e=>{if(e.target.id==='avVisit')visitText=e.target.value});
 $('avSeason').addEventListener('submit',e=>{if(!e.target.matches('[data-visit]'))return;e.preventDefault();if(busy)return;if(visitText.replace(/[\s-]/g,'').length!==6){say('請輸入 6 碼暗號。',true);return}send('claim','claimSeasonV281243',[{line:'visit',code:visitText}],d=>{visitText='';return d.replayed?'今天已經領過了':'領到'+(d.gotText||'獎勵')},{kind:'gift',title:'對暗號中',icon:picOf('mat.gear')||picOf('shard'),lines:['店員正在看你的暗號…'],end:(d,t)=>({title:'暗號正確！',text:t+'。'})})});
 let later=0;window.addEventListener('wanye:tasks-changed',()=>{clearTimeout(later);later=setTimeout(()=>{if(busy||flying.size)return;extra=null;refresh()},900)});
