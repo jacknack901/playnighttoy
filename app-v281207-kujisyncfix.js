@@ -177,7 +177,7 @@ function kujiParseFrontMetaV281207(raw){
   const m=raw.match(/^\s*\[\[PNMETA:(\{.*?\})\]\]\s*/);
   let meta={},description=raw;
   if(m){try{meta=JSON.parse(m[1])||{}}catch(e){}description=raw.slice(m[0].length);}
-  return {edition:String(meta.edition||''),campaignType:String(meta.campaignType||meta.campaign||''),promoText:String(meta.promoText||meta.promo||''),description};
+  return {found:!!m,edition:String(meta.edition||''),campaignType:String(meta.campaignType||meta.campaign||''),promoText:String(meta.promoText||meta.promo||''),description};
 }
 function kujiEditionV281207(x){
   const raw=String(x?.edition||'').trim().toLowerCase();
@@ -226,9 +226,9 @@ function kujiApplySettingV281207(x){
   if(!x.plannedLaunchDate&&s.plannedLaunchDate)x.plannedLaunchDate=s.plannedLaunchDate;
   const id=String(x.id||x.kujiId||''),direct=KUJI_DISPLAY_META_V281207[id]||{},meta=kujiParseFrontMetaV281207(x.groupDescription||'');
   if(!x.edition)x.edition=String(meta.edition||direct.edition||'');
-  if(!x.campaignType)x.campaignType=String(meta.campaignType||direct.campaignType||'');
+  if(!x.campaignType)x.campaignType=String(meta.campaignType||(meta.found?'':direct.campaignType)||'');
   if(!x.promoText)x.promoText=String(meta.promoText||direct.promoText||'');
-  if(direct.lastPrizeGone===true){
+  if(redLastGoneV281260(id)){
     x.lastPrizeGone=true;
     x.lastPrizeExists=true;
     x.lastPrizeGiven=true;
@@ -258,12 +258,17 @@ function kujiRedPacketPoolSummaryV281208(items){
   const sold=Math.max(0,total-remaining),pct=total>0?Math.max(0,Math.min(100,sold/total*100)):0;
   return {remaining,total,sold,major,pct};
 }
+// v28.12.60：紅包數量與文字由後台「前台內容」設定
+function redSiteV281260(k,d){const v=window.WANYE_SITE?.text(k);return v?v:d}
+function redCountV281260(){const w=window.WANYE_SITE,n=w?w.int('redpacket_count',94):94,t=w?w.int('redpacket_total',0):0;return n.toLocaleString()+(t?' / '+t.toLocaleString():'')+' 包'}
+function redLastGoneV281260(id){const a=window.WANYE_SITE?.rows('redpacket_last_gone');return a?a.includes(id):KUJI_DISPLAY_META_V281207[id]?.lastPrizeGone===true}
+window.addEventListener('wanye:site',()=>{if(KUJI_PUBLIC_ITEMS_V281127.length)kujiRenderFilteredV281207()});
 function kujiOverviewSectionV281207(key,title,kicker,desc,items,empty){
   const icon=key==='redpacket'?'draw':(key==='group'?'kuji-group':(key==='official'?'kuji-official':'kuji-custom'));
   const pool=key==='redpacket'?kujiRedPacketPoolSummaryV281208(items):null;
   const poolHtml=pool?`<div class="kuji-redpacket-pool">
-    <div class="kuji-redpacket-pool-title"><span>🧧 共用紅包池</span><small>活動紅包數量</small></div>
-    <div class="kuji-redpacket-pool-pending-text"><strong>94 包</strong><span>目前紅包數量</span></div>
+    <div class="kuji-redpacket-pool-title"><span>🧧 ${esc(redSiteV281260('redpacket_title','共用紅包池'))}</span><small>活動紅包數量</small></div>
+    <div class="kuji-redpacket-pool-pending-text"><strong>${redCountV281260()}</strong><span>${esc(redSiteV281260('redpacket_note','目前紅包數量'))}</span></div>
   </div>`:'';
   return `<section id="kuji-section-${key}" class="kuji-overview-block ${key}">
     <div class="kuji-overview-head"><div class="kuji-section-title"><span class="kuji-section-icon"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#${icon}"></use></svg></span><h3>${esc(title)}</h3></div><span class="kuji-section-count">${items.length}</span></div>

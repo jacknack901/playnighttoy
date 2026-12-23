@@ -1,0 +1,117 @@
+/* 頑夜 TOY｜前台設定 v28.12.60
+ * 後台「前台內容」改的數字、文字、開關、公告、門市資料，都由這支套到每一頁。
+ * 順序：上次記住的設定 → 每小時的靜態檔 → 後端即時設定。讀不到就維持頁面原本的內容。 */
+(function(){
+'use strict';
+const W=window,D=document,KEY='wanye:site',$$=(s,r=D)=>[...r.querySelectorAll(s)],$=(s,r=D)=>r.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const LINKS={link_line:'https://lin.ee/sUCSbJV',link_group:'https://line.me/ti/g2/AcLKEZlvjMfXEL_43jlYJ_G9ky8VpanhSR4q8g',link_ig:'https://www.instagram.com/playnighttoy',link_ig2:'https://www.instagram.com/jacknack901',link_yt:'https://www.youtube.com/@NightStore901'};
+const OFF={home_new:'new',home_closing:'closing',home_online:'online',home_group:'group',show_kuji_rate:'rate',home_community:'community',fukubukuro_enabled:'fuku',redpacket_enabled:'red'};
+let set={},at=0,sig='';
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());
+const has=k=>Object.prototype.hasOwnProperty.call(set,k),on=k=>!has(k)||set[k]===true||set[k]==='true';
+const int=(k,d)=>{const n=Number(set[k]);return has(k)&&set[k]!==''&&Number.isInteger(n)&&n>=0?n:d};
+const text=k=>has(k)?String(set[k]??''):null;
+const rows=k=>{if(!has(k))return null;if(Array.isArray(set[k]))return set[k];try{const a=JSON.parse(set[k]);return Array.isArray(a)?a:null}catch(e){return null}};
+const url=v=>/^(https:\/\/[^\/]|\.\/[\w-]+\.html)/i.test(String(v||''))?String(v):'';
+const day=k=>{const m=/^\d{4}-\d{2}-\d{2}$/.exec(String(set[k]||''));return m?m[0]:''};
+const say=(e,t)=>{if(e&&t!=null&&e.textContent!==t)e.textContent=t};
+
+W.WANYE_SITE={int,on,text,rows,managed:()=>set.banner_managed===true||set.banner_managed==='true',get settings(){return set}};
+D.head.insertAdjacentHTML('beforeend',`<style>
+[data-off~=new] .home-new-section,[data-off~=closing] .home-closing-preview,[data-off~=online] #homeOnlineSection,[data-off~=group] #homeGroupKuji,[data-off~=rate] #homeRateSection,[data-off~=community] .home-community-section,[data-off~=fuku] #fukubukuro2027,[data-off~=red] .kuji-overview-block.redpacket{display:none!important}
+.pn-notice{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 8px 6px 16px;background:#1f4fb8;color:#fff;font-size:15px;font-weight:700;line-height:1.5}
+.pn-notice.red{background:#b3261e}.pn-notice.gold{background:#ffd968;color:#4a2500}
+.pn-notice :is(a,span){min-width:0;overflow-wrap:anywhere;color:inherit}.pn-notice a{padding:10px 0;text-decoration:underline;text-underline-offset:3px}.pn-notice span{padding:10px 0}
+.pn-notice button{flex:none;width:44px;height:44px;border:0;background:none;color:inherit;font-size:22px;line-height:1;cursor:pointer}
+.pn-notice :is(a,button):focus-visible{outline:3px solid currentColor;outline-offset:-3px}
+#fukubukuro2027 .fuku-buy-btn.is-off,#fukubukuro2027 .fuku-guarantee>a.is-off{opacity:.6;pointer-events:none}
+</style>`);
+
+function notice(){
+  const t=text('notice_text'),a=day('notice_start'),b=day('notice_end'),now=today(),show=has('notice_enabled')&&on('notice_enabled')&&t&&(!a||now>=a)&&(!b||now<=b);
+  let box=$('.pn-notice'),closed='';try{closed=sessionStorage.getItem('wanye:noticeOff')||''}catch(e){}
+  if(!show||closed===t){box?.remove();return}
+  const link=url(set.notice_url),color=['red','gold'].includes(set.notice_color)?set.notice_color:'',html=(link?`<a href="${esc(link)}"${/^https/.test(link)?' target="_blank" rel="noopener noreferrer"':''}>${esc(t)}</a>`:`<span>${esc(t)}</span>`)+'<button type="button" aria-label="關閉公告">×</button>';
+  if(!box){box=D.createElement('div');box.setAttribute('role','region');box.setAttribute('aria-label','店家公告');D.body.prepend(box);box.addEventListener('click',e=>{if(!e.target.closest('button'))return;try{sessionStorage.setItem('wanye:noticeOff',text('notice_text'))}catch(_){}box.remove()})}
+  box.className='pn-notice'+(color?' '+color:'');if(box.__h!==html){box.innerHTML=html;box.__h=html}
+}
+function links(){
+  for(const k in LINKS){
+    const to=url(set[k]);if(!to)continue;
+    if(k==='link_line')W.WANWAN_OFFICIAL_LINE_URL=to;
+    $$('a[href]').forEach(a=>{if(a.dataset.siteLink===k||a.getAttribute('href').startsWith(LINKS[k])){a.dataset.siteLink=k;if(a.getAttribute('href')!==to)a.setAttribute('href',to)}});
+  }
+}
+const handle=(k,d)=>{const m=/(?:instagram\.com\/|youtube\.com\/)(@?[\w.-]+)/.exec(url(set[k]));return m?(m[1][0]==='@'?m[1]:'@'+m[1]):d};
+function store(){
+  $$('footer .footer-block').forEach(b=>{
+    const h=(b.querySelector('h4')?.textContent||'').trim(),p=b.querySelector('p');if(!p)return;
+    if(h==='實體門市'&&(has('store_address')||has('store_area'))){const x=[text('store_address')??'台北市萬華區漢口街二段88號1樓',text('store_area')??'西門町商圈'].filter(Boolean).map(esc).join('<br>');if(p.innerHTML!==x)p.innerHTML=x}
+    if(h==='營業時間')say(p,text('store_hours'));
+    if(h==='社群'&&has('link_ig')){const x='Instagram '+esc(handle('link_ig','@playnighttoy'))+'<br>YouTube 小夜NIGHT';if(p.innerHTML!==x)p.innerHTML=x}
+  });
+  if(has('link_ig'))say($('.community-card[data-site-link=link_ig] small'),handle('link_ig','@playnighttoy'));
+  if(has('link_ig2'))say($('.community-card[data-site-link=link_ig2] small'),handle('link_ig2','@jacknack901'));
+}
+function fuku(){
+  const s=$('#fukubukuro2027');if(!s)return;
+  const total=Math.max(1,int('fukubukuro_total',Number(s.dataset.total)||150)),sold=Math.min(total,int('fukubukuro_sold',Number(s.dataset.sold)||0)),end=day('fukubukuro_end')||s.dataset.end,buy=url(set.fukubukuro_url);
+  say($('.fuku-eyebrow',s),text('fukubukuro_eyebrow'));say($('#fukuTitle'),text('fukubukuro_title'));
+  if(has('fukubukuro_text')){const p=$('.fuku-head-copy>p',s);if(p&&p.__t!==set.fukubukuro_text){p.innerHTML='全部限量 <b data-fuku-total></b> 包・'+esc(set.fukubukuro_text);p.__t=set.fukubukuro_text}}
+  const tiers=rows('fukubukuro_tiers'),grid=$('.fuku-tier-grid',s);
+  if(tiers&&grid){const h=tiers.map((x,i)=>`<article class="fuku-tier ${['blue','purple','red'][i%3]}"><span>LUCKY BAG</span><strong>$${Number(x.price)||0}</strong><b>抽獎機會 ${Number(x.chances)||0} 次</b>${Number(x.limit)?`<small>限量 ${Number(x.limit)} 組</small>`:''}</article>`).join('');if(grid.__h!==h){grid.innerHTML=h;grid.__h=h}grid.hidden=!tiers.length}
+  const pz=rows('fukubukuro_prizes'),box=$('.fuku-milestones',s);
+  if(pz&&box){
+    const list=pz.filter(x=>x&&x.name&&Number(x.need)>0).sort((a,b)=>a.need-b.need),h=list.map((x,i)=>`<article class="fuku-prize-card is-locked${i===list.length-1&&i?' grand':''}" data-fuku-milestone="${Number(x.need)}"><div class="fuku-prize-stage"><div class="fuku-art" data-site-art="${esc(url(x.image))}" data-name="${esc(x.name)}"></div><i class="fuku-door left"></i><i class="fuku-door right"></i><span class="fuku-door-label" data-fuku-door-label>LOCKED</span></div><div class="fuku-prize-copy"><small>銷售滿 ${Number(x.need)} 包</small><b>${esc(x.name)}</b><span data-fuku-state></span></div></article>`).join('');
+    if(box.__h!==h){box.innerHTML=h;box.__h=h}
+    box.hidden=!list.length;const head=$('.fuku-unlock-head',s);if(head)head.hidden=!list.length;
+  }
+  const g=$('.fuku-guarantee',s);
+  if(g&&has('fukubukuro_safe')){g.hidden=!set.fukubukuro_safe;say($('b',g),'保底商品｜'+set.fukubukuro_safe)}
+  if(g&&has('fukubukuro_safe_image')){const a=$('.fuku-guarantee-art',g);if(a&&a.dataset.siteArt!==url(set.fukubukuro_safe_image)){a.removeAttribute('data-fuku-art');a.dataset.siteArt=url(set.fukubukuro_safe_image);a.dataset.name=set.fukubukuro_safe||'';a.__d=0}}
+  $$('[data-site-art]',s).forEach(a=>{if(a.__d)return;a.__d=1;const src=a.dataset.siteArt,name=()=>{const t=D.createElement('span');t.textContent=a.dataset.name;t.style.cssText='display:grid;place-items:center;height:100%;padding:8px;font-size:13px;font-weight:700;text-align:center;color:#5a2500';a.replaceChildren(t)};if(!src)return name();const m=new Image();m.loading='lazy';m.decoding='async';m.referrerPolicy='no-referrer';m.alt=a.dataset.name;m.onerror=name;m.src=src;a.replaceChildren(m)});
+  // 進度
+  s.dataset.total=total;s.dataset.sold=sold;s.dataset.end=end;
+  const put=(k,v)=>$$('[data-fuku-'+k+']',s).forEach(e=>say(e,v));
+  put('sold',sold.toLocaleString());put('total',total.toLocaleString());put('left',(total-sold).toLocaleString());put('end',end.replace(/-/g,'/'));
+  const bar=$('[data-fuku-progress]',s);if(bar){bar.style.setProperty('--fuku-progress',sold/total*100+'%');bar.setAttribute('aria-valuenow',sold);bar.setAttribute('aria-valuemax',total)}
+  const cards=$$('[data-fuku-milestone]',s);cards.forEach(c=>{const need=Number(c.dataset.fukuMilestone),ok=sold>=need;c.classList.toggle('is-unlocked',ok);c.classList.toggle('is-locked',!ok);say($('[data-fuku-state]',c),ok?'已解鎖':'還差 '+(need-sold)+' 包');say($('[data-fuku-door-label]',c),ok?'UNLOCKED':'LOCKED')});
+  const next=cards.map(c=>Number(c.dataset.fukuMilestone)).filter(n=>n>sold).sort((a,b)=>a-b)[0];
+  put('next',sold>=total?'已經全部賣完':next?'再售 '+(next-sold)+' 包解鎖下一個獎品':cards.length?'全部里程碑獎品已解鎖':'');
+  const over=sold>=total?'已售完':end&&today()>end?'販售已截止':'';
+  $$('[data-fuku-buy]',s).forEach(a=>{if(buy)a.href=buy;a.classList.toggle('is-off',!!over);a.toggleAttribute('aria-disabled',!!over);a.tabIndex=over?-1:0;if(!a.__t)a.__t=a.innerHTML;const h=over||a.__t;if(a.innerHTML!==h)a.innerHTML=h});
+}
+function popup(){
+  if(on('daily_popup'))return;
+  try{localStorage.setItem('wanye:dailyKujiShown',today()+'|kuji-281027')}catch(e){}
+  const o=$('#dailyKujiOverlay');if(o&&!o.contains(D.activeElement))$('[data-daily-kuji-close]',o)?.click();
+}
+function paint(){
+  const off=Object.keys(OFF).filter(k=>!on(k)).map(k=>OFF[k]).join(' ');D.documentElement.dataset.off=off;
+  links();store();notice();fuku();popup();
+  say($('.home-new-section h2'),text('home_new_title')||null);say($('.home-closing-preview h2'),text('home_closing_title')||null);
+  W.dispatchEvent(new CustomEvent('wanye:site',{detail:set}));
+}
+function take(s,when,live){
+  if(!s||typeof s!=='object'||when<at)return;
+  at=when;const n=JSON.stringify(s);
+  if(live)try{localStorage.setItem(KEY,JSON.stringify({at:when,set:s,off:Object.keys(OFF).filter(k=>k in s&&s[k]!==true&&s[k]!=='true').map(k=>OFF[k]).join(' ')}))}catch(e){}
+  if(n===sig)return;sig=n;set=s;paint();
+}
+let old=null;try{old=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(old&&old.set&&Date.now()-old.at<7*864e5)take(old.set,old.at,false);
+if(!at||Date.now()-at>36e5)fetch('./snapshot/home-lite.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.data)take(j.data.settings,Date.parse(j.generatedAt)||1,false)}).catch(()=>{});
+let asking=false;
+async function ask(){
+  if(asking||!W.WANYE_RPC||D.hidden||Date.now()-(old?.live||0)<60000)return;asking=true;
+  try{const r=await WANYE_RPC.raw('getPublicSiteV281260',[],25000);old={live:Date.now()};take(r.settings,Date.now(),true)}
+  catch(e){old={live:Date.now()}}   // 後端還沒更新或忙線：維持目前的內容
+  asking=false;
+}
+if(old)old.live=old.at;
+const soon=()=>setTimeout(ask,600);if(D.readyState==='complete')soon();else W.addEventListener('load',soon,{once:true});
+D.addEventListener('visibilitychange',()=>{if(!D.hidden)ask()});setInterval(ask,180000);
+// 後來才長出來的連結（彈窗、購物車）也要用新網址
+D.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(a)for(const k in LINKS){const to=url(set[k]);if(to&&a.getAttribute('href').startsWith(LINKS[k])&&a.getAttribute('href')!==to){a.setAttribute('href',to);a.dataset.siteLink=k}}},true);
+})();
