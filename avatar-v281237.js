@@ -120,10 +120,22 @@ function lane(title,k,l,unit,sub){
   const next=l.tiers.find(t=>l.value<t.at),top=l.tiers[l.tiers.length-1].at;
   return `<section class="av-lane"><h2>${title}</h2><p class="av-lead">${sub}</p><div class="av-prog"><b>${num(l.value)} ${unit}</b><span>${next?`再 ${num(next.at-l.value)} ${unit}，拿${esc(next.rewards.map(r=>r.name).join('、'))}`:'全部達成了'}</span><i><u style="width:${Math.min(100,l.value/top*100)}%"></u></i></div><ol>${l.tiers.map(t=>`<li class="${t.state}"><b>${num(t.at)} ${unit}</b><div>${t.rewards.map(r=>`<span><canvas data-i="${esc(r.icon)}"${r.shiny?' data-shiny="1"':''} aria-hidden="true"></canvas>${esc(r.name)}</span>`).join('')}</div>${t.state==='ready'?`<button class="av-btn go" type="button" data-claim="${k}" data-key="${t.at}"${busy?' disabled':''}>領取</button>`:`<em>${{claimed:'已領取',wait:'退貨期內',closed:'已結束',lock:'還沒達成'}[t.state]}</em>`}</li>`).join('')}</ol></section>`;
 }
+/* 店裡消費回饋：滿額送券、集章、來店暗號、新手禮。後端沒有這份資料時整塊不顯示 */
+let visitText='';
+function clubHtml(){
+  const c=extra.club;if(!c)return '';const list=l=>l.map(r=>`<span><canvas data-i="${esc(r.icon)}" aria-hidden="true"></canvas>${esc(r.name)}</span>`).join(''),btn=(k,key,t='領取')=>`<button class="av-btn go" type="button" data-claim="${k}" data-key="${esc(key)}"${busy?' disabled':''}>${t}</button>`;let h='';
+  if(c.starter)h+=`<section class="av-lane"><h2>新手禮</h2><ol><li class="ready"><b>送你材料</b><div>${list(c.starter)}<small>領完到「工坊」，馬上能做一把木劍。</small></div>${btn('starter','1')}</li></ol></section>`;
+  if(c.ticket){const t=c.ticket;h+=`<section class="av-lane"><h2>滿額送抽獎券</h2><p class="av-lead">結帳時報手機號碼，每消費 ${num(t.per)} 元送 1 張，零頭會累積。過了 ${c.hold} 天退貨期就能領。</p><div class="av-prog"><b>再 ${num(t.next)} 元</b><span>多 1 張抽獎券</span><i><u style="width:${Math.min(100,(t.per-t.next)/t.per*100)}%"></u></i></div>${t.ready||t.wait?`<ol><li class="${t.ready?'ready':'wait'}"><b>抽獎券</b><div><span><canvas data-i="ticket" aria-hidden="true"></canvas>${t.ready?num(t.ready)+' 張可領':''}${t.ready&&t.wait?'，':''}${t.wait?num(t.wait)+' 張在退貨期內':''}</span></div>${t.ready?btn('ticket',t.got):'<em>退貨期內</em>'}</li></ol>`:''}</section>`}
+  if(c.stamp){const s=c.stamp;h+=`<section class="av-lane"><h2>玩具店集章</h2><p class="av-lead">每種買滿 ${num(s.min)} 元蓋一格，過了 ${c.hold} 天退貨期算數。</p><ul class="av-stamps">${s.cats.map(x=>`<li class="${x.state}"><span>${esc(x.name)}</span><small>${{got:'已蓋章',wait:md(x.day)+' 蓋章',lock:'還沒買'}[x.state]}</small></li>`).join('')}</ul><ol>${s.tiers.map(t=>`<li class="${t.state}"><b>集滿 ${t.at} 格</b><div>${list(t.rewards)}</div>${t.state==='ready'?btn('stamp',t.at):`<em>${t.state==='claimed'?'已領取':'還差 '+(t.at-s.value)+' 格'}</em>`}</li>`).join('')}</ol></section>`}
+  if(c.visit)h+=`<section class="av-lane"><h2>來店暗號</h2><p class="av-lead">來店裡看今天的暗號，每天可以領一次。</p><ol><li class="${c.visit.done?'claimed':''}"><b>今天的獎勵</b><div>${list(c.visit.rewards)}</div>${c.visit.done?'<em>今天領過了</em>':''}</li></ol>${c.visit.done?'':`<form class="av-visit" data-visit><input id="avVisit" aria-label="今天的來店暗號" placeholder="6 碼暗號" maxlength="8" autocomplete="off" autocapitalize="characters" value="${esc(visitText)}"><button class="av-btn go"${busy?' disabled':''}>領取</button></form>`}</section>`;
+  return h;
+}
 function paintSeason(){
   const box=$('avSeason');if(!extra){box.innerHTML=waiting();return}
   const s=extra.season;
-  box.innerHTML=`<div class="av-pass"><b>${esc(s.name)}</b><span>${md(s.start)} ～ ${md(s.end)}${s.open?'':'，已結束'}</span></div>`+lane('消費獎勵','spend',s.spend,'元',`這一季的累積消費。過了 ${s.hold} 天退貨期就能領，全部送，不用抽。`)+lane('活躍獎勵','active',s.active,'次','簽到、餵寵物、洗澡，每天各算 1 次。不用花錢。')+(extra.gifts.length?`<section class="av-lane"><h2>買就送造型</h2><ol>${extra.gifts.map(g=>`<li class="${g.state}"><b>${esc(g.product)}</b><div><span><canvas data-i="${esc(g.icon)}" aria-hidden="true"></canvas>${esc(g.name)}</span><small>${[g.end?md(g.end)+' 前購買':'',g.left>=0?'剩 '+num(g.left)+' 份':''].filter(Boolean).join('，')}</small></div>${g.state==='ready'?`<button class="av-btn go" type="button" data-claim="gift" data-key="${esc(g.id)}"${busy?' disabled':''}>領取</button>`:`<em>${{claimed:'已領取',wait:md(g.day)+' 可領',lock:'還沒購買',full:'已送完'}[g.state]||''}</em>`}</li>`).join('')}</ol></section>`:'')+lane('收藏獎勵','collect',s.collect,'款','得到過的造型和寵物都算，回收後也不會減少。只有基本款不算。');
+  const typing=document.activeElement&&document.activeElement.id==='avVisit';
+  box.innerHTML=clubHtml()+`<div class="av-pass"><b>${esc(s.name)}</b><span>${md(s.start)} ～ ${md(s.end)}${s.open?'':'，已結束'}</span></div>`+lane('消費獎勵','spend',s.spend,'元',`這一季的累積消費。過了 ${s.hold} 天退貨期就能領，全部送，不用抽。`)+lane('活躍獎勵','active',s.active,'次','簽到、餵寵物、洗澡，每天各算 1 次。不用花錢。')+(extra.gifts.length?`<section class="av-lane"><h2>買就送造型</h2><ol>${extra.gifts.map(g=>`<li class="${g.state}"><b>${esc(g.product)}</b><div><span><canvas data-i="${esc(g.icon)}" aria-hidden="true"></canvas>${esc(g.name)}</span><small>${[g.end?md(g.end)+' 前購買':'',g.left>=0?'剩 '+num(g.left)+' 份':''].filter(Boolean).join('，')}</small></div>${g.state==='ready'?`<button class="av-btn go" type="button" data-claim="gift" data-key="${esc(g.id)}"${busy?' disabled':''}>領取</button>`:`<em>${{claimed:'已領取',wait:md(g.day)+' 可領',lock:'還沒購買',full:'已送完'}[g.state]||''}</em>`}</li>`).join('')}</ol></section>`:'')+lane('收藏獎勵','collect',s.collect,'款','得到過的造型和寵物都算，回收後也不會減少。只有基本款不算。');
+  if(typing){const v=$('avVisit');if(v){v.focus();v.setSelectionRange(v.value.length,v.value.length)}}
   pics(box);
 }
 function luckyHtml(){
@@ -287,6 +299,8 @@ document.addEventListener('change',e=>{const s=e.target.closest('[data-dress]');
 $('avDlg').addEventListener('close',()=>{if(!busy)buying=null});
 
 window.addEventListener('hashchange',()=>{tab=hashTab();paint()});
+$('avSeason').addEventListener('input',e=>{if(e.target.id==='avVisit')visitText=e.target.value});
+$('avSeason').addEventListener('submit',e=>{if(!e.target.matches('[data-visit]'))return;e.preventDefault();if(busy)return;if(visitText.replace(/[\s-]/g,'').length!==6){say('請輸入 6 碼暗號。',true);return}send('claim','claimSeasonV281243',[{line:'visit',code:visitText}],d=>{visitText='';return d.replayed?'今天已經領過了':'領到'+(d.gotText||'獎勵')})});
 window.addEventListener('wanye:tasks-changed',()=>{extra=null;if(!busy)refresh()});
 window.addEventListener('wanye:expired',()=>{expired=token();data=null;extra=null;paint()});
 try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.token===token()&&c.data&&c.data.look)take(c.data)}catch(e){}
