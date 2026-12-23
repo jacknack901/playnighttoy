@@ -51,8 +51,8 @@ const SPOT=[{id:'trade',x:120,name:'雜貨店',kind:'shop'},{id:'recycle',x:650,
 /* ---- 角色 ---- */
 const FR=[0,1,2],dolls=l=>{const d=N.lookDNA(l);return FR.map(i=>tex(N.doll(d,i)))},petsOf=(p,st)=>{const d=N.petLookDNA({...p.look,kind:p.kind});return FR.map(i=>tex(N.pet(d,st,i)))};
 const actor=o=>({x:250,y:112,tx:null,ty:null,wait:rnd(5,40),dir:1,speed:1.6,pet:null,ps:1,px:0,py:0,pdir:1,blink:Math.floor(rnd(0,30)),emo:0,...o});
-const NPC=[[0,{gender:1,race:'race.cat',hair:'hair.buns',outfit:'outfit.baker',hat:'hat.none',back:'back.bag',hand:'hand.none',hairC:3,skin:0,eye:2,face:2,cloth:5,cloth2:3},170],[1,{gender:0,race:'race.human',hair:'hair.spiky',outfit:'outfit.guard',hat:'hat.goggles',back:'back.none',hand:'hand.none',hairC:7,skin:1,eye:3,face:0,cloth:6,cloth2:4},600],[2,{gender:0,race:'race.elf',hair:'hair.round',outfit:'outfit.starrobe',hat:'hat.wizard',back:'back.none',hand:'hand.wand',hairC:2,skin:0,eye:1,face:0,cloth:4,cloth2:1},882],[3,{gender:1,race:'race.rabbit',hair:'hair.twin',outfit:'outfit.dress',hat:'hat.ribbon',back:'back.none',hand:'hand.ticket',hairC:5,skin:0,eye:4,face:1,cloth:3,cloth2:1},432]];
-let cv,g,view=214,cam=0,t=0,me=null,others=[],crew=new Map(),npcs=[],solo=false,bubble=0,signs=[],onGo=()=>{};
+const bubs=new Set();
+let cv,g,view=214,cam=0,t=0,me=null,crew=new Map(),solo=false,bubble=0,signs=[],onGo=()=>{};
 const camTo=()=>Math.max(0,Math.min(W-view,Math.round((me?me.x:300)-view/2)));
 function size(){
   const w=cv.parentNode.clientWidth||390,s=Math.max(w>1700?3:2,Math.ceil(w/W));cv.parentNode.style.setProperty('--s',s);view=Math.min(W,Math.ceil(w/s));cv.width=view;cv.height=H;cv.style.width=view*s+'px';cv.style.height=H*s+'px';cv.dataset.s=s;cam=camTo();draw();
@@ -72,7 +72,7 @@ function draw(){
   if(!g)return;g.drawImage(bg,-cam,0);
   // 工坊煙囪冒煙
   for(let i=0;i<3;i++){const p=(t/2+i*9)%27,x=830-46+69-cam+Math.round(Math.sin(p/4)*2);g.fillStyle='rgba(255,255,255,'+(.8-p/36)+')';g.fillRect(x-1,Math.round(20-p*.7),3+Math.floor(p/9),3+Math.floor(p/9))}
-  const all=(solo?[]:[...npcs,...others,...crew.values()]).concat(me?[me]:[]),q=[];
+  const all=(solo?[]:[...crew.values()]).concat(me?[me]:[]),q=[];
   for(const a of all){q.push([a.y,()=>{const mv=a.tx!==null;shadow(a.x,a.y,11);const n=(t+a.blink)%34===0&&!mv?2:mv?Math.floor(t/2)%2:Math.floor((t+a.blink)/7)%2;sprite(a.fr[n],DOLL,a.x,a.y,a.dir,mv&&t%4<2?2:0);
       if(a===me&&!solo){const x=Math.round(a.x)-cam,y=Math.round(a.y)-62-(Math.floor(t/5)%2);g.fillStyle='#1d2b4f';g.fillRect(x-4,y-1,9,3);g.fillRect(x-3,y+2,7,1);g.fillRect(x-2,y+3,5,1);g.fillRect(x-1,y+4,3,1);g.fillStyle='#ffd768';g.fillRect(x-3,y,7,1);g.fillRect(x-2,y+1,5,1);g.fillRect(x-1,y+2,3,1);g.fillRect(x,y+3,1,1)}
       if(a.live){const x=Math.round(a.x)-cam,y=Math.round(a.y)-63;g.fillStyle='#1d2b4f';g.fillRect(x-3,y,7,7);g.fillStyle='#3ddc6f';g.fillRect(x-2,y+1,5,5);g.fillStyle='#c4ffd6';g.fillRect(x-1,y+2,2,2)}
@@ -81,17 +81,24 @@ function draw(){
     if(a.pet)q.push([a.py,()=>{shadow(a.px,a.py,a.ps===2?13:a.ps?11:9);sprite(a.pet[a.pm?Math.floor(t/2)%2:Math.floor((t+a.blink)/8)%2],PET,a.px,a.py,a.pdir,a.pm&&t%4<2?2:0);
       if(a===me&&bubble)for(let i=0;i<13;i++){const x=Math.round(a.px)-18+(i*17+t*2)%38-cam,y=Math.round(a.py)-(i*11+t*3)%40,k=i%3?3:5;g.fillStyle='#bfe9fb';g.fillRect(x+1,y,k-2,k);g.fillRect(x,y+1,k,k-2);g.fillStyle='#fff';g.fillRect(x+1,y+1,1,1)}}])}
   q.sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+  const put=[];[...bubs].reverse().forEach(a=>{const b=a.talk,k=+cv.dataset.s||2;if(!b||performance.now()>b.until||solo||a!==me&&![...crew.values()].includes(a)){if(b)b.el.remove();a.talk=null;bubs.delete(a);return}
+    const x=(a.x-cam)*k,w=view*k,h=b.el.offsetWidth/2,H=b.el.offsetHeight,lo=h+4,hi=w-h-4;b.el.hidden=x<0||x>w;if(b.el.hidden)return;
+    let X=Math.max(lo,Math.min(hi,x)),Y=Math.max(4,(Math.round(a.y)-66)*k+cv.offsetTop-H);
+    // 泡泡互相讓開：先往上疊，上面沒位置就往旁邊移
+    const hit=(px,py)=>put.find(p=>Math.abs(p.x-px)<p.h+h+8&&py<p.y+p.H+12&&py+H+12>p.y);let o=hit(X,Y);
+    if(o){const ups=[o.y-H-12].filter(y=>y>=4&&!hit(X,y)),sides=[o.x-o.h-h-9,o.x+o.h+h+9].filter(v=>v>=lo&&v<=hi&&!hit(v,Y)).sort((p,q)=>Math.abs(p-x)-Math.abs(q-x)),down=o.y+o.H+13;
+      if(ups.length)Y=ups[0];else if(sides.length&&Math.abs(sides[0]-x)<h+30)X=sides[0];else if(!hit(X,down))Y=down}
+    put.push({x:X,y:Y,h,H});b.el.style.left=X+'px';b.el.style.top=Y+'px';b.el.style.setProperty('--tip',Math.max(8,Math.min(2*h-16,x-X+h-5))+'px')});
   const s=+cv.dataset.s||2;signs.forEach(b=>{const x=(+b.dataset.x-cam)*s;b.hidden=solo||x<20||x>view*s-20;b.style.left=x+'px'});
 }
 function tick(){
   if(document.hidden)return;t++;if(bubble&&bubble<999)bubble--;
-  if(me)step(me);if(!solo){others.forEach(step);crew.forEach(step)}
+  if(me)step(me);if(!solo)crew.forEach(step)
   const c=camTo();cam=Math.abs(c-cam)<2?c:cam+Math.round((c-cam)/6)||c;draw();
 }
 window.ISLAND={
   mount(canvas,go){
     cv=canvas;g=cv.getContext('2d');onGo=go;
-    npcs=NPC.map(([i,l,x])=>actor({fr:dolls(l),x,y:93,dir:x<SPOT[i].x?1:-1}));
     signs=SPOT.map(s=>{const b=document.createElement('button');b.type='button';b.className='av-sign';b.textContent=s.name;b.dataset.x=s.x;b.hidden=true;b.onclick=()=>{if(me&&!still&&!solo){me.tx=s.x+(me.x<s.x?-12:12);me.ty=112;me.speed=9}onGo(s.id)};cv.parentNode.append(b);return b});
     cv.addEventListener('click',e=>{if(!me||solo)return;const r=cv.getBoundingClientRect(),s=+cv.dataset.s,x=(e.clientX-r.left)/s+cam,y=(e.clientY-r.top)/s;me.speed=7;me.tx=Math.max(20,Math.min(W-20,x));me.ty=Math.max(TOP+8,Math.min(LOW,y));if(still){me.x=me.tx;me.y=me.ty;me.px=me.x-30;me.py=me.y+2;me.tx=null;cam=camTo();draw()}});
     size();addEventListener('resize',size);if(!still)setInterval(tick,90);
@@ -100,13 +107,6 @@ window.ISLAND={
   me(fr,pet,ps){if(!fr){me=null}else{if(!me){me=actor({speed:3,x:Math.round(rnd(200,400)),y:Math.round(rnd(100,128))});me.px=me.x+48;me.py=me.y;me.pdir=-1}me.fr=fr;me.pet=pet;me.ps=ps}draw()},
   solo(v){if(solo===v)return;solo=v;if(v&&me){me.x=250;me.y=118;me.tx=null;me.px=me.x+48;me.py=me.y}cam=camTo();draw()},
   bubble(n){bubble=n},
-  people(list){
-    // 角色圖一個一個慢慢產生，不卡畫面
-    others=[];const max=Math.max(0,(innerWidth<700?8:10)-crew.size),gap=(W-80)/max,seat=[...Array(max).keys()].sort(()=>Math.random()-.5);let i=0;
-    const next=()=>{const p=list[i++];if(!p||others.length>=max)return;if([...crew.values()].some(a=>a.key===JSON.stringify([p.look,p.pet])))return next();try{const x=40+gap*(seat[others.length]+.5)+rnd(-12,12),y=rnd(TOP+14,LOW),a=actor({fr:dolls(p.look),x,y,roam:true,key:JSON.stringify([p.look,p.pet]),speed:rnd(1,1.8),dir:Math.random()<.5?1:-1});if(p.pet){a.ps=p.pet.adult?2:1;a.pet=petsOf(p.pet,a.ps);a.px=x-a.dir*30;a.py=y+2;a.pdir=a.dir}others.push(a);if(still)draw()}catch(e){}setTimeout(next,60)};
-    next();
-  },
-  count:()=>others.length,
   pos:()=>me?{x:Math.round(me.tx??me.x),y:Math.round(me.ty??me.y)}:null,
   say(w){if(me){me.word=w;me.say=80;if(still)draw()}},
   /* 真的在線的人。編號一樣就走到新位置，連兩次沒出現才離開 */
@@ -116,9 +116,12 @@ window.ISLAND={
     list.forEach(p=>{const a=crew.get(p.id),key=JSON.stringify([p.look,p.pet]);
       if(a&&a.key===key){if(Math.abs(p.x-a.x)+Math.abs(p.y-a.y)>3){a.tx=p.x;a.ty=p.y;a.speed=Math.max(3,Math.min(8,Math.abs(p.x-a.x)/40));if(still){a.x=p.x;a.y=p.y;a.tx=null}}if(p.e&&p.t!==a.said){a.said=p.t;a.word=p.e;a.say=80}}
       else if(a||crew.size+fresh.length<max)fresh.push([p,key,a])});
-    const next=()=>{const f=fresh.shift();if(!f){if(others.length>Math.max(0,(innerWidth<700?8:10)-crew.size))others.length=Math.max(0,(innerWidth<700?8:10)-crew.size);if(still)draw();return}
-      const [p,key,o]=f;try{const a=actor({fr:dolls(p.look),x:o?o.x:p.x,y:o?o.y:p.y,live:true,miss:0,key,speed:3,said:p.t,dir:p.x<470?1:-1});if(p.e){a.word=p.e;a.say=80}if(p.pet){a.ps=p.pet.adult?2:1;a.pet=petsOf(p.pet,a.ps);a.px=a.x-a.dir*30;a.py=a.y+2;a.pdir=a.dir}crew.set(p.id,a);others=others.filter(x=>x.key!==key)}catch(e){}setTimeout(next,30)};next();
+    const next=()=>{const f=fresh.shift();if(!f){if(still)draw();return}
+      const [p,key,o]=f;try{const a=actor({fr:dolls(p.look),x:o?o.x:p.x,y:o?o.y:p.y,live:true,miss:0,key,speed:3,said:p.t,dir:p.x<470?1:-1});if(p.e){a.word=p.e;a.say=80}if(p.pet){a.ps=p.pet.adult?2:1;a.pet=petsOf(p.pet,a.ps);a.px=a.x-a.dir*30;a.py=a.y+2;a.pdir=a.dir}crew.set(p.id,a);if(o)a.talk=o.talk}catch(e){}setTimeout(next,30)};next();
   },
+  /* 說話：id 是空的就是自己。泡泡用網頁文字，跟著人走 */
+  talk(id,text,bad){const a=id?crew.get(id):me;if(!a)return;if(a.talk)a.talk.el.remove();const el=document.createElement('div');el.className='g-bub'+(id?'':' mine')+(bad?' bad':'');el.textContent=text;cv.parentNode.append(el);a.talk={el,until:performance.now()+4500+Math.min(5000,text.length*180)};bubs.delete(a);bubs.add(a);draw()},
+  hush(id){const a=crew.get(id);if(a&&a.talk){a.talk.el.remove();a.talk=null}},
   crew:()=>[...crew.values()].map(a=>({x:Math.round(a.x),y:Math.round(a.y),say:a.say||0,word:a.word}))
 };
 })();
