@@ -67,6 +67,7 @@ window.PX_THUMB=(id,c)=>{
   if(/^room\./.test(id))return window.PX_ROOM(id,c);
   if(/^mob\./.test(id)){if(window.HN_ART){const m=HN_ART.mob(parseInt(id.slice(4),10),/b$/.test(id));c.width=m.width;c.height=m.height;c.getContext('2d').drawImage(m,0,0)}return}
   if(/^fish\./.test(id))return window.PX_FISH&&PX_FISH(id.slice(5),c);
+  if(/^(crop|rcoin|relic)\./.test(id)){if(!window.VX){if(window.VX_NEED)VX_NEED();throw 0}const k=id.split('.'),z=k[0]==='crop'?VX.fruit(+k[1]):k[0]==='relic'?VX.relic(+k[1]):VX.coin(k[1],{c:0,r:1,b:2,a:3}[k[1][0]]??2);c.width=z.width;c.height=z.height;c.getContext('2d').drawImage(z,0,0);return}
   if(/^top\./.test(id))return window.PX_PART&&PX_PART(id.slice(4),c);
   if(/^(shard|g?ticket|coupon|vip|boxkey|coin)$/.test(id)||id.includes(':'))s=icon(id);
   else{

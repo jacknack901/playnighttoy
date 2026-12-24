@@ -28,5 +28,7 @@ function act(b){const a=b.dataset.dy,i=+b.dataset.i,d=D();if(!d)return;if(a==='t
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dy]');if(b&&root&&root.contains(b)&&!b.disabled)act(b)});
 addEventListener('wanye:vx',paint);addEventListener('wanye:hunt',paint);addEventListener('wanye:tasks-changed',paint);
-return{todo,tell,show(el,v){root=el;on=v;if(v){if(!H.data())H.load();paint()}}}};
+/* 今天還沒做的事：[文字, 去哪裡] */
+const left=()=>{const d=D();if(!d)return[];const o=done(d),l=[],c=todo();if(c&&d.signed)l.push([c+' 個獎勵還沒領','daily']);d.tasks.forEach(t=>{if((o[t[0]]||0)<t[2])l.push([t[1],t[4]])});return l};
+return{left,todo,tell,show(el,v){root=el;on=v;if(v){if(!H.data())H.load();paint()}}}};
 })();

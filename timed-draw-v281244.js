@@ -23,7 +23,7 @@ let px=null;
 function pics(){
   const list=[...root().querySelectorAll('[data-px]'),...document.querySelectorAll('.td-show [data-px]')];if(!list.length)return;
   const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
-  px=px||(window.PX_THUMB?Promise.resolve():load('./pixel-avatar-v281237.js?v=281298c').then(()=>load('./pixel-icons-v281244.js?v=281297a')));
+  px=px||(window.PX_THUMB?Promise.resolve():load('./pixel-avatar-v281237.js?v=281299b').then(()=>load('./pixel-icons-v281244.js?v=281299b')));
   px.then(()=>list.forEach(c=>{try{window.PX_THUMB(c.dataset.px,c)}catch(e){}})).catch(()=>{px=null});
 }
 
@@ -101,7 +101,7 @@ function myPicks(id){
   return `<section class="td-mine"><h3>我的籤</h3>${claim.map(k=>`<button class="td-btn go" type="button" data-claim="${esc(k)}"${busy?' disabled':''}>${busy==='claim'?'領取中…':'領取獎品'+(id?'':'：'+esc(list.find(x=>x.setId===k).setName))}</button>`).join('')}<ul>${by.slice(0,40).map(g=>`<li>${id?'':`<b>${esc(g.setName)}</b>`}<div class="td-nums">${g.rows.slice().sort((a,b)=>a.no-b.no).map(x=>`<span class="${x.prize?'hit':''}"><b>${x.pay==='最後賞'?'加送':x.no+' 號'}</b>${x.prize?esc(x.prize):''}${x.give==='待交貨'?'<small>在實體背包，可以選出貨</small>':x.give==='已交貨'||x.give==='已領取'?'<small>已領取</small>':x.give==='待處理'||x.give==='發放中'?'<small>店家處理中</small>':''}</span>`).join('')}</div>${pay(g)}</li>`).join('')}</ul><div class="td-row"><a class="td-btn" href="./member.html#prizes">我的獎品：選出貨方式、驗證結果</a></div></section>`;
 }
 function pay(g){
-  if(g.pay==='待付款')return `<div class="td-pay"><p>應付 <b>NT$ ${num(g.rows.reduce((a,x)=>a+x.amount,0))}</b>。請向官方 LINE 索取匯款帳號，匯款後在這裡填後五碼。<b>開獎前沒有填，這些籤會作廢。</b></p><form data-pay="${esc(g.orderId)}"><label>匯款帳號後五碼<input inputmode="numeric" maxlength="5" autocomplete="off" required></label><button class="td-btn go"${busy?' disabled':''}>送出</button><a class="td-btn" href="${esc(window.WANWAN_OFFICIAL_LINE_URL||'#')}" target="_blank" rel="noopener">官方 LINE</a></form></div>`;
+  if(g.pay==='待付款')return `<div class="td-pay"><p>應付 <b>NT$ ${num(g.rows.reduce((a,x)=>a+x.amount,0))}</b>。${mine&&mine.line?`</p><button class="td-btn lp-btn" type="button" data-linepay="${esc(g.orderId)}"${busy?' disabled':''}>${busy==='line'?'正在打開 LINE Pay…':'用 LINE Pay 付款'}</button><p>付完馬上算數。也可以匯款：`:''}請向官方 LINE 索取匯款帳號，匯款後在這裡填後五碼。<b>開獎前沒有填，這些籤會作廢。</b></p><form data-pay="${esc(g.orderId)}"><label>匯款帳號後五碼<input inputmode="numeric" maxlength="5" autocomplete="off" required></label><button class="td-btn go"${busy?' disabled':''}>送出</button><a class="td-btn" href="${esc(window.WANWAN_OFFICIAL_LINE_URL||'#')}" target="_blank" rel="noopener">官方 LINE</a></form></div>`;
   return {待確認:'<p>已收到後五碼，等店家確認收款。</p>',未付款作廢:'<p>開獎前沒有付款，已作廢。</p>',已退券:'<p>這一套已取消，抽獎券已退回背包。</p>',已取消:'<p>已取消。</p>',待退款:'<p>這一套已取消，店家會聯絡你退款。</p>',已退款:'<p>已退款。</p>'}[g.pay]||(!g.now&&g.drawAt>now()?`<p>${when(g.drawAt)} 開獎</p>`:'');
 }
 function detail(s){
@@ -178,6 +178,8 @@ function go(id){if(Q&&Q.pos&&Q.setId!==id&&!confirm('離開這一頁，會放棄
   if(b=q('[data-claim]'))return void send('claim','claimTimedV281244',[b.dataset.claim],d=>d.gotText?`領到${/^\d/.test(d.gotText)?' ':''}${d.gotText}，已放進頑夜村的背包。`:'已經領過了。');
 }));
 bar.addEventListener('change',e=>{if(e.target.matches('[data-adult]')){adult=e.target.checked;paint()}});
+root().addEventListener('click',e=>{const b=e.target.closest('[data-linepay]');if(!b||busy)return;busy='line';paint();LPAY.start('LD',b.dataset.linepay,token(),device(),location.pathname.split('/').pop()+location.search+location.hash).catch(x=>{busy='';msg=x.message||'LINE Pay 沒有開啟成功，請再試一次。';bad=true;paint()})});
+addEventListener('pageshow',e=>{if(e.persisted&&busy==='line'){busy='';paint()}});
 root().addEventListener('submit',e=>{e.preventDefault();const f=e.target.closest('[data-pay]'),v=f.querySelector('input').value.trim();if(!/^\d{5}$/.test(v)){msg='後五碼請輸入 5 位數字。';bad=true;return paint()}send('pay','reportTimedPayV281244',[f.dataset.pay,v],()=>'已送出，等店家確認收款。')});
 
 /* 倒數每秒更新；到時間自動重讀，直到結果出來 */

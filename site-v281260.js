@@ -100,6 +100,12 @@ function fuku(){
   const over=sold>=total?'已售完':end&&today()>end?'販售已截止':'';
   $$('[data-fuku-buy]',s).forEach(a=>{if(buy)a.href=buy;a.classList.toggle('is-off',!!over);a.toggleAttribute('aria-disabled',!!over);a.tabIndex=over?-1:0;if(!a.__t)a.__t=a.innerHTML;const h=over||a.__t;if(a.innerHTML!==h)a.innerHTML=h});
 }
+/* v28.12.99 LINE Pay 線上付款：店家在後台開啟才會出現。按下後離開網站去 LINE Pay，付完回到 pay.html */
+W.LPAY={
+  on:()=>set.linepay===true,
+  go(d,back){if(!d||!d.url||!/^https:\/\/[\w.-]+\.line\.me\//.test(d.url))return false;try{sessionStorage.setItem('wanye:payBack',back||'')}catch(e){}location.href=d.url;return true},
+  async start(kind,ref,token,device,back){const d=await WANYE_RPC.write('linePayV281299',[{action:'start',kind,ref},token,device],80000);if(!W.LPAY.go(d,back))location.href='./pay.html?o='+encodeURIComponent(d.id);return d}
+};
 function popup(){
   if(on('daily_popup'))return;
   try{localStorage.setItem('wanye:dailyKujiShown',today()+'|kuji-281027')}catch(e){}
