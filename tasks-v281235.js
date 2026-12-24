@@ -248,10 +248,10 @@ function claim(t){
 /* 登入頁：從頑夜村過來的，登入成功就帶回去 */
 function comeBack(){
   const to=new URLSearchParams(location.search).get('next');
-  if(document.body.dataset.page!=='member'||!/^(today|hunt|mine|purse|top|fish|pack|goods|shelf|tasks|look|pet|bag|craft|trade|season|timed)$/.test(to||''))return;
+  if(document.body.dataset.page!=='member'||!/^(today|hunt|mine|purse|top|fish|pack|goods|shelf|tasks|look|pet|bag|craft|trade|season|timed|cup|japan)$/.test(to||''))return;
   const old=token(),form=$('#memberLogin');
-  if(form)form.insertAdjacentHTML('beforebegin','<p class="tc-ask">請先登入會員。登入後會自動回到'+(to==='timed'?'頑夜抽':'頑夜村')+'。</p>');
-  const timer=setInterval(()=>{if(token()&&token()!==old){clearInterval(timer);location.replace(to==='timed'?'./online.html?mode=timed':HOME+'#'+to)}},300);
+  if(form)form.insertAdjacentHTML('beforebegin','<p class="tc-ask">請先登入會員。登入後會自動回到'+({timed:'頑夜抽',cup:'陀螺比賽',japan:'日本代購'}[to]||'頑夜村')+'。</p>');
+  const timer=setInterval(()=>{if(token()&&token()!==old){clearInterval(timer);location.replace(to==='timed'?'./online.html?mode=timed':to==='japan'?'./japan.html':to==='cup'?'./cup.html'+(/^[\w-]+$/.test(new URLSearchParams(location.search).get('id')||'')?'?id='+new URLSearchParams(location.search).get('id'):''):HOME+'#'+to)}},300);
 }
 function start(){
   mount();comeBack();

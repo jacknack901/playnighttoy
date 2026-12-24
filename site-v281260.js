@@ -25,7 +25,7 @@ D.head.insertAdjacentHTML('beforeend',`<style>
 .pn-notice :is(a,span){min-width:0;overflow-wrap:anywhere;color:inherit}.pn-notice a{padding:10px 0;text-decoration:underline;text-underline-offset:3px}.pn-notice span{padding:10px 0}
 .pn-notice button{flex:none;width:44px;height:44px;border:0;background:none;color:inherit;font-size:22px;line-height:1;cursor:pointer}
 .pn-notice :is(a,button):focus-visible{outline:3px solid currentColor;outline-offset:-3px}
-.pn-japan a{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;padding:10px 16px;background:#b3261e;color:#fff;font-size:16px;line-height:1.5;text-decoration:none}.pn-japan b{font-size:18px}.pn-japan i{padding:6px 14px;background:#ffd04a;color:#1d2b4f;font-style:normal;font-weight:700}.pn-japan a:focus-visible{outline:3px solid #1d2b4f;outline-offset:-3px}
+.pn-japan a{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;padding:10px 16px;background:#b3261e;color:#fff;font-size:16px;line-height:1.5;text-decoration:none}.pn-cup a{background:#1f4fb0}.pn-japan b{font-size:18px}.pn-japan i{padding:6px 14px;background:#ffd04a;color:#1d2b4f;font-style:normal;font-weight:700}.pn-japan a:focus-visible{outline:3px solid #1d2b4f;outline-offset:-3px}
 #fukubukuro2027 .fuku-buy-btn.is-off,#fukubukuro2027 .fuku-guarantee>a.is-off{opacity:.6;pointer-events:none}
 </style>`);
 
@@ -37,10 +37,18 @@ function notice(){
   if(!box){box=D.createElement('div');box.setAttribute('role','region');box.setAttribute('aria-label','店家公告');D.body.prepend(box);box.addEventListener('click',e=>{if(!e.target.closest('button'))return;try{sessionStorage.setItem('wanye:noticeOff',text('notice_text'))}catch(_){}box.remove()})}
   box.className='pn-notice'+(color?' '+color:'');if(box.__h!==html){box.innerHTML=html;box.__h=html}
 }
+/* 陀螺比賽：進行中看誰打誰，報名中去報名 */
+function cup(){
+  let j=null;try{j=JSON.parse(set.cup_live||'null')}catch(e){}
+  const old=$('.pn-cup');if(!j||!j.id||D.body.dataset.page==='cup'){old?.remove();return}
+  const d=new Date(j.start+288e5),html=`<a href="./cup.html?id=${encodeURIComponent(j.id)}"><b>${j.live?'陀螺比賽進行中':'陀螺比賽報名中'}</b><span>${esc(j.name)}${j.live?'':`，${d.getUTCMonth()+1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`}</span><i>${j.live?'看誰打誰':'我要報名'}</i></a>`,head=$('.pn-japan')||$('.site-header');
+  if(old){if(old.__h!==html){old.innerHTML=html;old.__h=html}return}
+  if(!head)return;const box=D.createElement('div');box.className='pn-japan pn-cup';box.innerHTML=html;box.__h=html;head.after(box);
+}
 /* 日本代購進行中，每一頁上方都放入口 */
 function japan(){
   let j=null;try{j=JSON.parse(set.japan_live||'null')}catch(e){}
-  const old=$('.pn-japan'),end=j&&j.end?new Date(j.end+':00+08:00').getTime():0;
+  const old=$('.pn-japan:not(.pn-cup)'),end=j&&j.end?new Date(j.end+':00+08:00').getTime():0;
   if(!j||!j.open||(end&&Date.now()>=end)||D.body.dataset.page==='japan'){old?.remove();return}
   const html=`<a href="./japan.html"><b>日本代購進行中</b><span>${esc(j.name)}，現在可以喊單</span><i>去選購</i></a>`,head=$('.site-header');
   if(old){if(old.__h!==html){old.innerHTML=html;old.__h=html}return}
@@ -99,7 +107,7 @@ function popup(){
 }
 function paint(){
   const off=Object.keys(OFF).filter(k=>!on(k)).map(k=>OFF[k]).join(' ');D.documentElement.dataset.off=off;
-  links();store();notice();japan();fuku();popup();
+  links();store();notice();japan();cup();fuku();popup();
   say($('.home-new-section h2'),text('home_new_title')||null);say($('.home-closing-preview h2'),text('home_closing_title')||null);
   W.dispatchEvent(new CustomEvent('wanye:site',{detail:set}));
 }
