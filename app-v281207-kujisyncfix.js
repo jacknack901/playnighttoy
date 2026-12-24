@@ -325,7 +325,7 @@ function kujiPublicCardV281127(raw){
     <div class="kuji-info-grid" data-n="${o.cells.length}">${o.cells.join('')}</div>
     <div class="kf-bar">${o.pct===undefined?'':`<div class="draw-progress"><i style="width:${o.pct}%"></i></div>`}</div>
     <div class="kf-note">${o.notes.join('')}</div>
-    ${o.live?`<div class="kf-act"><button class="draw-cta kf-live" type="button" data-live-draw="${esc(id)}" hidden>線上抽，跟店家連線</button><button class="draw-cta" type="button" ${o.btn}</button></div>`:`<button class="draw-cta ${o.btnCls||''}" type="button" ${o.btn}</button>`}
+    ${o.live?`<div class="kf-act"><button class="draw-cta" type="button" ${o.btn}</button><button class="draw-cta kf-live" type="button" data-live-draw="${esc(id)}" hidden>線上抽</button></div>`:`<button class="draw-cta ${o.btnCls||''}" type="button" ${o.btn}</button>`}
   </article>`;
   const price=x.price?`<div class="draw-price">${money(x.price)} <small>/ 抽</small></div>`:'';
   if(kujiIsRedPacketV281207(x)){
@@ -341,7 +341,7 @@ function kujiPublicCardV281127(raw){
       notes:[pill(x.groupCloseDate?'截止 '+x.groupCloseDate:'')],btn:`data-kuji-group-open="${esc(id)}" ${closed?'disabled':''}>${closed?'集單已截止':'查看集單，我要跟單'}`});
   }
   const cat=kujiSiteCategoryV281207(x),promos=Array.isArray(x.promotions)?x.promotions:[],normalLastText=x.lastPrizeExists?(x.lastPrizeGiven?'最後賞已送出':'最後賞仍在'):'';
-  return card({live:true,cat,tag:x.closed?'已結束':(cat==='custom'?'自製套':'官方套'),tagCls:x.closed?'closed':'',price,pct,
+  return card({live:!x.closed&&Number(x.price)>0&&(!hasRemain||remain>0),cat,tag:x.closed?'已結束':(cat==='custom'?'自製套':'官方套'),tagCls:x.closed?'closed':'',price,pct,
     cells:[cell('剩餘',hasRemain?remain:'—','抽'),cell('總抽數',hasTotal?total:'—','抽'),cell('已抽',hasSold?sold:'—','抽'),cell('大賞剩餘',hasMajor?major:'—','個')],
     notes:[pill(normalLastText)].concat(promos.map(p=>pill(Number(p.qty||0)+' 抽 '+money(p.totalPrice)))),btn:`data-kuji-rate-open="${esc(id)}">查看獎項配率`});
 }
@@ -465,7 +465,7 @@ function renderKujiRateDetailV281207(modal,x,d){
           ${lastText?`<span class="${!lastGiven&&(redpacket||lastExists)?'last':''}">${esc(lastText)}</span>`:''}
         </div>
         ${!redpacket&&promo.length?`<div class="kuji-rate-promo"><b>多抽優惠</b><span>${promo.map(p=>Number(p.qty||0)+'抽 '+money(p.totalPrice)).join('　')}</span></div>`:''}
-        <button class="draw-cta kf-live" type="button" data-live-draw="${esc(merged.id||'')}" hidden>線上抽，跟店家連線</button>
+        <button class="draw-cta kf-live" type="button" data-live-draw="${esc(!redpacket&&!merged.closed&&merged.price&&remaining>0?merged.id||'':'')}" hidden>線上抽</button>
       </div>
     </div>
     ${kujiPrizeGalleryV281207(prizes,lastGiven)}

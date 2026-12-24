@@ -1,16 +1,16 @@
-/* 頑夜 TOY｜一番賞連線抽 v28.12.87：按「線上抽」呼叫店家，付款後用視訊看店家現場抽 */
+/* 頑夜 TOY｜一番賞連線抽 v28.12.87：按「線上抽」先確認，再呼叫店家，付款後用視訊看店家現場抽 */
 (function(){
 'use strict';
 const D=document,$=(s,r=D)=>r.querySelector(s),grid=$('#kujiRateGrid');if(!grid||!window.WANYE_RPC)return;
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])),nt=n=>'NT$ '+Number(n||0).toLocaleString('en-US');
 const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},put=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
-const token=()=>get('wanye:memberToken'),device=()=>get('wanye:deviceId'),DEAD=/登入(已)?(失效|過期)|重新登入|裝置/,FLAG='wanye:live',DONE=['已完成','已取消','已婉拒','已逾時','已退款'],p2=n=>String(n).padStart(2,'0');
-let pub=null,mine=null,skew=0,busy=false,msg='',bad=false,openId='',n=1,ship='到店取貨',addr='',five='',pubAt=0,askAt=0,sig='',title='',dead='',asked=0;
+const token=()=>get('wanye:memberToken'),device=()=>get('wanye:deviceId'),DEAD=/登入(已)?(失效|過期)|重新登入|裝置/,FLAG='wanye:live',READY='wanye:liveReady',DONE=['已完成','已取消','已婉拒','已逾時','已退款'],p2=n=>String(n).padStart(2,'0');
+let pub=null,mine=null,sure=false,wished={},skew=0,busy=false,msg='',bad=false,openId='',n=1,ship='到店取貨',addr='',five='',pubAt=0,askAt=0,sig='',title='',dead='',asked=0;
 const authed=()=>!!token()&&token()!==dead,now=()=>Date.now()+skew,left=t=>{const s=Math.max(0,Math.ceil((t-now())/1000));return Math.floor(s/60)+' 分 '+p2(s%60)+' 秒'};
-const active=()=>!!mine&&!DONE.includes(mine.st),follow=()=>active()||!!(mine&&mine.owes),can=id=>!!pub&&pub.on&&pub.until>now()&&pub.ids.includes(id);
+const active=()=>!!mine&&!DONE.includes(mine.st),follow=()=>active()||!!(mine&&mine.owes),can=id=>!!pub&&pub.on&&pub.until>now()&&pub.ids.includes(id),seeBtn=id=>!!id&&(pub?pub.ready&&!(pub.off||[]).includes(id):get(READY)==='1');
 D.head.insertAdjacentHTML('beforeend',`<style>
-.kf-act{align-self:end;display:grid;gap:8px;margin-bottom:14px!important;margin-top:10px!important}#kujiRateGrid .kuji-fix .kf-act .draw-cta{margin:0!important;width:100%!important}
-.kf-live{background:#ffd04a!important;color:#1d2b4f!important;border-color:#1d2b4f!important}.kf-live[hidden]{display:none!important}.kf-act .kf-live:not([hidden])+.draw-cta{background:#fff!important}.kuji-rate-summary .kf-live{width:100%;min-height:48px;margin-top:12px}
+.kf-act{align-self:end;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;margin-bottom:14px!important;margin-top:10px!important}#kujiRateGrid .kuji-fix .kf-act .draw-cta{margin:0!important;width:100%!important;padding-left:4px!important;padding-right:4px!important;white-space:nowrap}.kf-act:has(>[data-live-draw][hidden]){grid-template-columns:1fr}
+.kf-live{background:#ffd04a!important;color:#1d2b4f!important;border-color:#1d2b4f!important}.kf-live[hidden]{display:none!important}.kf-act .draw-cta:not(.kf-live):not(:last-child){background:#fff!important}.kf-act:has(>[data-live-draw][hidden]) .draw-cta{background:#ffd04a!important}.kuji-rate-summary .kf-live{width:100%;min-height:48px;margin-top:12px}
 .lv-note{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:0 0 16px;padding:12px 16px;background:#fff;box-shadow:inset 0 0 0 2px #1d2b4f;color:#1d2b4f;font-size:16px;line-height:1.6}.lv-note i{flex:none;width:10px;height:10px;background:#8b95ab}.lv-note.on i{background:#2fa866}
 .lv-bar{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:900;display:flex;gap:12px;align-items:center;justify-content:space-between;max-width:560px;min-height:56px;margin:auto;padding:10px 16px;border:3px solid #1d2b4f;background:#ffd04a;color:#1d2b4f;font:700 16px/1.4 inherit;font-family:inherit;text-align:left;cursor:pointer}.lv-bar[hidden]{display:none}.lv-bar u{flex:none}
 .lv{width:min(520px,100vw);max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:0;border:3px solid #1d2b4f;background:#f4f7fd;color:#1d2b4f;font-size:16px;line-height:1.7}.lv::backdrop{background:rgba(10,16,38,.6)}
@@ -52,38 +52,44 @@ function body(){
   const x=window.WANYE_KUJI_FIND&&window.WANYE_KUJI_FIND(openId);if(!x)return '<p>這一套的資料還在讀取，請稍等。</p>';
   n=Math.max(1,Math.min(n,room(x)));
   const intro=`<p class="set">${esc(x.name||x.title)}</p><ol><li>選抽數，按「呼叫店家」。</li><li>店家接受後，你匯款並填後五碼。</li><li>店家對帳完成，你進視訊看現場抽。</li></ol>`;
+  if(!sure)return `<h3>要線上抽這一套嗎？</h3><p class="set">${esc(x.name||x.title)}，${nt(x.price)}／抽</p><p>線上抽會跟店家視訊連線，看店家現場抽。要先匯款才開抽，抽到什麼就是什麼，開抽後不能退換。</p><button class="go" type="button" data-lx="sure">要，我要線上抽</button><button class="no" type="button" data-lx="close">先不要</button>`;
   if(!authed())return intro+'<a class="go" href="./member.html?next=kuji">先登入會員</a>';
-  if(!can(openId))return intro+'<p class="err">店家目前不在線上，或這一套剛好不能抽了。</p>';
+  if(!pub)return '<p>正在確認店家在不在線上…</p>';
+  if(!can(openId)){
+    if(pub.on&&pub.until>now())return `<p class="set">${esc(x.name||x.title)}</p><p class="err">這一套現在不能線上抽，請換一套。</p>`;
+    if(wished[openId])return `<h3>已經通知店家了</h3><p class="set">${esc(x.name||x.title)}</p><p>店家上線後會用 LINE 跟你聯絡。你也可以晚點回到這一頁，再按一次「線上抽」。</p><button class="no" type="button" data-lx="close">關閉</button>`;
+    return `<h3>店家目前沒有在線上</h3><p class="set">${esc(x.name||x.title)}</p><p>可以先通知店家你想抽。店家上線後會用 LINE 跟你聯絡，現在不用付款。</p>${e}<button class="go" type="button" data-lx="wish"${off}>${busy?'通知中…':'通知店家，我想抽'}</button><button class="no" type="button" data-lx="close">關閉</button>`;
+  }
   return `${intro}<div class="step"><button type="button" data-lx="less" aria-label="少一抽">−</button><b>${n} 抽</b><button type="button" data-lx="more" aria-label="多一抽">+</button><span class="sum">${nt(price(x))}</span></div>
 <div class="way">${['到店取貨','寄送'].map(w=>`<button type="button" data-way="${w}" aria-pressed="${ship===w}">${w}</button>`).join('')}</div>${ship==='寄送'?`<label>收件人、電話、地址或超商門市<textarea id="lvAddr" rows="2" maxlength="200">${esc(addr)}</textarea></label>`:''}
 ${pub.note?`<p>${esc(pub.note)}</p>`:''}<p>${pub.wait?`現在有 ${pub.wait} 位在前面，呼叫後要排隊。`:''}店家抽到什麼就是什麼，開抽後不能退換。</p>${e}<button class="go" type="button" data-lx="call"${off}>${busy?'呼叫中…':'呼叫店家'}</button>`;
 }
 function paint(force){
-  const s=JSON.stringify([openId,n,ship,busy,msg,mine,pub&&[pub.on,pub.wait,pub.note]]);
+  const s=JSON.stringify([openId,sure,wished[openId],n,ship,busy,msg,mine,pub&&[pub.on,pub.wait,pub.note,can(openId)]]);
   if(dlg.open&&(force||s!==sig)){sig=s;const f=D.activeElement&&dlg.contains(D.activeElement)&&D.activeElement.id,at=dlg.scrollTop;dlg.innerHTML=`<div class="lv-top"><h2>線上抽</h2><button type="button" data-lx="close" aria-label="關閉">×</button></div><div class="lv-in" aria-live="polite">${body()}</div>`;dlg.scrollTop=at;if(f){const i=$('#'+f,dlg);if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}}}
   bar.hidden=dlg.open||!active();if(!bar.hidden)bar.innerHTML=`<span>線上抽：${esc({'呼叫中':mine.ahead?`前面還有 ${mine.ahead} 位`:'正在呼叫店家','待付款':'店家接受了，請付款','待確認付款':'店家正在對帳','連線中':'輪到你了，請進視訊','待退款':'店家會退款'}[mine.st]||mine.st)}</span><u>查看</u>`;
   marks();
 }
 function marks(){
-  D.querySelectorAll('[data-live-draw]').forEach(b=>{const h=!can(b.dataset.liveDraw)||active();if(b.hidden!==h)b.hidden=h});
+  D.querySelectorAll('[data-live-draw]').forEach(b=>{const h=!seeBtn(b.dataset.liveDraw);if(b.hidden!==h)b.hidden=h});
   let o=$('.lv-note');if(!pub||!pub.ready){o&&o.remove();return}
   if(!o){o=D.createElement('div');o.className='lv-note';grid.before(o)}
-  const on=pub.on&&pub.until>now(),t=`<i aria-hidden="true"></i><b>${on?'店家在線上，現在可以線上抽':'線上抽：店家目前不在線上'}</b><span>${on?(pub.wait?`前面有 ${pub.wait} 位。`:'')+'選一套按「線上抽」，跟店家視訊看現場抽。':'店家上線時，每一套會出現「線上抽」按鈕。'}</span>`;
+  const on=pub.on&&pub.until>now(),t=`<i aria-hidden="true"></i><b>${on?'店家在線上，現在可以線上抽':'線上抽：店家目前不在線上'}</b><span>${on?(pub.wait?`前面有 ${pub.wait} 位。`:'')+'選一套按「線上抽」，跟店家視訊看現場抽。':'按「線上抽」可以先通知店家你想抽。'}</span>`;
   if(o.__h!==t){o.__h=t;o.className='lv-note'+(on?' on':'');o.innerHTML=t}
 }
 function take(d){
   skew=d.now-Date.now();const was=mine;mine=d.mine;put(FLAG,follow()?'1':'');
   if(was&&mine&&was.id===mine.id&&was.st!==mine.st){msg='';if(['待付款','連線中','已完成','已婉拒','已逾時'].includes(mine.st)){chime();title=title||D.title;D.title={'待付款':'店家接受了，請付款','連線中':'輪到你了，請進視訊','已完成':'抽獎結果出來了'}[mine.st]||'線上抽有更新'}}
 }
-async function look(){pubAt=Date.now();try{const d=await window.WANYE_RPC.read('getLiveDrawV281287',[]);if(!d||!d.ids)return;skew=d.now-Date.now();pub=d;paint()}catch(e){if(/不支援|不允許/.test(e.message||''))pubAt=Infinity}}
+async function look(){pubAt=Date.now();try{const d=await window.WANYE_RPC.read('getLiveDrawV281287',[]);if(!d||!d.ids)return;skew=d.now-Date.now();pub=d;put(READY,d.ready?'1':'');paint()}catch(e){if(/不支援|不允許/.test(e.message||''))pubAt=Infinity}}
 async function ask(p){
   if(!authed()||busy)return;const tk=token(),my=++asked;askAt=Date.now();if(p){busy=true;msg='';paint()}
-  try{const d=await window.WANYE_RPC.write('liveDrawV281287',[tk,device(),p||{}],p?45000:25000);if(tk!==token()||my!==asked)return;take(d);if(p&&p.action==='call')openId='';if(p&&p.action==='pay')five=''}
+  try{const d=await window.WANYE_RPC.write('liveDrawV281287',[tk,device(),p||{}],p?45000:25000);if(tk!==token()||my!==asked)return;take(d);if(p&&p.action==='wish')wished[p.id]=1;if(p&&p.action==='call')openId='';if(p&&p.action==='pay')five=''}
   catch(e){if(DEAD.test(e.message||'')){dead=tk;mine=null}if(p){msg=e.message||'沒有成功，請再按一次。';pubAt=0}}
   finally{if(p)busy=false}
   paint();
 }
-function show(id){openId=id||'';msg='';if(openId){n=1;if(active())openId=''}if(!dlg.open)dlg.showModal();sig='';paint(true)}
+function show(id){openId=id||'';msg='';sure=false;if(openId){n=1;if(!pub||Date.now()-pubAt>15000)look();if(active())openId=''}if(!dlg.open)dlg.showModal();sig='';paint(true)}
 D.addEventListener('click',e=>{
   const o=e.target.closest('[data-live-draw]');if(o){e.preventDefault();return show(o.dataset.liveDraw)}
   if(e.target.closest('.lv-bar'))return show('');
@@ -91,6 +97,8 @@ D.addEventListener('click',e=>{
   const b=e.target.closest('[data-lx]');if(!b||b.disabled)return;const a=b.dataset.lx;msg='';
   if(a==='close')return dlg.close();
   if(a==='less'||a==='more'){const x=window.WANYE_KUJI_FIND(openId);n=Math.max(1,Math.min(room(x),n+(a==='more'?1:-1)));return paint(true)}
+  if(a==='sure'){sure=true;return paint(true)}
+  if(a==='wish')return void ask({action:'wish',id:openId});
   if(a==='call'){const x=window.WANYE_KUJI_FIND(openId);if(ship==='寄送'&&addr.trim().length<6){msg='請填寄送資料：收件人、電話、地址或超商門市。';return paint(true)}return void ask({action:'call',id:openId,n,sum:price(x),ship,addr})}
   if(a==='cancel'){if(confirm('要取消這次線上抽嗎？如果已經匯款，請不要取消，改填後五碼。'))ask({action:'cancel',id:mine.id});return}
   if(a==='pay'){if(!/^\d{5}$/.test(five)){msg='請填 5 個數字。';return paint(true)}return void ask({action:'pay',id:mine.id,last5:five})}
