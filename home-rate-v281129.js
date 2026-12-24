@@ -8,6 +8,8 @@ async function rpc(name,args=[]){
   if(!window.WANYE_RPC)throw Error('RPC 尚未載入');
   return WANYE_RPC.read(name,args,30000);
 }
+/* 線上抽賞的套組不放進配率 */
+let onlineIds=null;
 function rows(raw){
   const a=raw&&Array.isArray(raw.items)?raw.items:(Array.isArray(raw)?raw:[]);
   return a.filter(x=>{
@@ -80,7 +82,8 @@ async function load(){
   const section=$('#homeRateSection'),grid=$('#homeRateGrid');if(!section||!grid)return;
   try{
     let data=null;try{data=await rpc('getPublicKujiList',[])}catch(e){data=await rpc('getPublicV283KujiLite',[])}
-    const all=rows(data);
+    if(!onlineIds)onlineIds=await fetch('./snapshot/online-realtime.json').then(r=>r.ok?r.json():null).then(d=>new Set((d?.data?.regular||[]).map(x=>String(x.kujiId||'')))).catch(()=>null);
+    const all=rows(data).filter(x=>!onlineIds||!onlineIds.has(String(x.id||x.kujiId||'')));
     const draw=()=>{const list=all.slice(0,3);section.hidden=!all.length;const html=all.length?list.map(card).join(''):'';if(grid.__html!==html){grid.innerHTML=html;grid.__html=html}};
     // Show the list first; the per-set correction is another 4-7s round trip.
     if(!grid.children.length)draw();

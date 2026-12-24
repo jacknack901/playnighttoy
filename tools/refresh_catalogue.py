@@ -291,10 +291,18 @@ def refresh_snapshots():
             raise RuntimeError(f'{action}: no list in the answer')
         return d
 
-    save('online-realtime.json', 'online+japan', {'ok': True, 'regular': items_of('getPublicOnlineKujiListV27180')['items'], 'japan': items_of('getPublicJapanOnlineProxyListV27276')['items']})
-    save('kuji-lite.json', 'getPublicV283KujiLite', items_of('getPublicV283KujiLite'))
+    online = items_of('getPublicOnlineKujiListV27180')['items']
+    # 線上抽賞在賣的套組不放進一番賞配率
+    online_ids = {str(x.get('kujiId')) for x in online if x.get('kujiId')}
+
+    def shelf(d):
+        d['items'] = [x for x in d['items'] if str(x.get('publicMode') or '') == 'group' or str(x.get('id') or x.get('kujiId') or '') not in online_ids]
+        return d
+
+    save('online-realtime.json', 'online+japan', {'ok': True, 'regular': online, 'japan': items_of('getPublicJapanOnlineProxyListV27276')['items']})
+    save('kuji-lite.json', 'getPublicV283KujiLite', shelf(items_of('getPublicV283KujiLite')))
     # Payment details are always read live, never from a file that may be an hour old.
-    kuji = items_of('getPublicKujiList')
+    kuji = shelf(items_of('getPublicKujiList'))
     kuji.pop('paymentBank', None)
     save('kuji-list.json', 'getPublicKujiList', kuji)
     save('kuji-details.json', 'getPublicKuji', kuji_details(kuji['items']))

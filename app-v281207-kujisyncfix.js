@@ -595,8 +595,20 @@ async function openKujiRateV281127(id){
     else{kujiRateStatusV281238(modal,'warn','暫時讀不到配率');const b=$('.kuji-prize-gallery',modal);if(b)b.innerHTML=`<div class="empty-box">暫時讀不到獎項<br><button class="btn soft" type="button" data-kuji-rate-open="${esc(id)}">再試一次</button></div>`}
   }
 }
+/* 線上抽賞在賣的套組只放在「線上抽賞」頁，不放進一番賞配率 */
+let ONLINE_ONLY_V281270=null,ONLINE_ONLY_ASK_V281270=false;
+function onlineOnlyIdsV281270(){
+  if(!ONLINE_ONLY_V281270)ONLINE_ONLY_V281270=new Set(persistentGet('wanye:v281270:online-ids',2592000000)||[]);
+  if(!ONLINE_ONLY_ASK_V281270){ONLINE_ONLY_ASK_V281270=true;
+    const use=l=>{if(!Array.isArray(l))return;const ids=l.map(x=>String(x&&x.kujiId||'')).filter(Boolean);if(ids.length===ONLINE_ONLY_V281270.size&&ids.every(x=>ONLINE_ONLY_V281270.has(x)))return;ONLINE_ONLY_V281270=new Set(ids);try{persistentSet('wanye:v281270:online-ids',ids)}catch(_){}if(KUJI_PUBLIC_ITEMS_V281127.length)kujiRenderFilteredV281207()};
+    fetch('./snapshot/online-realtime.json').then(r=>r.ok?r.json():null).then(d=>use(d&&d.data&&d.data.regular)).catch(()=>{});
+    setTimeout(()=>rpcRead('getPublicOnlineKujiListV27180',[]).then(d=>use(d&&d.items)).catch(()=>{}),3500);
+  }
+  return ONLINE_ONLY_V281270;
+}
 function kujiRenderFilteredV281207(){
-  const all=KUJI_PUBLIC_ITEMS_V281127.map(kujiApplySettingV281207),grid=$('#kujiRateGrid');
+  const online=onlineOnlyIdsV281270();
+  const all=KUJI_PUBLIC_ITEMS_V281127.map(kujiApplySettingV281207).filter(x=>kujiIsGroupV281207(x)||!online.has(String(x.id||x.kujiId||''))),grid=$('#kujiRateGrid');
   const redpacket=all.filter(kujiIsRedPacketV281207);
   const rest=all.filter(x=>!kujiIsRedPacketV281207(x));
   const group=rest.filter(kujiIsGroupV281207);
