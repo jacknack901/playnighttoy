@@ -29,3 +29,11 @@ body .av-tabs canvas{width:38px;height:38px;object-fit:contain;image-rendering:p
 .av-btn{touch-action:manipulation;transition:transform .08s}.av-btn:active:not(:disabled),.pl button:active:not(:disabled),.av-tabs button:active,.tc-btn:active:not(:disabled){transform:scale(.95)}
 .is-fly{pointer-events:none;opacity:.8}.is-fly::after{content:"";display:inline-block;width:12px;height:12px;margin-left:8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-1px;animation:avfly .7s linear infinite}@keyframes avfly{to{transform:rotate(360deg)}}
 .av-sync{position:fixed;right:12px;top:80px;z-index:120;padding:6px 14px;border-radius:20px;background:#1d2b4f;color:#fff;font-size:14px;font-weight:700}
+
+/* v28.12.73 陀螺零件：搜尋、怎麼拿、成就 */
+.pl-find{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}.pl-find label{flex:1 1 110px;min-width:0;font-size:15px}.pl-find label:first-child{flex:2 1 170px}.pl-find span{display:block;margin-bottom:4px}.pl-find :is(input,select){box-sizing:border-box;width:100%;min-height:44px;padding:0 10px;border:2px solid #1d2b4f;border-radius:0;background:#fff;color:#1d2b4f;font:inherit;font-size:16px}
+.pl-parts button.no canvas{opacity:.42}.pl-parts button.no small:last-child{color:#2b4f94;text-decoration:underline}
+.pl-way{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}.pl-way>canvas{flex:none;width:84px;height:84px}.pl-way>div{flex:1;min-width:0}.pl-way p{margin:4px 0;line-height:1.6}.pl-way .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.pl-feat{margin:10px 0 0;padding:0;list-style:none}.pl-feat li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:2px solid #dbe3f1}.pl-feat canvas{flex:none;width:48px;height:48px}.pl-feat li>div{flex:1;min-width:0}.pl-feat b,.pl-feat div>span{display:block;line-height:1.45}.pl-feat div>span{font-size:15px}.pl-feat i{display:block;height:6px;margin-top:4px;background:#dbe3f1}.pl-feat u{display:block;height:100%;background:#3fa877}.pl-feat .note{flex:none;white-space:nowrap}.pl-feat+details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+body .av .pl-slots{flex-wrap:wrap;overflow:visible}
+@media(max-width:600px){.pl-find label:first-child{flex:1 1 100%}.pl-find label{flex:1 1 40%}body .av .pl-slots button{padding:0 9px;font-size:16px}}

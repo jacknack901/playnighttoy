@@ -81,16 +81,19 @@ const Q=400,keep=(k,f)=>{let c=MEM.get(k);if(!c)MEM.set(k,c=f());return c};
 const PIC={},KEYS={c:Object.keys(CAP).slice(0,7),a:Object.keys(AID).slice(0,5),r:['4','1','1h','3','5','7','9'],t:Object.keys(TIP).slice(0,8)}; // 只留最早那幾款，自訂零件的樣子才不會變
 /* 後台自己加的零件借用內建造型，再換顏色 */
 /* 真實名稱的上蓋（c.d1 起）：借用自己畫的 14 款造型，換色 */
-const LOOK=['star','fang','shell','wind','flame','moon','comet','thunder','frost','sakura','tide','mecha','wing','jade'],dno=k=>{const m=/^d(\d+)$/.exec(k);return m?+m[1]:0};
-const base=id=>{const n=own(id.slice(2)),k=KEYS[id[0]],q=id[0]==='c'&&dno(id.slice(2));if(q)return 'c.'+LOOK[(q*5)%14];return n?id[0]+'.'+k[(n*(id[0]==='c'?3:1)-1)%k.length]:id};
-const pic=id=>{const b=base(id);let p=PIC[b];if(!p){p=PIC[b]={img:new Image(),ok:false,bad:false};p.img.decoding='async';p.img.onload=()=>{p.ok=true;soon()};p.img.onerror=()=>{p.bad=true;soon()};p.img.src='./assets/top/'+b+'.webp?v=281257a'}return p};
+const LOOK=['star','fang','shell','wind','flame','moon','comet','thunder','frost','sakura','tide','mecha','wing','jade'],OFFS={d:0,n:57,x:80,y:100,l:110},dno=k=>{const m=/^([dnxyl])(\d+)$/.exec(k);return m?OFFS[m[1]]+ +m[2]:0};
+/* 圖鑑的其他輔助刃（a.A、a.B…）借用原本 8 款造型 */
+const AIDS=['round','slash','wall','wheel','heavy','saw','gust','magnet'],ano=id=>/^a\.[A-Z]$/.test(id)?id.charCodeAt(2)-64:0,flat=id=>id[0]==='k'||id[0]==='o';
+const base=id=>{const n=own(id.slice(2)),k=KEYS[id[0]],q=id[0]==='c'&&dno(id.slice(2));if(q)return 'c.'+LOOK[(q*5)%14];if(ano(id))return 'a.'+AIDS[ano(id)%8];return n?id[0]+'.'+k[(n*(id[0]==='c'?3:1)-1)%k.length]:id};
+const NOPIC={ok:false,bad:true};
+const pic=id=>{if(flat(id))return NOPIC;const b=base(id);let p=PIC[b];if(!p){p=PIC[b]={img:new Image(),ok:false,bad:false};p.img.decoding='async';p.img.onload=()=>{p.ok=true;soon()};p.img.onerror=()=>{p.bad=true;soon()};p.img.src='./assets/top/'+b+'.webp?v=281257a'}return p};
 let soonT=0;const soon=()=>{clearTimeout(soonT);soonT=setTimeout(()=>dispatchEvent(new Event('wanye:top-photo')),30)};
 const wait=ids=>ids.map(id=>ready(id)?{ok:true}:pic(id)).some(p=>!p.ok&&!p.bad);
 /* 轉色相；不用 ctx.filter，舊的 iPhone 不支援 */
 function tint(img,deg){const c=mk(Q),g=c.getContext('2d',{willReadFrequently:!!deg});g.imageSmoothingQuality='high';g.drawImage(img,0,0,Q,Q);if(!deg)return c;const im=g.getImageData(0,0,Q,Q),d=im.data,a=deg*Math.PI/180,q=Math.cos(a),w=Math.sin(a),m=[.213+q*.787-w*.213,.715-q*.715-w*.715,.072-q*.072+w*.928,.213-q*.213+w*.143,.715+q*.285+w*.14,.072-q*.072-w*.283,.213-q*.213-w*.787,.715-q*.715+w*.715,.072+q*.928+w*.072];
   for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const x=d[i],y=d[i+1],z=d[i+2];d[i]=x*m[0]+y*m[1]+z*m[2];d[i+1]=x*m[3]+y*m[4]+z*m[5];d[i+2]=x*m[6]+y*m[7]+z*m[8]}g.putImageData(im,0,0);return c}
-const render=id=>{const p=pic(id);return p.ok?keep('3d:'+id,()=>tint(p.img,(own(id.slice(2))*67+dno(id.slice(2))*47)%360)):null};
-const kPart=id=>!ready(id)&&pic(id).ok?'3d:'+id:id,kTop=eq=>ready(eq[0])?eq[0]:(eq.slice(0,3).every(id=>pic(id).ok)?'3dt:':'top:')+eq.slice(0,3).join();
+const render=id=>{const p=pic(id);return p.ok?keep('3d:'+id,()=>tint(p.img,(own(id.slice(2))*67+dno(id.slice(2))*47+ano(id)*41)%360)):null};
+const kPart=id=>!ready(id)&&pic(id).ok?'3d:'+id:id,kTop=eq=>ready(eq[0])?eq[0]:(eq.slice(0,3).every(id=>pic(id).ok)?'3dt:':'top:')+topKey(eq);
 window.PX_TOP_PHOTOS=map=>{let gone=false;for(const id in PHOTO)if(!map[id]){delete PHOTO[id];gone=true}for(const id in map){if(!/^https:\/\//.test(map[id])||PHOTO[id]&&PHOTO[id].url===map[id])continue;const p=PHOTO[id]={url:map[id],ok:false,img:new Image()};p.img.referrerPolicy='no-referrer';p.img.onload=()=>{if(PHOTO[id]!==p)return;p.ok=true;MEM.clear();dispatchEvent(new Event('wanye:top-photo'))};p.img.src=map[id]}if(gone){MEM.clear();dispatchEvent(new Event('wanye:top-photo'))}};
 const memo=(k,f)=>{let c=MEM.get(k);if(!c){c=mk();f(c.getContext('2d',{willReadFrequently:/^t\./.test(k)}));MEM.set(k,c)}return c};
 const show=(src,c)=>{c.width=c.height=src.width;c.style.imageRendering='auto';c.getContext('2d').drawImage(src,0,0)};
@@ -99,9 +102,16 @@ const line=[],WANT=new WeakMap();let busy=false;
 const pump=()=>{const t=performance.now();while(line.length&&performance.now()-t<12){const[k,f,c]=line.shift();if(WANT.get(c)===k)show(f(),c)}busy=!!line.length;if(busy)setTimeout(pump,0)};
 const paint=(k,f,c,ids)=>{if(wait(ids)){WANT.set(c,'');if(c.width<Z)c.width=c.height=Z;c.style.imageRendering='auto';return}WANT.set(c,k);if(MEM.has(k))return show(MEM.get(k),c);c.width=c.height=Z;c.style.imageRendering='auto';line.push([k,f,c]);if(!busy){busy=true;setTimeout(pump,0)}};
 const keyOf=eq=>ready(eq[0])?eq[0]:'top:'+eq.slice(0,3).join();
+/* 紋章是中間的小圓牌，超越刃是一圈薄環。圖樣用編號決定，都是自己畫的幾何圖形 */
+const topKey=eq=>eq.slice(0,3).concat(eq.slice(4)).join();
+const num2=id=>{const m=/(\d+)$/.exec(id);return m?+m[1]+(id[2]==='l'?30:id[2]==='u'?40:0):id.charCodeAt(2)-60};
+function chip(g,id){const n=num2(id),c=hue(n,72,44),k=3+n%5;layer(g,poly(6,104,0,1/12),{c:n%3?CHROME:GOLD,metal:1,bevel:6,drop:9});layer(g,disc(80),{c,bevel:5,gloss:80,drop:3});layer(g,all(disc(70),disc(63)),{c:BLACK,bevel:2,drop:0});layer(g,n%2?poly(k,50,20+n%4*4,-.25/k*2):all(poly(k+1,50,0,-.25),disc(18)),{c:n%3?CHROME:GOLD,metal:1,brush:0,bevel:4,drop:5})}
+function over(g,id){const n=num2(id),c=hue(n*3+1,70,44),k=2+n%4;layer(g,all(edge(k,84,112,.14,.42,.22,0,.4),disc(58)),{c,bevel:5,gloss:100,drop:8});layer(g,arcs(k*2,66,76,.05,.6),{c:CHROME,metal:1,bevel:2,drop:0})}
+/* 裝了紋章或超越刃，就疊在組好的陀螺上面 */
+const extra=(eq,c)=>{const l=eq.slice(4);if(!l.length)return c;const n=c.width,t=mk(n),g=t.getContext('2d');g.drawImage(c,0,0);g.imageSmoothingQuality='high';[['o',.74],['k',.36]].forEach(([s,z])=>{const id=l.find(x=>x[0]===s);if(id){const w=n*z;g.drawImage(part(id),(n-w)/2,(n-w)/2,w,w)}});return t};
 const id2=(eq,i)=>String(eq[i]).slice(2);
-const whole=eq=>{if(ready(eq[0]))return part(eq[0]);const l=[eq[2],eq[1],eq[0]].map(render);if(l.every(Boolean))return keep('3dt:'+eq.slice(0,3).join(),()=>{const t=mk(Q),g=t.getContext('2d');l.forEach((c,i)=>{g.save();g.shadowColor='rgba(4,8,20,.6)';g.shadowBlur=i?14:9;g.shadowOffsetY=i?6:3;g.drawImage(c,5,3,Q-10,Q-10);g.restore()});return t});return memo('top:'+eq.slice(0,3).join(),g=>{lock(g,id2(eq,2));aid(g,id2(eq,1));cap(g,id2(eq,0))})};
-const part=id=>!ready(id)&&render(id)||memo(id,g=>{const p=ready(id),k=id.slice(2);if(p){g.imageSmoothingQuality='high';g.save();g.shadowColor='rgba(4,8,20,.55)';g.shadowBlur=8;g.shadowOffsetY=3;g.fillStyle='#1c2233';g.beginPath();id[0]==='t'?g.roundRect?g.roundRect(8,8,Z-16,Z-16,26):g.rect(8,8,Z-16,Z-16):g.arc(M,M,M-7,0,TAU);g.fill();g.restore();g.save();g.clip();g.drawImage(p,6,6,Z-12,Z-12);g.restore()}else if(id[0]==='c')cap(g,k);else if(id[0]==='a')aid(g,k,1);else if(id[0]==='r')lock(g,k,1);else tip(g,k)});
+const whole=eq=>{if(ready(eq[0]))return part(eq[0]);const l=[eq[2],eq[1],eq[0]].map(render);if(l.every(Boolean))return keep('3dt:'+topKey(eq),()=>{const t=mk(Q),g=t.getContext('2d');l.forEach((c,i)=>{g.save();g.shadowColor='rgba(4,8,20,.6)';g.shadowBlur=i?14:9;g.shadowOffsetY=i?6:3;g.drawImage(c,5,3,Q-10,Q-10);g.restore()});return extra(eq,t)});return keep('top:'+topKey(eq),()=>{const c=mk(),g=c.getContext('2d');lock(g,id2(eq,2));aid(g,id2(eq,1));cap(g,id2(eq,0));return extra(eq,c)})};
+const part=id=>!ready(id)&&render(id)||memo(id,g=>{const p=ready(id),k=id.slice(2);if(p){g.imageSmoothingQuality='high';g.save();g.shadowColor='rgba(4,8,20,.55)';g.shadowBlur=8;g.shadowOffsetY=3;g.fillStyle='#1c2233';g.beginPath();id[0]==='t'?g.roundRect?g.roundRect(8,8,Z-16,Z-16,26):g.rect(8,8,Z-16,Z-16):g.arc(M,M,M-7,0,TAU);g.fill();g.restore();g.save();g.clip();g.drawImage(p,6,6,Z-12,Z-12);g.restore()}else if(id[0]==='k')chip(g,id);else if(id[0]==='o')over(g,id);else if(id[0]==='c')cap(g,k);else if(id[0]==='a')aid(g,k,1);else if(id[0]==='r')lock(g,k,1);else tip(g,k)});
 addEventListener('wanye:top-photo',()=>{document.querySelectorAll('canvas[data-part]').forEach(c=>PX_PART(c.dataset.part,c));document.querySelectorAll('canvas[data-top]').forEach(c=>PX_TOP(c.dataset.top.split(','),c))});
 /* 組好的陀螺（從上往下看） */
 window.PX_TOP=(eq,c)=>paint(kTop(eq),()=>whole(eq),c,ready(eq[0])?[eq[0]]:eq.slice(0,3));
