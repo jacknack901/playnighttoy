@@ -23,7 +23,7 @@ let px=null;
 function pics(){
   const list=[...root().querySelectorAll('[data-px]'),...document.querySelectorAll('.td-show [data-px]')];if(!list.length)return;
   const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
-  px=px||(window.PX_THUMB?Promise.resolve():load('./pixel-avatar-v281237.js?v=281270a').then(()=>load('./pixel-icons-v281244.js?v=281270a')));
+  px=px||(window.PX_THUMB?Promise.resolve():load('./pixel-avatar-v281237.js?v=281270a').then(()=>load('./pixel-icons-v281244.js?v=281285a')));
   px.then(()=>list.forEach(c=>{try{window.PX_THUMB(c.dataset.px,c)}catch(e){}})).catch(()=>{px=null});
 }
 
@@ -43,15 +43,34 @@ async function loadMine(){
 }
 async function send(id,name,args,done,stage){
   if(busy)return false;const show=stage&&window.PX_SHOW?PX_SHOW.open(stage):null;busy=id;msg='';bad=false;paint();let ok=false;const tk=token();
-  try{const d=await WANYE_RPC.write(name,[tk,device(),...args],60000);if(tk!==token()){if(show)show.fail();return false}mine=d;if(show)await show.ok(stage.end(d));msg=done(d);ok=true}
+  try{const d=await WANYE_RPC.write(name,[tk,device(),...args],60000);if(tk!==token()){if(show)show.fail();return false}mine=d;if(d.q)takeQ(d.q);if(show)await show.ok(stage.end(d));msg=done(d);ok=true}
   catch(e){if(show)show.fail();msg=e.message||'沒有成功，請再試一次。';bad=true;if(DEAD.test(msg)){dead=tk;mine=null;msg='登入已過期，請重新登入。'}}
   busy='';confirming=false;paint();load(true);
   const m=root().querySelector('.td-msg');if(m)m.scrollIntoView({block:'nearest'});return ok;
 }
 
+/* ---- 排隊抽 ---- */
+let Q=null,qAt=0,qBusy=false,qSay='',title='';
+const myQ=s=>Q&&s&&Q.setId===s.id?Q:null,turn=s=>{if(!s.q)return true;const q=myQ(s);return !!q&&q.pos===1&&q.until>now()};
+function chime(){try{const A=window.AudioContext||window.webkitAudioContext,c=new A();[0,.18,.36].forEach((t,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=[660,880,1175][i];g.gain.setValueAtTime(.18,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.3);o.connect(g).connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+.32)});setTimeout(()=>c.close(),1200)}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200,100,400])}catch(e){}}
+function takeQ(q){
+  const was=Q&&q&&Q.setId===q.setId?Q:null;Q=q;if(!q)return;
+  if(q.pos===1&&q.until&&!(was&&was.pos===1)){qSay='';chime();title=title||document.title;document.title='輪到你抽了！';load(true)}
+  else if(q.pos!==1&&title){document.title=title;title=''}
+  if(was&&was.pos&&!q.pos){picked.clear();confirming=false;if(busy!=='pick')qSay='你已經離開隊伍。還想抽，可以再排一次。'}}
+async function line(a){
+  const s=set();if(!s||!s.q||!authed()||qBusy)return;qBusy=true;qAt=Date.now();if(a)paint();const tk=token(),id=s.id;
+  try{const d=await WANYE_RPC.write('queueTimedV281286',[tk,device(),{setId:id,action:a||''}],30000);if(tk===token()&&openId===id&&busy!=='pick'){if(a==='join')qSay='';takeQ(d.q);if(d.q&&s.q)s.q.size=d.q.size;if(a==='leave')qSay='已經換下一位了。'}}
+  catch(e){if(a){msg=e.message||'沒有成功，請再按一次。';bad=true}if(DEAD.test(e.message||'')){dead=tk;mine=null}}
+  qBusy=false;paint();if(a==='join'&&navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}
+function lineHtml(s){
+  if(!s.q||phase(s)!=='open')return '';const q=myQ(s),d=qBusy?' disabled':'',n=q?q.size:s.q.size,rule=`一次只有一個人能抽。輪到你有 ${s.q.min} 分鐘${s.q.max?`，一輪最多 ${s.q.max} 支`:''}。`;
+  if(turn(s))return `<div class="td-line go" role="status"><div><b>輪到你了！還有 <span data-left="${q.until}">${left(q.until-now())}</span></b><p>${q.left>=0?`這一輪還能抽 ${q.left} 支。`:''}選好籤就送出，時間到會換下一位。</p></div><button class="td-btn" type="button" data-line="leave"${d}>我抽完了</button></div>`;
+  if(q&&q.pos)return `<div class="td-line" role="status"><div><b>你排第 ${q.pos} 位</b><p>前面還有 ${q.pos-1} 人，最多等 ${(q.pos-1)*s.q.min} 分鐘。請留在這一頁，不要關掉螢幕。輪到會響鈴，人不在會跳過。</p></div><button class="td-btn" type="button" data-line="leave"${d}>不排了</button></div>`;
+  return `<div class="td-line"><div><b>${n?`現在有 ${n} 人在排`:'現在沒有人排隊'}</b><p>${qSay?esc(qSay)+' ':''}${rule}</p></div>${authed()?`<button class="td-btn go" type="button" data-line="join"${d}>${qBusy?'處理中…':n?'我要排隊':'開始抽'}</button>`:'<a class="td-btn go" href="./member.html?next=timed">登入後排隊</a>'}</div>`}
 function card(s,i){
   const p=phase(s),n=s.taken.length,my=mine?mine.picks.filter(x=>x.setId===s.id&&/已付款|待/.test(x.pay)).length:0,z=s.prizes[0]||{};
-  return OK.card({cls:'td-card'+(s.mode==='gold'?' gold':''),image:s.image||z.image,html:px0(z),name:s.name,state:{soon:'即將開始',open:s.now?'即時開獎':'定時開獎',drawing:s.now?'結束中':'開獎中',done:s.now?'已結束':'已開獎'}[p],tone:{soon:'soon',open:'',drawing:'hot',done:'off'}[p],price:cost(s,1),unit:s.mode==='free'?`，每人 ${s.limit} 次`:'／支',clock:clock(s),left:p==='done'?'開出 '+n+' 支':'剩 '+(s.total-n)+' 支',right:`共 ${s.total} 支${my?`，你有 ${my} 支`:''}`,pct:n/s.total*100,prizes:s.prizes.map(x=>({grade:x.grade,name:x.name,image:x.image,html:px0(x)})),open:`data-open="${esc(s.id)}"`,cta:p==='open'?(s.now?'去抽':'去選籤'):p==='done'?'看開獎結果':'看獎項',eager:i<2});
+  return OK.card({cls:'td-card'+(s.mode==='gold'?' gold':''),image:s.image||z.image,html:px0(z),name:s.name,state:{soon:'即將開始',open:s.now?'即時開獎':'定時開獎',drawing:s.now?'結束中':'開獎中',done:s.now?'已結束':'已開獎'}[p],tone:{soon:'soon',open:'',drawing:'hot',done:'off'}[p],price:cost(s,1),unit:s.mode==='free'?`，每人 ${s.limit} 次`:'／支',clock:clock(s),left:p==='done'?'開出 '+n+' 支':'剩 '+(s.total-n)+' 支',right:`${s.q&&p==='open'?`排隊抽，${s.q.size} 人在排`:`共 ${s.total} 支`}${my?`，你有 ${my} 支`:''}`,pct:n/s.total*100,prizes:s.prizes.map(x=>({grade:x.grade,name:x.name,image:x.image,html:px0(x)})),open:`data-open="${esc(s.id)}"`,cta:p==='open'?(s.now?'去抽':'去選籤'):p==='done'?'看開獎結果':'看獎項',eager:i<2});
 }
 function myPicks(id){
   if(!authed())return '';if(!mine)return '<p role="status">讀取你的籤…</p>';
@@ -70,17 +89,17 @@ function detail(s){
   const cell=i=>{const me=own.has(i),t=taken.has(i),z=r&&r[i]!==undefined?s.prizes[r[i]]:null,g=wait.has(i)?'待確認':z?z.grade:'';
     if(p==='done'||live&&t)return OK.ticket(i,me?'mine':p==='done'&&!t?'blank':'open',g);
     if(me||t)return OK.ticket(i,me?'mine':'taken',me?'我的':'已選',`data-no="${i}" disabled`,i+' 號，'+(me?'你選的':'已被選走'));
-    return p==='open'?OK.ticket(i,picked.has(i)?'on':'free',picked.has(i)?'已選':'',`data-no="${i}" aria-pressed="${picked.has(i)}"${busy?' disabled':''}`):OK.ticket(i,'blank','')};
+    return p==='open'?OK.ticket(i,picked.has(i)?'on':'free',picked.has(i)?'已選':'',`data-no="${i}" aria-pressed="${picked.has(i)}"${busy||!turn(s)?' disabled':''}`):OK.ticket(i,'blank','')};
   return `<button class="td-btn td-back" type="button" data-back>回頑夜抽列表</button><div class="td-head">${OK.media({url:s.image||(s.prizes[0]||{}).image,html:px0(s.prizes[0]||{}),alt:s.name,eager:true},500)}<div><h2>${esc(s.name)}</h2><p class="td-price">${cost(s,1)} <small>${s.mode==='free'?`，每個帳號最多 ${s.limit} 次`:`／支，每人最多 ${s.limit} 支`}</small></p><p class="td-clock ${p}">${clock(s)}</p>${s.mode==='gold'?'<p class="td-desc">這一套只收金色抽獎券。金色抽獎券由店家親自發放，不能合成或購買。</p>':''}${s.desc?`<p class="td-desc">${esc(s.desc)}</p>`:''}</div></div>
-${p==='done'?myPicks(s.id):''}
+${p==='done'?myPicks(s.id):''}${lineHtml(s)}
 <h3>獎項，共 ${s.total} 支籤，每支都有獎</h3><ul class="ok-prizes td-prizes">${s.prizes.map((z,k)=>OK.prize({grade:z.grade,name:z.name,image:z.image,html:px0(z),out:live&&gone[k]>=z.qty,sub:live?`剩 ${z.qty-gone[k]} / ${z.qty} 支，${rest?`現在 ${+((z.qty-gone[k])/rest*100).toFixed(2)}%`:'已抽完'}`:`${z.qty} 支，${+(z.qty/s.total*100).toFixed(2)}%`})).join('')}${s.last?OK.prize({grade:'最後賞',name:s.last.name,image:s.last.image,html:px0(s.last),sub:s.taken.length>=s.total?'已送出':'選走最後一支的人，多拿這個'}):''}</ul>
 <h3>${p==='done'?'開獎結果':p==='open'?'選你要的籤':'籤盤'}</h3>${p==='open'?`<p class="td-lead">${s.now?s.mode==='free'?'送出後馬上開獎，不能重抽。同一支手機登入過的帳號會合計次數。':'送出後馬上開獎。扣掉的抽獎券不會退，也不能重抽。':'現在選，時間到才開獎。選好後不能換號，也不能取消。'}${s.min?`收款滿 ${s.min} 支才開獎，沒滿就全部退款。`:''}</p>`:''}${wait.size?'<p>有籤還在確認匯款，確認後會公布其他結果。</p>':''}<div class="ok-board td-board">${Array.from({length:s.total},(_,i)=>cell(i+1)).join('')}</div>${p==='open'?'<p class="ok-key"><span><i></i>可以選</span><span><i class="on"></i>你選的</span><span><i class="taken"></i>被選走</span><span><i class="mine"></i>你的籤</span></p>':''}
 ${p==='done'?'':myPicks(s.id)}
 <details class="td-fair"><summary>怎麼確定沒有作弊？</summary><p>每支籤的獎項在開放選籤時就決定了，當時會公布下面這組驗證碼。${s.now?'整套抽完或結束後':'開獎後'}會公布原始資料，重新計算會得到同一組驗證碼，代表中途沒有改過。</p><p class="td-code">驗證碼：${esc(s.commit)}</p>${s.proof?`<button class="td-btn" type="button" data-proof>用我的手機驗證</button><p role="status">${esc(proofText)}</p>`:`<p>${s.now?'整套抽完或結束後':'開獎後'}就能在這裡驗證。</p>`}</details>`;
 }
 function pickBar(s){
-  const p=phase(s),n=picked.size,own=mine?mine.picks.filter(x=>x.setId===s.id&&/已付款|待/.test(x.pay)).length:0,have=mine?(s.mode==='gold'?mine.gold||0:mine.tickets):0,byTicket=/^(ticket|gold)$/.test(s.mode),room=s.limit-own,short=authed()&&mine&&byTicket&&have<n*s.price;
-  return `${p==='open'&&n?`<div class="td-pick">${confirming?`<div><b>確定選 ${[...picked].sort((a,b)=>a-b).join('、')} 號？</b><span>${s.mode==='cash'?`應付 ${cost(s,n)}。`:s.mode==='free'?`免費，會用掉 ${n} 次。`:`會用掉 ${cost(s,n)}。`}${s.now?'送出後馬上開獎，不能重抽。':'送出後不能換號，也不能取消。'}</span>${s.mode==='cash'?`<label class="td-adult"><input type="checkbox" data-adult${adult?' checked':''}> 我已滿 18 歲，或家長已經同意</label>`:''}</div><button class="td-btn" type="button" data-no-go>再想想</button><button class="td-btn go" type="button" data-send${busy||s.mode==='cash'&&!adult?' disabled':''}>${busy==='pick'?(s.now?'開獎中…':'送出中…'):s.now?'馬上開獎':'確定送出'}</button>`:`<div><b>已選 ${n} 支：${[...picked].sort((a,b)=>a-b).join('、')}</b><span>${!authed()?'登入會員後才能送出':short?`需要 ${cost(s,n)}，你有 ${num(have)} 張`:n>room?`你還能選 ${Math.max(0,room)} 支`:cost(s,n)+(byTicket&&mine?`，你有 ${num(have)} 張`:'')}</span></div><button class="td-btn" type="button" data-clear>清除</button>${authed()?`<button class="td-btn go" type="button" data-ask${!mine||short||n>room||busy?' disabled':''}>下一步</button>`:'<a class="td-btn go" href="./member.html?next=timed">登入</a>'}`}</div>`:''}`;
+  const p=phase(s),n=picked.size,own=mine?mine.picks.filter(x=>x.setId===s.id&&/已付款|待/.test(x.pay)).length:0,have=mine?(s.mode==='gold'?mine.gold||0:mine.tickets):0,byTicket=/^(ticket|gold)$/.test(s.mode),room=s.limit-own,short=authed()&&mine&&byTicket&&have<n*s.price,over=!!s.q&&myQ(s)&&myQ(s).left>=0&&n>myQ(s).left;
+  return `${p==='open'&&n&&turn(s)?`<div class="td-pick">${confirming?`<div><b>確定選 ${[...picked].sort((a,b)=>a-b).join('、')} 號？</b><span>${s.mode==='cash'?`應付 ${cost(s,n)}。`:s.mode==='free'?`免費，會用掉 ${n} 次。`:`會用掉 ${cost(s,n)}。`}${s.now?'送出後馬上開獎，不能重抽。':'送出後不能換號，也不能取消。'}</span>${s.mode==='cash'?`<label class="td-adult"><input type="checkbox" data-adult${adult?' checked':''}> 我已滿 18 歲，或家長已經同意</label>`:''}</div><button class="td-btn" type="button" data-no-go>再想想</button><button class="td-btn go" type="button" data-send${busy||s.mode==='cash'&&!adult?' disabled':''}>${busy==='pick'?(s.now?'開獎中…':'送出中…'):s.now?'馬上開獎':'確定送出'}</button>`:`<div><b>已選 ${n} 支：${[...picked].sort((a,b)=>a-b).join('、')}</b><span>${!authed()?'登入會員後才能送出':short?`需要 ${cost(s,n)}，你有 ${num(have)} 張`:n>room?`你還能選 ${Math.max(0,room)} 支`:over?`這一輪還能抽 ${myQ(s).left} 支`:cost(s,n)+(byTicket&&mine?`，你有 ${num(have)} 張`:'')}</span></div><button class="td-btn" type="button" data-clear>清除</button>${authed()?`<button class="td-btn go" type="button" data-ask${!mine||short||n>room||over||busy?' disabled':''}>下一步</button>`:'<a class="td-btn go" href="./member.html?next=timed">登入</a>'}`}</div>`:''}`;
 }
 function paint(){
   const box=root(),s=set(),open=[...box.querySelectorAll('details')].map(d=>d.open),act=document.activeElement,no=act&&act.dataset?act.dataset.no:'',form=box.querySelector('[data-pay] input'),typed=form&&form.value,typedId=form&&form.closest('form').dataset.pay;
@@ -125,12 +144,13 @@ async function verify(s){
 }
 /* 演出用的籤 */
 function ticketPic(c){c.width=40;c.height=60;const g=c.getContext('2d'),f=(k,x,y,w,h)=>{g.fillStyle=k;g.fillRect(x,y,w,h)};f('#1d2b4f',0,0,40,60);f('#ffd04a',3,3,34,54);f('#fffaf0',8,11,24,32);f('#d9363e',18,18,4,4);[[16,20],[22,20],[14,24],[24,24],[17,27],[21,27],[18,22]].forEach(p=>f('#d9363e',p[0],p[1],3,3));f('#1d2b4f',12,48,16,3)}
-function go(id){openId=id;picked.clear();confirming=false;msg='';proofText='';paint();try{const u=new URL(location.href);u.searchParams.set('mode','timed');id?u.searchParams.set('set',id):u.searchParams.delete('set');history.replaceState(null,'',u.pathname+u.search)}catch(e){}$('#timed').scrollIntoView({block:'start'})}
+function go(id){if(Q&&Q.pos&&Q.setId!==id&&!confirm('離開這一頁，會放棄排隊。確定嗎？'))return;if(Q&&Q.pos&&Q.setId!==id){const k=Q.setId;WANYE_RPC.write('queueTimedV281286',[token(),device(),{setId:k,action:'leave'}],30000).catch(()=>{})}if(title){document.title=title;title=''}Q=null;qAt=0;qSay='';openId=id;picked.clear();confirming=false;msg='';proofText='';paint();try{const u=new URL(location.href);u.searchParams.set('mode','timed');id?u.searchParams.set('set',id):u.searchParams.delete('set');history.replaceState(null,'',u.pathname+u.search)}catch(e){}$('#timed').scrollIntoView({block:'start'})}
 
 [root(),bar].forEach(el=>el.addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let b;
   if(b=q('[data-open]'))return go(b.dataset.open);
   if(q('[data-back]'))return go('');
+  if(b=q('[data-line]')){msg='';return void line(b.dataset.line)}
   if(q('[data-reload]')){err='';paint();load();loadMine();return}
   if(b=q('[data-no]')){const n=+b.dataset.no,s=set();msg='';confirming=false;reqId='';if(picked.has(n))picked.delete(n);else if(picked.size>=Math.min(50,s.limit)){msg=`這一套每人最多 ${s.limit} 支。`;bad=true}else picked.add(n);return paint()}
   if(q('[data-clear]')){picked.clear();return paint()}
@@ -147,6 +167,8 @@ root().addEventListener('submit',e=>{e.preventDefault();const f=e.target.closest
 /* 倒數每秒更新；到時間自動重讀，直到結果出來 */
 const active=()=>!document.hidden&&$('#timed').classList.contains('is-active');let tries=0,last=0;
 setInterval(()=>{
+  /* 排隊時就算切到別的分頁也要回報，不然會被當成離開 */
+  {const s=set(),q=s&&myQ(s);if(s&&s.q&&authed()&&!qBusy&&busy!=='pick'){if(q&&q.pos===1&&q.until&&q.until<=now()){if(Date.now()-qAt>3000)line()}else if(Date.now()-qAt>(q&&q.pos?q.pos===1?15000:q.pos===2?5000:12000:q?30000:0))line()}}
   if(!active()||!data)return;
   root().querySelectorAll('[data-left]').forEach(b=>{const v=left(+b.dataset.left-now());if(b.textContent!==v)b.textContent=v});
   const due=data.sets.some(s=>phase(s)==='drawing'||s.status==='soon'&&s.start<=now()),gap=due?Math.min(30000,2500*(tries+1)):25000;

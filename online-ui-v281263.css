@@ -133,3 +133,6 @@ body[data-page=online] #productModal.product-modal:has(>.ok-sheet){inset:8px!imp
 
 /* v28.12.85 只收金色抽獎券的套組 */
 .td-card.gold{outline:4px solid #f0b91f;outline-offset:-1px}
+/* v28.12.86 排隊抽 */
+.td-line{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:18px;padding:16px 18px;background:#fff;box-shadow:inset 0 0 0 3px var(--deep)}.td-line>div{flex:1;min-width:220px}.td-line b{font-size:20px;line-height:1.4}.td-line.go{background:#ffe9a8}.td-line.go b span{font-variant-numeric:tabular-nums}.td-line .td-btn{flex:none}
+@media(max-width:640px){.td-line .td-btn{width:100%}}
