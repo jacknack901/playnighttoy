@@ -41,7 +41,7 @@ function notice(){
 function cup(){
   let j=null;try{j=JSON.parse(set.cup_live||'null')}catch(e){}
   const old=$('.pn-cup');if(!j||!j.id||D.body.dataset.page==='cup'){old?.remove();return}
-  const d=new Date(j.start+288e5),html=`<a href="./cup.html?id=${encodeURIComponent(j.id)}"><b>${j.live?'陀螺比賽進行中':'陀螺比賽報名中'}</b><span>${esc(j.name)}${j.live?'':`，${d.getUTCMonth()+1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`}</span><i>${j.live?'看誰打誰':'我要報名'}</i></a>`,head=$('.pn-japan')||$('.site-header');
+  const d=new Date(j.start+288e5),html=`<a href="./cup.html?id=${encodeURIComponent(j.id)}"><b>${j.live?'陀螺比賽進行中':(esc(j.lv||'')||'陀螺比賽')+'報名中'}</b><span>${esc(j.name)}${j.live?'':`，${d.getUTCMonth()+1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`}</span><i>${j.live?'看誰打誰':'我要報名'}</i></a>`,head=$('.pn-japan')||$('.site-header');
   if(old){if(old.__h!==html){old.innerHTML=html;old.__h=html}return}
   if(!head)return;const box=D.createElement('div');box.className='pn-japan pn-cup';box.innerHTML=html;box.__h=html;head.after(box);
 }
