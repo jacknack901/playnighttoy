@@ -406,8 +406,9 @@ function memberAccountHtmlV281294(d,c){
   const a=d.account;if(!a)return'';try{a.password?localStorage.setItem('wanye:hasPw','1'):localStorage.removeItem('wanye:hasPw')}catch(e){}
   const pw=`<form onsubmit="return WANYE.saveAccount(event,'password')"><input type="text" autocomplete="username" value="${esc(memberContactProfile().phone)}" hidden>${a.password?'<div class="field"><label for="mpNow">目前的密碼</label><input id="mpNow" type="password" autocomplete="current-password"></div>':''}<div class="field"><label for="mpNew">新密碼（6 個字以上）</label><input id="mpNew" type="password" autocomplete="new-password" minlength="6" maxlength="64"></div><div class="form-error hidden" role="alert"></div><button class="member-primary-btn">${a.password?'換成新密碼':'設定密碼'}</button></form>`;
   const fill=a.autoName||!a.line?`<form onsubmit="return WANYE.saveAccount(event,'profile')"><h3>補上姓名和 LINE ID</h3><p>商城下單、連線抽和領獎時會用到。填好後要修改，請聯絡店家。</p>${a.autoName?'<div class="field"><label for="mpName">姓名</label><input id="mpName" autocomplete="name" maxlength="60"></div>':''}${a.line?'':'<div class="field"><label for="mpLine">LINE ID</label><input id="mpLine" autocapitalize="none" maxlength="40"></div>'}<div class="form-error hidden" role="alert"></div><button class="member-primary-btn">儲存</button></form>`:'';
-  const must=!a.password&&!a.line||a.temp;
-  return `<section class="mc-card mc-account">${must?`<h3>${a.temp?'請換成自己的密碼':'設定密碼'}</h3><p>${a.temp?'你現在用的是店家給的臨時密碼，7 天後會失效。':'還沒設定密碼。換手機或清除瀏覽器資料後，會登不進來。'}</p>${pw}`:`<details><summary>${a.password?'更換密碼':'設定密碼（設好後改用密碼登入，不再用 LINE ID）'}</summary>${pw}</details>`}${fill}</section>`;
+  const must=!a.password||a.temp,left=[a.autoName&&'姓名',!a.line&&'LINE ID',must&&'自己的密碼'].filter(Boolean);let back='';try{back=sessionStorage.getItem('wanye:backDraw')||''}catch(e){}
+  const head=left.length?`<div class="mc-need"><b>抽獎前要先完成這些</b><span>還缺：${left.join('、')}</span></div>`:/^\/[^/]/.test(back)?`<div class="mc-need ok"><b>資料都填好了，可以抽獎了</b><a class="member-primary-btn" href="${esc(back)}" onclick="sessionStorage.removeItem('wanye:backDraw')">回去抽獎</a></div>`:'';
+  return `<section class="mc-card mc-account">${head}${must?`<h3>${a.temp?'請換成自己的密碼':'設定密碼'}</h3><p>${a.temp?'你現在用的是店家給的臨時密碼，7 天後會失效。':'設好後改用「手機號碼＋密碼」登入，不再用 LINE ID。'}</p>${pw}`:`<details><summary>${a.password?'更換密碼':'設定密碼'}</summary>${pw}</details>`}${fill}</section>`;
 }
 async function saveAccountV281294(ev,op){
   ev.preventDefault();const f=ev.target,b=f.querySelector('button'),err=f.querySelector('.form-error'),v=id=>f.querySelector(id)?.value.trim()||'',label=b.textContent;
@@ -700,7 +701,7 @@ async function initMember(){
   const over=()=>{const e=$('#memberLoginError');try{sessionStorage.removeItem('wanye:expired')}catch(_){}if(e){e.textContent='登入已過期，請重新登入。';e.classList.remove('hidden')}};
   window.addEventListener('wanye:expired',()=>{MEMBER_SESSION_CONFIRMED=false;MEMBER_PREVIEW_V281240=false;S.member=null;S.memberToken='';renderMember();showAuth('login');over()});
   try{if(!S.memberToken&&sessionStorage.getItem('wanye:expired'))over()}catch(_){}
-  if(location.hash==='#prizes')MEMBER_VIEW='prizes';
+  if(location.hash==='#prizes')MEMBER_VIEW='prizes';if(location.hash==='#profile')MEMBER_VIEW='profile';
   const hasCached=!!(S.memberToken&&S.member?.data?.profile);
   MEMBER_PREVIEW_V281240=hasCached;
   renderMember();
