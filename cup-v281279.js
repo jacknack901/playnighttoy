@@ -85,5 +85,5 @@ root.addEventListener('submit',e=>{e.preventDefault();const n=e.target.nick.valu
 addEventListener('popstate',()=>{id=new URLSearchParams(location.search).get('id')||'';C=null;tab='';paint();load()});
 const gap=()=>id&&C&&C.status==='進行中'?6000:id?15000:45000;
 setInterval(()=>{if(!document.hidden&&Date.now()-last>gap())load()},1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>5000)load()});
-paint();load();if(!TV){mine();if(id&&!L)WANYE_RPC.raw('getTopCupV281279',['',''],30000).then(d=>{L=d;put('wanye:cup:list',d);paint()}).catch(()=>{})}
+if(!id&&!L)fetch('./snapshot/cup-list.json').then(r=>r.ok?r.json():null).then(x=>{if(x&&x.data&&!L){L=x.data;paint()}}).catch(()=>{});paint();load();if(!TV){mine();if(id&&!L)WANYE_RPC.raw('getTopCupV281279',['',''],30000).then(d=>{L=d;put('wanye:cup:list',d);paint()}).catch(()=>{})}
 })();

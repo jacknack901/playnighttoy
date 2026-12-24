@@ -128,7 +128,7 @@ async function ask(){
   asking=false;
 }
 if(old)old.live=old.at;
-const soon=()=>setTimeout(ask,600);if(D.readyState==='complete')soon();else W.addEventListener('load',soon,{once:true});
+ask();
 D.addEventListener('visibilitychange',()=>{if(!D.hidden)ask()});setInterval(ask,180000);
 // 後來才長出來的連結（彈窗、購物車）也要用新網址
 D.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(a)for(const k in LINKS){const to=url(set[k]);if(to&&a.getAttribute('href').startsWith(LINKS[k])&&a.getAttribute('href')!==to){a.setAttribute('href',to);a.dataset.siteLink=k}}},true);

@@ -47,8 +47,19 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -qm "data: 每小時自動更新前台資料"
-          # 若店家同時發布，以店家的版本為準，這次就放棄，下一小時再更新。
-          git push || { git pull --rebase && git push; } || { git rebase --abort || true; echo "::warning::與店家發布衝突，本次略過"; exit 0; }
+          # 讀資料的幾分鐘內店家可能剛好發布。以店家的頁面為底，再放上這次的資料，不能整批丟掉。
+          DATA="snapshot shop-full-v281105.json shop-head-v281105.json closing-products-v281129.json"
+          MINE=$(git rev-parse HEAD); OK=
+          for i in 1 2 3 4; do
+            git push && { OK=1; break; }
+            git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard FETCH_HEAD
+            git checkout "$MINE" -- $DATA
+            python3 tools/refresh_catalogue.py --cards
+            git add $DATA shop.html
+            git diff --cached --quiet && { OK=1; break; }
+            git commit -qm "data: 每小時自動更新前台資料"
+          done
+          [ -n "$OK" ] || { echo "::error::推送 4 次都沒有成功"; exit 1; }
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
       - name: 有資料讀取失敗時標記
         if: steps.data.outcome == 'failure'

@@ -15,6 +15,22 @@
       s.src=url+'?'+q.toString(); document.head.appendChild(s);
     });
   }
+  // v28.12.81: reads used to be <script> tags, and an unfinished script holds back the page's load
+  // event. The live check waited for load, so on the home page it started at 11s and answered at
+  // 15-20s. A fetch holds nothing up; the script tag stays as the fallback.
+  function get(action,args,timeout){
+    const url=endpoint();
+    if(!url||!window.fetch||!window.AbortController)return jsonp(action,args,timeout);
+    const ctl=new AbortController(),max=timeout||18000,timer=setTimeout(()=>ctl.abort(),max),started=Date.now();
+    const q=new URLSearchParams({bridge:'jsonp',callback:'cb',action:String(action||''),args:JSON.stringify(Array.isArray(args)?args:[])});
+    return fetch(url+'?'+q.toString(),{signal:ctl.signal,credentials:'omit'}).then(r=>r.text()).then(t=>JSON.parse(t.slice(t.indexOf('(')+1,t.lastIndexOf(')')))).then(p=>{
+      clearTimeout(timer);if(p&&p.ok)return p.data;const e=new Error(p&&p.error||'讀取失敗');e.answered=true;throw e;
+    }).catch(e=>{
+      clearTimeout(timer);if(e.answered)throw e;
+      if(ctl.signal.aborted)throw new Error('連線逾時，請再試一次');
+      return jsonp(action,args,Math.max(5000,max-(Date.now()-started)));
+    });
+  }
   // v28.12.51: the form route needs a second trip just to ask for the answer (~5.5s). The backend
   // also takes a JSON POST and replies in the same trip (~3s). Used for the village and member
   // actions, which the backend can safely receive twice; orders stay on the form route.
@@ -144,9 +160,9 @@
   // The backend refuses getPublicV281107OnlineRealtime over GET, always, after ~4s. Build
   // the same answer from the two lists it does serve instead of waiting for that refusal.
   function fetchLive(action,args,timeout){
-    if(action==='getPublicV281107OnlineRealtime')return Promise.all([jsonp('getPublicOnlineKujiListV27180',[],timeout),jsonp('getPublicJapanOnlineProxyListV27276',[],timeout)])
+    if(action==='getPublicV281107OnlineRealtime')return Promise.all([get('getPublicOnlineKujiListV27180',[],timeout),get('getPublicJapanOnlineProxyListV27276',[],timeout)])
       .then(function(r){return {ok:true,regular:r[0]&&r[0].items||[],japan:r[1]&&r[1].items||[]}});
-    return jsonp(action,args,timeout);
+    return get(action,args,timeout);
   }
   // Snapshots are published hourly. One is good enough to draw the page at once but never
   // to leave there: ask for the live answer straight after and tell the page when it is in.
@@ -158,10 +174,10 @@
     }).catch(function(){}).then(function(){delete inflight[key+'#live'];delete snap[key]});
     return p;
   }
-  // Not before the page has finished loading, so the check never holds up its own page.
   function revalidateSoon(key,action,args,timeout){
-    function go(){setTimeout(function(){revalidate(key,action,args,timeout)},150)}
-    if(document.readyState==='complete')go();else window.addEventListener('load',go,{once:true});
+    // The page's own scripts run first; pictures still loading are no reason to wait.
+    function go(){setTimeout(function(){revalidate(key,action,args,timeout)},0)}
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go,{once:true});else go();
   }
   function read(action,args,timeout){
     var key=keyOf(action,args),p,hit=recall(key);
@@ -186,5 +202,5 @@
     p.then(function(){delete inflight[key]},function(){delete inflight[key];delete cache[key]});
     return p;
   }
-  window.WANYE_RPC={read:read,write:write,raw:jsonp};
+  window.WANYE_RPC={read:read,write:write,raw:get};
 })();

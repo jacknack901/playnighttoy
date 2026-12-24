@@ -320,9 +320,20 @@ def refresh_snapshots():
     save('kuji-list.json', 'getPublicKujiList', kuji)
     save('kuji-details.json', 'getPublicKuji', kuji_details(kuji['items']))
     save('home-lite.json', 'getPublicV283HomeLite', call('getPublicV283HomeLite'))
+    try:  # 陀螺比賽：後端還沒有這個功能時就略過
+        save('cup-list.json', 'getTopCupV281279', call('getTopCupV281279', ['', ''], tries=2))
+    except RuntimeError as e:
+        print('cup list skipped:', e)
+
+
+def redo_cards():
+    """Put the static cards back into a newer shop.html, from the head file this run made."""
+    write_static_cards(json.load(open(HEAD, encoding='utf-8'))['items'])
 
 
 def main():
+    if '--cards' in sys.argv:
+        return redo_cards()
     failed = []
     for name, job in (('snapshots', refresh_snapshots), ('products', lambda: refresh_products('--full' in sys.argv))):
         try:
