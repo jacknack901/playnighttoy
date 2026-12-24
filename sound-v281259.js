@@ -74,10 +74,10 @@ const LIB={
 const GAP={bow:70,magic:110,heavy:90,throw:70,gun:110,scratch:75,clash:60,tap:30,pop:250,drop:900};
 window.SFX=(n,v=1)=>{const f=LIB[n],t=performance.now();if(!lv||!c||c.state!=='running'||document.hidden||!f||t-(last[n]||-1e9)<(GAP[n]||25))return false;last[n]=t;k=v;try{f()}catch(e){}k=1;return true};
 SFX.loop=(n,ms,v=1)=>{SFX(n,v);const i=setInterval(()=>SFX(n,v),ms),t=setTimeout(()=>clearInterval(i),60000);return()=>{clearInterval(i);clearTimeout(t)}};
-SFX.level=()=>lv;SFX.names=()=>Object.keys(LIB);SFX.state=()=>c&&c.state;
+SFX.ctx=()=>c;SFX.level=()=>lv;SFX.names=()=>Object.keys(LIB);SFX.state=()=>c&&c.state;
 /* 按鈕輕聲；標了 data-mute 的不出聲 */
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,[role=tab],a.av-btn,summary');if(b&&!b.disabled&&!b.closest('#gSfx,.site-header')&&!/^(scratch|flip|flipall|equip|net|pack|special)$/.test(b.dataset.p||''))SFX('tap')},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,[role=tab],a.av-btn,summary');if(b&&!b.disabled&&!b.closest('#gSfx,#gBgm,.site-header')&&!/^(scratch|flip|flipall|equip|net|pack|special)$/.test(b.dataset.p||''))SFX('tap')},true);
 const btn=document.getElementById('gSfx');
 if(btn){const NAME=['靜音','小聲','大聲'],show=()=>{btn.dataset.lv=lv;btn.querySelector('span').textContent=NAME[lv];btn.setAttribute('aria-label',`音效：${NAME[lv]}，按一下切換`)};if(!AC)btn.hidden=true;show();
-  btn.addEventListener('click',()=>{lv=lv===2?1:lv===1?0:2;try{localStorage.setItem(KEY,lv)}catch(e){}boot();if(out)out.gain.value=LV[lv];show();SFX('coin')})}
+  btn.addEventListener('click',()=>{lv=lv===2?1:lv===1?0:2;try{localStorage.setItem(KEY,lv)}catch(e){}boot();if(out)out.gain.value=LV[lv];show();SFX('coin');if(window.BGM)BGM.sync()})}
 })();

@@ -257,3 +257,4 @@ body.g-m .g-coins button{min-height:40px}body.g-m .g-coins .g-pt{display:flex}bo
 @media(min-width:1025px){.g-id h1{display:inline-block;margin-right:14px!important}.g-pow:not([hidden]){display:inline-block!important}}
 #avHunt .hn-tabs{scroll-margin-top:64px}
 @media(min-width:1025px){.g-pow:not([hidden]){margin-right:14px}}
+body .av .g-bgm{top:62px}body.g-home .av .g-bgm{top:8px;right:58px}.g-bgm[data-lv="0"] svg{opacity:.4}.g-bgm[data-lv="0"]{color:#c3cde6}

@@ -21,6 +21,11 @@ function house(kind){
   else if(kind==='top'){const a=R(268,46,46),b=R(4,72,56),y=R(46,90,62);
     P([[12,34],[80,34],[80,74],[12,74]],a);P([[6,26],[86,26],[82,38],[10,38]],b,{sh:2});for(let i=0;i<4;i++)P([[10+i*20,26],[20+i*20,26],[19+i*20,38],[11+i*20,38]],R(40,40,96),{sh:0});
     P([[34,50],[58,50],[58,74],[34,74]],dark);P([[18,46],[28,46],[28,58],[18,58]],y,{sh:0});P([[64,46],[74,46],[74,58],[64,58]],y,{sh:0})}
+  else if(kind==='temple'){const r=R(4,68,50),y=R(42,86,60),w=R(36,50,86),k=R(4,50,24);
+    P([[14,36],[78,36],[78,74],[14,74]],w);for(const x of[16,30,57,71])P([[x,38],[x+5,38],[x+5,74],[x,74]],r,{sh:1});P([[37,46],[55,46],[55,74],[37,74]],k,{sh:0});P(N.oval(46,58,5,6),y,{sh:1,hi:3});
+    P([[2,26],[10,30],[24,22],[68,22],[82,30],[90,26],[84,38],[8,38]],y,{sh:3,hi:2});for(let x=16;x<78;x+=6)s.line([[x,26],[x-(46-x)*.06,37]],y,2);P([[22,14],[28,17],[36,11],[56,11],[64,17],[70,14],[66,23],[26,23]],y,{sh:2,hi:2});
+    s.line([[36,11],[33,5]],r,4);s.line([[56,11],[59,5]],r,4);P(N.oval(46,8,3.5,3.5),r,{sh:1,hi:3});for(const x of[26,64])P(N.oval(x+1,44,4,4.5),R(8,82,58),{sh:1,hi:3});
+    P([[38,74],[54,74],[57,79],[35,79]],R(222,14,62),{sh:1});P([[41,66],[51,66],[50,73],[42,73]],y,{sh:2});s.line([[44,66],[44,61]],R(12,80,58),3);s.line([[48,66],[48,61]],R(12,80,58),3)}
   else if(kind==='lucky'){const a=R(46,88,62),b=R(330,70,68),c=R(262,46,60);
     P([[20,34],[72,34],[72,74],[20,74]],c);P([[46,2],[86,30],[80,38],[12,38],[6,30]],b,{sh:2,hi:2});P([[46,2],[56,34],[36,34]],a,{sh:1});s.stamp(44,0,['.y.','yyy','.y.'],{y:[a,5]});P(N.oval(46,53,12,12),glass,{sh:1});[[41,57,2],[49,58,350],[45,52,130],[52,52,208],[39,51,46]].forEach(o=>P(N.oval(o[0],o[1],3,3),R(o[2],76,62),{sh:0}));P([[38,66],[54,66],[54,74],[38,74]],a,{sh:1})}
   else if(kind==='fish'){const w1=R(203,62,58),w=R(28,46,52),sand=R(42,56,78);
@@ -33,7 +38,7 @@ function house(kind){
     s.stamp(41,60,['..ww..','.w..w.','w.....','w....w','.w..w.','..ww..'],{w:[R(50,40,96),4]});P(N.oval(26,74,5,5),m,{sh:1});P(N.oval(66,74,5,5),m,{sh:1});P([[66,12],[78,12],[78,26],[66,26]],m,{sh:1})}
   return tex(s);
 }
-const SPOT=[{id:'trade',x:120,name:'雜貨店',kind:'shop'},{id:'recycle',x:650,name:'回收站',kind:'bin'},{id:'craft',x:830,name:'合成工坊',kind:'craft'},{id:'lucky',x:480,name:'抽獎機',kind:'lucky'},{id:'top',x:300,name:'陀螺場',kind:'top'},{id:'fish',x:390,name:'釣魚',kind:'fish'}];
+const SPOT=[{id:'trade',x:120,name:'雜貨店',kind:'shop'},{id:'recycle',x:650,name:'回收站',kind:'bin'},{id:'craft',x:830,name:'合成工坊',kind:'craft'},{id:'lucky',x:480,name:'抽獎機',kind:'lucky'},{id:'top',x:300,name:'陀螺場',kind:'top'},{id:'fish',x:390,name:'釣魚',kind:'fish'},{id:'temple',x:740,name:'頑夜廟',kind:'temple'}];
 {const g=bg.getContext('2d'),r=N.rng(21);
  f(g,'#8fd6f2',0,0,W,H);f(g,'#aee3f6',0,16,W,30);f(g,'#cbeefa',0,28,W,18);
  const cl=R(205,60,97),cloud=k=>{const s=N.Sprite(44,20);[[11,13,8,5],[21,9,9,8],[32,13,8,5],[21,15,17,4]].forEach(o=>s.part(N.oval(o[0],o[1],o[2]*k,o[3]*k),cl,{line:0,hi:0,sh:1}));return tex(s)};
@@ -48,7 +53,7 @@ const SPOT=[{id:'trade',x:120,name:'雜貨店',kind:'shop'},{id:'recycle',x:650,
  for(let i=0;i<120;i++)f(g,['#e3cb90','#f9ecc4'][i%2],Math.floor(r()*W),103+Math.floor(r()*9),2,1);
  for(let i=0;i<54;i++){const x=Math.floor(r()*W),y=i%3?122+Math.floor(r()*15):90+Math.floor(r()*5),c=['#fff','#ffd768','#ff9fbd'][i%3];f(g,c,x-1,y,3,1);f(g,c,x,y-1,1,3);f(g,'#e8963e',x,y,1,1)}
  const lf=R(136,46,56),bk=R(24,40,46),tree=n=>{const s=N.Sprite(40,52);s.part([[17,34],[22,34],[23,49],[16,49]],bk,{sh:1});s.part(N.spline([[20,3],[30,8],[35,19],[33,30],[26,36],[13,36],[6,30],[4,19],[9,8]]),lf,{sh:3,hi:2});if(n)[[13,14],[26,20],[16,27],[24,10]].forEach(p=>s.stamp(p[0],p[1],['rr','rr'],{r:[R(354,74,62),3]}));return tex(s)};
- for(const[x,n]of[[-8,1],[34,0],[190,0],[222,1],[556,1],[582,0],[724,1],[752,0],[900,1]])g.drawImage(tree(n),x,36);for(let x=4;x<W;x+=9)if(![120,300,390,480,650,830].some(c=>Math.abs(c-x)<54)){f(g,'#fff6e2',x,84,3,8);f(g,'#d9c39a',x+2,84,1,8);f(g,'#fff6e2',x-3,87,9,2)}
+ for(const[x,n]of[[-8,1],[34,0],[190,0],[222,1],[556,1],[582,0],[900,1]])g.drawImage(tree(n),x,36);for(let x=4;x<W;x+=9)if(![120,300,390,480,650,740,830].some(c=>Math.abs(c-x)<54)){f(g,'#fff6e2',x,84,3,8);f(g,'#d9c39a',x+2,84,1,8);f(g,'#fff6e2',x-3,87,9,2)}
  for(const s of SPOT)g.drawImage(house(s.kind),s.x-46,14)
  // 陀螺場的招牌用真正的陀螺圖；畫圖程式晚一點才載入
  addEventListener('DOMContentLoaded',()=>{if(window.PX_TOP_LOAD)PX_TOP_LOAD([['c.star']]).then(()=>{g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(PX_PART_NOW('c.star'),284,10,32,32);if(still)draw()})})}

@@ -17,7 +17,7 @@ const same=(a,x)=>a+JSON.stringify({...x,power:0,eq:0});   // 斷線後再按，
 const has=(a,x)=>ops.some(o=>o.action===a&&(x===undefined||o.k===x));
 function build(){if(!base){data=null;return}data=copy(base);if(data.top)PX_TOP_PHOTOS(data.top.photo||{});ops.forEach(o=>{if(o.patch)try{o.patch(data)}catch(e){}})}
 function merge(d){
-  const b=base||{};['scratch','top','pack','guess','goods','fish'].forEach(k=>{if(!d[k])return;const old=b[k]||{};if(k==='scratch'&&!d[k].gold)d[k].gold=old.gold;if(k==='top'&&d[k].limited===undefined)d[k].limited=old.limited;if(k==='top')['pick','feats','mat'].forEach(x=>{if(d[k][x]===undefined)d[k][x]=old[x]});if(k==='pack'&&d[k].special===undefined){d[k].special=old.special||0;d[k].wait=old.wait||0}b[k]=d[k]});
+  const b=base||{};['scratch','top','pack','guess','goods','fish','temple'].forEach(k=>{if(!d[k])return;const old=b[k]||{};if(k==='scratch'&&!d[k].gold)d[k].gold=old.gold;if(k==='top'&&d[k].limited===undefined)d[k].limited=old.limited;if(k==='top')['pick','feats','mat'].forEach(x=>{if(d[k][x]===undefined)d[k][x]=old[x]});if(k==='pack'&&d[k].special===undefined){d[k].special=old.special||0;d[k].wait=old.wait||0}b[k]=d[k]});
   if(d.today&&b.goods){b.goods.done=d.today.done;b.goods.todo=d.today.todo;b.goods.wait=d.today.wait}['day','now','on','hold','days'].forEach(k=>{if(d[k]!==undefined)b[k]=d[k]});b.off=d.now-Date.now();base=b;keep();
 }
 function keep(){try{localStorage.setItem(KEEP,JSON.stringify({token:token(),d:base}))}catch(e){}}
@@ -225,9 +225,10 @@ function paint(){
   let h='';const off=data&&view!=='day'&&!data.on[view];
   if(soon)h+='<p class="box">每日遊玩正在準備中，請晚點再來。</p>'+newsHtml();
   else if(off)h+='<p class="box">這個項目目前沒有開放。</p>';
-  else if(!data)h+=err?`<p class="av-err" role="alert">${esc(err)}</p><button class="av-btn" type="button" data-p="retry">重新讀取</button>`+newsHtml():G_LOAD({day:'正在準備今天的活動',top:'陀螺場開門中',pack:'正在拿卡冊',goods:'正在看有哪些商品',fish:'正在走到魚池'}[view])+(view==='day'?newsHtml():'');
-  else h+=view==='top'?topHtml():view==='pack'?packHtml():view==='shelf'?shelfHtml():view==='goods'?goodsHtml():view==='fish'?fishHtml():`<div class="g-stack"><div class="g-two"><div class="g-col">${todoHtml()}${stripHtml()}</div>${sec(scratchHtml())}</div>${sec(guessHtml())}${sec(newsHtml())}</div>`;
+  else if(!data)h+=err?`<p class="av-err" role="alert">${esc(err)}</p><button class="av-btn" type="button" data-p="retry">重新讀取</button>`+newsHtml():G_LOAD({day:'正在準備今天的活動',top:'陀螺場開門中',pack:'正在拿卡冊',goods:'正在看有哪些商品',fish:'正在走到魚池',temple:'正在走進頑夜廟'}[view])+(view==='day'?newsHtml():'');
+  else h+=view==='top'?topHtml():view==='pack'?packHtml():view==='shelf'?shelfHtml():view==='goods'?goodsHtml():view==='fish'?fishHtml():view==='temple'?'<div id="tpBox"></div>':`<div class="g-stack"><div class="g-two"><div class="g-col">${todoHtml()}${stripHtml()}</div>${sec(scratchHtml())}</div>${sec(guessHtml())}${sec(newsHtml())}</div>`;
   root.innerHTML=h;badge();
+  if(view==='temple'&&data&&data.temple&&window.TEMPLE)TEMPLE.mount(root.querySelector('#tpBox'),{t:data.temple,send,why:()=>msg});
   art(root);sea();if(window.ROD)ROD.mount(root.querySelector('#rdBox'),{fish:()=>data&&data.fish,send:(ix,list)=>send('rod',{ix,list},()=>'',null,String(ix)),still});root.querySelectorAll('[data-p]').forEach(b=>{const p=b.dataset.p,k=b.dataset.k||b.dataset.i2||'';if(has(p,k))b.classList.add('is-fly')});
   det.forEach(k=>{const d=root.querySelector(`details[data-k="${k}"]`);if(d)d.open=true});foil();if(mark){const e=root.querySelector(mark);if(e)e.focus({preventScroll:true})}
 }

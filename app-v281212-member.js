@@ -461,6 +461,7 @@ function renderMember(type=MEMBER_VIEW){
   const box=$('#memberContent');if(!box)return;
   if(MEMBER_VIEW==='profile'){box.innerHTML=memberProfileHtmlV281226(d,c,contact,points);return}
   if(MEMBER_VIEW==='benefits'){box.innerHTML=memberBenefitsHtmlV281202(d,points);return}
+  if(MEMBER_VIEW==='prizes'){if(!box.querySelector('#pbBox'))box.innerHTML='<div id="pbBox"></div>';if(window.PRIZE_BAG)PRIZE_BAG.mount(box.querySelector('#pbBox'));return}
   if(MEMBER_VIEW==='rewards'){box.innerHTML=memberRewardsHtmlV281100(d,points);return}
   if(MEMBER_VIEW==='preorders'){box.innerHTML=renderMemberPreordersV2812121(memberRecords('preorders'));return}
   const list=memberRecords(MEMBER_VIEW);
@@ -699,6 +700,7 @@ async function initMember(){
   const over=()=>{const e=$('#memberLoginError');try{sessionStorage.removeItem('wanye:expired')}catch(_){}if(e){e.textContent='登入已過期，請重新登入。';e.classList.remove('hidden')}};
   window.addEventListener('wanye:expired',()=>{MEMBER_SESSION_CONFIRMED=false;MEMBER_PREVIEW_V281240=false;S.member=null;S.memberToken='';renderMember();showAuth('login');over()});
   try{if(!S.memberToken&&sessionStorage.getItem('wanye:expired'))over()}catch(_){}
+  if(location.hash==='#prizes')MEMBER_VIEW='prizes';
   const hasCached=!!(S.memberToken&&S.member?.data?.profile);
   MEMBER_PREVIEW_V281240=hasCached;
   renderMember();
