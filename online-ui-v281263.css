@@ -130,3 +130,6 @@ body[data-page=online] #productModal.product-modal:has(>.ok-sheet){inset:8px!imp
 .td .ok-no small{color:inherit}
 .ok-no small:empty{display:none}
 @media(max-width:640px){.td-pick>div{flex-basis:100%}}
+
+/* v28.12.85 只收金色抽獎券的套組 */
+.td-card.gold{outline:4px solid #f0b91f;outline-offset:-1px}

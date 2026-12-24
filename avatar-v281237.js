@@ -12,7 +12,7 @@ const BY={};Object.entries(N.ITEMS).forEach(([slot,l])=>l.forEach(x=>BY[x[0]]={i
 const START={gender:1,race:'race.human',hair:'hair.bob',outfit:'outfit.dress',hat:'hat.none',back:'back.none',hand:'hand.none',hairC:4,skin:0,eye:1,face:0,cloth:0,cloth2:3};
 const STYLE=[{hair:'hair.ahoge',outfit:'outfit.tee',hairC:0},{hair:'hair.bob',outfit:'outfit.dress',hairC:4}];
 const icon=window.PX_ICON;
-window.AVATAR_PIC=(id,c)=>{if(/^room\./.test(id))return PX_ROOM(id,c);if(/^(mob|fish|top)\./.test(id))return PX_THUMB(id,c);if(/^(shard|ticket|coupon|vip|boxkey|coin)$/.test(id)||id.includes(':')){tex(icon(id),c);return}const it=BY[id];if(!it)return;tex(it.slot==='kind'?N.pet(N.petLookDNA({kind:id,acc:'acc.none',c:0,c2:1}),2):it.slot==='acc'?N.pet(N.petLookDNA({...((activePet()||{}).look||{c:0,c2:1}),kind:(activePet()||{}).kind||'pet.cat',acc:id}),2):doll({...look,[it.slot]:id}),c)};
+window.AVATAR_PIC=(id,c)=>{if(/^room\./.test(id))return PX_ROOM(id,c);if(/^(mob|fish|top)\./.test(id))return PX_THUMB(id,c);if(/^(shard|g?ticket|coupon|vip|boxkey|coin)$/.test(id)||id.includes(':')){tex(icon(id),c);return}const it=BY[id];if(!it)return;tex(it.slot==='kind'?N.pet(N.petLookDNA({kind:id,acc:'acc.none',c:0,c2:1}),2):it.slot==='acc'?N.pet(N.petLookDNA({...((activePet()||{}).look||{c:0,c2:1}),kind:(activePet()||{}).kind||'pet.cat',acc:id}),2):doll({...look,[it.slot]:id}),c)};
 /* 手機：村子是主畫面，每個功能各自開一頁，按 ✕ 回村子 */
 const phoneQ=matchMedia('(max-width:1024px),(hover:none) and (pointer:coarse)'),phone=()=>phoneQ.matches;
 const hashTab=()=>({home:'home',store:'store',event:'event',hunt:'hunt',mine:'mine',purse:'purse',box:'box',today:'today',top:'top',fish:'fish',pack:'pack',goods:'goods',shelf:'shelf',tasks:'task',look:'look',pet:'pet',bag:'bag',craft:'craft',trade:'trade',season:'season',shop:'shop'}[location.hash.slice(1)]||(phone()?'home':'today')),PLAYTAB=/^(today|top|fish|pack|goods|shelf)$/,HASH={home:'home',store:'store',event:'event',hunt:'hunt',mine:'mine',purse:'purse',box:'box',today:'today',top:'top',fish:'fish',pack:'pack',goods:'goods',shelf:'shelf',task:'tasks',look:'look',pet:'pet',bag:'bag',craft:'craft',trade:'trade',season:'season',shop:'shop'};
@@ -219,7 +219,7 @@ function paintBag(){
 }
 function openItem(id){
   const x=bagList().find(i=>i.id===id);if(!x)return;
-  const go=/^use\./.test(x.id)?['hunt',x.id==='use.energy'?'去使用':'去打怪使用']:x.id==='shard'?['task','去合成抽獎券']:x.id==='ticket'?['timed','去選籤']:x.id==='boxkey'||x.id==='coin'?['box','去開盲盒']:/^snack\./.test(x.id)?['pet','去餵寵物']:x.kind==='wear'?(x.slot==='room'?['pet','去佈置小窩']:x.slot==='acc'?['pet','去幫寵物換上']:['look','去衣櫃換上']):null;
+  const go=/^use\./.test(x.id)?['hunt',x.id==='use.energy'?'去使用':'去打怪使用']:x.id==='shard'?['task','去合成抽獎券']:/^g?ticket$/.test(x.id)?['timed','去選籤']:x.id==='boxkey'||x.id==='coin'?['box','去開盲盒']:/^snack\./.test(x.id)?['pet','去餵寵物']:x.kind==='wear'?(x.slot==='room'?['pet','去佈置小窩']:x.slot==='acc'?['pet','去幫寵物換上']:['look','去衣櫃換上']):null;
   $('avDlgBody').innerHTML=`<h2>${esc(x.name)}</h2><canvas id="avDlgPic" aria-hidden="true"></canvas><p class="av-sum">${x.kind==='wear'?'已擁有':`持有 <b>${num(x.qty)} 個</b>`}</p>${x.desc?`<p>${esc(x.desc)}</p>`:''}<div class="av-row"><button class="av-btn" type="button" data-close>關閉</button>${go?`<button class="av-btn go" type="button" data-goto="${go[0]}" data-slotto="${x.slot||''}">${go[1]}</button>`:''}</div>`;
   AVATAR_PIC(x.icon,$('avDlgPic'));$('avDlg').setAttribute('aria-label',x.name);$('avDlg').showModal();
 }

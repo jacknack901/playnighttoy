@@ -26,7 +26,8 @@ const mat=id=>{const[a,b]=id.split(':'),s=N.Sprite(26,26),c=N.ramp(...(HUE[+b]||
   return s};
 /* 給任務中心畫獎勵圖 */
 const icon=id=>{if(id.includes(':'))return mat(id);const s=N.Sprite(30,24),y=N.ramp(45,88,62),d=N.ramp(28,70,46),k=N.ramp(350,72,58);
-  if(id==='ticket'){s.part([[2,4],[28,4],[28,9],[26,12],[28,15],[28,20],[2,20],[2,15],[4,12],[2,9]],y,{sh:1});for(let i=6;i<19;i+=3)s.stamp(20,i,['d'],{d:[d,3]});s.stamp(8,9,['r.r','rrr','.r.'],{r:[k,3]});s.stamp(22,11,['rr','rr'],{r:[k,3]})}
+  if(id==='ticket'){const b=N.ramp(208,62,64),w=N.ramp(208,30,96);s.part([[2,4],[28,4],[28,9],[26,12],[28,15],[28,20],[2,20],[2,15],[4,12],[2,9]],b,{sh:1});for(let i=6;i<19;i+=3)s.stamp(20,i,['w'],{w:[w,5]});s.stamp(8,9,['r.r','rrr','.r.'],{r:[w,5]});s.stamp(22,11,['rr','rr'],{r:[w,5]})}
+  else if(id==='gticket'){const w=N.ramp(48,90,90);s.part([[2,4],[28,4],[28,9],[26,12],[28,15],[28,20],[2,20],[2,15],[4,12],[2,9]],y,{sh:2,hi:2});for(let i=6;i<19;i+=3)s.stamp(20,i,['d'],{d:[d,2]});s.stamp(7,7,['...d...','..ddd..','ddddddd','.ddddd.','.dd.dd.','dd...dd'],{d:[d,2]});s.stamp(22,8,['.w.','www','.w.'],{w:[w,5]});s.stamp(23,15,['w'],{w:[w,5]})}
   else if(id==='coupon'){const g=N.ramp(158,56,52),w=N.ramp(150,30,95);s.part([[2,5],[28,5],[28,19],[2,19]],g,{sh:1});s.part([[4,7],[19,7],[19,17],[4,17]],w,{sh:0,line:0});s.stamp(8,8,['..r..','.rrrr','r.r..','.rrr.','..r.r','rrrr.','..r..'],{r:[g,1]});for(let i=7;i<18;i+=3)s.stamp(22,i,['w'],{w:[w,5]})}
   else if(id==='boxkey'){const p=N.ramp(334,70,60),w=N.ramp(45,60,94);s.part([[2,4],[28,4],[28,9],[26,12],[28,15],[28,20],[2,20],[2,15],[4,12],[2,9]],p,{sh:1});s.part([[8,8],[19,8],[19,17],[8,17]],w,{sh:0});s.stamp(11,9,['.kkk.','k...k','...k.','..k..','.....','..k..'],{k:[p,1]});for(let i=6;i<19;i+=3)s.stamp(22,i,['w'],{w:[w,5]})}
   else if(id==='coin'){s.part(N.oval(15,12,10,10),y,{sh:2,hi:2});s.part(N.oval(15,12,7,7),d,{sh:0,hi:0,line:0});s.part(N.oval(15,12,6.4,6.4),y,{sh:1,line:0});s.stamp(12,8,['..k..','..k..','kkkkk','.kkk.','.k.k.','k...k'],{k:[d,2]})}
@@ -56,7 +57,7 @@ window.PX_THUMB=(id,c)=>{
   if(/^mob\./.test(id)){if(window.HN_ART){const m=HN_ART.mob(parseInt(id.slice(4),10),/b$/.test(id));c.width=m.width;c.height=m.height;c.getContext('2d').drawImage(m,0,0)}return}
   if(/^fish\./.test(id))return window.PX_FISH&&PX_FISH(id.slice(5),c);
   if(/^top\./.test(id))return window.PX_PART&&PX_PART(id.slice(4),c);
-  if(/^(shard|ticket|coupon|vip|boxkey|coin)$/.test(id)||id.includes(':'))s=icon(id);
+  if(/^(shard|g?ticket|coupon|vip|boxkey|coin)$/.test(id)||id.includes(':'))s=icon(id);
   else{
     const slot=Object.keys(N.ITEMS).find(k=>N.ITEMS[k].some(x=>x[0]===id));if(!slot)return;
     if(slot==='kind')s=N.pet(N.petLookDNA({kind:id,acc:'acc.none',c:0,c2:1,mark:0,eye:0,rare:0}),2);
