@@ -5,7 +5,7 @@
 const N=window.PX;if(!N)return;const K=N.K||1,R=(h,s,l)=>N.ramp(h,s,l),memo=new Map();
 /* 圖集：建築、樹、雲已經先畫好存成一張圖，手機不用現場算。圖讀不到時才改用程式畫 */
 const ATLAS=window.SCN_ATLAS||{};let sheet=null,over=!window.SCN_ATLAS;const wait=[],ready=f=>over?f():wait.push(f),fin=()=>{over=true;wait.splice(0).forEach(f=>{try{f()}catch(e){console.error(e)}})};
-if(!over){const im=new Image();im.onload=()=>{sheet=im;fin()};im.onerror=fin;im.src='./assets/scenery-281297.webp'}
+if(!over){const im=new Image();im.onload=()=>{sheet=im;fin()};im.onerror=fin;im.src='./assets/scenery-281298.webp'}
 const cut=k=>{const a=sheet&&ATLAS[k];if(!a)return null;const c=document.createElement('canvas');c.width=a[2];c.height=a[3];c.k=K;c.getContext('2d').drawImage(sheet,a[0],a[1],a[2],a[3],0,0,a[2],a[3]);return c};
 const keep=(k,f)=>{let v=memo.get(k);if(!v){v=cut(k)||f();memo.set(k,v)}return v};
 const tex=s=>{const c=document.createElement('canvas');c.width=s.W;c.height=s.H;c.k=s.k||1;c.getContext('2d').putImageData(new ImageData(s.data(),s.W,s.H),0,0);return c};

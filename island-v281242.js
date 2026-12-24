@@ -10,7 +10,7 @@ const f=(g,c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
 const R=(h,s,l)=>N.ramp(h,s,l);
 /* ---- 建築 v28.12.97：畫在 houses-v281297.js ---- */
 const house=window.PN_HOUSE,house2=house;
-const SPOT=[{id:'trade',x:120,name:'雜貨店',kind:'shop'},{id:'recycle',x:650,name:'回收站',kind:'bin'},{id:'craft',x:830,name:'合成工坊',kind:'craft'},{id:'lucky',x:480,name:'抽獎機',kind:'lucky'},{id:'top',x:300,name:'陀螺場',kind:'top'},{id:'fish',x:390,name:'釣魚',kind:'fish'},{id:'temple',x:740,name:'頑夜廟',kind:'temple'}];
+const SPOT=[{id:'trade',x:120,name:'雜貨店',kind:'shop'},{id:'farm',x:210,name:'農場',kind:'farm'},{id:'coin',x:565,name:'逆轉幣',kind:'coin'},{id:'recycle',x:650,name:'回收站',kind:'bin'},{id:'craft',x:830,name:'合成工坊',kind:'craft'},{id:'lucky',x:480,name:'抽獎機',kind:'lucky'},{id:'top',x:300,name:'陀螺場',kind:'top'},{id:'fish',x:390,name:'釣魚',kind:'fish'},{id:'temple',x:740,name:'頑夜廟',kind:'temple'}];
 const X=window.SCN,Z=X.K,di=X.di;bg.width=W*Z;bg.height=H*Z;bg.k=Z;
 let done=false;
 function paintBg(){const g=bg.getContext('2d');g.scale(Z,Z);
@@ -74,8 +74,7 @@ function step(a){
 const shadow=(x,y,w)=>X.shadow(g,Math.round(x)-cam,Math.round(y)+.5,w,w*.3,.26);
 function sprite(img,an,x,y,dir,hop){x=Math.round(x)-cam;y=Math.round(y)-hop;if(dir<0){g.save();g.translate(x,0);g.scale(-1,1);di(g,img,-an[0],y-an[1]);g.restore()}else di(g,img,x-an[0],y-an[1])}
 /* 打招呼的對話泡泡 */
-const SAY={heart:['.rr.rr.','rrrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],star:['...y...','..yyy..','yyyyyyy','.yyyyy.','.yy.yy.','yy...yy'],hi:['b.bbb.b','b.....b','.......','b.....b','.b...b.','..bbb..'],wow:['..oo...','..oo...','..oo...','..oo...','.......','..oo...']},INK={r:'#e2456d',y:'#f0a91b',b:'#2f62c4',o:'#e0562b'};
-function balloon(a){const x=Math.round(a.x)-cam+8,y=Math.round(a.y)-82+(a.say>76?a.say-76:0);g.fillStyle='#1d2b4f';g.fillRect(x-1,y,15,13);g.fillRect(x,y-1,13,15);g.fillRect(x-1,y+13,4,4);g.fillStyle='#fff';g.fillRect(x,y,13,13);g.fillRect(x,y+13,2,3);(SAY[a.word]||SAY.heart).forEach((r,j)=>[...r].forEach((c,i)=>{if(INK[c]){g.fillStyle=INK[c];g.fillRect(x+3+i,y+4+j,1,1)}}))}
+function balloon(a){PN_EMO.draw(g,Math.round(a.x)-cam+6,Math.round(a.y)-90+(a.say>76?a.say-76:0),a.word)}
 function draw(){
   if(!g)return;g.setTransform(Z,0,0,Z,0,0);if(done)di(g,tall()?big:bg,-cam,0);else{X.sky(g,view,76);g.fillStyle='#86d168';g.fillRect(0,70,view,HB)}
   // 工坊煙囪冒煙

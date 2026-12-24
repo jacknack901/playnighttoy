@@ -40,12 +40,15 @@
   // every action here is safe to receive twice. So try again quietly instead of asking the
   // member to press the button again.
   async function direct(action,args,timeout){
+    // v28.12.98: a request that carries its own number gives the same answer however often it is
+    // sent, so a stuck one is dropped after 22 s and sent again instead of making the member wait.
+    const max=timeout||45000,again=/requestId|"(TD|DP|REQ|START)-/i.test(JSON.stringify(args||[])),read=/^get/.test(action);
     for(let i=0;;i++){
-      try{return await direct1(action,args,timeout)}
+      try{return await direct1(action,args,(again||read)&&i===0?Math.min(max,22000):max)}
       catch(e){
-        const m=String(e&&e.message||''),busy=/人數較多|系統忙碌/.test(m)&&i<3,cut=/^連線中斷/.test(m)&&i<1;
-        if(!busy&&!cut||/VillageLive|VillageChat/.test(action))throw e;
-        await new Promise(r=>setTimeout(r,600+i*800+Math.random()*500));
+        const m=String(e&&e.message||''),busy=/人數較多|系統忙碌|主人正在整理|Lock timeout|鎖定逾時|同時叫用|simultaneous/i.test(m)&&i<5,cut=/^連線中斷/.test(m)&&i<(again||read?3:1),late=/逾時/.test(m)&&(again||read)&&i<2;
+        if(!busy&&!cut&&!late||/VillageLive|VillageChat/.test(action))throw e;
+        await new Promise(r=>setTimeout(r,350+i*600+Math.random()*400));
       }
     }
   }

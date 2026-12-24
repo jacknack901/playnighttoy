@@ -18,20 +18,20 @@ const later=()=>{clearTimeout(tmr);if(st==='idle')tmr=setTimeout(flush,1600)};
 function go(s){st=s;at=now();ui()}
 function cast(){
   const r=R();if(st!=='idle'||!r||left()<1)return;if(used>=r.next.length){msg='正在準備魚餌…';ui();return void flush().then(()=>{msg='';if(st==='idle')cast()})}
-  clearTimeout(tmr);fish=r.next[used];msg='';hold=false;snd('cast');wait=1300+Math.random()*2400;win=[1300,1150,1000,900][fish.rare];go('fly')}
+  clearTimeout(tmr);fish=r.next[used];msg='';hold=false;snd('cast');wait=700+Math.random()*1500;win=[1300,1150,1000,900][fish.rare];go('fly')}
 function press(){if(st==='idle')return cast();if(st==='bite'){ten=.32;far=1;hold=true;snd('reel');return go('reel')}if(st==='wait'){msg='太早了，等浮標沉下去再拉。';snd('bad',.5);return end(false)}if(st==='reel')hold=true}
 function end(ok){
   used++;pend.push(ok?1:0);const f=fish;fish=null;hold=false;
   if(ok){got.unshift(f);got=got.slice(0,12);msg=`釣到${f.name}，${f.cm} 公分！貝殼 +${f.shell}`;snd('fish'+f.rare);if(window.POND)POND.got({id:f.id,rare:f.rare});if(f.rare>=2&&window.G_BIG)G_BIG(f)}
-  go('done');setTimeout(()=>{if(st==='done'){go('idle');if(left()<1||pend.length>=5)flush();else later()}},ok?1300:900);card()}
+  go('done');setTimeout(()=>{if(st==='done'){go('idle');if(left()<1||pend.length>=5)flush();else later()}},ok?900:600);card()}
 function tick(){
   if(!hud||hud.hidden)return;const t=now()-at;
-  if(st==='fly'&&t>650){snd('splash',.5);go('wait')}
+  if(st==='fly'&&t>420){snd('splash',.5);go('wait')}
   else if(st==='wait'&&t>wait){snd('bell',.7);if(navigator.vibrate)try{navigator.vibrate(80)}catch(e){}go('bite')}
   else if(st==='bite'&&t>win){msg='魚跑掉了，下次快一點。';snd('lose',.6);end(false)}
   else if(st==='reel'){
     const k=fish.rare,tug=Math.sin(now()/(420-k*50))*.5+.5,dt=.05;
-    if(hold){ten+=dt*(.34+k*.09+tug*(.26+k*.1));far-=dt*(.42-k*.055);if(Math.random()<.35)snd('reel',.6)}else{ten-=dt*.62;far+=dt*(.05+k*.03)}
+    if(hold){ten+=dt*(.34+k*.09+tug*(.26+k*.1));far-=dt*(.62-k*.08);if(Math.random()<.35)snd('reel',.6)}else{ten-=dt*.62;far+=dt*(.05+k*.03)}
     ten=Math.max(0,ten);far=Math.min(1,far);pullA=tug;
     if(ten>=1){msg='線斷了！紅色時要放開。';snd('burst',.6);end(false)}else if(far<=0)end(true);else bars()}
 }
@@ -46,11 +46,10 @@ function card(){
   box.querySelectorAll('[data-rf]').forEach(c=>window.PX_FISH&&PX_FISH(c.dataset.rf,c))}
 /* 魚池裡畫釣竿、線和浮標 */
 function paintRod(g,q,t){
-  if(!hud||hud.hidden||!R())return;const e=now()-at,u=q.d>0?-1:1,hx=q.x+9,hy=q.y-26,bx=q.nx+(q.d>0?0:6),by=q.ny+(q.d>0?-14:10),bend=st==='reel'?6+ten*12:0,swing=st==='fly'?Math.max(0,1-e/260):0,tx=hx+16-swing*30,ty=hy-(q.d>0?26:22)+bend-swing*8;void u;
+  if(!hud||hud.hidden||!R()||st==='idle'||st==='done')return;/* 沒甩竿就不拿竿子 */const e=now()-at,u=q.d>0?-1:1,hx=q.x+9,hy=q.y-26,bx=q.nx+(q.d>0?0:6),by=q.ny+(q.d>0?-14:10),bend=st==='reel'?6+ten*12:0,swing=st==='fly'?Math.max(0,1-e/260):0,tx=hx+16-swing*30,ty=hy-(q.d>0?26:22)+bend-swing*8;void u;
   const L=(a,b,c,d,w,k)=>{g.strokeStyle=k;g.lineWidth=w;g.beginPath();g.moveTo(a,b);g.quadraticCurveTo((a+c)/2+2,(b+d)/2-4+bend*.4,c,d);g.stroke()};
   L(hx-3,hy+6,tx,ty,4,'#1d2b4f');L(hx-3,hy+6,tx,ty,2,'#c98a45');g.fillStyle='#d9483f';g.fillRect(hx-6,hy+3,6,6);
-  if(st==='idle'||st==='done'){g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1;g.beginPath();g.moveTo(tx,ty);g.lineTo(tx+1,ty+14);g.stroke();return}
-  let X=bx,Y=by;if(st==='fly'){const k=Math.min(1,e/620);X=tx+(bx-tx)*k;Y=ty+(by-ty)*k-Math.sin(k*Math.PI)*34}else if(st==='wait')Y+=Math.sin(t/260)*1.2;else if(st==='bite')Y+=5+Math.sin(t/45)*2;else if(st==='reel'){X=bx+(q.x-bx)*(1-far)*.75+Math.sin(t/90)*(3+fish.rare*2);Y=by+(q.y-(q.d>0?18:-6)-by)*(1-far)*.75}
+  let X=bx,Y=by;if(st==='fly'){const k=Math.min(1,e/400);X=tx+(bx-tx)*k;Y=ty+(by-ty)*k-Math.sin(k*Math.PI)*34}else if(st==='wait')Y+=Math.sin(t/260)*1.2;else if(st==='bite')Y+=5+Math.sin(t/45)*2;else if(st==='reel'){X=bx+(q.x-bx)*(1-far)*.75+Math.sin(t/90)*(3+fish.rare*2);Y=by+(q.y-(q.d>0?18:-6)-by)*(1-far)*.75}
   g.strokeStyle=st==='reel'&&ten>.8?'#ff6b5a':'rgba(255,255,255,.9)';g.lineWidth=1;g.beginPath();g.moveTo(tx,ty);const sag=st==='reel'?0:10;g.quadraticCurveTo((tx+X)/2,(ty+Y)/2+sag,X,Y);g.stroke();
   if(st!=='fly'){g.strokeStyle='rgba(255,255,255,.7)';g.beginPath();g.ellipse(X,Y+2,5+(t/130%6),2+(t/300%3),0,0,7);g.stroke()}
   if(st==='reel'){g.fillStyle='#e8fbff';for(let i=0;i<7;i++)g.fillRect(Math.round(X+Math.cos(i*2.4+t/70)*9),Math.round(Y-Math.abs(Math.sin(t/90+i))*9),2,3)}

@@ -117,14 +117,12 @@ function person(t,p,self){
   // 剛釣到的魚舉在頭上；網子滿了是驚嘆號；打招呼
   const now=Date.now(),c=p.c&&now-p.c.at<9000?p.c:null;
   if(c){const h=Math.min(1,(now-c.at)/300),fy=q.y-72-Math.round(h*8);if(c.r===3){g.fillStyle='rgba(255,214,90,.5)';for(let i=0;i<8;i++){const a=t/700+i/8*TAU;g.fillRect(Math.round(x+Math.cos(a)*24)-2,Math.round(fy+Math.sin(a)*15)-2,4,4)}}g.drawImage(get(c.id),Math.round(x-23*h),Math.max(-2,Math.round(fy-16*h)),46*h,32*h)}
-  else if(p.w&&now-p.wa<7000)balloon(x+10,q.y-80,SAY[p.w]||SAY.heart);
+  else if(p.w&&now-p.wa<7000)PN_EMO.draw(g,x+8,q.y-90,p.w);
   else if(p.z)doze(x+15,q.y-38,t+b*300);
   else if(p.n===2&&!pull&&Math.floor(t/500)%2){g.fillStyle='#1d2b4f';g.fillRect(x+9,q.y-68,9,15);g.fillStyle='#ffd04a';g.fillRect(x+10,q.y-67,7,13);g.fillStyle='#1d2b4f';g.fillRect(x+12,q.y-65,3,6);g.fillRect(x+12,q.y-57,3,2)}
 }
 /* 掛機：頭上飄 Z */
 function doze(x,y,t){for(let i=0;i<2;i++){const k=(t/2600+i/2)%1,X=Math.round(x+k*9+Math.sin(k*7)*2),Y=Math.round(y-k*17),w=i?5:7;g.globalAlpha=k<.15?k/.15:k>.8?(1-k)/.2:1;for(const[o,c]of[[1,'#1d2b4f'],[0,'#fff']]){g.fillStyle=c;g.fillRect(X+o,Y+o,w,2);g.fillRect(X+o,Y+o+w-1,w,2);for(let j=0;j<w-2;j++)g.fillRect(X+o+w-2-j,Y+o+1+j,2,2)}g.globalAlpha=1}}
-const SAY={heart:['.rr.rr.','rrrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],star:['...y...','..yyy..','yyyyyyy','.yyyyy.','.yy.yy.','yy...yy'],hi:['b.bbb.b','b.....b','.......','b.....b','.b...b.','..bbb..'],wow:['..oo...','..oo...','..oo...','..oo...','.......','..oo...']},INKS={r:'#e2456d',y:'#f0a91b',b:'#2f62c4',o:'#e0562b'};
-function balloon(x,y,rows){y=Math.max(2,y);g.fillStyle='#1d2b4f';g.fillRect(x-1,y,15,13);g.fillRect(x,y-1,13,15);g.fillRect(x-1,y+13,4,4);g.fillStyle='#fff';g.fillRect(x,y,13,13);g.fillRect(x,y+13,2,3);rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(INKS[c]){g.fillStyle=INKS[c];g.fillRect(x+3+i,y+4+j,1,1)}}))}
 const nightNow=()=>{const h=new Date((net&&net.now?net.now():Date.now())+288e5).getUTCHours();return h>=18||h<6};
 const limit=v=>Math.max(0,Math.min(PW-view,v));
 function size(){if(!shown||!cv)return;const w=cv.parentNode.clientWidth||390,s=Math.max(1.3,w/PW,Math.min(2.4,w/(w<700?262:720),(innerHeight-330)/PH));view=Math.min(PW,Math.ceil(w/s));cv.width=view*Z;cv.height=PH*Z;cv.style.width=view*s+'px';cv.style.height=PH*s+'px';cv.dataset.s=s;cv.parentNode.style.height=Math.floor(PH*s)+'px';if(cam!==null)cam=limit(cam);draw(performance.now())}

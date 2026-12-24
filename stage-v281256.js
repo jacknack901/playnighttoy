@@ -9,7 +9,7 @@ const css=document.createElement('style');css.textContent=`.sg{width:min(560px,c
 .g-load{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:190px;padding:20px;text-align:center;font:400 19px/1.5 "PN Pixel","PN Pixel Full","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#1d2b4f}.g-load b{position:relative;width:76px;height:76px}.g-load b::after{content:"";position:absolute;left:10px;right:10px;bottom:-8px;height:10px;border-radius:50%;background:rgba(29,43,79,.22)}.g-load b img,.g-load b s{display:block;width:76px;height:76px;animation:gspin .5s linear infinite}.g-load b s{box-sizing:border-box;border:10px solid #2f62c4;border-right-color:#ffd04a;border-left-color:#ffd04a;border-radius:50%}.g-load small{font-size:15px;color:#51608a;opacity:0;animation:gslow .4s 6s forwards}@keyframes gspin{to{transform:rotate(360deg)}}@keyframes gslow{to{opacity:1}}@media(prefers-reduced-motion:reduce){.g-load b img,.g-load b s{animation-duration:4s}}`;
 document.head.append(css);
 /* 讀取中：轉動的陀螺 */
-window.G_LOAD=t=>{return `<div class="g-load" role="status"><b aria-hidden="true"><img src="./assets/top/c.star.webp?v=281257a" alt=""></b><span>${esc(t||'讀取中')}</span><small>第一次打開會久一點，請稍等。</small></div>`};
+
 
 const dlg=document.createElement('dialog');dlg.className='sg';dlg.setAttribute('aria-labelledby','sgT');dlg.innerHTML=`<canvas width="${W*K}" height="${H*K}" aria-hidden="true"></canvas><div role="status"><h2 id="sgT"></h2><p></p><i><u></u></i><button type="button" hidden>好</button></div>`;
 const cv=dlg.querySelector('canvas'),g=cv.getContext('2d'),$=s=>dlg.querySelector(s);
@@ -48,7 +48,7 @@ const KIND={
 function heart(x,y){bits.push({x,y,vx:0,vy:-1,l:40,h:1,fl:1})}
 function crack(p){const y=118,pts=[[-24,2],[-16,-6],[-9,4],[-2,-7],[5,5],[12,-5],[19,4],[25,-3]],n=cl((p-.12)/.75,0,1)*(pts.length-1);g.strokeStyle='#3b2a55';g.lineWidth=2.4;g.beginPath();for(let i=0;i<=Math.ceil(n);i++){const a=pts[i];if(!a)break;const f=i>n?i-n:0,b=pts[i-1]||a,x=a[0]+(b[0]-a[0])*f,z=a[1]+(b[1]-a[1])*f;g[i?'lineTo':'moveTo'](CX+x*.95,y+z)}g.stroke();if(p>.55){g.beginPath();g.moveTo(CX-2,y-7);g.lineTo(CX-6,y-18);g.lineTo(CX+1,y-26);g.moveTo(CX+5,y+5);g.lineTo(CX+10,y+16);g.stroke();el(`rgba(255,247,200,${(p-.55)*.7})`,CX,y,30,8)}}
 function frame(now){
-  const s=S;if(!s)return;const t=now-s.t0;s.p=s.done?Math.min(1,s.p+.045):Math.max(s.p,.93*(1-Math.exp(-t/s.pace)));
+  const s=S;if(!s)return;const t=now-s.t0;s.p=s.done?Math.min(1,s.p+.09):Math.max(s.p,.93*(1-Math.exp(-t/s.pace)));
   if(s.done&&s.p>=1&&t>=s.min&&!s.at){s.at=now;s.flash=1;s.shake=7;const ra=s.res.rare,c=ra===3?['#ffd04a','#fff3b0','#ff9b3d','#fff']:ra===2?['#5b8ff0','#a9c6ff','#fff']:['#ffd04a','#5bd6ff','#ff8fb0','#8fe39a','#fff'];pop(CX,96,ra===3?110:54,c,ra===3?8:6);reveal()}
   const d=s.at?now-s.at:-1;g.setTransform(K,0,0,K,0,0);g.imageSmoothingEnabled=false;const q=g.createRadialGradient(CX,90,10,CX,90,170);q.addColorStop(0,d>=0?'#4f6fc4':'#31447a');q.addColorStop(1,'#131d3b');g.fillStyle=q;g.fillRect(0,0,W,H);
   if(d>=0)rays(t,s.res.rare===3?'rgba(255,208,74,.42)':s.res.rare===2?'rgba(120,170,255,.3)':'rgba(255,230,140,.16)');for(let i=0;i<16;i++){const x=(i*67+t/90*(i%3+1)*.3)%W,y=(i*41)%H;F(`rgba(255,255,255,${.18+.22*Math.abs(Math.sin(t/700+i))})`,x,y,2,2)}
@@ -68,7 +68,7 @@ dlg.addEventListener('cancel',e=>{e.preventDefault();if(S&&S.at)shut()});
 dlg.addEventListener('click',e=>{if(e.target===dlg&&S&&S.at)shut()});
 window.PX_SHOW={
   open(o){
-    shut();if(!dlg.isConnected)document.body.append(dlg);if(!KIND[o.kind])o.kind='gift';const s=S={o,id:++no,t0:performance.now(),p:0,pace:o.pace||2600,min:o.min===undefined?1100:o.min,shake:0,flash:0,said:null,res:null,done:false,at:0};
+    shut();if(!dlg.isConnected)document.body.append(dlg);if(!KIND[o.kind])o.kind='gift';const s=S={o,id:++no,t0:performance.now(),p:0,pace:o.pace||1400,min:o.min===undefined?420:Math.min(o.min,700),shake:0,flash:0,said:null,res:null,done:false,at:0};
     $('h2').textContent=o.title;$('p').textContent='';$('i').hidden=false;$('u').style.width='0';$('button').hidden=true;dlg.showModal();if(window.SFX){SFX('start');const n={hatch:['crack',760],gacha:['crank',190],box:['tick',240]}[o.kind]||['tick',430];s.hush=SFX.loop(n[0],n[1])}s.raf=requestAnimationFrame(frame);
     return{ok:r=>new Promise(f=>{if(S!==s)return f();s.res=r||{};s.done=true;s.end=f}),fail:()=>{if(S===s)shut()}};
   },

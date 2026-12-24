@@ -40,7 +40,7 @@ function scene(){
 function jiao(x,y,up,r){g.save();g.translate(x,y);g.rotate(r);const c=up?'#e0785a':'#c23a30';g.fillStyle='#1d2b4f';g.beginPath();g.arc(0,0,13,Math.PI,0);g.quadraticCurveTo(0,9,-13,0);g.fill();g.fillStyle=c;g.beginPath();g.arc(0,0,11,Math.PI,0);g.quadraticCurveTo(0,6,-11,0);g.fill();if(up){g.fillStyle='#f0a07c';g.fillRect(-7,-5,14,2)}else{g.fillStyle='#e8675a';g.fillRect(-6,-8,8,2)}g.restore()}
 function draw(){
   if(!g)return;g.imageSmoothingEnabled=false;scene();
-  if(step==='toss'&&toss.length){const q=toss[toss.length-1],p=Math.min(1,(performance.now()-q.at)/700),y=still?0:Math.sin(p*Math.PI)*60;[0,1].forEach(i=>jiao(104+i*32,134-y,p<1&&!still?Math.floor(t/2+i)%2===0:q.v[i],still?0:(1-p)*9*(i?1:-1)+(i?.2:-.2)))}
+  if(step==='toss'&&toss.length){const q=toss[toss.length-1],p=Math.min(1,(performance.now()-q.at)/400),y=still?0:Math.sin(p*Math.PI)*60;[0,1].forEach(i=>jiao(104+i*32,134-y,p<1&&!still?Math.floor(t/2+i)%2===0:q.v[i],still?0:(1-p)*9*(i?1:-1)+(i?.2:-.2)))}
   if(step==='shake'){const x=120+(still?0:Math.round(Math.sin(t*1.6)*5));f('#1d2b4f',x-15,96,30,46);f('#c8963c',x-13,98,26,42);f('#a87526',x+7,98,6,42);f('#a3262f',x-13,110,26,14);f('#fff1c2',x-3,112,6,10);for(let i=0;i<7;i++){f('#e8cf96',x-11+i*3.4,82+((i*5+(still?0:Math.floor(t*1.6)))%4)*2,2,18);f('#a3262f',x-11+i*3.4,82+((i*5+(still?0:Math.floor(t*1.6)))%4)*2,2,3)}}
 }
 function loop(n){raf=0;if(!box.isConnected||!cv||!cv.offsetParent)return;if(n-last>70){last=n;t++;draw()}if(!still||step==='toss')raf=requestAnimationFrame(loop)}
@@ -68,7 +68,10 @@ box.addEventListener('click',async e=>{
   if(a==='home'){step='home';topic='';toss=[];paint();return top()}
   if(a==='topic'){topic=b.dataset.k;toss=[];got='';const d=(A.t.asked||{})[topic];if(d){lot=d;step='lot'}else step='ask';paint();return top()}
   if(a==='light'){step='toss';tok(900,.5);return paint()}
-  if(a==='toss'){const n=toss.length,r=()=>Math.random()<.5,v=n>=2?[true,false]:[r(),r()];busy=true;toss.push({v,ok:v[0]!==v[1],at:performance.now()});paint();setTimeout(()=>{tok(300,.12);setTimeout(()=>tok(260,.12),70)},still?0:620);setTimeout(()=>{busy=false;if(step==='toss')paint()},still?60:760);return}
+  if(a==='toss'){const n=toss.length,r=()=>Math.random()<.5,v=n>=2?[true,false]:[r(),r()];busy=true;toss.push({v,ok:v[0]!==v[1],at:performance.now()});paint();setTimeout(()=>{tok(300,.12);setTimeout(()=>tok(260,.12),70)},still?0:330);setTimeout(()=>{busy=false;if(step==='toss')paint()},still?60:430);return}
+  if(a==='shake'&&A.t.next&&A.t.next[topic]){/* 籤已經先決定好，搖兩下就出來；存檔在背景做 */
+    const k=topic,won=A.t.next[k];step='shake';paint();tok(880,.05);setTimeout(()=>tok(760,.05),130);setTimeout(()=>{if(topic!==k||step!=='shake')return;lot=won;got='';step='lot';A.t.asked={...A.t.asked,[k]:lot};tok(1200,.6);paint();top()},still?0:420);
+    A.send('pray',{topic:k},()=>'',null,k).then(r=>{if(topic!==k||step!=='lot')return;if(!r||!r.lot){step='home';topic='';err=A.why()||'沒有存到，請再試一次。';return paint()}if(JSON.stringify(lot)!==JSON.stringify(r.lot)||r.text){lot=r.lot;got=r.text||'';paint()}});return}
   if(a==='shake'){const k=topic;step='shake';paint();const tick=setInterval(()=>tok(700+Math.random()*300,.04),110),t0=Date.now(),r=await A.send('pray',{topic:k},()=>'',null,k);await new Promise(x=>setTimeout(x,still?0:Math.max(0,1300-(Date.now()-t0))));clearInterval(tick);if(!r||!r.lot){step='home';topic='';err=A.why()||'沒有求成功，請再試一次。';return paint()}lot=r.lot;got=r.text||'';step='lot';A.t.asked={...A.t.asked,[k]:lot};tok(1200,.6);paint();return top()}
   if(a==='share')return share(b);
 });

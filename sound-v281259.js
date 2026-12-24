@@ -73,6 +73,9 @@ const LIB={
 };
 const GAP={bow:70,magic:110,heavy:90,throw:70,gun:110,scratch:75,clash:60,tap:30,pop:250,drop:900};
 window.SFX=(n,v=1)=>{const f=LIB[n],t=performance.now();if(!lv||!c||c.state!=='running'||document.hidden||!f||t-(last[n]||-1e9)<(GAP[n]||25))return false;last[n]=t;k=v;try{f()}catch(e){}k=1;return true};
+/* 語音：assets/voice 裡的短音檔。聲音用 Open JTalk 合成（HTS voice Mei，名古屋工業大學 MMDAgent，CC BY 3.0），再加和聲與場館迴音 */
+const VO={};SFX.voices=l=>{if(!lv||!c)return;l.forEach(n=>{if(VO[n])return;VO[n]={};fetch('./assets/voice/'+n+'-281298.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).then(b=>VO[n].b=b).catch(()=>{delete VO[n]})})};
+SFX.voice=(n,v=.62)=>{if(!lv||!c||c.state!=='running'||document.hidden||!VO[n]||!VO[n].b)return false;const s=c.createBufferSource(),g=c.createGain();s.buffer=VO[n].b;g.gain.value=v;s.connect(g);g.connect(out);s.start();return true};
 SFX.loop=(n,ms,v=1)=>{SFX(n,v);const i=setInterval(()=>SFX(n,v),ms),t=setTimeout(()=>clearInterval(i),60000);return()=>{clearInterval(i);clearTimeout(t)}};
 SFX.ctx=()=>c;SFX.level=()=>lv;SFX.names=()=>Object.keys(LIB);SFX.state=()=>c&&c.state;
 /* 按鈕輕聲；標了 data-mute 的不出聲 */

@@ -23,7 +23,7 @@ let px=null;
 function pics(){
   const list=[...root().querySelectorAll('[data-px]'),...document.querySelectorAll('.td-show [data-px]')];if(!list.length)return;
   const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
-  px=px||(window.PX_THUMB?Promise.resolve():load('./pixel-avatar-v281237.js?v=281297a').then(()=>load('./pixel-icons-v281244.js?v=281297a')));
+  px=px||(window.PX_THUMB?Promise.resolve():load('./pixel-avatar-v281237.js?v=281298c').then(()=>load('./pixel-icons-v281244.js?v=281297a')));
   px.then(()=>list.forEach(c=>{try{window.PX_THUMB(c.dataset.px,c)}catch(e){}})).catch(()=>{px=null});
 }
 
@@ -147,13 +147,16 @@ async function recover(s,list){
 /* 即時開獎：先蓋著，點一下翻開；也可以全部打開 */
 const show=document.createElement('dialog');show.className='td td-show';show.setAttribute('aria-label','開獎結果');document.body.append(show);
 let cards=[];
-function openShow(list){cards=list.map(x=>({...x,open:false}));paintShow();if(!show.open)show.showModal()}
+function openShow(list){const want=cards.wait?cards.filter(c=>c.want).map(c=>c.no):[],all=cards.wait&&cards.all;cards=list.map(x=>({...x,open:all||want.includes(x.no)&&x.grade!=='最後賞'}));paintShow();if(!show.open)show.showModal()}
+/* 送出的當下就把籤發到手上，結果在背景核對；先點的那幾支，結果一到就自己翻開 */
+function holdShow(nums){cards=nums.map(no=>({no,open:false}));cards.wait=true;paintShow();if(!show.open)show.showModal()}
+function dropShow(){if(cards.wait){cards=[];if(show.open)show.close()}}
 function paintShow(){
-  const all=cards.every(c=>c.open);
-  show.innerHTML=`<h2>${all?'開獎結果':'點籤打開'}</h2><div class="td-flip">${cards.map((c,i)=>c.open?`<div class="td-tk open" role="status"><b>${c.grade==='最後賞'?'加送':c.no+' 號'}</b>${pic(c)}<strong>${esc(c.grade)}</strong><span>${esc(c.name)}</span></div>`:`<button type="button" class="td-tk" data-tk="${i}" aria-label="打開${c.grade==='最後賞'?'最後賞':` ${c.no} 號籤`}"><b>${c.grade==='最後賞'?'最後賞':c.no+' 號'}</b><em>點我打開</em></button>`).join('')}</div>${all?`<p>${cards.some(c=>!c.real)?'虛擬獎品會自動放進頑夜村的背包。':''}${cards.some(c=>c.real)?'實體獎品已放進你的實體背包，可以選到店拿或寄送。':''}</p>`:''}<div class="td-row">${all?'<button class="td-btn go" type="button" data-shut>完成</button>':'<button class="td-btn go" type="button" data-all>全部打開</button>'}</div>`;
+  const all=cards.length>0&&cards.every(c=>c.open);
+  show.innerHTML=`<h2>${all?'開獎結果':'點籤打開'}</h2><div class="td-flip">${cards.map((c,i)=>c.open?`<div class="td-tk open" role="status"><b>${c.grade==='最後賞'?'加送':c.no+' 號'}</b>${pic(c)}<strong>${esc(c.grade)}</strong><span>${esc(c.name)}</span></div>`:`<button type="button" class="td-tk" data-tk="${i}" aria-label="打開${c.grade==='最後賞'?'最後賞':` ${c.no} 號籤`}"><b>${c.grade==='最後賞'?'最後賞':c.no+' 號'}</b><em>${c.want||cards.all?'翻開中…':'點我打開'}</em></button>`).join('')}</div>${all?`<p>${cards.some(c=>!c.real)?'虛擬獎品會自動放進頑夜村的背包。':''}${cards.some(c=>c.real)?'實體獎品已放進你的實體背包，可以選到店拿或寄送。':''}</p>`:''}<div class="td-row">${all?'<button class="td-btn go" type="button" data-shut>完成</button>':'<button class="td-btn go" type="button" data-all>全部打開</button>'}</div>`;
   pics();
 }
-show.addEventListener('click',e=>{const b=e.target.closest('[data-tk]');if(b){const i=+b.dataset.tk;cards[i].open=true;paintShow();(show.querySelector('[data-tk]')||show.querySelector('[data-shut]')).focus()}else if(e.target.closest('[data-all]')){cards.forEach(c=>c.open=true);paintShow();show.querySelector('[data-shut]').focus()}else if(e.target.closest('[data-shut]'))show.close()});
+show.addEventListener('click',e=>{const b=e.target.closest('[data-tk]');if(b){const i=+b.dataset.tk;if(cards.wait){cards[i].want=true;return paintShow()}cards[i].open=true;paintShow();(show.querySelector('[data-tk]')||show.querySelector('[data-shut]')).focus()}else if(e.target.closest('[data-all]')){if(cards.wait){cards.all=true;return paintShow()}cards.forEach(c=>c.open=true);paintShow();show.querySelector('[data-shut]').focus()}else if(e.target.closest('[data-shut]'))show.close()});
 show.addEventListener('close',()=>{paint();const m=root().querySelector('.td-mine');if(m)m.scrollIntoView({block:'center'})});
 /* 演出用的籤 */
 function ticketPic(c){c.width=40;c.height=60;const g=c.getContext('2d'),f=(k,x,y,w,h)=>{g.fillStyle=k;g.fillRect(x,y,w,h)};f('#1d2b4f',0,0,40,60);f('#ffd04a',3,3,34,54);f('#fffaf0',8,11,24,32);f('#d9363e',18,18,4,4);[[16,20],[22,20],[14,24],[24,24],[17,27],[21,27],[18,22]].forEach(p=>f('#d9363e',p[0],p[1],3,3));f('#1d2b4f',12,48,16,3)}
@@ -170,8 +173,8 @@ function go(id){if(Q&&Q.pos&&Q.setId!==id&&!confirm('離開這一頁，會放棄
   if(q('[data-clear]')){picked.clear();return paint()}
   if(q('[data-ask]')){confirming=true;reqId='';return paint()}
   if(q('[data-no-go]')){confirming=false;return paint()}
-  if(q('[data-send]')){const s=set(),list=[...picked].sort((x,y)=>x-y);reqId=reqId||'TD-'+Date.now()+'-'+Math.random().toString(36).slice(2);
-    return void send('pick','pickTimedV281244',[{setId:s.id,numbers:list,requestId:reqId,adult}],d=>{const last=d.last?` 你選走最後一支，多拿到最後賞「${d.last.name}」！`:'';if(d.opened){openShow(d.last?[...d.opened,d.last]:d.opened);setTimeout(()=>autoClaim(s.id),60);return `已開出 ${d.opened.map(o=>o.no).join('、')} 號。${last}結果在「我的籤」。${full(s)?fullText(s):''}`}return `選籤成功：${(d.picked||list).join('、')} 號。${s.mode==='cash'?'請在開獎前完成匯款，並在「我的籤」填後五碼。':when(s.drawAt)+' 開獎。'}${last}`},{kind:'ticket',title:s.now?'開獎中':'送出你的籤',icon:PX_SHOW_PIC&&PX_SHOW_PIC(ticketPic),min:s.now?500:700,lines:s.now?['正在撕開你的籤…','核對獎項…']:['正在保留你選的號碼…'],end:d=>d.opened?{title:'開出來了！',text:'點籤看你抽到什麼。',auto:250}:{title:'選籤成功！',text:(d.picked||list).join('、')+' 號是你的了。'}}).then(ok=>{if(ok){picked.clear();reqId='';adult=false;paint()}else if(authed())recover(s,list)})}
+  if(q('[data-send]')){const s=set(),list=[...picked].sort((x,y)=>x-y);reqId=reqId||'TD-'+Date.now()+'-'+Math.random().toString(36).slice(2);if(s.now)holdShow(list);
+    return void send('pick','pickTimedV281244',[{setId:s.id,numbers:list,requestId:reqId,adult}],d=>{const last=d.last?` 你選走最後一支，多拿到最後賞「${d.last.name}」！`:'';if(d.opened){openShow(d.last?[...d.opened,d.last]:d.opened);setTimeout(()=>autoClaim(s.id),60);return `已開出 ${d.opened.map(o=>o.no).join('、')} 號。${last}結果在「我的籤」。${full(s)?fullText(s):''}`}return `選籤成功：${(d.picked||list).join('、')} 號。${s.mode==='cash'?'請在開獎前完成匯款，並在「我的籤」填後五碼。':when(s.drawAt)+' 開獎。'}${last}`},s.now?null:{kind:'ticket',title:'送出你的籤',icon:PX_SHOW_PIC&&PX_SHOW_PIC(ticketPic),min:s.now?500:700,lines:s.now?['正在撕開你的籤…','核對獎項…']:['正在保留你選的號碼…'],end:d=>d.opened?{title:'開出來了！',text:'點籤看你抽到什麼。',auto:250}:{title:'選籤成功！',text:(d.picked||list).join('、')+' 號是你的了。'}}).then(ok=>{if(!ok)dropShow();if(ok){picked.clear();reqId='';adult=false;paint()}else if(authed())recover(s,list)})}
   if(b=q('[data-claim]'))return void send('claim','claimTimedV281244',[b.dataset.claim],d=>d.gotText?`領到${/^\d/.test(d.gotText)?' ':''}${d.gotText}，已放進頑夜村的背包。`:'已經領過了。');
 }));
 bar.addEventListener('change',e=>{if(e.target.matches('[data-adult]')){adult=e.target.checked;paint()}});
