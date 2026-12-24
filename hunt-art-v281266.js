@@ -123,5 +123,5 @@ function scene(st,w,h){const Z=zone(st);w=Math.ceil(w/2)*2;return keep('s'+Z.z+'
 /* 職業 */
 const JOBK={sword:0,knight:3,dragoon:3,berserk:1,warlord:1,mage:4,element:4,archmage:4,priest:4,bishop:4,archer:5,hunter:5,sniper:5,ranger:5,windwalk:5,thief:6,assassin:6,shadowlord:6,rogue:6,nightking:6,merchant:2,smith:2,machinist:2,alchemist:2,creator:2},JOBS=Object.keys(JOBK);
 const jobKind=id=>JOBK[id],job=(id,t)=>gear({slot:0,r:Math.min(5,(t||0)+1),lv:1,seed:JOBS.indexOf(id)*7919+101},JOBK[id]);
-window.HN_ART={job,jobKind,rng,mob,mobName,gear,gearName,book,coin,scene,zone,RC,RB,KIND};
+window.HN_ART={gk,job,jobKind,rng,mob,mobName,gear,gearName,book,coin,scene,zone,RC,RB,KIND};
 })();

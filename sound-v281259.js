@@ -49,6 +49,11 @@ const LIB={
   launch(){S(700,.36,.24,{to:4600,a:.02});T(180,.34,.12,{w:'sawtooth',to:900})},
   perfect(){seq([1047,1568],.06,.16,.1)},
   spin(){S(R(1500,1900),.24,.16,{q:5,a:.08})},
+  bow(){S(1800,.05,.12,{q:4});T(320,.1,.09,{w:'triangle',to:150});S(3200,.16,.08,{to:900,at:.05})},
+  magic(){seq([880,1175,1568],.05,.12,.06,{w:'sine'});S(2600,.22,.06,{to:4200})},
+  heavy(){S(260,.16,.26,{to:90});T(120,.14,.12,{w:'triangle',to:60})},
+  throw(){S(900,.12,.12,{to:2600})},
+  gun(){S(700,.24,.3,{to:110});T(150,.18,.14,{w:'sawtooth',to:50})},
   clash(){S(R(3200,4600),.09,.26,{q:2});T(R(1700,2500),.13,.09,{to:R(900,1300)});T(R(2900,3700),.2,.04,{w:'sine'})},
   out(){T(900,.42,.12,{w:'triangle',to:150});S(420,.22,.26,{at:.42,to:120})},
   burst(){S(1700,.32,.32,{to:200});[0,.05,.11,.18].forEach(at=>T(R(700,1900),.09,.08,{at}))},
@@ -66,7 +71,7 @@ const LIB={
   hi(){seq([784,988,1175],.06,.1,.08,{w:'triangle'})},
   step(){S(420,.06,.12,{to:240});S(420,.06,.1,{at:.12,to:240})}
 };
-const GAP={scratch:75,clash:60,tap:30,pop:250,drop:900};
+const GAP={bow:70,magic:110,heavy:90,throw:70,gun:110,scratch:75,clash:60,tap:30,pop:250,drop:900};
 window.SFX=(n,v=1)=>{const f=LIB[n],t=performance.now();if(!lv||!c||c.state!=='running'||document.hidden||!f||t-(last[n]||-1e9)<(GAP[n]||25))return false;last[n]=t;k=v;try{f()}catch(e){}k=1;return true};
 SFX.loop=(n,ms,v=1)=>{SFX(n,v);const i=setInterval(()=>SFX(n,v),ms),t=setTimeout(()=>clearInterval(i),60000);return()=>{clearInterval(i);clearTimeout(t)}};
 SFX.level=()=>lv;SFX.names=()=>Object.keys(LIB);SFX.state=()=>c&&c.state;

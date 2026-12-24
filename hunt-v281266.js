@@ -7,7 +7,7 @@ const css=document.createElement('style');css.textContent=`
 .hn-view{position:relative;height:236px;overflow:hidden;background:#cdf1fb;box-shadow:0 0 0 3px var(--ink)}.hn-view>canvas{display:block;position:absolute;left:0;top:0}
 .hn-top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:8px;padding:8px;pointer-events:none}.hn-top>span{padding:4px 10px;background:rgba(16,27,56,.88);color:#fff;font:400 16px/1.35 var(--pix)}.hn-top>span:last-child{text-align:right;max-width:64%}
 .hn-bars{position:absolute;left:10px;right:10px;top:44px;display:grid;grid-template-columns:1fr 1fr;gap:14px}.hn-bars p{margin:0;color:#fff;font:400 14px/1.4 var(--pix);text-shadow:0 1px 0 #101b38,1px 0 0 #101b38,-1px 0 0 #101b38,0 -1px 0 #101b38}.hn-bars div:last-child{text-align:right}.hn-bars i{display:block;height:12px;background:#101b38;box-shadow:0 0 0 2px #101b38}.hn-bars u{display:block;height:100%;background:#4fc06f;box-shadow:inset 0 -4px 0 #2f8f50}.hn-bars div:last-child u{margin-left:auto;background:#e8576b;box-shadow:inset 0 -4px 0 #b33346}
-.hn-skip{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:6px}.hn-skip button{min-height:44px;min-width:56px;padding:0 10px;border:0;background:var(--gold);color:var(--ink);font:400 16px/1 var(--pix);cursor:pointer;box-shadow:inset 0 -4px 0 var(--gold2)}
+.hn-skip{display:flex;justify-content:center;gap:10px;margin-top:-6px}.hn-skip button{min-height:46px;min-width:96px;padding:0 14px 4px;border:0;background:var(--gold);color:var(--ink);font:400 16px/1 var(--pix);cursor:pointer;box-shadow:inset 0 -4px 0 var(--gold2)}
 .hn-loot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center}.hn-loot h2{margin:0!important}.hn-got{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px}.hn-got span{display:inline-flex;gap:5px;align-items:center;font:400 17px/1.5 var(--pix);color:var(--ink)}.hn-got canvas{width:24px;height:24px}
 .hn-bar{grid-column:1/-1;height:14px;background:#d5dff2;box-shadow:inset 0 3px 0 rgba(29,43,79,.16)}.hn-bar u{display:block;height:100%;background:var(--gold);box-shadow:inset 0 -4px 0 var(--gold2)}
 .hn-go{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px}.hn-go .av-btn{min-height:60px;font-size:18px;white-space:nowrap;min-width:0}.hn-go small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:400}.hn-go .av-btn{flex-direction:column;line-height:1.25;padding:4px 4px 8px}.hn-auto{grid-column:1/-1;display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px}.hn .hn-auto input{width:24px!important;height:24px!important;min-height:0!important;padding:0!important;margin:0;flex:none;accent-color:#1d2b4f;box-shadow:none!important;appearance:auto}
@@ -32,7 +32,7 @@ css.textContent+=`
 document.head.append(css);
 
 window.HUNT_UI=A=>{
-const {esc}=A,R=HN_ART,KEY='wanye:hunt',$=id=>document.getElementById(id),still=A.still;
+const {esc}=A,R=HN_ART,N=HN_ANIM,KEY='wanye:hunt',$=id=>document.getElementById(id),still=A.still;
 let d=null,tok='',loading=false,err='',busy='',tab='power',root=null,shown=false,rank=null,auto=false,speed=1,fight=null,ids={},sel=0;
 const UNIT=['','萬','億','兆','京','垓','秭','穰','溝','澗','正','載'];
 const n=v=>{v=Math.floor(Number(v)||0);if(v<1e4)return v.toLocaleString('zh-TW');const u=Math.floor((String(v.toExponential()).split('e+')[1]|0)/4);if(u>=UNIT.length)return v.toExponential(2).replace('e+','×10^');const x=v/Math.pow(1e4,u);return(x>=100?Math.floor(x):Math.floor(x*10)/10)+UNIT[u]};
@@ -75,7 +75,7 @@ function html(){
   if(!d.on)return '<p class="av-lead">打怪目前沒有開放。</p>';
   const m=mins(),nx=d.next,tr=d.rules.trait[nx.trait],q=d.quick,z=R.zone(nx.st),bs=!!busy||!!fight;
   return `<div class="g-two"><div class="g-col">
-<div class="hn-view" id="hnView"><canvas id="hnCv" role="img" aria-label="你的角色正在打怪"></canvas><div class="hn-top"><span id="hnZone">${esc(z.name)}</span><span id="hnMob"></span></div><div class="hn-skip" id="hnSkip" hidden><button type="button" data-hn="speed">${speed} 倍</button><button type="button" data-hn="skip">跳過</button></div><div class="hn-bars" id="hnBars" hidden><div><p>你</p><i><u id="hnHp"></u></i></div><div><p id="hnFoe"></p><i><u id="hnMhp"></u></i></div></div></div>
+<div class="hn-view" id="hnView"><canvas id="hnCv" role="img" aria-label="你的角色正在打怪"></canvas><div class="hn-top"><span id="hnZone">${esc(z.name)}</span><span id="hnMob"></span></div><div class="hn-bars" id="hnBars" hidden><div><p>你</p><i><u id="hnHp"></u></i></div><div><p id="hnFoe"></p><i><u id="hnMhp"></u></i></div></div></div><div class="hn-skip" id="hnSkip" hidden><button type="button" data-hn="speed">${speed} 倍</button><button type="button" data-hn="skip">跳過</button></div>
 <section class="g-card"><div class="hn-go"><button class="av-btn go" type="button" data-hn="fight"${off(bs)}>${busy==='fight'?'走過去…':`闖第 ${nx.st} 關`}<small>${nx.boss?'Boss，首勝有大獎':esc(R.mobName(nx.st))}</small></button><button class="av-btn" type="button" data-hn="quick"${off(bs||!q.free&&(!q.pay||!q.left))}>加速 ${q.hours} 小時<small>${q.free?'免費 1 次':q.pay&&q.left?`${q.cost} 點，剩 ${q.left} 次`:'明天再來'}</small></button><label class="hn-auto"><input type="checkbox" id="hnAuto"${auto?' checked':''}>打贏就自動往下打，直到輸為止</label></div>
 ${d.rec?vsHtml():''}<p class="note">${esc(tr[0])}怪：${esc(tr[1])}。輸了不會損失東西。</p></section>
 <section class="g-card hn-loot"><div><h2>掛機寶物</h2><p id="hnTime">${m>=d.capMin?`滿 ${span(d.capMin)} 了，先收成才會繼續累積`:`已經掛機 ${span(m)}，最多累積 ${span(d.capMin)}`}</p><div class="hn-got" id="hnGot">${lootText()}</div></div><button class="av-btn go" type="button" data-hn="collect"${off(bs||m<1)}>${busy==='collect'?'收成中…':'收成'}</button><div class="hn-bar"><u id="hnFill" style="width:${m/d.capMin*100}%"></u></div></section>
@@ -170,7 +170,7 @@ function paint(){
 }
 
 /* ======================== 場景動畫 ======================== */
-const S=2,H=118;let W=0,ctx=null,ax={x:0,t:0,kill:0,mob:null,phase:'walk',hit:0,mx:0,pops:[],fx:[],shake:0,hero:0,lunge:0,flash:0};
+const S=2,H=118;let W=0,ctx=null,ax={x:0,t:0,kill:0,mob:null,phase:'walk',hit:0,mx:0,pops:[],fx:[],shake:0,hero:0,flash:0,q:[],shots:[],sw:null};
 function stage(){
   const v=$('hnView'),c=$('hnCv');if(!v||!c)return;const w=v.clientWidth,h=v.clientHeight,dpr=Math.min(3,window.devicePixelRatio||1),k=Math.round(w*dpr);
   if(c.width!==k||c.dataset.h!==String(h)){c.width=k;c.height=Math.round(h*dpr);c.dataset.h=h;c.style.width=w+'px';c.style.height=h+'px'}
@@ -182,26 +182,30 @@ const COL={slam:'#ff9a4d',combo:'#8fd0ff',fire:'#ff6a3d',ice:'#8fe6ff',drain:'#f
 /* 職業技能用哪一種特效 */
 const FX={'J.sword':'slam','J.knight':'pierce','J.dragoon':'bolt','J.warlord':'finish','J.mage':'magic','J.element':'fire','J.archmage':'meteor','J.bishop':'holy','J.archer':'arrow','J.hunter':'arrow','J.sniper':'arrow','J.ranger':'arrow','J.windwalk':'arrow','J.thief':'finish','J.assassin':'poison','J.shadowlord':'finish','J.rogue':'drain','J.nightking':'finish','J.merchant':'gold','J.smith':'slam','J.machinist':'fire','J.alchemist':'poison','J.creator':'holy'};Object.assign(COL,{magic:'#a98bff',holy:'#fff0a8',arrow:'#c8f0a0',poison:'#8ee060',gold:'#ffd04a'});
 const TX=()=>Math.min(W-34,W*.7),HX=()=>Math.max(30,W*.26);
+/* 出招：先做動作，打中的那一刻才跳數字。多段攻擊接著上一下，不用從頭再來 */
+const sty=()=>N.style(d.job&&d.job.id,d.wear[0]?R.gk(d.wear[0]).kind:0),later=(n,f)=>ax.q.push({t:ax.t+n,f}),now=()=>ax.t+(still?0:Math.min(.99,(performance.now()-(ax.at||0))/85));
+function attack(skill,rate,hit){const s=sty(),fast=!!ax.sw&&!ax.sw.raise&&ax.t-ax.sw.t<4,n=N.start(ax,s,{T:ax.t,hx:HX(),fy:H-10,tx:TX(),skill,rate,fast});if(!still)smooth();const q=N.snd(s);if(q!=='clash'&&fight)A.snd(q,.5);later(n,hit);return n}
+/* 動作進行中用螢幕的更新率畫，平常維持省電的速度 */
+let raf=0;function smooth(){if(raf)return;const go=()=>{raf=0;if(!shown||document.hidden||!root||root.hidden||!d||!ctx||!N.live(ax))return;draw();raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go)}
 function idleTick(){
   if(!ax.mob)spawn();const tx=TX();
   if(ax.phase==='walk'){ax.x+=2;ax.mx-=6;if(ax.mx<=tx){ax.mx=tx;ax.phase='hit';ax.wait=2}}
-  else if(ax.phase==='hit'){if(--ax.wait<=0){ax.lunge=4;ax.flash=2;ax.hit++;ax.wait=6;const crit=(ax.kill*7+ax.hit)%6===0;pop(n(d.stat.atk*(crit?d.stat.cd/100:1)*(.9+.2*((ax.kill*13+ax.hit*5)%10)/10)),tx,H-62,crit?'#ffd04a':'#fff',crit);ax.fx.push({k:'hit',x:tx,y:H-46,a:0});if(ax.hit>=ax.need){ax.phase='die';ax.wait=5;ax.fx.push({k:'coins',x:tx,y:H-40,a:0})}}}
+  else if(ax.phase==='hit'){if(--ax.wait<=0){ax.wait=9;attack(ax.kill%4===3&&!ax.hit&&d.job&&d.job.id?'J.'+d.job.id:'',1,()=>{if(ax.phase!=='hit')return;ax.flash=2;ax.hit++;const crit=(ax.kill*7+ax.hit)%6===0;pop(n(d.stat.atk*(crit?d.stat.cd/100:1)*(.9+.2*((ax.kill*13+ax.hit*5)%10)/10)),tx,H-62,crit?'#ffd04a':'#fff',crit);ax.fx.push({k:'blow',c:sty().c,x:tx,y:H-40,a:0});if(ax.hit>=ax.need){ax.phase='die';ax.wait=5;ax.fx.push({k:'coins',x:tx,y:H-40,a:0})}})}}
   else if(--ax.wait<=0){ax.kill++;spawn()}
 }
-function step(){ax.t++;if(ax.lunge)ax.lunge--;if(ax.flash)ax.flash--;if(ax.shake)ax.shake--;if(ax.hurt)ax.hurt--;ax.pops.forEach(p=>p.a++);ax.pops=ax.pops.filter(p=>p.a<11);ax.fx.forEach(p=>p.a++);ax.fx=ax.fx.filter(p=>p.a<7)}
+function step(){ax.t++;ax.at=performance.now();if(ax.q.length){const l=ax.q.filter(x=>x.t<=ax.t);ax.q=ax.q.filter(x=>x.t>ax.t);l.forEach(x=>x.f())}if(ax.flash)ax.flash--;if(ax.shake)ax.shake--;if(ax.hurt)ax.hurt--;ax.pops.forEach(p=>p.a++);ax.pops=ax.pops.filter(p=>p.a<11);ax.fx.forEach(p=>p.a++);ax.fx=ax.fx.filter(p=>p.a<7)}
 function draw(){
   if(!ctx||!d||!W)return;const g=ctx,f=fight&&fight.now,st=f?f.st:Math.max(1,d.st),bg=R.scene(st,W,H),sx=Math.floor(ax.x)%(bg.width),q=ax.shake?(ax.shake%2?2:-2):0;
   g.clearRect(0,0,W,H);g.save();g.translate(q,0);g.drawImage(bg,-sx,0);if(sx+W>bg.width)g.drawImage(bg,bg.width-sx,0);
-  const hero=A.hero(ax.t%14<7?0:1),w=d.wear[0],hx=HX()+(ax.lunge?[0,4,9,12,6][ax.lunge]:0)-(ax.hurt?4:0),fy=H-10,sh=(x,a)=>{g.fillStyle='rgba(20,28,60,.24)';g.fillRect(Math.round(x-a),fy-2,a*2,3);g.fillRect(Math.round(x-a+3),fy-3,a*2-6,5)};
-  sh(hx,16);if(hero)g.drawImage(hero,Math.round(hx-hero.width/2),fy-hero.height+1+(ax.phase==='walk'&&!f&&ax.t%4<2?-1:0));
-  if(w){const p=R.gear(w,d.job&&d.job.id?R.jobKind(d.job.id):undefined);g.save();g.translate(Math.round(hx+15),fy-20);g.rotate(ax.lunge?[0,.9,1.2,.5,-.5][ax.lunge]:-.15);g.drawImage(p,-6,-24);g.restore()}
+  const hero=A.hero(ax.t%14<7?0:1),w=d.wear[0],hx=HX(),fy=H-10,T=now(),jid=d.job&&d.job.id,sh=(x,a)=>{g.fillStyle='rgba(20,28,60,.24)';g.fillRect(Math.round(x-a),fy-2,a*2,3);g.fillRect(Math.round(x-a+3),fy-3,a*2-6,5)};
   const mob=f?R.mob(f.st,f.boss):ax.mob,mx=f?fight.mx:ax.mx;
   if(mob&&!(f&&fight.dead>5)&&!(!f&&ax.phase==='die'&&ax.wait<2)){const dead=f?fight.dead:ax.phase==='die'?6-ax.wait:0,k=f&&f.boss?1.35:1,sq=ax.t%10<5?0:1,mw=mob.width*k,mh=mob.height*k*(1-dead*.13);sh(mx,18*k);g.save();if(dead)g.globalAlpha=Math.max(0,1-dead*.17);if(ax.flash&&!dead)g.filter='brightness(1.9)';g.drawImage(mob,Math.round(mx-mw/2+(f&&fight.mlunge?-fight.mlunge*3:0)+(ax.flash?2:0)),Math.round(fy-mh+2+sq),Math.round(mw),Math.round(mh-sq));g.restore()}
+  if(hero)N.hero(ax,sty(),{g,T,hx,fy,tx:TX(),hero,wear:w?R.gear(w,jid?R.jobKind(jid):undefined):jid?R.job(jid,d.job.t||1):null,rare:w?w.r:0,walk:f?fight.go:ax.phase==='walk',hurt:ax.hurt});N.shots(ax,g,T);
   if(f&&f.sh){g.strokeStyle='rgba(156,196,255,.9)';g.lineWidth=2;g.beginPath();g.ellipse(hx,fy-24,24,29,0,0,7);g.stroke()}
   ax.fx.forEach(p=>{const a=p.a,x=p.x,y=p.y,c=COL[p.k]||'#fff',P=(X,Y,s,cc)=>{g.fillStyle=cc||c;g.fillRect(Math.round(x+X),Math.round(y+Y),s,s)};
     if(p.k==='coins')for(let i=0;i<6;i++)g.drawImage(R.coin(i%3?'gold':'xp'),Math.round(x-6+(i-2.5)*a*3),Math.round(y-Math.sin(Math.min(1,a/6)*3.1)*24+a*3),10,10);
     else if(p.k==='bolt'){g.fillStyle=a%2?'#fff':c;let X=x;for(let i=0;i<9;i++){g.fillRect(Math.round(X),i*8,4,9);X+=(i*7%3-1)*5}}
-    else if(p.k==='arrow'){for(let i=0;i<3;i++){const q=a*16-52+i*9;if(q<10){g.fillStyle='#6b4a2a';g.fillRect(Math.round(x+q),Math.round(y-9+i*9),13,2);g.fillStyle=c;g.fillRect(Math.round(x+q+12),Math.round(y-10+i*9),4,4);g.fillRect(Math.round(x+q-2),Math.round(y-10+i*9),3,4)}}}
+    else if(p.k==='arrow'||p.k==='blow')for(let i=0;i<8;i++){const t=i*.785+.3,s=5+a*4,z=p.c||c;for(let q=0;q<3;q++)P(Math.cos(t)*(s-q*3),Math.sin(t)*(s-q*3),a<4?3:2,q?z:'#fff')}
     else if(p.k==='magic'||p.k==='holy')for(let i=0;i<10;i++){const t=i*.628+a*.5,s=24-a*3;P(Math.cos(t)*s,Math.sin(t)*s,a<4?5:3,i%2?'#fff':c)}
     else if(p.k==='poison'||p.k==='gold')for(let i=0;i<9;i++)P((i-4)*5+Math.sin(i*2+a)*4,10-a*5-(i%3)*7,5-(a>>2),i%3?c:'#fff')
     else if(p.k==='meteor')for(let i=0;i<3;i++){P(-40+a*7+i*13,-60+a*10-i*8,8,'#ffd04a');P(-44+a*7+i*13,-66+a*10-i*8,6)}
@@ -219,28 +223,37 @@ addEventListener('resize',()=>{if(shown)stage()});
 const NAME={};
 function bars(){const f=fight.now;$('hnHp')&&($('hnHp').style.width=fight.hp/10+'%',$('hnMhp').style.width=fight.mh/10+'%');void f}
 function startFight(r){return new Promise(done=>{fight={r,i:0,done,now:null};d.skills.forEach(k=>NAME[k.id]=k.name);if(d.job)d.job.all.forEach(j=>NAME[j.skill.id]=j.skill.name);nextFight()})}
-function nextFight(){const l=fight.r.huntDone.fights;fight.now=l[fight.i];fight.e=0;fight.wait=0;fight.dead=0;fight.hp=1000;fight.mh=1000;fight.mx=still?TX():W+40;fight.go=!still;fight.mlunge=0;ax.pops=[];ax.fx=[];paint();bars();if(still)fightAll()}
-function fightAll(){fight.i=fight.r.huntDone.fights.length-1;const o=fight.done;fight=null;ax.mob=null;o()}
+function nextFight(){const l=fight.r.huntDone.fights;fight.now=l[fight.i];fight.e=0;fight.wait=0;fight.dead=0;fight.hp=1000;fight.mh=1000;fight.mx=still?TX():W+40;fight.go=!still;fight.mlunge=0;ax.pops=[];ax.fx=[];ax.q=[];ax.shots=[];ax.sw=null;paint();bars();if(still)fightAll()}
+function fightAll(){fight.i=fight.r.huntDone.fights.length-1;const o=fight.done;fight=null;ax.mob=null;ax.q=[];ax.shots=[];ax.sw=null;o()}
 function play(e){
-  const [who,what,v,fl,hp,mh]=e,tx=TX(),hx=HX();fight.hp=hp;fight.mh=mh;bars();
+  const [who,what,v,fl,hp,mh]=e,tx=TX(),hx=HX(),set=()=>{if(fight){fight.hp=hp;fight.mh=mh;bars()}};
+  if(who===0&&fl!==3&&fl!==4&&fl!==5&&fl!==6){strike(e,set);return}
+  set();if(who===0&&fl!==6&&what!=='drain'&&!still){N.raise(ax,sty(),ax.t);smooth()}
   if(who===0){
     if(fl===3){pop('+'+n(v),hx,H-66,'#7fe39a');ax.fx.push({k:'heal',x:hx,y:H-34,a:0});A.snd('drop',.6)}
     else if(fl===4){pop('護盾',hx,H-66,'#9cc4ff');fight.now.sh=true;ax.fx.push({k:'guard',x:hx,y:H-34,a:0})}
     else if(fl===5){pop('戰吼！',hx,H-66,'#ff9a9a',true);ax.fx.push({k:'roar',x:hx,y:H-34,a:0})}
     else if(fl===6){pop(n(v),tx+10,H-52,'#ffae6b');ax.fx.push({k:'burn',x:tx,y:H-40,a:0})}
-    else{ax.lunge=4;if(fl===2){pop('閃開',tx,H-62,'#dfe7ff')}else{ax.flash=2;const fk=FX[what]||what;if(what!=='hit'&&(fight.e<2||fight.now.log[fight.e-2][1]!==what))pop(NAME[what]||'',hx,H-70,COL[fk]||'#fff');pop(n(v),tx+(fight.e%3-1)*9,H-62,fl===1?'#ffd04a':'#fff',fl===1);ax.fx.push({k:COL[fk]?fk:'hit',x:tx,y:H-44,a:0});if(fl===1||what!=='hit')ax.shake=2;A.snd(fl===1?'clash':'clack',fl===1?.6:.5)}}
   }else if(what==='miss'){fight.mlunge=4;pop('閃避！',hx,H-62,'#dfe7ff',true);A.snd('drop',.5)
   }else if(fl===7)pop('凍住',tx,H-62,'#8fe6ff');
   else{fight.mlunge=4;if(v){ax.hurt=2;if(what==='big'){ax.shake=4;pop('重擊',tx,H-74,'#ff9a9a',true)}pop('-'+n(v),hx,H-62,'#ff9a9a');}else{pop('擋下',hx,H-62,'#9cc4ff')}if(v)fight.now.sh=false}
 }
+function strike(e,set){
+  const [,what,v,fl]=e,tx=TX(),i=fight.e,me=fight.now,fk=FX[what]||what,skill=what!=='hit';
+  if(skill&&(i<2||me.log[i-2][1]!==what))pop(NAME[what]||'',HX(),H-70,COL[fk]||'#fff');
+  const hit=()=>{if(!fight||fight.now!==me)return;set();if(fl===2)return pop('閃開',tx,H-62,'#dfe7ff');ax.flash=2;pop(n(v),tx+(i%3-1)*9,H-62,fl===1?'#ffd04a':'#fff',fl===1);
+    ax.fx.push({k:'blow',c:sty().c,x:tx,y:H-40,a:0});if(skill&&COL[fk]&&fk!=='arrow')ax.fx.push({k:fk,x:tx,y:H-44,a:0});if(fl===1||skill)ax.shake=2;A.snd(fl===1?'clash':'clack',fl===1?.6:.5)};
+  fight.hold=attack(skill?what:'',speed,hit)}
 function fightTick(){
   const f=fight.now;if(!f)return;if(fight.mlunge)fight.mlunge--;
   if(fight.go){ax.x+=2;fight.mx-=7*speed;if(fight.mx<=TX()){fight.mx=TX();fight.go=false;fight.wait=1}return}
   if(fight.end){if(fight.dead&&fight.dead<8)fight.dead++;if(--fight.wait<=0){fight.end=false;if(f.win&&fight.i+1<fight.r.huntDone.fights.length){fight.i++;nextFight()}else fightAll()}return}
   if(--fight.wait>0)return;
+  if(fight.e>=f.log.length&&ax.q.length)return;   // 最後一擊還在飛，打中才算結束
   const go=()=>{const e=f.log[fight.e++];if(e)play(e);return e};const e=go();if(speed>2)go();
+  if(e&&fight.e>=f.log.length&&ax.q.length){fight.wait=1;return}
   if(!e||fight.e>=f.log.length){fight.end=true;fight.wait=Math.max(3,Math.round(9/speed));if(f.win){fight.dead=1;ax.fx.push({k:'coins',x:TX(),y:H-40,a:0});A.snd(f.boss?'win':'coin')}else A.snd('lose')}
-  else fight.wait=Math.max(1,Math.round((f.log[fight.e][0]===e[0]&&f.log[fight.e][1]===e[1]?2:4)/speed))}
+  else{const nx=f.log[fight.e],more=nx[0]===e[0]&&nx[1]===e[1]&&nx[1]!=='hit';fight.wait=Math.max(1,Math.round((more?2:4)/speed),more?0:(fight.hold||0)+1);fight.hold=0}}
 
 /* ======================== 視窗 ======================== */
 function dlg(h,label){let e=$('hnDlg');if(!e){e=document.createElement('dialog');e.id='hnDlg';e.className='av-dlg';document.body.append(e);e.addEventListener('click',x=>{if(x.target===e||x.target.closest('[data-hnclose]'))e.close();else{const b=x.target.closest('[data-hn]');if(b)click(b)}})}

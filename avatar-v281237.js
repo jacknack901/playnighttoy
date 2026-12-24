@@ -414,7 +414,7 @@ const BX=BOX_UI({esc,num,still,data:()=>member()?data:null,own,have,item:id=>dat
 let hnKey='',hnPic=[];
 const HN=HUNT_UI({on:()=>!!(member()&&data.created&&data.hunt),esc,num,still,token,device,rid,say,snd,have:()=>member()?data.points:0,points:v=>{if(member()){data.points=v;$('avPoints').textContent=num(v)}},refresh:()=>refresh(),bag:()=>member()&&data.bag?data.bag.items:[],pic:id=>picOf(id),
   dead:m=>{if(!DEAD.test(m))return false;window.dispatchEvent(new CustomEvent('wanye:expired'));return true},
-  hero:i=>{const k=JSON.stringify(look);if(k!==hnKey){hnKey=k;hnPic=[0,1].map(f=>tex(doll(look,f)))}return hnPic[i]}});
+  hero:i=>{const k=JSON.stringify(look);if(k!==hnKey){hnKey=k;hnPic=[0,1].map(f=>tex(doll({...look,hand:'hand.none'},f)))}return hnPic[i]}});
 
 const MN=MINE_UI({esc,num,still,token,device,rid,say,snd,on:()=>!!(member()&&data.created&&data.hunt),have,points:()=>member()?data.points:0,setPoints:v=>{if(member()){data.points=v;$('avPoints').textContent=num(v)}},refresh:()=>refresh(),shell:()=>{try{const c=JSON.parse(localStorage.getItem('wanye:play2')||'null');return c&&c.token===token()&&c.d.fish?c.d.fish.shell:null}catch(e){return null}},hero:i=>hnPic[i]||tex(doll(look,i))},HN.core);
 
