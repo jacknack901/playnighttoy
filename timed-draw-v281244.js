@@ -57,20 +57,20 @@ function takeQ(q){
   const was=Q&&q&&Q.setId===q.setId?Q:null;Q=q;if(!q)return;
   if(q.pos===1&&q.until&&!(was&&was.pos===1)){qSay='';chime();title=title||document.title;document.title='輪到你抽了！';load(true)}
   else if(q.pos!==1&&title){document.title=title;title=''}
-  if(was&&was.pos&&!q.pos){picked.clear();confirming=false;if(busy!=='pick')qSay='你已經離開隊伍。還想抽，可以再排一次。'}}
+  if(was&&was.pos&&!q.pos){picked.clear();confirming=false;if(busy!=='pick')qSay='你這一輪結束了。還想抽，可以再按一次「加入抽獎」。'}}
 async function line(a){
   const s=set();if(!s||!s.q||!authed()||qBusy)return;qBusy=true;qAt=Date.now();if(a)paint();const tk=token(),id=s.id;
   try{const d=await WANYE_RPC.write('queueTimedV281286',[tk,device(),{setId:id,action:a||''}],30000);if(tk===token()&&openId===id&&busy!=='pick'){if(a==='join')qSay='';takeQ(d.q);if(d.q&&s.q)s.q.size=d.q.size;if(a==='leave')qSay='已經換下一位了。'}}
   catch(e){if(a){msg=e.message||'沒有成功，請再按一次。';bad=true}if(DEAD.test(e.message||'')){dead=tk;mine=null}}
   qBusy=false;paint();if(a==='join'&&navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}
 function lineHtml(s){
-  if(!s.q||phase(s)!=='open')return '';const q=myQ(s),d=qBusy?' disabled':'',n=q?q.size:s.q.size,rule=`一次只有一個人能抽。輪到你有 ${s.q.min} 分鐘${s.q.max?`，一輪最多 ${s.q.max} 支`:''}。`;
+  if(!s.q||phase(s)!=='open')return '';const q=myQ(s),d=qBusy?' disabled':'',n=q?q.size:s.q.size,rule=`同一套一次只有一個人能抽。輪到你有 ${s.q.min} 分鐘${s.q.max?`，一輪最多 ${s.q.max} 支`:''}。`;
   if(turn(s))return `<div class="td-line go" role="status"><div><b>輪到你了！還有 <span data-left="${q.until}">${left(q.until-now())}</span></b><p>${q.left>=0?`這一輪還能抽 ${q.left} 支。`:''}選好籤就送出，時間到會換下一位。</p></div><button class="td-btn" type="button" data-line="leave"${d}>我抽完了</button></div>`;
   if(q&&q.pos)return `<div class="td-line" role="status"><div><b>你排第 ${q.pos} 位</b><p>前面還有 ${q.pos-1} 人，最多等 ${(q.pos-1)*s.q.min} 分鐘。請留在這一頁，不要關掉螢幕。輪到會響鈴，人不在會跳過。</p></div><button class="td-btn" type="button" data-line="leave"${d}>不排了</button></div>`;
-  return `<div class="td-line"><div><b>${n?`現在有 ${n} 人在排`:'現在沒有人排隊'}</b><p>${qSay?esc(qSay)+' ':''}${rule}</p></div>${authed()?`<button class="td-btn go" type="button" data-line="join"${d}>${qBusy?'處理中…':n?'我要排隊':'開始抽'}</button>`:'<a class="td-btn go" href="./member.html?next=timed">登入後排隊</a>'}</div>`}
+  return `<div class="td-line"><div><b>${n?`前面有 ${n} 人，加入後要排隊`:'現在沒有人在抽，加入就輪到你'}</b><p>${qSay?esc(qSay)+' ':''}${rule}</p></div>${authed()?`<button class="td-btn go" type="button" data-line="join"${d}>${qBusy?'處理中…':'加入抽獎'}</button>`:'<a class="td-btn go" href="./member.html?next=timed">登入後加入抽獎</a>'}</div>`}
 function card(s,i){
   const p=phase(s),n=s.taken.length,my=mine?mine.picks.filter(x=>x.setId===s.id&&/已付款|待/.test(x.pay)).length:0,z=s.prizes[0]||{};
-  return OK.card({cls:'td-card'+(s.mode==='gold'?' gold':''),image:s.image||z.image,html:px0(z),name:s.name,state:{soon:'即將開始',open:s.now?'即時開獎':'定時開獎',drawing:s.now?'結束中':'開獎中',done:s.now?'已結束':'已開獎'}[p],tone:{soon:'soon',open:'',drawing:'hot',done:'off'}[p],price:cost(s,1),unit:s.mode==='free'?`，每人 ${s.limit} 次`:'／支',clock:clock(s),left:p==='done'?'開出 '+n+' 支':'剩 '+(s.total-n)+' 支',right:`${s.q&&p==='open'?`排隊抽，${s.q.size} 人在排`:`共 ${s.total} 支`}${my?`，你有 ${my} 支`:''}`,pct:n/s.total*100,prizes:s.prizes.map(x=>({grade:x.grade,name:x.name,image:x.image,html:px0(x)})),open:`data-open="${esc(s.id)}"`,cta:p==='open'?(s.now?'去抽':'去選籤'):p==='done'?'看開獎結果':'看獎項',eager:i<2});
+  return OK.card({cls:'td-card'+(s.mode==='gold'?' gold':''),image:s.image||z.image,html:px0(z),name:s.name,state:{soon:'即將開始',open:s.now?'即時開獎':'定時開獎',drawing:s.now?'結束中':'開獎中',done:s.now?'已結束':'已開獎'}[p],tone:{soon:'soon',open:'',drawing:'hot',done:'off'}[p],price:cost(s,1),unit:s.mode==='free'?`，每人 ${s.limit} 次`:'／支',clock:clock(s),left:p==='done'?'開出 '+n+' 支':'剩 '+(s.total-n)+' 支',right:`${s.q&&p==='open'&&s.q.size?`${s.q.size} 人在抽或排隊`:`共 ${s.total} 支`}${my?`，你有 ${my} 支`:''}`,pct:n/s.total*100,prizes:s.prizes.map(x=>({grade:x.grade,name:x.name,image:x.image,html:px0(x)})),open:`data-open="${esc(s.id)}"`,cta:p==='open'?(s.now?'去抽':'去選籤'):p==='done'?'看開獎結果':'看獎項',eager:i<2});
 }
 function myPicks(id){
   if(!authed())return '';if(!mine)return '<p role="status">讀取你的籤…</p>';
