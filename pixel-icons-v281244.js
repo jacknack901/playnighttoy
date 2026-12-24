@@ -19,6 +19,9 @@ const mat=id=>{const[a,b]=id.split(':'),s=N.Sprite(26,26),c=N.ramp(...(HUE[+b]||
   else if(a==='cookie'){const k=N.ramp(24,50,30);S(N.oval(13,13,9.5,9));[[9,9],[16,8],[13,14],[8,16],[17,17]].forEach(p=>s.stamp(p[0],p[1],['kk','kk'],{k:[k,3]}))}
   else if(a==='cake'){const r=N.ramp(352,70,56);S([[4,12],[22,12],[22,22],[4,22]],c,{sh:1});S([[3,9],[23,9],[23,14],[20,16],[17,14],[13,17],[9,14],[6,16],[3,14]],L,{sh:0});S(N.oval(13,7,3.4,3.4),r,{sh:1});s.line([[5,19],[20,19]],L,4)}
   else if(a==='dish'){S([[4,13],[22,13],[19,21],[7,21]],c,{sh:1});S(N.spline([[4,13],[7,6],[13,3],[19,6],[22,13]]),y,{sh:1});s.stamp(9,7,['w.w','.w.'],{w:[L,5]});s.stamp(11,16,['w.w','www','.w.'],{w:[L,5]})}
+  else if(a==='chest'){S([[3,10],[23,10],[23,22],[3,22]],c,{sh:2});S(N.spline([[3,11,1],[4,5],[13,3],[22,5],[23,11,1]]),c,{sh:1,hi:2});S([[2,10],[24,10],[24,13],[2,13]],y,{sh:0});S([[10,9],[16,9],[16,16],[10,16]],y,{sh:1});s.stamp(12,11,['kk','kk','k.'],{k:[c,0]});s.line([[6,5],[6,21]],y,3);s.line([[20,5],[20,21]],y,3)}
+  else if(a==='bag'){S(N.spline([[9,8],[17,8],[23,16],[21,23],[5,23],[3,16]]),c,{sh:3,hi:2});S([[8,3],[18,3],[16,8],[10,8]],c,{sh:1});S([[8,7],[18,7],[18,10],[8,10]],w,{sh:0});s.stamp(11,13,['.yy.','y..y','y..y','.yy.'],{y:[y,4]})}
+  else if(a==='tome'){S([[6,3],[23,3],[23,21],[6,21]],L,{sh:0});S([[4,3],[21,3],[21,23],[4,23]],c,{sh:2});s.line([[7,4],[7,22]],c,1);s.stamp(11,8,['..y..','.yyy.','yyyyy','.yyy.','..y..'],{y:[y,4]})}
   else{S(N.oval(8,8,6.5,6.5));S([[10,12],[13,9],[23,19],[20,22]],c,{sh:1});S([[17,20],[20,17],[22,19],[17,23]],c,{sh:1});S(N.oval(7.5,7.5,2.2,2.2),y,{sh:0})}
   return s};
 /* 給任務中心畫獎勵圖 */
@@ -35,6 +38,7 @@ window.PX_ICON=icon;
 const ROOM={};
 window.PX_ROOM=(id,c)=>{
   let m=ROOM[id];
+  if(id==='room.aurora'||id==='room.mint'){if(!m){const b=document.createElement('canvas');PX_ROOM(id==='room.mint'?'room.candy':'room.snow',b);m=ROOM[id]=document.createElement('canvas');m.width=96;m.height=60;const g=m.getContext('2d');g.drawImage(b,0,0);const im=g.getImageData(0,0,96,60),d=im.data,mint=id==='room.mint';for(let i=0;i<d.length;i+=4){const x=d[i],y=d[i+1],z=d[i+2];if(mint){d[i]=y;d[i+1]=x;d[i+2]=(x+z)/2}else if(z>x+30){const row=i/4/96|0,q=Math.max(0,1-Math.abs(row-14-Math.sin((i/4%96)/9)*6)/12);d[i]=x*.45+60*q;d[i+1]=y*.6+130*q;d[i+2]=z*.7}}g.putImageData(im,0,0)}c.width=96;c.height=60;c.getContext('2d').drawImage(m,0,0);return}
   if(!m){m=ROOM[id]=document.createElement('canvas');m.width=96;m.height=60;const g=m.getContext('2d'),r=(f,x,y,w,h)=>{g.fillStyle=f;g.fillRect(x,y,w,h)},dot=(f,l)=>l.forEach(p=>r(f,p[0],p[1],p[2]||1,p[3]||p[2]||1)),disc=(f,x,y,a,b=a)=>{g.fillStyle=f;for(let j=-b;j<=b;j++){const w=Math.round(a*Math.sqrt(Math.max(0,1-j*j/(b*b||1))));g.fillRect(x-w,y+j,w*2+1,1)}},R=N.rng(id.length*97+id.charCodeAt(5)),n=k=>Math.floor(R()*k),k=id.slice(5);
     if(k==='garden'){r('#a9dff5',0,0,96,60);[[14,9],[60,6],[80,13]].forEach(p=>{disc('#fff',p[0],p[1],7,3);disc('#fff',p[0]+5,p[1]-2,4,3)});disc('#8ed08a',18,40,30,12);disc('#7cc47c',74,41,34,13);r('#7ac46e',0,40,96,20);for(let x=2;x<96;x+=9){r('#fff',x,30,5,12);r('#dfe8ee',x+4,30,1,12);r('#fff',x+1,28,3,2)}r('#fff',0,33,96,2);r('#69b35f',0,42,96,2);for(let i=0;i<22;i++){const x=n(94),y=45+n(14);if(x>30&&x<64)continue;r('#4e9a48',x,y+1,1,2);dot(['#ff8fb0','#ffd04a','#fff','#c79bf0'][i%4],[[x-1,y,3,1],[x,y-1,1,3]])}}
     else if(k==='sea'){r('#8fdcf5',0,0,96,26);disc('#fff3b8',78,9,6);r('#3aa7d8',0,24,96,14);for(let i=0;i<14;i++)r('#bdeafb',n(90),25+n(12),4+n(5),1);r('#fff',0,37,96,2);r('#f5dfa6',0,39,96,21);for(let i=0;i<30;i++)r('#e2c585',n(96),41+n(18),2,1);r('#8a5a34',11,16,3,28);[[4,14,9],[14,14,-8],[7,10,5],[14,10,-4]].forEach(p=>{for(let i=0;i<9;i++)r('#3f9a52',12+(p[2]>0?-i:i),13+Math.round(i*i/ (12+Math.abs(p[2]))),2,3)});disc('#ff8f6b',80,50,3);r('#ff8f6b',76,50,9,1);r('#ff8f6b',80,46,1,9)}
@@ -49,6 +53,9 @@ window.PX_ROOM=(id,c)=>{
 window.PX_THUMB=(id,c)=>{
   let s;
   if(/^room\./.test(id))return window.PX_ROOM(id,c);
+  if(/^mob\./.test(id)){if(window.HN_ART){const m=HN_ART.mob(parseInt(id.slice(4),10),/b$/.test(id));c.width=m.width;c.height=m.height;c.getContext('2d').drawImage(m,0,0)}return}
+  if(/^fish\./.test(id))return window.PX_FISH&&PX_FISH(id.slice(5),c);
+  if(/^top\./.test(id))return window.PX_PART&&PX_PART(id.slice(4),c);
   if(/^(shard|ticket|coupon|vip|boxkey|coin)$/.test(id)||id.includes(':'))s=icon(id);
   else{
     const slot=Object.keys(N.ITEMS).find(k=>N.ITEMS[k].some(x=>x[0]===id));if(!slot)return;

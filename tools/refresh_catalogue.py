@@ -12,6 +12,7 @@ import html
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 import urllib.parse
@@ -94,6 +95,14 @@ def is_center(p):
     return str(p['id']).upper().startswith('SHOP-PC-') or bool(CENTER.search(text(p, 'tags', 'note')))
 
 
+def classify(items):
+    """Set each category from the product name, with the one rule list in vendor/facets.js."""
+    js = "global.window={};require('./vendor/facets.js');let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.stringify(JSON.parse(s).map(x=>window.WLS_FACETS.sort(x[0],x[1],x[2])))))"
+    out = subprocess.run(['node', '-e', js], input=json.dumps([[p.get('name'), p.get('category'), p.get('tags')] for p in items]), capture_output=True, text=True, check=True, timeout=120).stdout
+    for p, c in zip(items, json.loads(out)):
+        p['category'] = c
+
+
 def shown_category(p):
     return '寶可夢' if is_center(p) else p.get('category') or ''
 
@@ -119,7 +128,7 @@ def shelf_counts(items):
     """Numbers and pictures for the shop's category tiles and closing dates (orderable products only)."""
     cats, dates, covers = {'': len(items)}, {}, {}
     for p in items:
-        keys = ['寶可夢中心' if is_center(p) else p.get('category') or '其他']
+        keys = ['寶可夢中心' if is_center(p) else p.get('category') or '周邊']
         keys += ['new'] if is_recent(p) else []
         keys += ['direct'] if re.search('現貨|直購', str(p.get('type') or '')) else []
         left = None if no_deadline(p) else days_left(p)
@@ -172,14 +181,15 @@ def card(p, eager):
         date = f'<strong>{d:%m/%d}（{"一二三四五六日"[d.weekday()]}）</strong>'
     r = str(p.get('estimatedRelease') or '').strip()
     rm = re.fullmatch(r'(\d{4})[-/.](\d{1,2})', r)
-    short = f'{rm.group(1)}/{int(rm.group(2)):02d}' if rm else e(r) or '待確認'
+    stock = not r and re.search('現貨|直購', text(p, 'type', 'tags'))
+    short = f'{rm.group(1)}/{int(rm.group(2)):02d}' if rm else e(r) or ('現貨' if stock else '待公布')
     pill = '新品預購' if p.get('isNew') else p.get('type') or shown_category(p) or '商品'
     meta = ' · '.join(x for x in (shown_ip(p), shown_category(p), p.get('type')) if x)
     return (f'<article class="product-card " data-product-id="{pid}"><button class="fav-btn " data-fav="{pid}" aria-label="收藏">♡</button>'
             f'<button class="product-open" type="button" data-product-open="{pid}"><div class="product-media">{img}<span class="pill {"pink" if p.get("isNew") else ""}">{e(pill)}</span></div>'
             f'<div class="product-body"><div class="product-name">{name}</div><div class="product-meta">{e(meta)}</div>'
             f'<div class="product-close {kind} "><span class="product-close-label">{label}</span>{date}</div>'
-            f'<div class="product-release{"" if r else " pending"}" style="display:flex;align-items:center;gap:6px;margin-top:7px;font-size:12px;color:#53657d"><span aria-hidden="true">📅</span><span>預計上市</span><strong style="color:{"#24364f" if r else "#9a7b42"}">{short}</strong></div>'
+            f'<div class="product-release{"" if r or stock else " pending"}" style="display:flex;align-items:center;gap:6px;margin-top:7px;font-size:12px;color:#53657d"><span aria-hidden="true">📅</span><span>預計上市</span><strong style="color:{"#24364f" if r or stock else "#9a7b42"}">{short}</strong></div>'
             f'<div class="price">NT$ {int(float(p.get("price") or 0) + .5):,}</div></div></button>'
             f'<div class="product-card-actions"><button class="card-cart-btn" type="button" data-cart="{pid}">加入購物車</button></div></article>')
 
@@ -199,11 +209,14 @@ def write_static_cards(items):
 def refresh_products(full):
     old = json.load(open(FULL, encoding='utf-8'))
     known = {str(p['id']): p for p in old['items']}
-    live, complete = fetch_products(known, full)
+    # A new backend build can add fields to every product: read them all once.
+    build = page(0).get('build') or old.get('build') or ''
+    live, complete = fetch_products(known, full or build != (old.get('build') or ''))
+    classify(list(live.values()))
     result = {} if complete else dict(known)
     for pid, p in live.items():
         merged = dict(known.get(pid, {}))
-        # The public API omits the release month; keep the one already published.
+        # Backends before 28.12.70 omit the release month; keep the one already published.
         merged.update({k: v for k, v in p.items() if k != 'driveFileId' and not (k == 'estimatedRelease' and not v)})
         result[pid] = merged
     added = sum(1 for i in result if i not in known)
@@ -221,7 +234,7 @@ def refresh_products(full):
     # The head file is small and its counts change with the date, so it is written every time.
     # The full file is 4 MB: only when a product changed, or the repository would balloon.
     meta = {k: v for k, v in old.items() if k != 'items'}
-    meta.update(tier='full', generatedAt=now, sourceModifiedAt=now, total=len(items), categories=sorted({shown_category(p) for p in items} - {''}))
+    meta.update(build=build, catv=1, tier='full', generatedAt=now, sourceModifiedAt=now, total=len(items), categories=sorted({shown_category(p) for p in items} - {''}))
     meta['counts'] = {
         'all': len(items),
         'open': len(items) - sum(map(is_closed, items)),

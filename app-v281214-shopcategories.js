@@ -34,8 +34,8 @@ const SHOP_SUBTYPE_FILTERS_V2812148=[
   {key:'bag',label:'包包',value:'包包'},
   {key:'cup',label:'杯具',value:'杯'}
 ];
-const SHOP_CATEGORY_ORDER_V2812148=['寶可夢','一番賞','景品','PVC','GK','盲盒','扭蛋','卡牌','周邊','其他'];
-const SHOP_CATEGORY_LABEL_V2812148={'寶可夢':'⚡ 寶可夢','一番賞':'🎟 一番賞','景品':'🏆 景品','PVC':'🗿 PVC','GK':'🔥 GK','盲盒':'🎁 盲盒','扭蛋':'⚪ 扭蛋','卡牌':'🃏 卡牌','周邊':'✨ 周邊','其他':'📦 其他'};
+const SHOP_CATEGORY_ORDER_V2812148=['寶可夢','一番賞','娃娃','景品','PVC','GK','模型','盲盒','扭蛋','卡牌','周邊'];
+const SHOP_CATEGORY_LABEL_V2812148={'寶可夢':'⚡ 寶可夢','一番賞':'🎟 一番賞','景品':'🏆 景品','PVC':'🗿 PVC','GK':'🔥 GK','盲盒':'🎁 盲盒','扭蛋':'⚪ 扭蛋','卡牌':'🃏 卡牌','周邊':'✨ 周邊','娃娃':'🧸 娃娃','模型':'🛠 模型'};
 function shopSmartAllV2812148(){return SHOP_SPECIAL_FILTERS_V2812148.concat(SHOP_EXTRA_IP_FILTERS_V2812148,SHOP_SUBTYPE_FILTERS_V2812148)}
 function shopSmartDefV2812148(key){return shopSmartAllV2812148().find(x=>x.key===String(key||''))||null}
 function shopSmartNeedleV2812148(){const x=shopSmartDefV2812148(S.smart);return x?String(x.value||''):''}
@@ -201,7 +201,12 @@ async function fetchStrictClosingPoolV281129(){let source=[],fromStatic=false;tr
 
 function productCloseInfo(p){if(isNoDeadlineProductV281029(p))return{kind:'open',label:'開放購買',date:'',days:null};const raw=p?.closeDate||p?.deadline||p?.orderCloseDate||'';if(!raw){if(p?.isLongTerm||/長期/.test(String(p?.type||'')+' '+String(p?.tags||'')))return{kind:'long',label:'長期接單',date:'',days:null};if(/現貨|直購/.test(String(p?.type||'')))return{kind:'stock',label:'現貨商品',date:'',days:null};return{kind:'pending',label:'結單日待公布',date:'',days:null}}let d;if(/^\d{4}-\d{1,2}-\d{1,2}$/.test(String(raw)))d=new Date(String(raw)+'T23:59:59');else d=new Date(raw);if(isNaN(d))return{kind:'pending',label:'結單日待公布',date:String(raw),days:null};const end=new Date(d.getFullYear(),d.getMonth(),d.getDate(),23,59,59,999),now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),target=new Date(end.getFullYear(),end.getMonth(),end.getDate()),days=Math.round((target-today)/864e5),md=String(end.getMonth()+1).padStart(2,'0')+'/'+String(end.getDate()).padStart(2,'0'),wd='日一二三四五六'[end.getDay()];if(isFrontendClosedV281029(p)||days<0)return{kind:'closed',label:'已結單',date:md+'（'+wd+'）',days};if(days===0)return{kind:'today',label:'今日結單',date:md+'（'+wd+'）',days};if(days===1)return{kind:'urgent',label:'明日結單',date:md+'（'+wd+'）',days};if(days<=3)return{kind:'urgent',label:'剩 '+days+' 天',date:md+'（'+wd+'）',days};if(days<=14)return{kind:'soon',label:'剩 '+days+' 天',date:md+'（'+wd+'）',days};return{kind:'normal',label:'結單日',date:md+'（'+wd+'）',days}}
 function productCloseMarkup(p,compact=false){const x=productCloseInfo(p);return `<div class="product-close ${x.kind} ${compact?'compact':''}"><span class="product-close-label">${esc(x.label)}</span>${x.date?`<strong>${esc(x.date)}</strong>`:''}</div>`}
-function productReleaseInfoV28121418(p){const raw=String(p?.estimatedRelease||p?.releaseMonth||p?.expectedRelease||'').trim();if(!raw)return{raw:'',short:'待確認',long:'待確認',pending:true};const m=raw.match(/^(\d{4})[-\/.](\d{1,2})$/);if(m){const y=m[1],mo=String(m[2]).padStart(2,'0');return{raw:y+'-'+mo,short:y+'/'+mo,long:y+' 年 '+mo+' 月',pending:false}}return{raw:raw,short:raw,long:raw,pending:false}}
+function productReleaseInfoV28121418(p){
+  const raw=String(p?.estimatedRelease||p?.releaseMonth||p?.expectedRelease||'').trim();
+  if(!raw){if(/現貨|直購/.test(String(p?.type||'')+' '+String(p?.tags||'')))return{raw:'',short:'現貨',long:'現貨，不用等',pending:false};return{raw:'',short:'待公布',long:'待公布',pending:true}}
+  const m=raw.match(/^(\d{4})\s*(?:年|[-\/.])\s*(\d{1,2})(?:\s*月|[-\/.]\d{1,2}.*)?$/);
+  if(m&&+m[2]>=1&&+m[2]<=12){const y=m[1],mo=String(m[2]).padStart(2,'0');return{raw:y+'-'+mo,short:y+'/'+mo,long:y+' 年 '+(+mo)+' 月',pending:false}}
+  return{raw:raw,short:raw,long:raw,pending:false}}
 function productReleaseMarkupV28121418(p,detail=false){const x=productReleaseInfoV28121418(p);const pending=!!x.pending;return detail?'<div class="product-release-detail'+(pending?' pending':'')+'" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 2px;padding:12px 14px;border-radius:12px;background:'+(pending?'#faf8f3':'#f4f7fb')+';border:1px solid '+(pending?'#eadfca':'#dde5ef')+'"><span style="font-size:13px;color:#65758b">預計上市日期</span><strong style="font-size:15px;color:'+(pending?'#9a7b42':'#172033')+'">'+esc(x.long)+'</strong></div>':'<div class="product-release'+(pending?' pending':'')+'" style="display:flex;align-items:center;gap:6px;margin-top:7px;font-size:12px;color:#53657d"><span aria-hidden="true">📅</span><span>預計上市</span><strong style="color:'+(pending?'#9a7b42':'#24364f')+'">'+esc(x.short)+'</strong></div>'}
 
 function getIp(p){if(p?.ip)return p.ip;const t=((p?.tags||'')+' '+(p?.name||'')).toLowerCase();const pairs=[['寶可夢',['寶可夢','pokemon','pokémon','皮卡丘']],['航海王',['航海王','海賊王','one piece','魯夫','索隆','香吉士']],['七龍珠',['七龍珠','dragon ball','悟空']],['三麗鷗',['三麗鷗','sanrio','大耳狗','酷洛米']],['戰鬥陀螺',['beyblade','戰鬥陀螺']],['Re:ZERO',['re:zero','從零開始']]];for(const [n,ks] of pairs)if(ks.some(k=>t.includes(k.toLowerCase())))return n;return ''}
@@ -216,7 +221,9 @@ function isPokemonSourceV281217(p){
   return /pokemoncenter-online\.com|pokemon\s*center|pokémon\s*center|寶可夢中心/.test(text);
 }
 function normalizePokemonCategoryV281217(p){
-  if(!p||!isPokemonSourceV281217(p))return p;
+  if(!p)return p;
+  // v28.12.70: catv marks data that already went through the category rules.
+  if(!isPokemonSourceV281217(p)){const F=window.WLS_FACETS;if(p.catv||!F||!F.sort)return p;const c=F.sort(p.name,p.category,p.tags);return Object.assign({},p,{category:c,catv:1})}
   if(p.category==='寶可夢'&&p.ip==='寶可夢')return p;
   return Object.assign({},p,{
     category:'寶可夢',
@@ -226,6 +233,7 @@ function normalizePokemonCategoryV281217(p){
 }
 function normalizeProducts(d){
   const c=d&&d.commerce?d.commerce:d||{};
+  if(c.catv)for(const k of ['items','products'])if(Array.isArray(c[k]))c[k].forEach(x=>{if(x)x.catv=1});
   for(const k of ['items','products','featured','latest']){
     if(Array.isArray(c[k]))return c[k].filter(x=>x&&x.name).map(normalizePokemonCategoryV281217);
   }
@@ -726,7 +734,7 @@ function renderShopContext(){const hero=$('#shopHero');if(!hero)return;const eye
 // and makers are recognised from the product name by the one shared rule list in
 // vendor/facets.js; add a work there and both shops know it.
 const SHOP_FACETS_V281223=['work','kind','maker','close','show'];
-const SHOP_CATS_V281223=['','new','direct','closing','寶可夢中心','景品','GK','PVC','周邊','盲盒','卡牌','扭蛋','其他'];
+const SHOP_CATS_V281223=['','new','direct','closing','寶可夢中心','娃娃','景品','PVC','GK','模型','周邊','盲盒','卡牌','扭蛋'];
 const SHOP_CAT_NAME_V281223={'':'全部商品',new:'新品',direct:'現貨',closing:'快結單'};
 const SHOP_SHOW_V281223={'':'可訂購',closed:'已結單',all:'全部'};
 const SHOP_FACET_CACHE_V281223=new Map();
@@ -910,7 +918,7 @@ function warmShopFacetsV281223(){
 function readQuery(){
   const q=new URLSearchParams(location.search),get=k=>(q.get(k)||'').slice(0,80);
   S.query=get('q');S.ip=get('ip');S.smart=get('smart');if(S.query&&S.smart)S.smart='';
-  S.mode=get('filter')||'all';S.cat=get('cat');S.focus=get('focus');
+  S.mode=get('filter')||'all';S.cat=get('cat');if(S.cat==='其他')S.cat='娃娃';S.focus=get('focus');
   SHOP_FACETS_V281223.forEach(k=>{S[k]=get(k)});
   if(!['','closed','all'].includes(S.show))S.show='';
   S.sort=get('sort')||(S.mode==='closing'?'closing':'new');

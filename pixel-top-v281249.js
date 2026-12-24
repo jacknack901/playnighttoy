@@ -80,14 +80,16 @@ const ready=id=>{const p=PHOTO[id];return p&&p.ok?p.img:null};
 const Q=400,keep=(k,f)=>{let c=MEM.get(k);if(!c)MEM.set(k,c=f());return c};
 const PIC={},KEYS={c:Object.keys(CAP).slice(0,7),a:Object.keys(AID).slice(0,5),r:['4','1','1h','3','5','7','9'],t:Object.keys(TIP).slice(0,8)}; // 只留最早那幾款，自訂零件的樣子才不會變
 /* 後台自己加的零件借用內建造型，再換顏色 */
-const base=id=>{const n=own(id.slice(2)),k=KEYS[id[0]];return n?id[0]+'.'+k[(n*(id[0]==='c'?3:1)-1)%k.length]:id};
+/* 真實名稱的上蓋（c.d1 起）：借用自己畫的 14 款造型，換色 */
+const LOOK=['star','fang','shell','wind','flame','moon','comet','thunder','frost','sakura','tide','mecha','wing','jade'],dno=k=>{const m=/^d(\d+)$/.exec(k);return m?+m[1]:0};
+const base=id=>{const n=own(id.slice(2)),k=KEYS[id[0]],q=id[0]==='c'&&dno(id.slice(2));if(q)return 'c.'+LOOK[(q*5)%14];return n?id[0]+'.'+k[(n*(id[0]==='c'?3:1)-1)%k.length]:id};
 const pic=id=>{const b=base(id);let p=PIC[b];if(!p){p=PIC[b]={img:new Image(),ok:false,bad:false};p.img.decoding='async';p.img.onload=()=>{p.ok=true;soon()};p.img.onerror=()=>{p.bad=true;soon()};p.img.src='./assets/top/'+b+'.webp?v=281257a'}return p};
 let soonT=0;const soon=()=>{clearTimeout(soonT);soonT=setTimeout(()=>dispatchEvent(new Event('wanye:top-photo')),30)};
 const wait=ids=>ids.map(id=>ready(id)?{ok:true}:pic(id)).some(p=>!p.ok&&!p.bad);
 /* 轉色相；不用 ctx.filter，舊的 iPhone 不支援 */
 function tint(img,deg){const c=mk(Q),g=c.getContext('2d',{willReadFrequently:!!deg});g.imageSmoothingQuality='high';g.drawImage(img,0,0,Q,Q);if(!deg)return c;const im=g.getImageData(0,0,Q,Q),d=im.data,a=deg*Math.PI/180,q=Math.cos(a),w=Math.sin(a),m=[.213+q*.787-w*.213,.715-q*.715-w*.715,.072-q*.072+w*.928,.213-q*.213+w*.143,.715+q*.285+w*.14,.072-q*.072-w*.283,.213-q*.213-w*.787,.715-q*.715+w*.715,.072+q*.928+w*.072];
   for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const x=d[i],y=d[i+1],z=d[i+2];d[i]=x*m[0]+y*m[1]+z*m[2];d[i+1]=x*m[3]+y*m[4]+z*m[5];d[i+2]=x*m[6]+y*m[7]+z*m[8]}g.putImageData(im,0,0);return c}
-const render=id=>{const p=pic(id);return p.ok?keep('3d:'+id,()=>tint(p.img,own(id.slice(2))*67%360)):null};
+const render=id=>{const p=pic(id);return p.ok?keep('3d:'+id,()=>tint(p.img,(own(id.slice(2))*67+dno(id.slice(2))*47)%360)):null};
 const kPart=id=>!ready(id)&&pic(id).ok?'3d:'+id:id,kTop=eq=>ready(eq[0])?eq[0]:(eq.slice(0,3).every(id=>pic(id).ok)?'3dt:':'top:')+eq.slice(0,3).join();
 window.PX_TOP_PHOTOS=map=>{let gone=false;for(const id in PHOTO)if(!map[id]){delete PHOTO[id];gone=true}for(const id in map){if(!/^https:\/\//.test(map[id])||PHOTO[id]&&PHOTO[id].url===map[id])continue;const p=PHOTO[id]={url:map[id],ok:false,img:new Image()};p.img.referrerPolicy='no-referrer';p.img.onload=()=>{if(PHOTO[id]!==p)return;p.ok=true;MEM.clear();dispatchEvent(new Event('wanye:top-photo'))};p.img.src=map[id]}if(gone){MEM.clear();dispatchEvent(new Event('wanye:top-photo'))}};
 const memo=(k,f)=>{let c=MEM.get(k);if(!c){c=mk();f(c.getContext('2d',{willReadFrequently:/^t\./.test(k)}));MEM.set(k,c)}return c};

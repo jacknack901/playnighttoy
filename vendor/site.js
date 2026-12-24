@@ -30,7 +30,7 @@
     var type = r[2] ? '現貨' : '預購', vs = (r[10] || []).map(function (v) { return { name: v[0], price: v[1], detail: v[2] }; });
     // 資料產生後才跨過結單日的商品，也要當成已結單
     var isClosed = closed || (!r[2] && !!r[5] && r[5] < today());
-    var name = plain(r[1]), cat = F.category(r[0], cats[r[3]], r[8]), works = F.works(name, r[8]), maker = F.maker(name), kind = F.kind(name);
+    var name = plain(r[1]), cat = F.category(r[0], cats[r[3]], r[8], name), works = F.works(name, r[8]), maker = F.maker(name), kind = F.kind(name);
     var noEnd = !r[2] && F.noEnd(name, r[8]), left = !isClosed && !r[2] && !noEnd && r[5] ? daysTo(r[5]) : null;
     var d = String(r[14] || ''), created = d.length === 8 && d < '99999999' ? d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6) : '';
     var age = created ? -daysTo(created) : (r[14] ? 0 : 999);

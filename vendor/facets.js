@@ -30,13 +30,42 @@
   var CENTER = /pokemoncenter-online\.com|pok[eé]mon\s*center|寶可夢中心/i;
   var NO_END = /寶可夢|pok[eé]mon|ポケモン|淘寶|淘宝|taobao/i;
 
+  /* 商品分類：看品名判斷。後端 Code.gs 的 shopCategoryV281270_ 是同一套規則，要改就兩邊一起改。 */
+  function shopCategory(name, current, tags) {
+    const s = String(name || '').normalize('NFKC'), cur = String(current || ''), has = function (r) { return r.test(s); };
+    if (/分類固定/.test(String(tags || ''))) return cur === '其他' || !cur ? '娃娃' : cur;
+    if (/^(GK|寶可夢中心)$/.test(cur)) return cur;
+    if (has(/一番賞|一番くじ|ichiban\s*kuji/i)) return '一番賞';
+    if (has(/扭蛋|轉蛋|ガシャポン|ガチャ(?!ピン)|gashapon|capsule\s*toy/i)) return '扭蛋';
+    if (has(/TCG|集換式|卡牌遊戲|カードゲーム|補充包|擴充包|預組|起始牌組|構築牌組|牌套|牌盒|卡牌墊|デッキ(シールド|ケース)|スリーブ|プレイマット|ダメカン|booster|寶可夢卡牌/i) && !has(/玩偶|公仔/)) return '卡牌';
+    const box = has(/一中盒|盲盒|盒玩|盲抽|食玩|POP\s?MART|泡泡瑪特|blind\s*box|ブラインド|(\d+\s*(個|入|PCS)|整)\s*\/?\s*一?(中盒|組\s*[((]?隨機)/i) || has(/隨機/) && has(/盒|\d+\s*個一組/);
+    const plush = has(/絨毛|趴娃|娃娃|玩偶|布偶|抱偶|毛絨|ぬいぐるみ|マスコット|もふ|ぬいコレ|petadoll|東方Project 迷你款|Pokémon fit|Chibi玩偶|MOCHIPICO|MOFU|KYURUMARU|Fluffy Puffy|plush/i) && !has(/戀上換裝|娃娃(機|屋|衣|服|包|收納|支架)|娃衣|娃包|痛包|黏土娃|玩偶(服|衣|包|收納)|ポーチ|リュック|バッグ|ポシェット|收納包|化妝包|小包|背包|拖鞋|スリッパ|ブランケット|毯|貼紙|徽章|立牌|明信片|L夾|T恤|指偶|壓克力|公仔/i);
+    if (box) return '盲盒';
+    if (plush) return '娃娃';
+    if (has(/\bZOIDS\b|KATO|HASEGAWA|FUJIMI|AOSHIMA|PLAMAX|Dioramansion|創彩少女庭園|六角機牙|阿爾卡納蒂亞|TOMYTEC|PLATZ|POP RACE|TOMICA|多美小汽車|MINI\s?GT|INNO64|HobbyJapan 1\/|PLAMATEA|MODEROID|組裝模型|模型套件|KOTOBUKIYA [A-Z]{2}\d{3}|塑膠模型|拼裝|プラモ|(^|[^A-Z])(HG|MG|RG|PG|SD)(UC|CE|BF)?\s*1\/|鋼彈模型|1\/(12|18|24|32|35|43|48|60|64|72|76|80|87|100|144|150|160|200|220|350|700)(?!\d)/i) && !has(/壓克力|立牌|貼紙|徽章|T恤|PVC|可動|鑰匙圈/)) return '模型';
+    // 看得出來是用品、紙類、壓克力、服飾的，一律周邊
+    const goods = has(/壓克力|アクリル|立牌|スタンド|徽章|胸章|缶バッジ|吊飾|鑰匙|キーホルダー|キーチェーン|掛件|掛飾|貼紙|ステッカー|シール|磁鐵|マグネット|L夾|文件夾|資料夾|ファイル|色紙|複製(簽名|原)|海報|掛軸|掛布|畫板|畫框|明信片|ポストカード|相片|相卡|透卡|拍立得|收藏卡|風卡|票根|卡套|卡包|卡夾|證件|記事|筆|ペン|えんぴつ|ノート|メモ|便條|便籤|文具|書籤|悠遊卡|紙膠帶|膠帶|印章|桌墊|滑鼠墊|杯|マグ|タンブラー|水壺|ボトル|餐|碗|盤|筷|毛巾|タオル|手帕|ハンカチ|T恤|Tシャツ|帽|キャップ|外套|連帽|襪|ソックス|髮(帶|圈|夾)|圍裙|睡衣|戒指|リング|耳環|ピアス|項鍊|ネックレス|手環|手鍊|手錶|包包|背包|後背包|托特|收納|袋|ポーチ|リュック|バッグ|バック|皮夾|錢包|サイフ|ケース|傘|抱枕|クッション|毯|ブランケット|拖鞋|時鐘|(室內|檯|夜|計|Logo|掛)燈|ライト|拼圖|片 My Pok|ピース|摺紙|鍵帽|手機|月曆|カレンダー|雜誌|畫冊|設定集|圖鑑|CD|香水|積木|ナノブロック|文庫|指偶|紀念套票|人形立|面具|扇|鏡|ミラー|扣環|カラビナ|プレート|グッズ/i);
+    const scale = has(/PVC|黏土人|ねんどろいど|Nendoroid|figma|S\.?H\.?\s?(Figuarts|MonsterArts)|POP UP PARADE|P\.O\.P|F:NEX|1\/(3(\.5)?|4|5|6|7|8|9|10)(?!\d)|Be@rbrick|BE@RBRICK|Harmonia|可動|合金|完成品|ARTFX|Structure Arts|Melty Princess|G\.E\.M|嘟嘟臉|LOOK UP|フィギュア|モンコレ|雕像/i);
+    const prize = has(/景品|BANPRESTO|FURYU|TAITO|SEGA|Trio-Try|BiCute|Luminasta|FIGURIZM|AMP\+|Desktop\s*Cute|VIBRATION STARS|Grandista|Q posket|HYOKOFIG|SOFVIMATES|Coreful|Vivit|system service|One-Seventh|SK JAPAN|PM坐姿|BLOOD OF SAIYANS|EXQ|WCF|Muchute|4\.5醬|Tenitol/i);
+    if (scale && !has(/立牌|壓克力|貼紙|徽章|T恤|吊飾|ポーチ/)) return cur === '景品' && !has(/PVC|F:NEX|黏土人/) ? '景品' : 'PVC';
+    if (cur === 'PVC' && !goods) return 'PVC';
+    if (cur === '卡牌' && !goods && !/Pok[eé]mon Center|日本代購/i.test(String(tags || ''))) return '卡牌';
+    if (cur === '景品') return goods && !has(/公仔|ver\./i) ? '周邊' : '景品';
+    if (goods) return '周邊';
+    if (prize) return '景品';
+    if (has(/公仔|手辦|軟膠/)) return 'PVC';
+    if (cur === '一番賞' || cur === '盲盒' || cur === 'PVC' || cur === '娃娃' || cur === '模型') return cur;
+    return '周邊';
+  }
+
   function table(list) {
     return list.map(function (s) { var a = s.split('|'); return { name: a[0], keys: a.map(function (k) { return k.toLowerCase(); }) }; });
   }
   var works = table(WORKS), makers = table(MAKERS);
   window.WLS_FACETS = {
     /* 跟主站同一條規則：寶可夢中心的商品自成一類，不混在周邊或卡牌裡 */
-    category: function (id, cat, tags) { return cat === '寶可夢中心' || /^SHOP-PC-/i.test(id) || CENTER.test(tags) ? '寶可夢中心' : (cat || '其他'); },
+    category: function (id, cat, tags, name) { return cat === '寶可夢中心' || /^SHOP-PC-/i.test(id) || CENTER.test(tags) ? '寶可夢中心' : shopCategory(name, cat, tags); },
+    sort: shopCategory,
     noEnd: function (name, tags) { return NO_END.test(name + ' ' + tags); },
     works: function (name, tags) {
       var s = (name + ' ' + tags).toLowerCase(), out = [];
