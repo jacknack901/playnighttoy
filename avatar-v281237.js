@@ -420,7 +420,7 @@ const MN=MINE_UI({esc,num,still,token,device,rid,say,snd,on:()=>!!(member()&&dat
 
 const ST=STORE_UI({esc,num,still,token,device,rid,say,snd,on:()=>!!(member()&&data.created),picOf,dead:m=>DEAD.test(m)&&(window.dispatchEvent(new CustomEvent('wanye:expired')),true),missing:m=>MISSING.test(m),
   points:()=>member()?data.points:0,done:d=>{if(!member())return;if(d.points!==undefined){data.points=d.points;$('avPoints').textContent=num(d.points)}if(d.bag){data.bag=d.bag;try{localStorage.setItem(KEY,JSON.stringify({token:token(),data}))}catch(e){}}},
-  go:(t,k)=>{if(t==='timed'){location.href='./online.html?mode=timed';return}openTab(t);if(k)setTimeout(()=>{const e=document.querySelector(`#avHunt [data-hn=tab][data-id="${k}"]`);if(e){e.click();const y=document.querySelector('#avHunt .hn-tabs');if(y)y.scrollIntoView({block:'start'})}},60)}});
+  go:(t,k)=>{if(t==='job'){t='hunt';k='job'}if(t==='timed'){location.href='./online.html?mode=timed';return}openTab(t);if(k)setTimeout(()=>{const e=document.querySelector(`#avHunt [data-hn=tab][data-id="${k}"]`);if(e){e.click();const y=document.querySelector('#avHunt .hn-tabs');if(y)y.scrollIntoView({block:'start'})}},60)}});
 
 /* ---- 手機主畫面 ---- */
 function openTab(t){tab=t;history.replaceState(null,'','#'+HASH[tab]);menu(false);paint();toWin()}
@@ -430,7 +430,7 @@ function lobby(done){
   const B=document.body.classList,m=done&&phone(),home=m&&tab==='home',pond=m&&tab==='fish',key=m+'|'+home+'|'+pond;
   B.toggle('g-m',m);B.toggle('g-home',home);B.toggle('g-panel',m&&!home&&!pond);$('gLob').hidden=!home;
   if(key!==wasHome){wasHome=key;if(home)scrollTo(0,0);if(!m||home)ISLAND.fit()}
-  const p=HN.power(),e=$('gPow');e.hidden=!p;if(p)e.querySelector('b').textContent=HN.core.n(p);const h=HN.core.data(),g=document.querySelector('.g-gd');g.hidden=!(h&&h.on);if(h&&h.on)$('gGold').textContent=HN.core.n(h.gold);lootTick();
+  const p=HN.power(),e=$('gPow');e.hidden=!p;if(p){const j=(HN.core.data()||{}).job;e.firstChild.textContent=(j?j.name:'戰力')+' ';e.querySelector('b').textContent=HN.core.n(p)}const h=HN.core.data(),g=document.querySelector('.g-gd');g.hidden=!(h&&h.on);if(h&&h.on)$('gGold').textContent=HN.core.n(h.gold);lootTick();
   if(done&&data.hunt)HN.core.load();if(done)ST.load();
 }
 /* 掛機寶物：主畫面就看得到、直接收 */

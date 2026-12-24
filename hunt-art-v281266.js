@@ -65,14 +65,16 @@ const KIND=[['長劍','戰斧','戰鎚','長槍','法杖','獵弓'],['頭盔','�
 const PRE=['疾風','晨星','破曉','夜行','赤焰','寒霜','雷鳴','幻影','靜默','荊棘','幸運','流浪','古老','咆哮','月影','翡翠','暮光','怒濤','蒼穹','黑曜','彩虹','迷霧','烈日','銀河'],MAT=['木製','青銅','鐵製','精鋼','白銀','黃金','秘銀','隕鐵','龍骨','星辰'];
 const gk=it=>{const r=rng((it.seed^0x5bd1e995)>>>0),k=n=>Math.floor(r()*n);return{kind:k(KIND[it.slot].length),pre:k(PRE.length),hue:k(360),k}};
 const gearName=it=>{const q=gk(it),t=Math.floor((it.lv-1)/10),m=MAT[t%MAT.length]+(t>=MAT.length?'改':'');return(it.r?PRE[q.pre]:'')+m+KIND[it.slot][q.kind]};
-function gear(it){return keep('g'+it.slot+'.'+it.r+'.'+it.seed,()=>{
-  const q=gk(it),S=Sprite(30,30),M=it.r<1?ramp(28,30,56):it.r<2?ramp(215,18,72):ramp(q.hue,58,64),D=ramp([215,150,216,272,40,352][it.r],it.r?66:14,52),G=it.r>3?GOLD:STEEL,W=WOOD,P=(p,c,o)=>S.part(p,c,o),s=it.slot,k=q.kind;
+/* as：指定武器外形，職業用的。0 劍 1 斧 2 鎚 3 槍 4 杖 5 弓 6 短刀 */
+function gear(it,as){return keep('g'+it.slot+'.'+it.r+'.'+it.seed+(as===undefined?'':'k'+as),()=>{
+  const q=gk(it);if(as!==undefined)q.kind=as;const S=Sprite(30,30),M=it.r<1?ramp(28,30,56):it.r<2?ramp(215,18,72):ramp(q.hue,58,64),D=ramp([215,150,216,272,40,352][it.r],it.r?66:14,52),G=it.r>3?GOLD:STEEL,W=WOOD,P=(p,c,o)=>S.part(p,c,o),s=it.slot,k=q.kind;
   if(s===0){
     if(k===0){P([[24,3],[27,3],[27,6],[13,20],[10,17]],M,{sh:2});S.line([[24,5],[12,17]],M,5);P([[8,14],[16,22],[14,24],[6,16]],D,{sh:1});P([[9,19],[11,21],[6,27],[3,24]],W,{sh:1})}
     else if(k===1){S.line([[6,27],[21,7]],W,2);S.line([[7,27],[22,7]],W,4);P(spline([[15,8],[24,2],[28,9],[25,18],[19,14]]),M,{sh:2});S.line([[17,9],[23,14]],D,3)}
     else if(k===2){P([[4,24],[7,27],[17,15],[14,12]],W,{sh:1});P([[11,8],[17,2],[28,13],[22,19]],M,{sh:3});S.line([[14,8],[22,16]],D,3);S.line([[15,7],[23,15]],D,4)}
     else if(k===3){P([[3,25],[5,27],[20,12],[18,10]],W,{sh:1});P(spline([[17,9],[21,3],[28,1,1],[27,9],[21,13]]),M,{sh:1});P([[14,12],[18,16],[16,18],[12,14]],D,{sh:0})}
     else if(k===4){P([[5,25],[7,27],[19,14],[17,12]],W,{sh:1});P(spline([[14,12],[13,5],[19,2],[17,8],[22,13],[28,11],[25,17],[18,16]]),G,{sh:1});P(oval(22,8,5,5),D,{sh:1,hi:2})}
+    else if(k===6){[[0,0],[-9,-3]].forEach(([x,y])=>{P([[24+x,6+y],[26+x,9+y],[16+x,21+y],[13+x,18+y]],M,{sh:2});P([[11+x,16+y],[18+x,23+y],[16+x,25+y],[9+x,18+y]],D,{sh:1});P([[11+x,21+y],[13+x,23+y],[8+x,28+y],[6+x,26+y]],W,{sh:1})})}
     else{P(spline([[6,4],[17,5],[25,13],[26,24],[22,22],[20,14],[14,9],[7,8]]),W,{sh:1});S.line([[7,6],[24,23]],ramp(210,20,88),4);S.line([[4,26],[21,9]],G,3);P([[20,6],[25,5],[24,10]],M,{sh:0});P([[12,7],[16,6],[17,10],[13,11]],D,{sh:0})}}
   else if(s===1){
     if(k===0){P(spline([[15,3],[24,8],[26,19],[25,25,1],[19,25,1],[19,17],[11,17],[11,25,1],[5,25,1],[4,19],[6,8]]),M,{sh:2});P([[13,2],[17,2],[17,14],[13,14]],D,{sh:1});P([[4,14],[26,14],[26,17],[4,17]],G,{sh:0})}
@@ -118,5 +120,8 @@ function scene(st,w,h){const Z=zone(st);w=Math.ceil(w/2)*2;return keep('s'+Z.z+'
     else{wrap('#8d91c4',x,y-18-n(8),6,26);wrap('#b4b8e0',x,y-18,2,18);wrap('#8d91c4',x-2,y-2,10,2)}}
   R(p[3],0,gy+1,W,25);R(p[4],0,gy+1,W,2);R(p[2],0,gy,W,1);for(let i=0;i<W/5;i++)R(i%3?p[4]:p[1],n(W),gy+7+n(17),2+n(4),1);
   return c})}
-window.HN_ART={rng,mob,mobName,gear,gearName,book,coin,scene,zone,RC,RB,KIND};
+/* 職業 */
+const JOBK={sword:0,knight:3,dragoon:3,berserk:1,warlord:1,mage:4,element:4,archmage:4,priest:4,bishop:4,archer:5,hunter:5,sniper:5,ranger:5,windwalk:5,thief:6,assassin:6,shadowlord:6,rogue:6,nightking:6,merchant:2,smith:2,machinist:2,alchemist:2,creator:2},JOBS=Object.keys(JOBK);
+const jobKind=id=>JOBK[id],job=(id,t)=>gear({slot:0,r:Math.min(5,(t||0)+1),lv:1,seed:JOBS.indexOf(id)*7919+101},JOBK[id]);
+window.HN_ART={job,jobKind,rng,mob,mobName,gear,gearName,book,coin,scene,zone,RC,RB,KIND};
 })();
