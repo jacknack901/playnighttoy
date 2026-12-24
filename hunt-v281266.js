@@ -46,7 +46,7 @@ const remember=()=>{try{localStorage.setItem(KEY,JSON.stringify({t:A.token().sli
 function ready(){try{const m=JSON.parse(localStorage.getItem(KEY)||'null');if(!m||m.t!==A.token().slice(-20))return{done:false,full:false};return{done:m.day===new Date(Date.now()+288e5).toISOString().slice(0,10),full:(Date.now()-m.at)/6e4>=Math.min(m.cap,120)}}catch(e){return{done:false,full:false}}}
 const tell=()=>{if(!A.on()){if(window.HUNT_DONE!==undefined){window.HUNT_DONE=window.HUNT_READY=undefined;window.dispatchEvent(new Event('wanye:box'))}return}const r=ready(),k=JSON.stringify(r);document.querySelectorAll('.hn-n').forEach(e=>{e.hidden=!r.full;e.textContent=1;e.setAttribute('aria-label','掛機的寶物可以收了')});if(window.HUNT_READY!==k){window.HUNT_READY=k;window.HUNT_DONE=r.done;window.dispatchEvent(new Event('wanye:box'))}};
 let stale=false;
-const take=h=>{d=h;stale=false;if(d.on){d.off=d.now-Date.now();remember()}dispatchEvent(new Event('wanye:hunt'))};
+const take=h=>{d=h;R.use(d.job&&d.job.id);stale=false;if(d.on){d.off=d.now-Date.now();remember()}dispatchEvent(new Event('wanye:hunt'))};
 let mine=0;
 async function load(){
   if(loading||!A.token())return;loading=true;err='';const t=A.token(),k=++mine;paint();
@@ -87,6 +87,7 @@ ${d.rec?vsHtml():''}<p class="note">${esc(tr[0])}怪：${esc(tr[1])}。輸了不
 /* 戰力對比：你的戰力和這一關的建議戰力 */
 const vs=()=>{const r=d.stat.power/Math.max(1,d.rec);return r>=1.25?['穩贏','ok']:r>=.95?['有機會','mid']:r>=.7?['很危險','low']:['打不贏','no']};
 const vsHtml=()=>{const v=vs(),w=Math.min(100,d.stat.power/d.rec*70);return `<div class="hn-vs ${v[1]}"><p><span>你的戰力 <b>${n(d.stat.power)}</b></span><span>建議 <b>${n(d.rec)}</b></span><em>${v[0]}</em></p><i><u style="width:${w}%"></u><s></s></i></div>`};
+const slotName=k=>k===7&&d.job&&d.job.id?'副手':d.rules.slot[k];
 const items=()=>A.bag?A.bag().filter(x=>/^use\./.test(x.id)&&x.qty>0):[];
 /* 變強：把每個來源做到哪裡、下一步去哪，一次列清楚 */
 function powerTab(){
@@ -106,7 +107,7 @@ const jobTip=()=>canJob()?`等級到了，可以${['一','二','三'][d.job.tier
 let draft=[0,0,0,0,0,0];
 function jobTab(){
   const J=d.job,me=J.path.length?jb(J.id):null,left=J.free-draft.reduce((a,b)=>a+b,0),T=['','一轉','二轉','三轉'],bs=!!busy||!!fight,us=id=>(items().find(x=>x.id===id)||{}).qty||0,line=id=>{const l=[];let j=jb(id);while(j){l.unshift(j);j=jb(j.up)}return l};
-  const card=(j,btn)=>`<li>${jcv(j.id,j.t)}<div><b>${j.name}</b><p>${j.desc}</p><small>${j.pct.join('、')}</small><small>職業技能「${j.skill.name}」：${j.skill.desc}。冷卻 ${j.skill.cd} 回合。</small></div>${btn}</li>`;
+  const card=(j,btn)=>`<li>${jcv(j.id,j.t)}<div><b>${j.name}</b><p>${j.desc}</p><small>${j.pct.join('、')}</small><small>專用武器：${R.weapons(j.id).join('、')}</small><small>職業技能「${j.skill.name}」：${j.skill.desc}。冷卻 ${j.skill.cd} 回合。</small></div>${btn}</li>`;
   return `<section class="g-card hn-job"><div class="hn-now">${me?jcv(me.id,me.t):'<span class="hn-it no">無</span>'}<div><h2>${esc(J.name)}</h2><p>${me?me.desc+'。':'還沒有職業。'}${jobTip()}</p></div></div>
 <ol class="hn-path">${[0,1,2,3].map(t=>{const j=t?J.path[t-1]&&jb(J.path[t-1]):0;return `<li class="${t<=J.tier?'on':d.lv>=J.lvs[t]&&t===J.tier+1?'can':''}"><b>${t?j?j.name:T[t]:'初心者'}</b><small>${t?J.lvs[t]+' 級':'開始'}</small></li>`}).join('')}</ol>
 ${J.next.length?`<h3>${T[J.tier+1]}選一個${J.tier?'，可以先看好路線':'職業'}</h3><ul class="hn-jobs">${J.next.map(id=>{const j=jb(id);return card(j,`<button class="av-btn${canJob()?' go':''}" type="button" data-hn="job" data-id="${id}"${off(!canJob()||bs)}>${canJob()?'轉職':J.need+' 級開放'}</button>`)}).join('')}</ul>`:''}</section>
@@ -147,7 +148,7 @@ async function useGo(id,p){
 const wealth=()=>`<div class="hn-got">${pile('gold',n(d.gold)+' 金幣')}${pile('dust',n(d.dust)+' 鐵屑')}</div>`;
 function gearTab(){
   const up=d.bag.some(better),low=d.bag.filter(x=>x.r<=sel&&!x.lock&&!better(x)).length;
-  return `<section class="g-card"><h2>身上的裝備</h2>${wealth()}<ul class="hn-wear">${d.wear.map((w,k)=>{const c=d.cost[k],top=d.slotLv[k]>=d.upTop,can=d.gold>=c[0]&&d.dust>=c[1]&&!top;return `<li>${w?it(w):`<div class="hn-it no">空</div>`}<div><b>${w?esc(R.gearName(w)):d.rules.slot[k]}</b><small>強化 +${d.slotLv[k]}</small><small>${top?'':`${n(c[0])} 金、${n(c[1])} 屑`}</small></div><button class="av-btn${can?' go':''}" type="button" data-hn="up" data-id="${k}"${off(!!fight||!can)}>${top?'先升級角色':'強化'}</button></li>`}).join('')}</ul><p class="note">強化跟著部位走，換裝備不會消失。一定成功，不會失敗或爆裝。</p></section>
+  return `<section class="g-card"><h2>身上的裝備</h2>${d.job?`<p class="note">${d.job.id?`${esc(d.job.name)}專用。武器只會是${R.weapons(d.job.id).join('、')}。轉職後，身上和背包的裝備會一起變成新職業用的，數值不變。`:'還沒有職業，先用新手裝備。10 級轉職後，全部會變成那個職業專用的。'}</p>`:''}${wealth()}<ul class="hn-wear">${d.wear.map((w,k)=>{const c=d.cost[k],top=d.slotLv[k]>=d.upTop,can=d.gold>=c[0]&&d.dust>=c[1]&&!top;return `<li>${w?it(w):`<div class="hn-it no">空</div>`}<div><b>${w?esc(R.gearName(w)):slotName(k)}</b><small>強化 +${d.slotLv[k]}</small><small>${top?'':`${n(c[0])} 金、${n(c[1])} 屑`}</small></div><button class="av-btn${can?' go':''}" type="button" data-hn="up" data-id="${k}"${off(!!fight||!can)}>${top?'先升級角色':'強化'}</button></li>`}).join('')}</ul><p class="note">強化跟著部位走，換裝備不會消失。一定成功，不會失敗或爆裝。</p></section>
 <section class="g-card"><h2>打怪背包 ${d.bag.length} / ${d.bagMax}</h2><div class="hn-act" style="margin-top:4px"><button class="av-btn${up?' go':''}" type="button" data-hn="best"${off(!up||!!busy||!!fight)}>一鍵換上最強</button><button class="av-btn" type="button" data-hn="sweep"${off(!low||!!busy||!!fight)}>分解 ${low} 件${d.rules.rare[sel]}${sel?'以下':''}</button><button class="av-btn" type="button" data-hn="lvl" aria-label="改變要分解的稀有度">改選${d.rules.rare[(sel+1)%4]}</button></div>${d.bag.length?`<div class="hn-bag">${d.bag.map(x=>it(x)).join('')}</div>`:'<p class="av-lead" style="margin-top:10px!important">收成或打 Boss 就會掉裝備。</p>'}<p class="note" style="margin-top:10px">▲ 比身上的強。右下角是裝備等級。滿了會自動分解最弱的，上鎖的不會。</p></section>`}
 function skillTab(){
   const by=id=>d.skills.find(k=>k.id===id);
@@ -200,7 +201,7 @@ function draw(){
   const hero=A.hero(ax.t%14<7?0:1),w=d.wear[0],hx=HX(),fy=H-10,T=now(),jid=d.job&&d.job.id,sh=(x,a)=>{g.fillStyle='rgba(20,28,60,.24)';g.fillRect(Math.round(x-a),fy-2,a*2,3);g.fillRect(Math.round(x-a+3),fy-3,a*2-6,5)};
   const mob=f?R.mob(f.st,f.boss):ax.mob,mx=f?fight.mx:ax.mx;
   if(mob&&!(f&&fight.dead>5)&&!(!f&&ax.phase==='die'&&ax.wait<2)){const dead=f?fight.dead:ax.phase==='die'?6-ax.wait:0,k=f&&f.boss?1.35:1,sq=ax.t%10<5?0:1,mw=mob.width*k,mh=mob.height*k*(1-dead*.13);sh(mx,18*k);g.save();if(dead)g.globalAlpha=Math.max(0,1-dead*.17);if(ax.flash&&!dead)g.filter='brightness(1.9)';g.drawImage(mob,Math.round(mx-mw/2+(f&&fight.mlunge?-fight.mlunge*3:0)+(ax.flash?2:0)),Math.round(fy-mh+2+sq),Math.round(mw),Math.round(mh-sq));g.restore()}
-  if(hero)N.hero(ax,sty(),{g,T,hx,fy,tx:TX(),hero,wear:w?R.gear(w,jid?R.jobKind(jid):undefined):jid?R.job(jid,d.job.t||1):null,rare:w?w.r:0,walk:f?fight.go:ax.phase==='walk',hurt:ax.hurt});N.shots(ax,g,T);
+  if(hero)N.hero(ax,sty(),{g,T,hx,fy,tx:TX(),hero,wear:w?R.held(w):jid?R.job(jid,d.job.t||1):null,rare:w?w.r:0,walk:f?fight.go:ax.phase==='walk',hurt:ax.hurt});N.shots(ax,g,T);
   if(f&&f.sh){g.strokeStyle='rgba(156,196,255,.9)';g.lineWidth=2;g.beginPath();g.ellipse(hx,fy-24,24,29,0,0,7);g.stroke()}
   ax.fx.forEach(p=>{const a=p.a,x=p.x,y=p.y,c=COL[p.k]||'#fff',P=(X,Y,s,cc)=>{g.fillStyle=cc||c;g.fillRect(Math.round(x+X),Math.round(y+Y),s,s)};
     if(p.k==='coins')for(let i=0;i<6;i++)g.drawImage(R.coin(i%3?'gold':'xp'),Math.round(x-6+(i-2.5)*a*3),Math.round(y-Math.sin(Math.min(1,a/6)*3.1)*24+a*3),10,10);
@@ -263,7 +264,7 @@ const affs=x=>x.aff.length?`<ul class="af">${x.aff.map(a=>`<li><span>${d.rules.a
 const melt=x=>Math.round([2,5,14,40,130,420][x.r]*(1+x.lv/25));
 function itemDlg(id){
   const w=d.wear.find(x=>x&&x.id===id),x=w||d.bag.find(y=>y.id===id);if(!x)return shut();const o=!w&&d.wear[x.slot],df=(k)=>{if(w)return '';const q=x[k]-(o?o[k]:0);return q?` <span class="${q>0?'up':'dn'}">${q>0?'▲':'▼'}${n(Math.abs(q))}</span>`:''},cost=Math.round(melt(x)*.8);
-  dlg(`<div class="hn-one"><div class="hn-it" style="${rcol(x.r)}">${cv('g',reg(x))}</div><div><h2>${esc(R.gearName(x))}</h2><p>${d.rules.rare[x.r]}${d.rules.slot[x.slot]}，${x.lv} 級${w?'，穿在身上':''}</p>${x.set>=0&&d.rules.set?`<p class="hn-set">${d.rules.set[x.set][0]}套裝：2 件 ${d.rules.set[x.set][1]}，4 件 ${d.rules.set[x.set][2]}</p>`:''}</div></div><ul>${[['攻擊','atk'],['生命','hp'],['防禦','def']].filter(q=>x[q[1]]||o&&o[q[1]]).map(q=>`<li>${q[0]} <b>${n(x[q[1]])}</b>${df(q[1])}</li>`).join('')}<li>評分 <b>${n(x.score)}</b>${df('score')}</li></ul>${affs(x)}
+  dlg(`<div class="hn-one"><div class="hn-it" style="${rcol(x.r)}">${cv('g',reg(x))}</div><div><h2>${esc(R.gearName(x))}</h2><p>${d.rules.rare[x.r]}${slotName(x.slot)}，${d.job&&d.job.id?esc(d.job.name)+'專用，':''}${x.lv} 級${w?'，穿在身上':''}</p>${x.set>=0&&d.rules.set?`<p class="hn-set">${d.rules.set[x.set][0]}套裝：2 件 ${d.rules.set[x.set][1]}，4 件 ${d.rules.set[x.set][2]}</p>`:''}</div></div><ul>${[['攻擊','atk'],['生命','hp'],['防禦','def']].filter(q=>x[q[1]]||o&&o[q[1]]).map(q=>`<li>${q[0]} <b>${n(x[q[1]])}</b>${df(q[1])}</li>`).join('')}<li>評分 <b>${n(x.score)}</b>${df('score')}</li></ul>${affs(x)}
 <div class="hn-act">${w?'':`<button class="av-btn go" type="button" data-hn="wear" data-id="${x.id}">換上</button><button class="av-btn" type="button" data-hn="lock" data-id="${x.id}">${x.lock?'解鎖':'上鎖'}</button><button class="av-btn" type="button" data-hn="melt" data-id="${x.id}"${off(x.lock)}>分解，+${n(melt(x))} 鐵屑</button>`}${x.r?`<button class="av-btn" type="button" data-hn="roll" data-id="${x.id}" data-c="${cost}"${off(d.dust<cost)}>重洗，${n(cost)} 鐵屑</button>`:''}<button class="av-btn" type="button" data-hnclose>關閉</button></div>${x.r?'<p class="note">重洗會換掉全部詞條，基本數值也會有小幅變動，不能還原。</p>':''}`,R.gearName(x))}
 function resDlg(r,title,more){
   const q=r.huntDone,cnt=q.n.map((c,i)=>c?`${d.rules.rare[i]} ${c}`:'').filter(Boolean).reverse().join('、');

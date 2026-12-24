@@ -43,3 +43,8 @@ body .av .pl-slots{flex-wrap:wrap;overflow:visible}
 body .av .pl-deck button{border:0;border-radius:0;box-shadow:0 -3px 0 var(--line),0 3px 0 var(--line),-3px 0 0 var(--line),3px 0 0 var(--line)}body .av .pl-deck [aria-pressed=true]{box-shadow:0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink)}
 .pl-ord{margin-top:10px}
 body .av .pl-foes li.t3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;align-items:center}.pl-foes .t3 figure{margin:0;text-align:center}body .av .pl-foes .t3 canvas{display:block;width:64px;height:64px;margin:0 auto}.pl-foes figcaption{font-size:14px;line-height:1.3;color:#51608a}.pl-foes .t3>div{grid-column:1;overflow-wrap:anywhere}body .av .pl-foes .t3>.av-btn{grid-column:2/4;padding:0 6px 4px}
+
+/* v28.12.90 零件標示哪一顆在用 */
+.pl-use{display:block;margin:-8px -4px 6px;padding:3px 2px;background:#51608a;color:#fff;font-style:normal;font-size:14px;font-weight:700;line-height:1.4}.pl-use.n0{background:#b3261e}.pl-use.n1{background:#1f56b3}.pl-use.n2{background:#1c6b45}
+.pl-parts button.oth{background:#e9edf5}.pl-parts button.oth canvas{opacity:.55}
+.pl-ask{width:min(420px,calc(100vw - 28px));padding:20px;border:3px solid #1d2b4f;background:#fff;color:#1d2b4f;font-size:16px;line-height:1.7}.pl-ask::backdrop{background:rgba(10,16,38,.6)}.pl-ask h2{margin:0 0 8px;font-size:20px;line-height:1.4}.pl-ask p{margin:0 0 20px!important}.pl-ask div{display:grid;grid-template-columns:1fr 1fr;gap:12px}
