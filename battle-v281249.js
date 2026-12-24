@@ -86,8 +86,8 @@ async function round(r,a,b,start){
     if(i<3){const q=rnd(-.5,.5);const A2=pa,B2=pb;if(!await anim(150,u=>{pa=[A2[0]-u*22,A2[1]+q*u*20];pb=[B2[0]+u*22,B2[1]-q*u*20];sa+=1.3;sb-=1.3;drawTop(a,...pa,sa);drawTop(b,...pb,sb)}))return false}
   }
   // 收尾：依贏法演出
-  const win=r.me?a:b,lose=r.me?b:a,wp=r.me?pa:pb,lp=(r.me?pb:pa).slice(),dir=r.me?1:-1;let sw=0,sl=0;S.big=[r.how+'！+'+r.point,r.me?'#ffd768':'#ff8f8f'];S.cheer=r.me?1:2;if(r.how==='極限')snd('perfect');if(r.how!=='解體')snd(r.how==='停轉'?'stop':'out');const bits=r.how==='解體'?['c','a','r','t'].map((_,i)=>({x:lp[0],y:lp[1],vx:rnd(-3.4,3.4),vy:rnd(-4.6,-2),i})):null;let burst=false;
-  const eqL=r.me?S.foe.eqs[r.foe]:S.me.eq;const pics=bits&&eqL.map(id=>PX_PART_NOW(id));
+  const win=r.me?a:b,lose=r.me?b:a,wp=r.me?pa:pb,lp=(r.me?pb:pa).slice(),dir=r.me?1:-1;let sw=0,sl=0;S.big=[({停轉:'旋轉',出場:'擊飛',解體:'爆裂'}[r.how]||r.how)+'！+'+r.point,r.me?'#ffd768':'#ff8f8f'];S.cheer=r.me?1:2;if(r.how==='極限')snd('perfect');if(r.how!=='解體')snd(r.how==='停轉'?'stop':'out');const bits=r.how==='解體'?['c','a','r','t'].map((_,i)=>({x:lp[0],y:lp[1],vx:rnd(-3.4,3.4),vy:rnd(-4.6,-2),i})):null;let burst=false;
+  const eqL=r.me?S.foe.eqs[r.foe]:S.me.eqs[r.mine||0];const pics=bits&&eqL.map(id=>PX_PART_NOW(id));
   return anim(1150,u=>{
     sw+=1.2;const back=Math.min(1,u*1.6),W2=[lerp(wp[0],CX,back),lerp(wp[1],CY,back)];
     const L=()=>{
@@ -111,9 +111,9 @@ function launcher(fr,p,u,fired){
 const power=p=>Math.round(clamp(100-Math.max(0,Math.abs(p-.77)-.05)*190,0,100));
 
 window.PX_BATTLE={
-  /* o：me{name,eq,look}、foe{name,eqs,boss}、fire(力道)→結果或 null */
+  /* o：me{name,eqs,names,look}、foe{name,eqs,boss}、fire(力道)→結果或 null */
   async open(o){
-    const id=++run;await PX_TOP_LOAD([o.me.eq,...o.foe.eqs]);if(id!==run)return;S={me:o.me,foe:o.foe,boss:!!o.foe.boss,shake:0,flash:0,big:null,cheer:0,fast:false};sparks.length=0;const a=PX_TOP_FRAMES(o.me.eq),bs=o.foe.eqs.map(PX_TOP_FRAMES);S.meDoll=o.me.look?doll(o.me.look):null;S.foeDoll=doll(S.boss?BOSS:NPC);
+    const id=++run;const mq=o.me.eqs||[o.me.eq];o.me.eqs=mq;await PX_TOP_LOAD([...mq,...o.foe.eqs]);if(id!==run)return;S={me:o.me,foe:o.foe,boss:!!o.foe.boss,shake:0,flash:0,big:null,cheer:0,fast:false};sparks.length=0;const as=mq.map(PX_TOP_FRAMES),a=as[0],bs=o.foe.eqs.map(PX_TOP_FRAMES);S.meDoll=o.me.look?doll(o.me.look):null;S.foeDoll=doll(S.boss?BOSS:NPC);
     T('me').textContent=o.me.name;T('foe').textContent=o.foe.name;T('score').textContent='0：0';dlg.classList.toggle('boss',S.boss);if(!dlg.open)dlg.showModal();
     const btn=(t,k,go)=>`<button type="button" class="av-btn${go?' go':''}" data-b="${k}">${t}</button>`;
     const ask=()=>new Promise(ok=>{let p=0;const t0=performance.now();call.textContent=S.boss?`${o.foe.name}：「讓我看看你組的陀螺。」`:'指針到綠色時按下去，力道最強。';foot.innerHTML=btn('先不打','quit')+btn('發射！','fire',1);foot.querySelector('[data-b=fire]').focus();
@@ -123,14 +123,14 @@ window.PX_BATTLE={
     for(let pw=null;!r;){
       if(pw===null)pw=await ask();if(id!==run)return;if(pw===null){run++;dlg.close();return}
       foot.innerHTML='';const word=pw>=95?'力道完美！':pw>=70?'力道很好！':'力道普通。';call.textContent=word+'準備…';snd(pw>=95?'perfect':'clack');const job=o.fire(pw);
-      let wait=true;job.then(()=>wait=false,()=>wait=false);foot.innerHTML='';if(!await countdown(a,bs[0])||id!==run)return;S.big=null;snd('launch');await anim(180,u=>launcher(a,0,u,true));if(id!==run)return;foot.innerHTML='';call.textContent=S.boss?`${o.foe.name}第 1 顆上場`:'兩顆陀螺進場';first=await warm(a,bs[0],()=>wait);
+      let wait=true;job.then(()=>wait=false,()=>wait=false);foot.innerHTML='';if(!await countdown(a,bs[0])||id!==run)return;S.big=null;snd('launch');await anim(180,u=>launcher(a,0,u,true));if(id!==run)return;foot.innerHTML='';call.textContent=S.boss&&mq.length<2?`${o.foe.name}第 1 顆上場`:mq.length>1?'兩邊的第 1 顆進場':'兩顆陀螺進場';first=await warm(a,bs[0],()=>wait);
       r=await job;if(id!==run)return;
       if(!r){call.textContent=o.error()||'沒有成功，請再試一次。';foot.innerHTML=btn('關閉','quit')+btn('再試一次','again',1);const k=await new Promise(ok=>{foot.onclick=e=>{const b=e.target.closest('[data-b]');if(b){foot.onclick=null;ok(b.dataset.b)}}});if(k==='quit'){run++;dlg.close();return}}
     }
     foot.innerHTML=btn('兩倍速','fast')+btn('看結果','skip');foot.onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;if(b.dataset.b==='fast'){S.fast=!S.fast;b.textContent=S.fast?'一倍速':'兩倍速'}else{run++;foot.onclick=null}};
-    const s=[0,0];const id2=run;for(let i=0;i<r.rounds.length&&run===id2;i++){const x=r.rounds[i];call.textContent=`第 ${i+1} 局`+(S.boss?`，${o.foe.name}第 ${x.foe+1} 顆`:'');if(!await round(x,a,bs[x.foe],i?null:first))break;s[x.me?0:1]+=x.point;T('score').textContent=s.join('：')}
+    const s=[0,0];const id2=run;for(let i=0;i<r.rounds.length&&run===id2;i++){const x=r.rounds[i];const mi=x.mine||0;call.textContent=`第 ${i+1} 局`+(mq.length>1?`，你的第 ${mi+1} 顆${o.me.names&&o.me.names[mi]?'「'+o.me.names[mi]+'」':''}對第 ${x.foe+1} 顆`:S.boss?`，${o.foe.name}第 ${x.foe+1} 顆`:'');if(!await round(x,as[mi],bs[x.foe],i?null:first))break;s[x.me?0:1]+=x.point;T('score').textContent=s.join('：')}
     if(!dlg.open)return;run++;S.big=[r.win?'勝利！':'落敗',r.win?'#ffd768':'#c9d6f3'];S.cheer=r.win?1:2;S.shake=0;snd(r.win?'win':'lose');if(r.win)for(let i=0;i<4;i++)spark(rnd(60,300),rnd(60,130),16,['#ffd768','#5bd6ff','#ff8fb0','#8fe39a'][i]);
-    T('score').textContent=r.score.join('：');call.innerHTML=o.summary(r);foot.innerHTML=btn('完成','done',1);foot.querySelector('button').focus();foot.onclick=()=>dlg.close();const id3=run;(async()=>{while(dlg.open&&run===id3)await anim(1000,()=>{drawTop(r.win?a:bs[0],CX,CY+22,performance.now()/22)})})();
+    T('score').textContent=r.score.join('：');call.innerHTML=o.summary(r);foot.innerHTML=btn('完成','done',1);foot.querySelector('button').focus();foot.onclick=()=>dlg.close();const id3=run;(async()=>{while(dlg.open&&run===id3)await anim(1000,()=>{drawTop(r.win?as[(r.rounds[r.rounds.length-1]||{}).mine||0]:bs[(r.rounds[r.rounds.length-1]||{}).foe||0],CX,CY+22,performance.now()/22)})})();
   },
   busy:()=>dlg.open
 };
