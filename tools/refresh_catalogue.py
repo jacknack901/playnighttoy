@@ -106,7 +106,7 @@ def content_key(p):
 
 
 def fetch_changed(known):
-    """Read only what differs, using the backend's 12-character signature per product.
+    """Read only what differs, by the backend's 12-character signature per product.
 
     Returns (products read, ids no longer sold), or None when a full read is the safer choice.
     """
