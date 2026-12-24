@@ -64,24 +64,42 @@
     }
     return waiting[name];
   }
-  /* 後端匯出的資料沒有上架順序：已知的沿用資料庫，剛上架的向主站同一支 API 問。 */
+  function info(x) { seen[x.id] = [Number(x.rowOrder) || 0, Number(String(x.createdAt || '').replace(/\D/g, '').slice(0, 8)) || 0, x.estimatedRelease || '', Number(x.sort) || 0]; }
+  /* 後端匯出的資料沒有上架順序。以前一頁一頁問主站（一次 5 秒），問完才顯示，一次上架兩三百件就要多等半分鐘。
+     現在先顯示：不知道順序的一定是剛上架的，直接排最前面；順序另外在背景補。 */
   function addOrder(d) {
+    var had = Object.keys(seen).length > 0;
+    var put = function (day) { return function (r, i) { return r.slice(0, 13).concat(seen[r[0]] || [day ? 1e6 + i : 1e6 - i, day, '', 0]); }; };
+    d.open = d.open.map(put(had ? 99999999 : 0)); d.closed = d.closed.map(put(0));
+    return d;
+  }
+  function learnOrder(d) {
     var had = Object.keys(seen).length > 0, page = 0;
     function lacking() { return d.open.filter(function (r) { return !seen[r[0]]; }).length; }
     function more() {
       if (!had || !lacking() || page >= 6) return Promise.resolve();
       return post('getPublicV283ShopLite', [{ offset: 48 * page++, limit: 48, sort: 'new' }], 45).then(function (p) {
-        p.items.forEach(function (x) { seen[x.id] = [Number(x.rowOrder) || 0, Number(String(x.createdAt || '').replace(/\D/g, '').slice(0, 8)) || 0, x.estimatedRelease || '', Number(x.sort) || 0]; });
+        p.items.forEach(info);
         return p.hasMore ? more() : null;
       });
     }
-    return more().catch(function () {}).then(function () {
-      var put = function (day) { return function (r, i) { return r.slice(0, 13).concat(seen[r[0]] || [day ? 1e6 + i : 1e6 - i, day, '', 0]); }; };
-      d.open = d.open.map(put(had ? 99999999 : 0)); d.closed = d.closed.map(put(0));
+    if (!had || !lacking()) return Promise.resolve(false);
+    // 主站的新品檔每次更新都有 240 件的順序，一次就拿得到；還缺的才問後端
+    return fetch(C.head || '../shop-head-v281105.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { items: [] }; }).then(function (h) { h.items.forEach(info); }).catch(function () {})
+      .then(more).catch(function () {}).then(function () { return true; });
+  }
+  function live() {
+    return post('getWhiteLabelExportV281223', [SLUG], 90).then(function (d) {
+      var raw = { open: d.open, closed: d.closed };
+      setLive(addOrder(d));
+      learnOrder(raw).then(function (changed) {
+        // 順序補好後只存起來，下次打開就是對的；客人正在看的清單不要突然重排
+        if (changed) { d.open = raw.open; d.closed = raw.closed; addOrder(d); }
+        save(d);
+      });
       return d;
     });
   }
-  function live() { return post('getWhiteLabelExportV281223', [SLUG], 90).then(addOrder).then(function (d) { setLive(d); save(d); return d; }); }
   function save(d) { try { caches.open(CACHE).then(function (c) { c.put(LIVE, new Response(JSON.stringify(d))); }); } catch (e) { /* 無痕模式可能不支援 */ } }
   function saved() {
     try { return caches.open(CACHE).then(function (c) { return c.match(LIVE); }).then(function (r) { return r ? r.json() : null; }).catch(function () { return null; }); }

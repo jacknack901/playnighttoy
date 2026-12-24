@@ -8,7 +8,7 @@ on:
     - cron: '25 * * * *'
   push:
     branches: [main]
-    paths: [tools/refresh_catalogue.py, .github/workflows/refresh-storefront.yml]
+    paths: [tools/refresh_catalogue.py, tools/sync_vendor_shops.mjs, .github/workflows/refresh-storefront.yml]
   workflow_dispatch:
     inputs:
       full:
@@ -38,17 +38,23 @@ jobs:
         run: |
           case "$GITHUB_EVENT_NAME-$(date -u +%H)" in schedule-02|schedule-08|schedule-14|schedule-20) FULL=--full;; esac
           python3 tools/refresh_catalogue.py $FULL
+      # 白牌商城和主站用同一批商品，要一起更新，不然新品上架後白牌會慢好幾個小時。
+      - name: 更新白牌商城
+        id: vendor
+        continue-on-error: true
+        run: node tools/sync_vendor_shops.mjs
       - name: 寫回並發布
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git add snapshot shop-full-v281105.json shop-head-v281105.json closing-products-v281129.json shop.html
+          git add -A vendor/data
           git diff --cached --quiet && { echo "沒有變更"; exit 0; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -qm "data: 每小時自動更新前台資料"
           # 讀資料的幾分鐘內店家可能剛好發布。以店家的頁面為底，再放上這次的資料，不能整批丟掉。
-          DATA="snapshot shop-full-v281105.json shop-head-v281105.json closing-products-v281129.json"
+          DATA="snapshot shop-full-v281105.json shop-head-v281105.json closing-products-v281129.json vendor/data"
           MINE=$(git rev-parse HEAD); OK=
           for i in 1 2 3 4; do
             git push && { OK=1; break; }
@@ -62,5 +68,5 @@ jobs:
           [ -n "$OK" ] || { echo "::error::推送 4 次都沒有成功"; exit 1; }
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
       - name: 有資料讀取失敗時標記
-        if: steps.data.outcome == 'failure'
+        if: steps.data.outcome == 'failure' || steps.vendor.outcome == 'failure'
         run: exit 1
