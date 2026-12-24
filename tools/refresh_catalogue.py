@@ -87,6 +87,58 @@ def fetch_products(known, full):
     return live, True
 
 
+def sign_hash(value, size):
+    """shopHashV281232_() in Code.gs: FNV-1a over UTF-16 units, base 36."""
+    h, raw = 2166136261, str(value).encode('utf-16-le')
+    for i in range(0, len(raw), 2):
+        h = ((h ^ (raw[i] | raw[i + 1] << 8)) * 16777619) & 0xffffffff
+    out = ''
+    while h:
+        h, r = divmod(h, 36)
+        out = '0123456789abcdefghijklmnopqrstuvwxyz'[r] + out
+    return ('0000000' + (out or '0'))[-size:]
+
+
+def content_key(p):
+    num = lambda v: format(float(v or 0), '.15g')
+    s = lambda k: '' if p.get(k) in (None, False) else str(p[k])
+    return '|'.join([s('name'), num(p.get('price')), s('closeDate'), s('status'), s('type'), s('imageUrl'), s('tags'), num(p.get('sort'))])
+
+
+def fetch_changed(known):
+    """Read only what differs, using the backend's 12-character signature per product.
+
+    Returns (products read, ids no longer sold), or None when a full read is the safer choice.
+    """
+    sign = call('getPublicShopSignatureV281232')['sign']
+    want = {sign[i:i + 7]: sign[i + 7:i + 12] for i in range(0, len(sign), 12)}
+    have = {sign_hash(i, 7): i for i in known}
+    gone = [i for h, i in have.items() if h not in want]
+    stale = [i for h, i in have.items() if h in want and sign_hash(content_key(known[i]), 5) != want[h]]
+    fresh = {h for h in want if h not in have}
+    print(f'signature: {len(want)} on sale, {len(fresh)} new, {len(stale)} edited, {len(gone)} removed')
+    if len(want) < len(known) * 0.8 or len(stale) > 1000 or len(fresh) > 1500:
+        return None
+    live, offset = {}, 0
+    while fresh and offset < 2400:
+        d = page(offset)
+        for i, p in rows(d).items():
+            if sign_hash(i, 7) in fresh:
+                live[i] = p
+                fresh.discard(sign_hash(i, 7))
+        if not d.get('hasMore'):
+            break
+        offset = int(d['nextOffset'])
+    if fresh:
+        print(f'{len(fresh)} new products not among the newest: reading everything')
+        return None
+    ask = lambda ids: call('getPublicV283ShopLite', [{'ids': ids, 'offset': 0, 'limit': PAGE, 'sort': 'new', 'mode': 'all'}])
+    with ThreadPoolExecutor(3) as pool:
+        for d in pool.map(ask, [stale[i:i + PAGE] for i in range(0, len(stale), PAGE)]):
+            live.update({i: p for i, p in rows(d).items() if i in known})
+    return live, gone
+
+
 def text(p, *keys):
     return ' '.join(str(p.get(k) or '') for k in keys)
 
@@ -211,9 +263,21 @@ def refresh_products(full):
     known = {str(p['id']): p for p in old['items']}
     # A new backend build can add fields to every product: read them all once.
     build = page(0).get('build') or old.get('build') or ''
-    live, complete = fetch_products(known, full or build != (old.get('build') or ''))
+    # The signature does not cover every field (release month, category), so read everything twice a day too.
+    full = full or build != (old.get('build') or '') or time.time() - json.load(open(HEAD, encoding='utf-8')).get('fullAt', 0) > 43200
+    gone, part = [], None
+    if not full:
+        try:
+            part = fetch_changed(known)
+        except Exception as e:
+            print('signature check skipped:', e)
+    if part:
+        (live, gone), complete = part, False
+    else:
+        live, complete = fetch_products(known, full)
     classify(list(live.values()))
-    result = {} if complete else dict(known)
+    left = set(gone)
+    result = {} if complete else {i: p for i, p in known.items() if i not in left}
     for pid, p in live.items():
         merged = dict(known.get(pid, {}))
         # Backends before 28.12.70 omit the release month; keep the one already published.
@@ -235,6 +299,7 @@ def refresh_products(full):
     # The full file is 4 MB: only when a product changed, or the repository would balloon.
     meta = {k: v for k, v in old.items() if k != 'items'}
     meta.update(build=build, catv=1, tier='full', generatedAt=now, sourceModifiedAt=now, total=len(items), categories=sorted({shown_category(p) for p in items} - {''}))
+    meta['fullAt'] = int(time.time()) if complete else json.load(open(HEAD, encoding='utf-8')).get('fullAt', 0)
     meta['counts'] = {
         'all': len(items),
         'open': len(items) - sum(map(is_closed, items)),
