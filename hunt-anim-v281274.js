@@ -26,7 +26,7 @@ const ring=(g,c,x,y,rx,ry,n,rot=0,s=2)=>{for(let i=0;i<n;i++){const a=i/n*PI*2+r
 /* 刀光：一道彎月，中間最厚 */
 const cres=(g,x,y,r,a0,a1,c,w=7)=>{const n=Math.max(8,Math.ceil(Math.abs(a1-a0)*r));for(let i=0;i<=n;i++){const u=i/n,a=lp(a0,a1,u),t=Math.max(1,Math.min(w,Math.abs(a1-a0)*r*.22)*Math.sin(PI*Math.pow(u,.7)));for(let j=0;j<t;j++)box(g,j<t*.45?'#fff':c,x+Math.cos(a)*(r-j),y+Math.sin(a)*(r-j),2)}};
 /* 武器圖的握把在左下、尖端朝右上。rot=0 是斜上，.785 是水平向右 */
-const gear=(g,p,x,y,rot,k=1,flip)=>{g.save();g.translate(Math.round(x),Math.round(y));if(flip)g.scale(-1,1);g.rotate(rot);g.scale(k,k);g.drawImage(p,-7,-25);g.restore()};
+const gear=(g,p,x,y,rot,k=1,flip)=>{g.save();g.translate(Math.round(x),Math.round(y));if(flip)g.scale(-1,1);g.rotate(rot);g.scale(k,k);{const z=p.k||1;g.drawImage(p,-7,-25,p.width/z,p.height/z)}g.restore()};
 const glove=(g,x,y)=>{box(g,'#3a2436',x-3,y-3,6);box(g,'#c98a5a',x-2,y-2,4)};
 const LIMB=['#8a5a34','#3fa877','#4a80ea','#9a58dc','#e8981c','#e0475c'];
 
@@ -71,7 +71,7 @@ function cannon(g,x,y,rec,fire,T){x-=rec;box(g,'#1c2233',x-6,y-7,26,14);box(g,'#
   if(fire>0){const r=14*fire;disc(g,'#ff8b3d',x+30,y,r);disc(g,'#ffe27a',x+28,y,r*.65);disc(g,'#fff',x+27,y,r*.3);[-1,0,1].forEach(q=>ln(g,'#ffd04a',x+30,y+q*4,x+30+r*1.5,y+q*r,2))}}
 
 /* 影子分身：把人物塗成同一個顏色 */
-const DARK=new WeakMap(),shade=(h,c)=>{let m=DARK.get(h);if(!m)DARK.set(h,m={});if(!m[c]){const k=m[c]=document.createElement('canvas');k.width=h.width;k.height=h.height;const g=k.getContext('2d');g.drawImage(h,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=c;g.fillRect(0,0,k.width,k.height)}return m[c]};
+const DARK=new WeakMap(),shade=(h,c)=>{let m=DARK.get(h);if(!m)DARK.set(h,m={});if(!m[c]){const k=m[c]=document.createElement('canvas');k.width=h.width;k.height=h.height;k.k=h.k;const g=k.getContext('2d');g.drawImage(h,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=c;g.fillRect(0,0,k.width,k.height)}return m[c]};
 const smoke=(g,x,y,u,c)=>{for(let i=0;i<9;i++){const a=i*.7;disc(g,i%3?c:'#e6dcff',x+Math.cos(a)*(6+u*16),y+Math.sin(a)*(5+u*12)-u*8,Math.max(0,5*(1-u)))}};
 
 /* 開始一次攻擊。回傳幾拍後打中。e：{T,hx,fy,tx,skill,rate,fast} */
@@ -108,7 +108,7 @@ function hero(ax,s,e){
   if(on&&s.jump)y=-Math.sin(PI*cl(p/4))*20;
   const rec=on&&s.m==='gun'&&p>2?(1-cl((p-2)/2))*6:on&&s.m==='bow'&&p>2?(1-cl((p-2)/1.5))*3:0,ride=s.m==='gun'?22:0,Y=fy+y;
   if(s.m!=='gun')x-=rec;
-  const body=(X,YY,a,c)=>{const h=c?shade(e.hero,c):e.hero;g.save();g.globalAlpha=a;g.drawImage(h,Math.round(X-h.width/2),Math.round(YY-h.height+1-ride+(e.walk&&T%4<2?-1:0)));g.restore()};
+  const body=(X,YY,a,c)=>{const h=c?shade(e.hero,c):e.hero;g.save();g.globalAlpha=a;{const z=h.k||1,w=h.width/z,v=h.height/z;g.drawImage(h,Math.round(X-w/2),Math.round(YY-v+1-ride+(e.walk&&T%4<2?-1:0)),w,v)};g.restore()};
   // 影子
   g.fillStyle='rgba(20,28,60,.24)';if(al>.3){const r=ride?22:16;g.fillRect(Math.round(x-r),fy-2,r*2,3);g.fillRect(Math.round(x-r+3),fy-3,r*2-6,5)}
   // 施法的魔法陣
@@ -148,5 +148,5 @@ function shield(g,x,y){box(g,'#1c2233',x-8,y-10,16,14);for(let i=0;i<7;i++)box(g
 const shots=(ax,g,T)=>{if(!ax.shots||!ax.shots.length)return;ax.shots=ax.shots.filter(o=>T<=o.t1);ax.shots.forEach(o=>shot(g,o,T))};
 const live=ax=>!!(ax.sw||ax.shots&&ax.shots.length);
 /* 鍊金術士、商人、機械大師的職業圖示換成自己的武器 */
-const job0=R.job,ic={};R.job=(id,t)=>{const s=JOB[id];if(!s||!(s.flask||s.bag||s.m==='gun'))return job0(id,t);if(ic[id])return ic[id];const c=ic[id]=document.createElement('canvas');c.width=c.height=30;const g=c.getContext('2d');g.imageSmoothingEnabled=false;if(s.m==='gun')cannon(g,6,15,0,0,0);else{g.translate(15,s.bag?17:16);g.scale(1.5,1.5);if(s.bag)sack(g,0,0);else bottle(g,0,0,s.c)}return c};
+const job0=R.job,ic={};R.job=(id,t)=>{const s=JOB[id];if(!s||!(s.flask||s.bag||s.m==='gun'))return job0(id,t);if(ic[id])return ic[id];const c=ic[id]=document.createElement('canvas');c.width=c.height=60;c.k=2;const g=c.getContext('2d');g.scale(2,2);g.imageSmoothingEnabled=false;if(s.m==='gun')cannon(g,6,15,0,0,0);else{g.translate(15,s.bag?17:16);g.scale(1.5,1.5);if(s.bag)sack(g,0,0);else bottle(g,0,0,s.c)}return c};
 return{style,start,raise,hero,shots,live,far,snd:s=>SND[s.m],JOB}})();

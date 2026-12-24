@@ -37,7 +37,7 @@ const icon=id=>{if(id.includes(':'))return mat(id);const s=N.Sprite(30,24),y=N.r
 window.PX_ICON=icon;
 /* 寵物小窩：96×60 的像素背景，寵物站在底部中間 */
 const ROOM={};
-window.PX_ROOM=(id,c)=>{
+window.PX_ROOM=(id,c)=>{if(window.PN_ROOM)return PN_ROOM(id,c);
   let m=ROOM[id];
   if(id==='room.aurora'||id==='room.mint'){if(!m){const b=document.createElement('canvas');PX_ROOM(id==='room.mint'?'room.candy':'room.snow',b);m=ROOM[id]=document.createElement('canvas');m.width=96;m.height=60;const g=m.getContext('2d');g.drawImage(b,0,0);const im=g.getImageData(0,0,96,60),d=im.data,mint=id==='room.mint';for(let i=0;i<d.length;i+=4){const x=d[i],y=d[i+1],z=d[i+2];if(mint){d[i]=y;d[i+1]=x;d[i+2]=(x+z)/2}else if(z>x+30){const row=i/4/96|0,q=Math.max(0,1-Math.abs(row-14-Math.sin((i/4%96)/9)*6)/12);d[i]=x*.45+60*q;d[i+1]=y*.6+130*q;d[i+2]=z*.7}}g.putImageData(im,0,0)}c.width=96;c.height=60;c.getContext('2d').drawImage(m,0,0);return}
   if(!m){m=ROOM[id]=document.createElement('canvas');m.width=96;m.height=60;const g=m.getContext('2d'),r=(f,x,y,w,h)=>{g.fillStyle=f;g.fillRect(x,y,w,h)},dot=(f,l)=>l.forEach(p=>r(f,p[0],p[1],p[2]||1,p[3]||p[2]||1)),disc=(f,x,y,a,b=a)=>{g.fillStyle=f;for(let j=-b;j<=b;j++){const w=Math.round(a*Math.sqrt(Math.max(0,1-j*j/(b*b||1))));g.fillRect(x-w,y+j,w*2+1,1)}},R=N.rng(id.length*97+id.charCodeAt(5)),n=k=>Math.floor(R()*k),k=id.slice(5);
@@ -55,7 +55,7 @@ window.PX_ROOM=(id,c)=>{
 window.PX_SOON=(()=>{
   const mem=new Map(),todo=new Map(),later=new WeakMap();let on=false;
   const copy=(s,c)=>{c.width=s.width;c.height=s.height;c.getContext('2d').drawImage(s,0,0)};
-  const draw=(c,key,f)=>{const m=mem.get(key);if(m)return copy(m,c);try{f(key.slice(key.indexOf('|')+1),c)}catch(e){return}if(c.width&&c.height&&c.width<=160&&c.height<=160){const k=document.createElement('canvas');copy(c,k);if(mem.size>700)mem.delete(mem.keys().next().value);mem.set(key,k)}};
+  const draw=(c,key,f)=>{const m=mem.get(key);if(m)return copy(m,c);try{f(key.slice(key.indexOf('|')+1),c)}catch(e){return}if(c.width&&c.height&&c.width<=200&&c.height<=200){const k=document.createElement('canvas');copy(c,k);if(mem.size>700)mem.delete(mem.keys().next().value);mem.set(key,k)}};
   const run=()=>{const t=performance.now();for(const [c,[k,f]] of todo){todo.delete(c);if(c.isConnected)draw(c,k,f);if(performance.now()-t>6)break}on=todo.size>0;if(on)next()},next=()=>document.hidden?setTimeout(run,0):requestAnimationFrame(run);
   const eye=window.IntersectionObserver?new IntersectionObserver(l=>l.forEach(e=>{if(!e.isIntersecting)return;eye.unobserve(e.target);const j=later.get(e.target);if(!j)return;later.delete(e.target);todo.set(e.target,j);if(!on){on=true;next()}}),{rootMargin:'250px'}):null;
   return(list,type,attr,f)=>{

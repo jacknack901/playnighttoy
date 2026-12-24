@@ -26,7 +26,7 @@ let got=null,fresh=false,ids={},adult=false,last5='',say='',sayT=0;
 const srv=()=>Date.now()+(B()?B().off||0:0),span=ms=>{const m=Math.max(1,Math.ceil(ms/6e4));return m>=60?Math.floor(m/60)+' 小時'+(m%60?' '+m%60+' 分':''):m+' 分鐘'},md=d=>String(d||'').slice(5).replace('-','/');
 const petNow=()=>D().pets.find(p=>p.id===D().petId)||D().pets[0]||null;
 /* 盲盒本體：自己畫的像素紙盒 */
-function boxArt(c){
+function boxArt(c){if(window.PN_BOX)return PN_BOX(c);
   c.width=70;c.height=66;const g=c.getContext('2d'),F=(a,x,y,w,h)=>{g.fillStyle=a;g.fillRect(x,y,w,h)};
   F('rgba(29,43,79,.18)',9,60,54,4);F('#1d2b4f',10,16,50,46);F('#5b8ff0',12,18,46,42);F('#7fabff',12,18,34,42);F('#3f6fd0',46,18,12,42);F('#1d2b4f',6,8,58,14);F('#ffd04a',8,10,54,10);F('#ffeaa6',8,10,54,3);F('#d8921a',46,10,16,10);
   F('#fffaf0',18,27,24,26);F('#1d2b4f',24,31,12,4);F('#1d2b4f',32,35,4,5);F('#1d2b4f',28,39,6,4);F('#1d2b4f',28,46,6,4);[[14,24],[41,24],[14,54],[41,54]].forEach(p=>F('#ffd04a',p[0],p[1],3,3));[[3,3],[64,4],[33,2]].forEach(([x,y])=>{F('#ffd04a',x,y-2,2,6);F('#ffd04a',x-2,y,6,2)});
@@ -73,7 +73,7 @@ function petHtml(){
 /* 小窩底圖加上寵物；0.6 秒換一格動作 */
 let step=0;
 function room(root){
-  root.querySelectorAll('canvas[data-room]').forEach(c=>{const p=petNow(),S=2,bg=document.createElement('canvas');window.PX_ROOM(c.dataset.room,bg);c.width=bg.width*S;c.height=bg.height*S;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(bg,0,0,c.width,c.height);if(p&&!c.dataset.out){const s=A.petPic(p,step%2),k=p.adult?1.5:1.25,w=Math.round(s.width*k),h=Math.round(s.height*k);g.fillStyle='rgba(29,43,79,.2)';g.fillRect(c.width/2-22,c.height-13,44,4);g.drawImage(s,Math.round((c.width-w)/2),c.height-10-h,w,h)}});
+  root.querySelectorAll('canvas[data-room]').forEach(c=>{const p=petNow(),S=2,bg=document.createElement('canvas');window.PX_ROOM(c.dataset.room,bg);const bz=bg.k||1;c.width=bg.width/bz*S;c.height=bg.height/bz*S;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(bg,0,0,c.width,c.height);if(p&&!c.dataset.out){const s=A.petPic(p,step%2),k=(p.adult?1.5:1.25)/(s.k||1)*1.05,w=Math.round(s.width*k),h=Math.round(s.height*k);g.fillStyle='rgba(29,43,79,.2)';g.fillRect(c.width/2-22,c.height-13,44,4);g.drawImage(s,Math.round((c.width-w)/2),c.height-10-h,w,h)}});
 }
 setInterval(()=>{if(document.hidden)return;const e=document.getElementById('avPet');if(!e||e.hidden)return;if(!A.still){step++;room(e)}const c=C(),l=e.querySelector('[data-tripleft]');if(l&&c&&c.trip){const n=c.trip.ready-srv();if(n<=0&&/再/.test(l.textContent))A.paint();else if(n>0)l.textContent=`再 ${span(n)}回來`}},600);
 const talk=s=>{say=s;clearTimeout(sayT);sayT=setTimeout(()=>{say='';if(A.tab()==='pet')A.paint()},2600)};

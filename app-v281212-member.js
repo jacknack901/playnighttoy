@@ -476,8 +476,8 @@ function memberShowV281258(title,lines){
   try{
     let look={gender:1,race:'race.human',hair:'hair.bob',outfit:'outfit.dress',hat:'hat.none',back:'back.none',hand:'hand.none',hairC:4,skin:0,eye:1,face:0,cloth:0,cloth2:3};
     try{const c=JSON.parse(localStorage.getItem('wanye:avatar')||'null');if(c?.data?.look&&c.data.created)look=c.data.look}catch(e){}
-    const pic=i=>{const s=PX.doll(PX.lookDNA(look),i),c=document.createElement('canvas');c.width=s.W;c.height=s.H;c.getContext('2d').putImageData(new ImageData(s.data(),s.W,s.H),0,0);return c};
-    const scene=new Image();scene.src='./assets/village-scene.png?v=281251a';
+    const pic=i=>{const s=PX.doll(PX.lookDNA(look),i),c=document.createElement('canvas');c.width=s.W;c.height=s.H;c.k=s.k||1;c.getContext('2d').putImageData(new ImageData(s.data(),s.W,s.H),0,0);return c};
+    const scene=new Image();scene.src='./assets/village-scene-281297.png';
     const usual=Math.max(2500,Math.min(15000,Number(localStorage.getItem('wanye:loginMs'))||5000));
     return MEMBER_SHOW_V281258=PX_SHOW.open({kind:'walk',title,lines,frames:[pic(0),pic(1)],scene,pace:usual/1.9,min:700});
   }catch(e){return null}

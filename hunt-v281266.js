@@ -196,11 +196,11 @@ function idleTick(){
 }
 function step(){ax.t++;ax.at=performance.now();if(ax.q.length){const l=ax.q.filter(x=>x.t<=ax.t);ax.q=ax.q.filter(x=>x.t>ax.t);l.forEach(x=>x.f())}if(ax.flash)ax.flash--;if(ax.shake)ax.shake--;if(ax.hurt)ax.hurt--;ax.pops.forEach(p=>p.a++);ax.pops=ax.pops.filter(p=>p.a<11);ax.fx.forEach(p=>p.a++);ax.fx=ax.fx.filter(p=>p.a<7)}
 function draw(){
-  if(!ctx||!d||!W)return;const g=ctx,f=fight&&fight.now,st=f?f.st:Math.max(1,d.st),bg=R.scene(st,W,H),sx=Math.floor(ax.x)%(bg.width),q=ax.shake?(ax.shake%2?2:-2):0;
-  g.clearRect(0,0,W,H);g.save();g.translate(q,0);g.drawImage(bg,-sx,0);if(sx+W>bg.width)g.drawImage(bg,bg.width-sx,0);
+  if(!ctx||!d||!W)return;const g=ctx,f=fight&&fight.now,st=f?f.st:Math.max(1,d.st),bg=R.scene(st,W,H),bw=bg.width/(bg.k||1),bh=bg.height/(bg.k||1),sx=Math.floor(ax.x)%bw,q=ax.shake?(ax.shake%2?2:-2):0;
+  g.clearRect(0,0,W,H);g.save();g.translate(q,0);g.drawImage(bg,-sx,0,bw,bh);if(sx+W>bw)g.drawImage(bg,bw-sx,0,bw,bh);
   const hero=A.hero(ax.t%14<7?0:1),w=d.wear[0],hx=HX(),fy=H-10,T=now(),jid=d.job&&d.job.id,sh=(x,a)=>{g.fillStyle='rgba(20,28,60,.24)';g.fillRect(Math.round(x-a),fy-2,a*2,3);g.fillRect(Math.round(x-a+3),fy-3,a*2-6,5)};
   const mob=f?R.mob(f.st,f.boss):ax.mob,mx=f?fight.mx:ax.mx;
-  if(mob&&!(f&&fight.dead>5)&&!(!f&&ax.phase==='die'&&ax.wait<2)){const dead=f?fight.dead:ax.phase==='die'?6-ax.wait:0,k=f&&f.boss?1.35:1,sq=ax.t%10<5?0:1,mw=mob.width*k,mh=mob.height*k*(1-dead*.13);sh(mx,18*k);g.save();if(dead)g.globalAlpha=Math.max(0,1-dead*.17);if(ax.flash&&!dead)g.filter='brightness(1.9)';g.drawImage(mob,Math.round(mx-mw/2+(f&&fight.mlunge?-fight.mlunge*3:0)+(ax.flash?2:0)),Math.round(fy-mh+2+sq),Math.round(mw),Math.round(mh-sq));g.restore()}
+  if(mob&&!(f&&fight.dead>5)&&!(!f&&ax.phase==='die'&&ax.wait<2)){const dead=f?fight.dead:ax.phase==='die'?6-ax.wait:0,k=f&&f.boss?1.35:1,sq=ax.t%10<5?0:1,mz=mob.k||1,mw=mob.width/mz*k,mh=mob.height/mz*k*(1-dead*.13);sh(mx,18*k);g.save();if(dead)g.globalAlpha=Math.max(0,1-dead*.17);if(ax.flash&&!dead)g.filter='brightness(1.9)';g.drawImage(mob,Math.round(mx-mw/2+(f&&fight.mlunge?-fight.mlunge*3:0)+(ax.flash?2:0)),Math.round(fy-mh+2+sq),Math.round(mw),Math.round(mh-sq));g.restore()}
   if(hero)N.hero(ax,sty(),{g,T,hx,fy,tx:TX(),hero,wear:w?R.held(w):jid?R.job(jid,d.job.t||1):null,rare:w?w.r:0,walk:f?fight.go:ax.phase==='walk',hurt:ax.hurt});N.shots(ax,g,T);
   if(f&&f.sh){g.strokeStyle='rgba(156,196,255,.9)';g.lineWidth=2;g.beginPath();g.ellipse(hx,fy-24,24,29,0,0,7);g.stroke()}
   ax.fx.forEach(p=>{const a=p.a,x=p.x,y=p.y,c=COL[p.k]||'#fff',P=(X,Y,s,cc)=>{g.fillStyle=cc||c;g.fillRect(Math.round(x+X),Math.round(y+Y),s,s)};
@@ -218,7 +218,7 @@ function draw(){
   g.restore()}
 setInterval(()=>{if(document.hidden||!shown||!root||root.hidden||!d||!d.on||!ctx||still)return;const r=$('hnView');if(!r)return;const b=r.getBoundingClientRect();if(!fight&&(b.bottom<0||b.top>innerHeight))return;step();if(fight)fightTick();else if(!busy||busy!=='fight')idleTick();else{ax.x+=2;if(ax.mx<W+40)ax.mx+=8}draw()},85);
 setInterval(()=>{tell();if(document.hidden||!shown||!root||root.hidden||!d||!d.on)return;const m=mins(),g=$('hnGot');if(!g)return;const c=root.querySelector('[data-hn=collect]');if(c&&!busy&&!fight)c.disabled=m<1;$('hnFill').style.width=m/d.capMin*100+'%';$('hnTime').textContent=m>=d.capMin?`滿 ${span(d.capMin)} 了，先收成才會繼續累積`:`已經掛機 ${span(m)}，最多累積 ${span(d.capMin)}`;const t=lootText();if(g.dataset.t!==t){g.dataset.t=t;g.innerHTML=t;pics(g)}},1000);
-addEventListener('resize',()=>{if(shown)stage()});
+let rz=0;addEventListener('resize',()=>{if(!shown)return;stage();clearTimeout(rz);rz=setTimeout(()=>{if(shown)stage()},350)});/* 轉向時版面要等一下才定位，再量一次 */
 
 /* ---- 播放戰鬥 ---- */
 const NAME={};

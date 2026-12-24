@@ -4,7 +4,7 @@
 const K=2,W=360,H=250,CX=180,CY=158,RX=132,RY=68,N=window.PX,TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const NPC={gender:0,race:'race.human',hair:'hair.spiky',outfit:'outfit.overall',hat:'hat.none',back:'back.none',hand:'hand.none',hairC:0,skin:1,eye:0,face:0,cloth:4,cloth2:1};
 const BOSS={gender:0,race:'race.imp',hair:'hair.long',outfit:'outfit.starrobe',hat:'hat.crown',back:'back.cape',hand:'hand.none',hairC:3,skin:0,eye:4,face:3,cloth:7,cloth2:4};
-const sprite=s=>{const c=document.createElement('canvas');c.width=s.W;c.height=s.H;const g=c.getContext('2d'),d=g.createImageData(s.W,s.H);d.data.set(s.data());g.putImageData(d,0,0);return c};
+const sprite=s=>{const c=document.createElement('canvas');c.width=s.W;c.height=s.H;c.k=s.k||1;const g=c.getContext('2d'),d=g.createImageData(s.W,s.H);d.data.set(s.data());g.putImageData(d,0,0);return c};
 const doll=l=>{try{return sprite(N.doll(N.lookDNA(l)))}catch(e){return null}};
 const dlg=document.createElement('dialog');dlg.className='bt-dlg';dlg.setAttribute('aria-label','陀螺對戰');
 dlg.innerHTML=`<div class="bt-head"><span data-t="me"></span><b data-t="score" aria-live="polite">0：0</b><span data-t="foe"></span></div><canvas width="${W*K}" height="${H*K}" role="img" aria-label="對戰場地"></canvas><p class="bt-call" role="status"></p><div class="bt-foot"></div>`;
@@ -37,7 +37,7 @@ function drawTop(fr,x,y,spin,o={}){
 }
 const snd=(n,v)=>window.SFX&&SFX(n,v);
 function people(){
-  const put=(c,x,flip,hop)=>{if(!c)return;const k=1.15,w=c.width*k,h=c.height*k;g.save();g.translate(x,86-(hop?Math.abs(Math.sin(performance.now()/110))*5:0));if(flip)g.scale(-1,1);g.drawImage(c,-w/2,-h,w,h);g.restore()};
+  const put=(c,x,flip,hop)=>{if(!c)return;const k=1.15/(c.k||1),w=c.width*k,h=c.height*k;g.save();g.translate(x,86-(hop?Math.abs(Math.sin(performance.now()/110))*5:0));if(flip)g.scale(-1,1);g.drawImage(c,-w/2,-h,w,h);g.restore()};
   put(S.meDoll,44,false,S.cheer===1);put(S.foeDoll,W-44,true,S.cheer===2);
 }
 const sparks=[];function spark(x,y,n,c){if(!c)snd(n>=28?'burst':'clash',n>=14?1:.6);for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(.8,4);sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.7-1.2,t:rnd(9,22),c:c||(Math.random()<.5?'#ffe27a':'#ff9b3d')})}}
