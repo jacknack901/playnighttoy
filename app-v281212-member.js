@@ -396,10 +396,32 @@ function memberProfileHtmlV281226(d,c,contact,points){
     ${f.list.length?`<ul>${f.list.map(x=>`<li><span>${esc(x.name)}<small>${esc(x.createdAt)}</small></span><b class="${x.status==='已發放'?'ok':''}">${x.status==='已發放'?'+'+x.points+' 點':'尚未達成'}</b></li>`).join('')}</ul>`:''}
     ${f.usedCode&&f.myStatus!=='已發放'?`<p class="mc-sub">你是朋友推薦加入的，累積消費滿 ${money(f.minSpend)} 可以得到 ${f.myPoints} 點。</p>`:''}
   </section>`:'';
-  return `${tier}<section class="mc-card"><h3>我的資料</h3><dl class="mc-info">
+  return `${memberAccountHtmlV281294(d,c)}${tier}<section class="mc-card"><h3>我的資料</h3><dl class="mc-info">
     ${m?.village?row('人物名稱',m.village.created?`${esc(m.village.show)} <button type="button" class="mc-nick" onclick="WANYE.editNick()">${m.village.nick?'改名':'取名字'}</button>`:'<a href="./avatar.html#today">先到頑夜村選角色</a>'):''}${row('姓名',esc(c.name||'—'))}${row('手機',esc(c.phoneMasked||'—'))}${row('LINE ID',esc(m?.lineId||contact.lineId||'—'))}${row('加入日期',esc(String(c.memberJoinedAt||'—').slice(0,10)))}
     ${row('可用點數',Number(points||0).toLocaleString()+' 點')}${row('已使用點數',Number(c.redeemedPoints||0).toLocaleString()+' 點')}${row('累積消費',money(c.totalSpend||0))}${row('最近消費',esc(String(c.lastSpendAt||'尚無紀錄').slice(0,10)))}
   </dl><p class="mc-sub">資料有誤請聯絡 <a href="https://lin.ee/sUCSbJV" target="_blank" rel="noopener">官方 LINE</a> 修改。</p></section>${refer}`;
+}
+/* v28.12.94：密碼、姓名、LINE ID 都在這裡補 */
+function memberAccountHtmlV281294(d,c){
+  const a=d.account;if(!a)return'';try{a.password?localStorage.setItem('wanye:hasPw','1'):localStorage.removeItem('wanye:hasPw')}catch(e){}
+  const pw=`<form onsubmit="return WANYE.saveAccount(event,'password')"><input type="text" autocomplete="username" value="${esc(memberContactProfile().phone)}" hidden>${a.password?'<div class="field"><label for="mpNow">目前的密碼</label><input id="mpNow" type="password" autocomplete="current-password"></div>':''}<div class="field"><label for="mpNew">新密碼（6 個字以上）</label><input id="mpNew" type="password" autocomplete="new-password" minlength="6" maxlength="64"></div><div class="form-error hidden" role="alert"></div><button class="member-primary-btn">${a.password?'換成新密碼':'設定密碼'}</button></form>`;
+  const fill=a.autoName||!a.line?`<form onsubmit="return WANYE.saveAccount(event,'profile')"><h3>補上姓名和 LINE ID</h3><p>商城下單、連線抽和領獎時會用到。填好後要修改，請聯絡店家。</p>${a.autoName?'<div class="field"><label for="mpName">姓名</label><input id="mpName" autocomplete="name" maxlength="60"></div>':''}${a.line?'':'<div class="field"><label for="mpLine">LINE ID</label><input id="mpLine" autocapitalize="none" maxlength="40"></div>'}<div class="form-error hidden" role="alert"></div><button class="member-primary-btn">儲存</button></form>`:'';
+  const must=!a.password&&!a.line||a.temp;
+  return `<section class="mc-card mc-account">${must?`<h3>${a.temp?'請換成自己的密碼':'設定密碼'}</h3><p>${a.temp?'你現在用的是店家給的臨時密碼，7 天後會失效。':'還沒設定密碼。換手機或清除瀏覽器資料後，會登不進來。'}</p>${pw}`:`<details><summary>${a.password?'更換密碼':'設定密碼（設好後改用密碼登入，不再用 LINE ID）'}</summary>${pw}</details>`}${fill}</section>`;
+}
+async function saveAccountV281294(ev,op){
+  ev.preventDefault();const f=ev.target,b=f.querySelector('button'),err=f.querySelector('.form-error'),v=id=>f.querySelector(id)?.value.trim()||'',label=b.textContent;
+  const bad=t=>{err.textContent=t;err.classList.remove('hidden')};err.classList.add('hidden');
+  const p=op==='password'?{op,password:f.querySelector('#mpNew').value,current:f.querySelector('#mpNow')?.value||''}:{op,name:v('#mpName'),lineId:v('#mpLine')};
+  if(op==='password'&&p.password.length<6)return bad('密碼請用 6 個字以上。'),false;if(op==='profile'&&!p.name&&!p.lineId)return bad('請至少填一格。'),false;
+  if(b.disabled)return false;b.disabled=true;b.textContent='儲存中…';
+  WANYE_RPC.write('memberAccountV281294',[p,S.memberToken,S.deviceId],60000).then(r=>{
+    if(!r?.memberToken)throw new Error('回傳資料不完整，請再試一次。');
+    S.memberToken=r.memberToken;localStorage.setItem('wanye:memberToken',r.memberToken);dropMemberVaultV281240();VAULT_KEY_V281294='';
+    const d=S.member.data;d.account=r.account;d.profile.name=r.name;if(d.memberCenter)d.memberCenter.lineId=r.lineId;S.member.memberToken=r.memberToken;persistMember(S.member,{lineId:r.lineId,name:r.name});
+    renderMember('profile');toast(r.message||'已儲存');
+  }).catch(e=>{bad(e.message||'儲存失敗，請再試一次。');b.disabled=false;b.textContent=label});
+  return false;
 }
 function editNickV281268(){
   const c=S.member?.data?.memberCenter;if(!c?.village||!window.NICK)return;
@@ -549,16 +571,20 @@ function showLoginSpeedV281239(){
   e.textContent='登入測速｜總共 '+s(w.total)+'｜後端處理完 '+s(w.reply)+'｜取回結果 '+(w.reply?s(Math.max(1,w.total-w.reply)):'—')+'｜詢問 '+w.polls+' 次';
   document.body.appendChild(e);
 }
+/* v28.12.94：第二格可能是密碼，只有伺服器回的 LINE ID 才能存。舊後端沒回 account，那一格就一定是 LINE ID */
+let VAULT_KEY_V281294='';
+function memberOwnLineV281294(r,typed){const d=r?.data||{};return d.account?String(d.memberCenter?.lineId||''):typed}
+function keepLineV281294(line,on){on?localStorage.setItem('wanye:rememberMe','1'):localStorage.removeItem('wanye:rememberMe');on&&line?localStorage.setItem('wanye:rememberLineId',line):localStorage.removeItem('wanye:rememberLineId')}
 async function memberLogin(){
-  const lineId=$('#memberLineId')?.value.trim()||'',phone=$('#memberPhone')?.value.replace(/[\s-]/g,'')||'';
-  if(!lineId||!phone)return toast('請輸入 LINE ID 與手機號碼');
+  const lineId=$('#memberLineId')?.value.trim()||'',phone=$('#memberPhone')?.value.replace(/[\s-]/g,'')||'';   // lineId 這格現在可以是密碼，不能存起來
+  if(!phone)return toast('請輸入手機號碼');
   const b=$('#memberLoginBtn');
   if(b){b.disabled=true;b.textContent='快速驗證中…'}
   $('#memberLoginError')?.classList.add('hidden');
   const sentAt=Date.now(),asked=memberLoginRpc(lineId,phone);asked.catch(()=>{});
   const known=await openMemberVaultV281240(lineId,phone);
   if(known){
-    S.member=known;MEMBER_PREVIEW_V281240=true;saveMemberContact({phone,lineId,name:known.data.profile.name||''});
+    S.member=known;MEMBER_PREVIEW_V281240=true;saveMemberContact({phone,name:known.data.profile.name||''});
     renderMember();setMemberSyncStateV281202('syncing','已先顯示上次資料，正在確認登入，請先不要離開這一頁');
     if(/[?&]next=/.test(location.search))memberLoginLoaderStartV281202();
   }else memberLoginLoaderStartV281202();
@@ -568,10 +594,10 @@ async function memberLogin(){
     showLoginSpeedV281239();
     S.memberToken=r.memberToken||r.token||'';
     if(S.memberToken)localStorage.setItem('wanye:memberToken',S.memberToken);
-    if($('#rememberLineId')?.checked)localStorage.setItem('wanye:rememberLineId',lineId);else localStorage.removeItem('wanye:rememberLineId');
-    persistMember(r,{phone,lineId});
+    const own=memberOwnLineV281294(r,lineId);keepLineV281294(own,!!$('#rememberLineId')?.checked);
+    persistMember(r,{phone,lineId:own});
     MEMBER_SESSION_CONFIRMED=true;MEMBER_PREVIEW_V281240=false;
-    if($('#rememberLineId')?.checked)saveMemberVaultV281240(r,lineId,phone);else dropMemberVaultV281240();
+    if($('#rememberLineId')?.checked&&lineId){saveMemberVaultV281240(r,lineId,phone);VAULT_KEY_V281294=lineId}else dropMemberVaultV281240();
     (r.preferences?.favorites||r.data?.preferences?.favorites||[]).forEach(x=>S.favorites.add(String(x.id||x.targetId)));
     saveFav();
     renderMember();
@@ -579,7 +605,7 @@ async function memberLogin(){
     if(!known||MEMBER_SHOW_V281258)await memberLoginLoaderFinishV281202(true,r);
     toast('登入成功');
     if(r.fast)refreshMember({silent:true,keepCached:true}).catch(()=>{});
-    else attachGroupKujiBackgroundV281129(phone,lineId);
+    else attachGroupKujiBackgroundV281129(phone,own);
   }catch(e){
     if(known){
       MEMBER_PREVIEW_V281240=false;S.member=null;localStorage.removeItem('wanye:memberContact');
@@ -594,10 +620,9 @@ function showAuth(tab){const isLogin=tab!=='register';$('#memberLoginPanel')?.cl
 async function memberRegister(){
   const name=$('#memberRegisterName')?.value.trim()||'',phone=$('#memberRegisterPhone')?.value.replace(/[\s-]/g,'')||'',lineId=$('#memberRegisterLineId')?.value.trim()||'',err=$('#memberRegisterError'),b=$('#memberRegisterBtn');
   if(err){err.textContent='';err.classList.add('hidden')}
-  if(!name||!phone||!lineId){const msg='請填寫姓名、手機號碼與 LINE ID';if(err){err.textContent=msg;err.classList.remove('hidden')}return toast(msg)}
-  if(!/^0?9\d{8}$/.test(phone.replace(/\D/g,''))&&!/^\d{8,15}$/.test(phone.replace(/\D/g,''))){const msg='請填寫正確手機號碼';if(err){err.textContent=msg;err.classList.remove('hidden')}return toast(msg)}
-  if(lineId.replace(/^@+/,'').replace(/\s+/g,'').length<2){const msg='請填寫正確 LINE ID';if(err){err.textContent=msg;err.classList.remove('hidden')}return toast(msg)}
-  if(b){b.disabled=true;b.textContent='建立會員中…'}
+  if(!/^0?9\d{8}$/.test(phone.replace(/\D/g,''))&&(!lineId||!/^\d{8,15}$/.test(phone.replace(/\D/g,'')))){const msg='請填寫正確的手機號碼，例如 0912345678';if(err){err.textContent=msg;err.classList.remove('hidden')}return toast(msg)}
+  if(lineId&&lineId.replace(/^@+/,'').replace(/\s+/g,'').length<2){const msg='請填寫正確 LINE ID';if(err){err.textContent=msg;err.classList.remove('hidden')}return toast(msg)}
+  if(b){b.disabled=true;b.textContent='註冊中…'}
   const show=memberShowV281258('辦理入村',['正在寫你的村民證…','蓋上村長的印章…','幫你準備背包…','快好了…']);MEMBER_SHOW_V281258=null;
   try{
     const r=await WANYE_RPC.write('memberPortalRegisterV281040',[{name,phone,lineId,referralCode:$('#memberRegisterReferral')?.value.trim()||''},S.deviceId],60000);
@@ -605,21 +630,22 @@ async function memberRegister(){
     localStorage.removeItem('wanye:memberDeviceOverrideV281106');
     S.memberToken=r.memberToken||r.token||'';
     if(S.memberToken)localStorage.setItem('wanye:memberToken',S.memberToken);
-    localStorage.setItem('wanye:rememberLineId',lineId);localStorage.removeItem('wanye:referral');
-    persistMember(r,{name,phone,lineId});
+    keepLineV281294(lineId,true);localStorage.removeItem('wanye:referral');MEMBER_VIEW='profile';
+    persistMember(r,{name:r.data.profile.name||name,phone,lineId});
     MEMBER_SESSION_CONFIRMED=true;
     (r.preferences?.favorites||r.data?.preferences?.favorites||[]).forEach(x=>S.favorites.add(String(x.id||x.targetId)));
     saveFav();
     if($('#memberLineId'))$('#memberLineId').value=lineId;if($('#memberPhone'))$('#memberPhone').value=phone;if($('#rememberLineId'))$('#rememberLineId').checked=true;
-    renderMember();if(show)await show.ok({title:name+'，歡迎加入！',text:'你已經是頑夜村的村民了。',auto:1200});
+    renderMember();if(show)await show.ok({title:(name?name+'，':'')+'歡迎加入！',text:'你已經是頑夜村的村民了。',auto:1200});
     setMemberSyncStateV281202(r.fast?'syncing':'ready',r.fast?'會員建立完成，正在背景補齊紀錄':'會員資料已同步');
     toast(r.message||'會員註冊成功');
     if(r.fast)refreshMember({silent:true,keepCached:true}).catch(()=>{});
   }catch(e){
     if(show)show.fail();
     let msg=e?.message||'會員註冊失敗';if(unsupportedMemberRpc(e))msg='會員註冊後端尚未更新，請先聯絡頑夜客服協助。';
+    if(/請輸入姓名|LINE ID 為必填/.test(msg)){const m=$('#memberRegisterMore');if(m)m.open=true;msg='請把下面的姓名和 LINE ID 也填上，再按一次。'}
     if(err){err.textContent=msg;err.classList.remove('hidden')}toast(msg);
-  }finally{if(b){b.disabled=false;b.textContent='建立會員並登入'}}
+  }finally{if(b){b.disabled=false;b.textContent='註冊並登入'}}
 }
 async function refreshMember(opts={}){
   if(!S.memberToken)return null;
@@ -634,7 +660,7 @@ async function refreshMember(opts={}){
     MEMBER_PREVIEW_V281240=false;
     setMemberSyncStateV281202('ready','會員資料已同步');
     const contact=memberContactProfile();
-    if(localStorage.getItem('wanye:rememberLineId'))saveMemberVaultV281240(r,contact.lineId,contact.phone);
+    if(localStorage.getItem('wanye:rememberMe')&&VAULT_KEY_V281294)saveMemberVaultV281240(r,VAULT_KEY_V281294,contact.phone);
     attachGroupKujiBackgroundV281129(contact.phone,contact.lineId);
     return r;
   }catch(e){
@@ -660,9 +686,10 @@ async function memberLogout(){
 function memberTab(type,btn){MEMBER_VIEW=type||'preorders';$$('[data-member-tab]').forEach(x=>x.classList.remove('on'));btn?.classList.add('on');renderMember(MEMBER_VIEW)}
 async function initMember(){
   const remembered=localStorage.getItem('wanye:rememberLineId')||'',contact=readJson('wanye:memberContact',{})||{};
-  if($('#memberLineId'))$('#memberLineId').value=remembered||contact.lineId||'';
+  // 有設密碼的人不預填；沒設密碼的照舊帶出 LINE ID
+  if($('#memberLineId'))$('#memberLineId').value=localStorage.getItem('wanye:hasPw')?'':remembered||contact.lineId||'';
   if($('#memberPhone'))$('#memberPhone').value=contact.phone||'';
-  if($('#rememberLineId'))$('#rememberLineId').checked=!!(remembered||contact.lineId);
+  if($('#rememberLineId'))$('#rememberLineId').checked=!!(remembered||contact.lineId||localStorage.getItem('wanye:rememberMe'));
   if($('#memberRegisterName'))$('#memberRegisterName').value=contact.name||'';
   if($('#memberRegisterPhone'))$('#memberRegisterPhone').value=contact.phone||'';
   if($('#memberRegisterLineId'))$('#memberRegisterLineId').value=remembered||contact.lineId||'';
@@ -698,6 +725,6 @@ async function submitWish(){if(!S.memberToken){toast('請先登入會員後再�
 async function shopMore(){if(!S.hasMore)return;$('#shopMore').disabled=true;$('#shopMore').textContent='載入中…';await fetchShop(false)}
 function initFollow(){const e=$('#homeFollow');if(e)e.innerHTML=['寶可夢','航海王','戰鬥陀螺','三麗鷗'].map(x=>`<a class="chip" href="./shop.html?ip=${encodeURIComponent(x)}">＋ ${x}</a>`).join('')}
 async function registerSW(){return true}
-window.WANYE={copyReferral:copyReferralV281226,editNick:editNickV281268,memberLogin,memberRegister,showAuth,memberLogout,memberTab,memberPreorderFilter:setMemberPreorderFilterV2812121,memberConfirmPreorderPickup:memberConfirmPreorderPickupV28121510,openWish,submitWish,shopMore,openSearch,openCart,openProduct,openDraw,submitOnlineOrder,openActivitySignup,submitActivitySignup,openJapanProxyReservation,submitJapanProxyReservation,updateJapanProxyEstimate:updateJapanProxyEstimateV281039};
+window.WANYE={saveAccount:saveAccountV281294,copyReferral:copyReferralV281226,editNick:editNickV281268,memberLogin,memberRegister,showAuth,memberLogout,memberTab,memberPreorderFilter:setMemberPreorderFilterV2812121,memberConfirmPreorderPickup:memberConfirmPreorderPickupV28121510,openWish,submitWish,shopMore,openSearch,openCart,openProduct,openDraw,submitOnlineOrder,openActivitySignup,submitActivitySignup,openJapanProxyReservation,submitJapanProxyReservation,updateJapanProxyEstimate:updateJapanProxyEstimateV281039};
 document.addEventListener('DOMContentLoaded',()=>{bindGlobal();initFollow();registerSW();const p=document.body.dataset.page,immediate=(p==='online'&&$('#onlineGrid .draw-card'))||(p==='home'&&($('#homeKujiGrid .draw-card')||$('#homeEvents .activity-card')))||(p==='member'&&!!S.member);if(!immediate&&p!=='shop')showPageLoader(p);else hidePageLoader();const run=p==='home'?initHome:p==='shop'?initShop:p==='kuji'?initKuji:p==='online'?initOnline:p==='activities'?initActivities:p==='member'?initMember:null;const done=()=>{hidePageLoader();idleTask(warmShopCache);if(p==='home')setTimeout(()=>showDailyKujiIfNeeded(false),420)};if(run)Promise.resolve(run()).catch(e=>{console.error(e);if(!(p==='shop'&&$('#shopGrid .product-card')))toast('部分資料載入失敗')}).finally(done);else done();syncCounts()});
 })();

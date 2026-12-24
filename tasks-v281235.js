@@ -230,8 +230,10 @@ async function refresh(){
   loading=false;paint();
 }
 const PX_PICS=id=>{const c=document.createElement('canvas');try{window.AVATAR_PIC(id,c)}catch(e){return null}return c};
+const queue=new Set();
 async function send(id,name,args,done,stage){
-  if(busy)return;const show=stage&&window.PX_SHOW?PX_SHOW.open(stage):null;
+  if(busy===id||queue.has(id))return;if(busy){queue.add(id);while(busy)await new Promise(r=>setTimeout(r,80));queue.delete(id)}
+  const show=stage&&window.PX_SHOW?PX_SHOW.open(stage):null;
   busy=id;note='';error='';++seq;loading=false;paint();
   try{const d=await WANYE_RPC.write(name,[token(),device(),...args],60000);data=d;open='';delete drafts[id];store(d);tell();const now=d.tasks.find(x=>x.id===id);note=d.claimed?(d.replayed?'這筆消費之前就補登過了。':`補登完成：消費 ${num(d.claimed.amount)} 元${d.claimed.points?'，得到 '+num(d.claimed.points)+' 點':''}。`):d.gained?'簽到完成，得到'+(d.gainedText||'抽獎券碎片 '+d.gained+' 個')+'。':now&&now.state==='pending'?'已送出，店家確認後就會發獎。':now&&now.state==='held'?'已登記，過了退貨期會自動發放。':done;if(show){busy='';paint();await show.ok({title:stage.good,text:note})}else if(window.SFX)SFX('coin')}
   catch(e){if(show)show.fail();if(DEAD.test(e.message||'')){expired=token();open='';window.dispatchEvent(new CustomEvent('wanye:expired'))}else error=e.message||'沒有成功，請再試一次。';if(window.SFX)SFX('bad')}

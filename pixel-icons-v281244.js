@@ -51,6 +51,17 @@ window.PX_ROOM=(id,c)=>{
     else{r('#e8c796',0,0,96,40);for(let x=0;x<96;x+=12)r('#d6b27d',x,0,1,40);r('#8a5a34',31,5,34,25);r('#a8e0f5',34,8,28,19);r('#fff',38,12,8,2);r('#7cc47c',34,22,28,5);r('#8a5a34',47,8,2,19);r('#8a5a34',34,17,28,2);r('#d9576b',28,3,6,28);r('#d9576b',62,3,6,28);r('#b8415a',33,3,1,28);r('#b8415a',62,3,1,28);r('#6b4326',0,39,96,2);r('#b98350',0,41,96,19);for(let y=46;y<60;y+=6)r('#a06f40',0,y,96,1);disc('#7fb5e8',48,55,30,5);disc('#a8cff2',48,55,25,3);r('#8a5a34',6,28,14,13);r('#a97047',7,29,12,4);disc('#5aa35a',13,23,5);r('#e07a5f',10,26,7,3)}}
   c.width=96;c.height=60;c.getContext('2d').drawImage(m,0,0)};
 /* 把物品、造型或寵物畫到 canvas */
+/* v28.12.94 一次要畫很多小圖時：看得到的先畫，最多佔 8 毫秒，剩下的分到後面幾格；畫過的記起來，下次直接貼上 */
+window.PX_SOON=(()=>{
+  const mem=new Map(),todo=new Map(),later=new WeakMap();let on=false;
+  const copy=(s,c)=>{c.width=s.width;c.height=s.height;c.getContext('2d').drawImage(s,0,0)};
+  const draw=(c,key,f)=>{const m=mem.get(key);if(m)return copy(m,c);try{f(key.slice(key.indexOf('|')+1),c)}catch(e){return}if(c.width&&c.height&&c.width<=160&&c.height<=160){const k=document.createElement('canvas');copy(c,k);if(mem.size>700)mem.delete(mem.keys().next().value);mem.set(key,k)}};
+  const run=()=>{const t=performance.now();for(const [c,[k,f]] of todo){todo.delete(c);if(c.isConnected)draw(c,k,f);if(performance.now()-t>6)break}on=todo.size>0;if(on)next()},next=()=>document.hidden?setTimeout(run,0):requestAnimationFrame(run);
+  const eye=window.IntersectionObserver?new IntersectionObserver(l=>l.forEach(e=>{if(!e.isIntersecting)return;eye.unobserve(e.target);const j=later.get(e.target);if(!j)return;later.delete(e.target);todo.set(e.target,j);if(!on){on=true;next()}}),{rootMargin:'250px'}):null;
+  return(list,type,attr,f)=>{
+    const l=[...list],box=l.map(c=>{if(!eye||!c.isConnected)return true;const r=c.getBoundingClientRect();return r.width>0&&r.bottom>-250&&r.top<innerHeight+250}),t=performance.now();
+    l.forEach((c,i)=>{const k=type+'|'+c.dataset[attr];if(mem.has(k))return draw(c,k,f);if(box[i]&&performance.now()-t<8)return draw(c,k,f);if(c.width===300&&c.height===150)c.width=c.height=30;if(box[i]){todo.set(c,[k,f]);if(!on){on=true;next()}}else{later.set(c,[k,f]);eye.observe(c)}})}
+})();
 window.PX_THUMB=(id,c)=>{
   let s;
   if(/^room\./.test(id))return window.PX_ROOM(id,c);

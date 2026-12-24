@@ -34,9 +34,22 @@
   // v28.12.51: the form route needs a second trip just to ask for the answer (~5.5s). The backend
   // also takes a JSON POST and replies in the same trip (~3s). Used for the village and member
   // actions, which the backend can safely receive twice; orders stay on the form route.
-  var DIRECT=/^(gachaV|getVillageLive|sendVillageChat|reportVillageChat|getDailyPlay|playDaily|getMyAvatar|saveMyAvatar|createMyAvatar|hatchPet|petAction|buyAvatarItem|getSeason|claimSeason|drawLucky|craftV|recycleV|buyShardItem|claimSale|exchangeTicket|getMemberTasks|claimMemberTask|promoTask|japanBuy|japanCam|topCup|cupDesk|queueTimed|liveDraw|store|villageName|hunt|getHunt|checkInMember|getMyTimed|pickTimed|reportTimedPay|claimTimed|memberPortalLoginV281040|memberPortalRefreshV280)/;
+  var DIRECT=/^(memberAccount|gachaV|getVillageLive|sendVillageChat|reportVillageChat|getDailyPlay|playDaily|getMyAvatar|saveMyAvatar|createMyAvatar|hatchPet|petAction|buyAvatarItem|getSeason|claimSeason|drawLucky|craftV|recycleV|buyShardItem|claimSale|exchangeTicket|getMemberTasks|claimMemberTask|promoTask|japanBuy|japanCam|topCup|cupDesk|queueTimed|liveDraw|store|villageName|hunt|getHunt|checkInMember|getMyTimed|pickTimed|reportTimedPay|claimTimed|memberPortalLoginV281040|memberPortalRegisterV281040|memberPortalRefreshV280)/;
   function note(type,action){try{window.dispatchEvent(new CustomEvent('wanye:rpc-write-'+type,{detail:{action:String(action||'')}}))}catch(e){}}
+  // v28.12.94: when the shop is busy the backend turns a request away before doing anything, and
+  // every action here is safe to receive twice. So try again quietly instead of asking the
+  // member to press the button again.
   async function direct(action,args,timeout){
+    for(let i=0;;i++){
+      try{return await direct1(action,args,timeout)}
+      catch(e){
+        const m=String(e&&e.message||''),busy=/人數較多|系統忙碌/.test(m)&&i<3,cut=/^連線中斷/.test(m)&&i<1;
+        if(!busy&&!cut||/VillageLive|VillageChat/.test(action))throw e;
+        await new Promise(r=>setTimeout(r,600+i*800+Math.random()*500));
+      }
+    }
+  }
+  async function direct1(action,args,timeout){
     const url=endpoint();if(!url)throw new Error('尚未設定 GAS 網址');
     const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),timeout||30000),started=Date.now(),isRead=/^(get|memberPortal)/.test(action);let text='';
     note('start',action);

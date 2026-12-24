@@ -96,11 +96,16 @@ const render=id=>{const p=pic(id);return p.ok?keep('3d:'+id,()=>tint(p.img,(own(
 const kPart=id=>!ready(id)&&pic(id).ok?'3d:'+id:id,kTop=eq=>ready(eq[0])?eq[0]:(eq.slice(0,3).every(id=>pic(id).ok)?'3dt:':'top:')+topKey(eq);
 window.PX_TOP_PHOTOS=map=>{let gone=false;for(const id in PHOTO)if(!map[id]){delete PHOTO[id];gone=true}for(const id in map){if(!/^https:\/\//.test(map[id])||PHOTO[id]&&PHOTO[id].url===map[id])continue;const p=PHOTO[id]={url:map[id],ok:false,img:new Image()};p.img.referrerPolicy='no-referrer';p.img.onload=()=>{if(PHOTO[id]!==p)return;p.ok=true;MEM.clear();dispatchEvent(new Event('wanye:top-photo'))};p.img.src=map[id]}if(gone){MEM.clear();dispatchEvent(new Event('wanye:top-photo'))}};
 const memo=(k,f)=>{let c=MEM.get(k);if(!c){c=mk();f(c.getContext('2d',{willReadFrequently:/^t\./.test(k)}));MEM.set(k,c)}return c};
-const show=(src,c)=>{c.width=c.height=src.width;c.style.imageRendering='auto';c.getContext('2d').drawImage(src,0,0)};
-/* 還沒算過的圖排隊畫，每次最多佔 12 毫秒，畫面不會停住 */
+/* 縮圖照實際顯示的大小畫，不用每張都畫 400 點 */
+const small=new WeakMap(),fit=(src,c)=>{const w=c.isConnected?c.clientWidth:0,n=w?Math.min(src.width,Math.ceil(w*Math.min(3,devicePixelRatio||1)/40)*40):src.width;if(n>=src.width)return src;let m=small.get(src);if(!m)small.set(src,m={});if(!m[n]){const t=m[n]=mk(n),g=t.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,n,n)}return m[n]};
+const show=(src,c)=>{src=fit(src,c);c.width=c.height=src.width;c.style.imageRendering='auto';c.getContext('2d').drawImage(src,0,0)};
+/* 還沒算過的圖排隊畫，每一格畫面最多佔 6 毫秒；看不到的先不畫，捲到附近才畫 */
 const line=[],WANT=new WeakMap();let busy=false;
-const pump=()=>{const t=performance.now();while(line.length&&performance.now()-t<12){const[k,f,c]=line.shift();if(WANT.get(c)===k)show(f(),c)}busy=!!line.length;if(busy)setTimeout(pump,0)};
-const paint=(k,f,c,ids)=>{if(wait(ids)){WANT.set(c,'');if(c.width<Z)c.width=c.height=Z;c.style.imageRendering='auto';return}WANT.set(c,k);if(MEM.has(k))return show(MEM.get(k),c);c.width=c.height=Z;c.style.imageRendering='auto';line.push([k,f,c]);if(!busy){busy=true;setTimeout(pump,0)}};
+const next=f=>document.hidden?setTimeout(f,0):requestAnimationFrame(()=>setTimeout(f,0));
+const pump=()=>{const t=performance.now();while(line.length&&performance.now()-t<6){const[k,f,c]=line.shift();if(WANT.get(c)===k)show(f(),c)}busy=!!line.length;if(busy)next(pump)};
+const LATER=new WeakMap(),eye=window.IntersectionObserver?new IntersectionObserver(l=>l.forEach(e=>{if(!e.isIntersecting)return;eye.unobserve(e.target);const f=LATER.get(e.target);LATER.delete(e.target);if(f)f()}),{rootMargin:'250px'}):null;
+const near=c=>{if(!eye||!c.isConnected)return true;const r=c.getBoundingClientRect();return r.width>0&&r.bottom>-250&&r.top<innerHeight+250};
+const paint=(k,f,c,ids)=>{if(!near(c)){WANT.set(c,'');LATER.set(c,()=>paint(k,f,c,ids));eye.observe(c);return}if(wait(ids)){WANT.set(c,'');if(c.width<Z)c.width=c.height=Z;c.style.imageRendering='auto';return}WANT.set(c,k);if(MEM.has(k))return show(MEM.get(k),c);c.width=c.height=Z;c.style.imageRendering='auto';line.push([k,f,c]);if(!busy){busy=true;setTimeout(pump,0)}};
 const keyOf=eq=>ready(eq[0])?eq[0]:'top:'+eq.slice(0,3).join();
 /* 紋章是中間的小圓牌，超越刃是一圈薄環。圖樣用編號決定，都是自己畫的幾何圖形 */
 const topKey=eq=>eq.slice(0,3).concat(eq.slice(4)).join();
