@@ -77,7 +77,7 @@ function newsHtml(){
   const n=news;if(!n||!n.kuji)return '';const item=(u,i,name,sub)=>`<a href="${u}">${img(i)?`<img src="${img(i)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<div style="min-width:0"><span>${esc(name)}</span><small>${sub}</small></div></a>`;let h='<h2>今日賞況</h2>';
   if(n.kuji.length)h+=`<h3>大賞還在的一番賞</h3><div class="pl-news">${n.kuji.map(x=>item('./kuji.html?id='+encodeURIComponent(x.id),x.imageUrl,x.name,`剩 ${num(x.remainingDraws)} 抽，大賞剩 ${num(x.majorRemaining)} 個`)).join('')}</div><p style="margin-top:8px"><a href="./kuji.html">看全部 ${num(n.total)} 套</a></p>`;
   if(n.fresh.length)h+=`<h3>${esc(n.day.slice(5).replace('-','/'))} 新上架 ${num(n.fresh.length)} 件</h3><div class="pl-news">${n.fresh.slice(0,6).map(x=>item('./shop.html?q='+encodeURIComponent(x.name),x.imageUrl,x.name,'NT$ '+num(x.price))).join('')}</div>`;
-  if(n.closing.length)h+=`<h3>快要結單</h3><div class="pl-news">${n.closing.map(x=>item('./shop.html?q='+encodeURIComponent(x.name),x.imageUrl,x.name,`NT$ ${num(x.price)}，${esc(String(x.closeDate).slice(5).replace('-','/'))} 結單`)).join('')}</div>`;
+  if(n.closing.length)h+=`<h3>快要結單</h3><div class="pl-news">${n.closing.map(x=>item('./shop.html?q='+encodeURIComponent(x.name),x.imageUrl,x.name,`${/問價/.test(x.tags||'')||!(x.price>0)?'價格請洽詢':'NT$ '+num(x.price)}，${esc(String(x.closeDate).slice(5).replace('-','/'))} 結單`)).join('')}</div>`;
   return h+'<p class="note" style="margin-top:8px">賞況大約每小時更新，實際以店內為準。</p>';
 }
 

@@ -10,6 +10,7 @@ fails its check is skipped, the published copy stays, and the run ends non-zero.
 """
 import html
 import json
+from urllib.parse import quote
 import os
 import re
 import subprocess
@@ -236,14 +237,19 @@ def card(p, eager):
     stock = not r and re.search('現貨|直購', text(p, 'type', 'tags'))
     short = f'{rm.group(1)}/{int(rm.group(2)):02d}' if rm else e(r) or ('現貨' if stock else '待公布')
     pill = '新品預購' if p.get('isNew') else p.get('type') or shown_category(p) or '商品'
+    ask = '問價' in str(p.get('tags') or '') or not float(p.get('price') or 0) > 0  # same rule as ask-v281299.js
+    buy = f'<button class="card-cart-btn" type="button" data-cart="{pid}">加入購物車</button>'
+    if ask:
+        msg = f"你好，我想問這個商品的價格：\n{p['name']}\n商品編號：{p['id']}"
+        buy = f'<a class="card-cart-btn ask-btn" href="https://line.me/R/oaMessage/%40716hgtgt/?{quote(msg)}" target="_blank" rel="noopener noreferrer" data-ask="{e(msg)}">LINE 問價</a>'
     meta = ' · '.join(x for x in (shown_ip(p), shown_category(p), p.get('type')) if x)
     return (f'<article class="product-card " data-product-id="{pid}"><button class="fav-btn " data-fav="{pid}" aria-label="收藏">♡</button>'
             f'<button class="product-open" type="button" data-product-open="{pid}"><div class="product-media">{img}<span class="pill {"pink" if p.get("isNew") else ""}">{e(pill)}</span></div>'
             f'<div class="product-body"><div class="product-name">{name}</div><div class="product-meta">{e(meta)}</div>'
             f'<div class="product-close {kind} "><span class="product-close-label">{label}</span>{date}</div>'
             f'<div class="product-release{"" if r or stock else " pending"}" style="display:flex;align-items:center;gap:6px;margin-top:7px;font-size:12px;color:#53657d"><span aria-hidden="true">📅</span><span>預計上市</span><strong style="color:{"#24364f" if r or stock else "#9a7b42"}">{short}</strong></div>'
-            f'<div class="price">NT$ {int(float(p.get("price") or 0) + .5):,}</div></div></button>'
-            f'<div class="product-card-actions"><button class="card-cart-btn" type="button" data-cart="{pid}">加入購物車</button></div></article>')
+            f'<div class="price">{"價格請洽詢" if ask else f"NT$ {int(float(p.get('price') or 0) + .5):,}"}</div></div></button>'
+            f'<div class="product-card-actions">{buy}</div></article>')
 
 
 def write_static_cards(items):

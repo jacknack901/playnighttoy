@@ -34,8 +34,10 @@
   function shopCategory(name, current, tags) {
     const s = String(name || '').normalize('NFKC'), cur = String(current || ''), has = function (r) { return r.test(s); };
     if (/分類固定/.test(String(tags || ''))) return cur === '其他' || !cur ? '娃娃' : cur;
-    if (/^(GK|寶可夢中心)$/.test(cur)) return cur;
+    if (/^(GK|寶可夢中心|陀螺|逆轉金幣)$/.test(cur)) return cur;
     if (has(/一番賞|一番くじ|ichiban\s*kuji/i)) return '一番賞';
+    if (has(/戰鬥陀螺|爆旋陀螺|BEYBLADE|ベイブレード/i) && !has(/壓克力|立牌|徽章|貼紙|吊飾|T恤/) || /^\s*陀螺/.test(s)) return '陀螺';
+    if (has(/逆轉\s*(金幣|硬幣|幣)|逆轉\s*Bariba|逆転\s*(コイン|バリバリ|Bariba)|バリバリバース|バリバコイン|Bariba\s*(ri|硬幣|coin)/i)) return '逆轉金幣';
     if (has(/扭蛋|轉蛋|ガシャポン|ガチャ(?!ピン)|gashapon|capsule\s*toy/i)) return '扭蛋';
     if (has(/TCG|集換式|卡牌遊戲|カードゲーム|補充包|擴充包|預組|起始牌組|構築牌組|牌套|牌盒|卡牌墊|デッキ(シールド|ケース)|スリーブ|プレイマット|ダメカン|booster|寶可夢卡牌/i) && !has(/玩偶|公仔/)) return '卡牌';
     const box = has(/一中盒|盲盒|盒玩|盲抽|食玩|POP\s?MART|泡泡瑪特|blind\s*box|ブラインド|(\d+\s*(個|入|PCS)|整)\s*\/?\s*一?(中盒|組\s*[((]?隨機)/i) || has(/隨機/) && has(/盒|\d+\s*個一組/);

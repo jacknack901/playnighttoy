@@ -6,13 +6,13 @@ var seenPrefetch=new Set();
 var routeAssets={
   'index.html':[
     ['./ui-v281114.css?v=281269a','style'],['./ui-home-group-v281211.css?v=281211','style'],['./ui-group-fix-v281213.css?v=281219','style'],
-    ['./app-v281117-home.js?v=281298c','script'],['./home-group-v281211.js?v=281240a','script'],['./home-rate-v281129.js?v=281270a','script']
+    ['./app-v281117-home.js?v=281299a','script'],['./home-group-v281211.js?v=281240a','script'],['./home-rate-v281129.js?v=281270a','script']
   ],
   'shop.html':[
-    ['./ui-v281114.css?v=281269a','style'],['./app-v281214-shopcategories.js?v=281232a','script']
+    ['./ui-v281114.css?v=281269a','style'],['./app-v281214-shopcategories.js?v=281299a','script']
   ],
   'member.html':[
-    ['./ui-v281114.css?v=281269a','style'],['./member-v281212.css?v=281268a','style'],['./app-v281212-member.js?v=281297a','script']
+    ['./ui-v281114.css?v=281269a','style'],['./member-v281212.css?v=281268a','style'],['./app-v281212-member.js?v=281299a','script']
   ],
   'online.html':[
     ['./ui-v281114.css?v=281269a','style'],['./online-ui-v281263.css?v=281294c','style'],['./online-ui-v281263.js?v=281263a','script'],
