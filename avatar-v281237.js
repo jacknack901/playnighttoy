@@ -256,7 +256,7 @@ function paintSeason(){
 }
 function luckyHtml(){
   if(!extra)return '<h2 id="avLucky">抽獎機</h2>'+waiting();
-  const k=extra.lucky,n=have('ticket');if(!k.odds.length)return `<h2 id="avLucky">抽獎券</h2><div class="av-lucky"><div><canvas data-i="ticket" aria-hidden="true"></canvas><p class="av-sum">你有 <b>${num(n)} 張抽獎券</b></p></div><p>到「選籤抽」選你要的籤。</p><a class="av-btn go" href="./online.html?mode=timed">去選籤</a></div>`;
+  const k=extra.lucky,n=have('ticket');if(!k.odds.length)return `<h2 id="avLucky">抽獎券</h2><div class="av-lucky"><div><canvas data-i="ticket" aria-hidden="true"></canvas><p class="av-sum">你有 <b>${num(n)} 張抽獎券</b></p></div><p>到「頑夜抽」選你要的籤。</p><a class="av-btn go" href="./online.html?mode=timed">去選籤</a></div>`;
   return `<h2 id="avLucky">抽獎機</h2><div class="av-lucky"><div><canvas data-i="ticket" aria-hidden="true"></canvas><p class="av-sum">你有 <b>${num(n)} 張抽獎券</b></p></div><p>再抽 ${k.pity-k.since} 次內，一定會得到 1 件造型。</p><button class="av-btn go" type="button" data-lucky${busy||n<1?' disabled':''}>${busy==='lucky'?'抽獎中…':n?'用 1 張抽一次':'沒有抽獎券'}</button><details><summary>獎項和機率</summary><table><tbody>${k.odds.map(x=>`<tr><th scope="row">${esc(x.name)}</th><td>${x.chance}%</td></tr>`).join('')}</tbody></table><p>造型從這些裡面隨機一件，不會重複：${esc(k.pool.join('、'))}。全部都有了，就改送抽獎券碎片 10 個。</p></details>${k.log.length?`<details><summary>我的抽獎紀錄</summary><ul class="av-log">${k.log.map(l=>`<li><span>${esc(l.at)}</span><b>${esc(l.text)}</b>${l.status==='已發放'?'':`<span>${l.status==='待領取'?'到店給店員看，就能領取':esc(l.status)}</span>`}</li>`).join('')}</ul></details>`:''}</div>`;
 }
 
