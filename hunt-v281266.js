@@ -52,31 +52,43 @@ const take=h=>{d=h;R.use(d.job&&d.job.id);stale=false;if(d.on){d.off=d.now-Date.
  * 後端給原始存檔（raw），這裡用同一套算式（HN_CORE）馬上算出結果和畫面；動作排進 Q，一次把累積的全部送出、只存一次。
  * 沒送出的動作也記在手機裡，斷線、關掉網頁都不會掉，下次打開會補送；同一批有編號，不會重複。 */
 const E=window.HN_CORE,SAVE='wanye:hunt2';let raw=null,env=null,off0=0,Q=[],sent=null,sendT=0,tries=0,quiet=[];const TAB=(()=>{try{return sessionStorage.PN_TAB||(sessionStorage.PN_TAB=Math.random().toString(36).slice(2))}catch(e){return 'x'}})();/* 同一個分頁重新整理就直接接手沒存完的；別的分頁要停 12 秒以上才接手，避免兩邊各送一次 */
-const hook={qty:id=>{const x=A.bag().find(y=>y.id===id);return x?x.qty:0},name:id=>{const x=A.bag().find(y=>y.id===id);return x?x.name:A.nameOf?A.nameOf(id):id}};
+/* 重算還沒存到的動作時，背包要用「那個動作之前」的數量，不然會以為東西不夠 */let fix={};
+const hook={qty:id=>{const x=A.bag().find(y=>y.id===id);return Math.max(0,(x?x.qty:0)-(fix[id]||0))},name:id=>{const x=A.bag().find(y=>y.id===id);return x?x.name:A.nameOf?A.nameOf(id):id}};
+/* v28.14.16：認的是「哪位會員」，不是登入憑證。憑證會自動換新，換了不能把沒存完的進度丟掉 */
+const who=t=>{const m=/^M2\.([\w-]+)\./.exec(t||'');if(m)try{return 'c:'+JSON.parse(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))[0]}catch(e){}return(t||'').slice(-20)},me=()=>who(A.token());
+let srvAn=-1,bid=A.rid(),bn=0,mark=0,lastErr='',lastQ='';
 const clock=()=>Date.now()+off0,see=()=>{const v=E.view(JSON.parse(JSON.stringify(raw)),clock());v.raw=1;if(!env.cgv)v.cg=null;take(v)};
-const store=()=>{try{localStorage.setItem(SAVE,JSON.stringify({t:A.token().slice(-20),at:Date.now(),day:new Date(Date.now()+288e5).toISOString().slice(0,10),raw,env,off:off0,Q,sent,tab:TAB}))}catch(e){}};let stT=0;const storeSoon=()=>{clearTimeout(stT);stT=setTimeout(store,250)};
-/* 收到後端資料：還沒存到的動作接著重算一次，畫面不會倒退 */
+const store=()=>{try{localStorage.setItem(SAVE,JSON.stringify({t:me(),at:Date.now(),raw,env,off:off0,Q,sent:sent&&{id:sent.id,list:sent.list},tab:TAB}))}catch(e){}};let stT=0;const storeSoon=()=>{clearTimeout(stT);stT=setTimeout(store,120)};
+/* 收到後端資料：還沒存到的動作接著重算一次，畫面不會倒退。比已經確認過的還舊的資料，直接不用 */
 function adopt(h){
   if(!h.raw||!E){raw=null;return take(h)}
-  raw=h.raw;env=h.env;off0=h.now-Date.now();E.env(env,hook);(sent?sent.list:[]).concat(Q).forEach(q=>{try{E.act(raw,q.action,q,q.clk)}catch(e){}});see();storeSoon()}
+  const an=h.raw.an||0;if(raw&&an<srvAn)return false;srvAn=Math.max(srvAn,an);
+  raw=h.raw;env=h.env;off0=h.now-Date.now();E.env(env,hook);const in1=sent&&(raw.rq||[]).indexOf(sent.id)>=0;const l=(sent&&!in1?sent.list:[]).concat(Q),add=(q,n)=>Object.keys(q._m||{}).forEach(k=>{fix[k]=(fix[k]||0)+n*q._m[k]});fix={};l.forEach(q=>add(q,1));l.forEach(q=>{try{E.act(raw,q.action,q,q.clk)}catch(e){}add(q,-1)});fix={};see();storeSoon();return true}
 const free=()=>!Q.length&&!sent;window.HN_IDLE=()=>idle();
+/* 每一批從第一個動作起就有固定編號：同一批不管送幾次、從哪個分頁送，後端只算一次 */
+const pack=()=>{const id=Q[0]._b||A.rid(),list=[];while(Q.length&&list.length<60&&(Q[0]._b||id)===id)list.push(Q.shift());if(id===bid){bid=A.rid();bn=0}sent={id,list};store()};
+const clean=l=>l.map(({_b,_m,...q})=>q);
+const done1=(res,bag)=>{const no=(res||[]).filter(x=>!x.ok);sent=null;tries=0;lastQ='';mark++;return{no,bag}};
 async function push(){
-  clearTimeout(sendT);if(sent&&sent.on||!raw)return;if(!sent){if(!Q.length)return;sent={id:A.rid(),list:Q.splice(0,60)};store()}
-  const k=sent,t=A.token();k.on=true;let r=null,m='';
-  try{r=await WANYE_RPC.write('huntV281266',[t,A.device(),{action:'batch',requestId:k.id,lite:true,list:k.list}],60000)}catch(e){m=e.message||'沒有成功，請再試一次。'}
-  if(t!==A.token()||sent!==k){return}k.on=false;
-  if(r){sent=null;tries=0;const no=(r.results||[]).filter(x=>!x.ok),old=JSON.stringify([d.gold,d.st,d.stat.power,d.bag.length]);adopt(r.hunt);if(no.length)A.say(no[0].message,1);if(no.length||old!==JSON.stringify([d.gold,d.st,d.stat.power,d.bag.length])&&!fight)paint();store();if(Q.length)return push();quiet.splice(0).forEach(f=>f());if(r.bag)A.refresh();return}
-  if(A.dead(m)){return}
-  if(/逾時|連線|中斷|network|fetch|timeout|人數較多|忙碌/i.test(m)){tries++;if(tries===3)A.say('網路不穩，進度先記在這支手機，連上就會補存。',1);sendT=setTimeout(push,Math.min(30000,1500*tries*tries));return}
-  /* 後端不收這一批：回到後端的版本 */sent=null;Q=[];store();A.say(m,1);await reload();quiet.splice(0).forEach(f=>f())}
+  clearTimeout(sendT);if(sent&&sent.on||!raw)return;if(!sent){if(!Q.length)return;pack()}
+  const k=sent,t=A.token(),w=me();k.on=true;let r=null,m='';
+  try{r=await WANYE_RPC.write('huntV281266',[t,A.device(),{action:'batch',requestId:k.id,lite:true,list:clean(k.list)}],22000)}catch(e){m=e.message||'沒有成功，請再試一次。'}
+  k.on=false;if(sent!==k)return;if(w!==me())return;
+  if(r){const old=JSON.stringify([d.gold,d.st,d.stat.power,d.bag.length]),{no}=done1(r.results);adopt(r.hunt);if(no.length)A.say(no[0].message,1);if(no.length||old!==JSON.stringify([d.gold,d.st,d.stat.power,d.bag.length])&&!fight)paint();store();if(Q.length)push();else quiet.splice(0).forEach(f=>f());if(r.bag)A.refresh();return}
+  if(A.dead(m)){store();quiet.splice(0).forEach(f=>f());return}
+  tries++;const net=/逾時|連線|中斷|network|fetch|timeout|人數較多|忙碌/i.test(m),stop=/沒有開放|不能使用|請先選定|不支援的公開 API|此 API 不允許/.test(m);
+  if(!net&&(stop||tries>=3)){   // 不是網路問題，試了三次都不行：整批拆成一個一個送，只有不成立的那一個會被拿掉
+    if(!stop&&k.list.length>1){Q=k.list.map(q=>({...q,_b:A.rid()})).concat(Q);sent=null;tries=0;store();return void(sendT=setTimeout(push,300))}
+    if(stop){Q=[]}sent=null;tries=0;mark++;store();A.say(m,1);await reload(true);if(Q.length)push();else quiet.splice(0).forEach(f=>f());return}
+  if(tries===3)A.say('網路不穩，進度先記在這支手機，可以繼續玩，連上就會補存。');dispatchEvent(new CustomEvent('wanye:save',{detail:tries}));sendT=setTimeout(push,Math.min(12000,800*tries*tries))}
 const idle=()=>free()||!raw?Promise.resolve():new Promise(f=>{quiet.push(f);push()});
-addEventListener('visibilitychange',()=>{if(document.hidden&&raw){store();push()}});addEventListener('pagehide',()=>{if(raw)store()});addEventListener('online',()=>{if(raw){tries=0;push()}});
+addEventListener('visibilitychange',()=>{if(!raw)return;if(document.hidden)store();if(!free())push()});addEventListener('pagehide',()=>{if(raw)store()});addEventListener('online',()=>{if(raw){tries=0;push()}});
 let mine=0;const getHunt=()=>WANYE_RPC.write('getHuntV281266',[A.token(),A.device(),{lite:1}],45000);
 async function load(){
-  if(loading||!A.token())return;loading=true;err='';const t=A.token(),k=++mine;
-  if(!raw&&E)try{const c=JSON.parse(localStorage.getItem(SAVE)||'null');if(c&&c.t===t.slice(-20)&&c.raw&&c.day===new Date(Date.now()+288e5).toISOString().slice(0,10)){if(c.tab===TAB||Date.now()-c.at>12000||!(c.Q.length||c.sent)){Q=c.Q||[];sent=c.sent?{id:c.sent.id,list:c.sent.list}:null}raw=c.raw;env=c.env;off0=c.off||0;E.env(env,hook);tok=t;see();if(!free())push()}}catch(e){raw=null;Q=[];sent=null}
+  if(loading||!A.token())return;loading=true;err='';const t=me(),k=++mine;
+  if(!raw&&E)try{const c=JSON.parse(localStorage.getItem(SAVE)||'null');if(c&&c.raw&&(c.t===t||c.t===A.token().slice(-20))&&Date.now()-c.at<3*864e5){Q=c.Q||[];sent=c.sent?{id:c.sent.id,list:c.sent.list}:null;raw=c.raw;env=c.env;off0=c.off||0;E.env(env,hook);tok=t;see();if(!free())push()}}catch(e){raw=null;Q=[];sent=null}
   paint();
-  try{await idle();const r=await getHunt();if(t!==A.token()||k!==mine)return;tok=t;adopt(r.hunt)}
+  try{const r=await getHunt();if(t!==me()||k!==mine)return;tok=t;if(!raw)srvAn=-1;adopt(r.hunt)}
   catch(e){if(k!==mine)return;setTimeout(()=>dispatchEvent(new Event('wanye:hunt')),0);if(!A.dead(e.message||'')&&!d)err=/不支援的公開 API|此 API 不允許|is not defined/.test(e.message||'')?'打怪正在準備中，請晚點再來。':(e.message||'讀取失敗，請再試一次。')}
   finally{loading=false;paint()}
 }
@@ -86,13 +98,16 @@ function call(action,p={},o={}){
   if(raw&&!E.alone(action,p)){   // 本機就能算：馬上有結果
     let r;try{r=E.act(raw,action,p,clock())}catch(e){see();A.say(e.message||'沒有成功，請再試一次。',1);return Promise.resolve(null)}
     const mv=r.extra==='shard'?{shard:r.res.shard}:r.extra&&r.extra.moves;if(mv){A.move(mv);r.res.bag=Object.keys(mv).filter(k=>mv[k]).map(k=>({id:k,name:hook.name(k),n:mv[k]}))}
-    Q.push({...p,action,clk:r.t});see();storeSoon();clearTimeout(sendT);sendT=setTimeout(push,Q.length>30?0:350);return Promise.resolve({ok:true,hunt:d,huntDone:r.res,apply(){}})}
+    if(bn>=60){bid=A.rid();bn=0}bn++;mark++;Q.push({...p,action,clk:r.t,_b:bid,...(mv?{_m:mv}:{})});see();storeSoon();if(!tries){clearTimeout(sendT);sendT=setTimeout(push,Q.length>30?0:350)}return Promise.resolve({ok:true,hunt:d,huntDone:r.res,apply(){}})}
   const job=line.then(async()=>{
-    if(raw)await idle();else if(action!=='fight')stale=true;const key=action+JSON.stringify(p),id=ids[key]=ids[key]||A.rid(),t=A.token();
-    try{const r=await WANYE_RPC.write('huntV281266',[t,A.device(),{...p,action,requestId:id,...(raw?{lite:true}:{})}],60000);delete ids[key];if(t!==A.token())return null;++mine;if(!o.hold||raw)adopt(r.hunt);if(r.points!==undefined)A.points(r.points);r.apply=()=>{if(!raw)take(r.hunt)};return r}
-    catch(e){const m=e.message||'沒有成功，請再試一次。';if(!/逾時|連線|中斷|network|fetch|timeout/i.test(m))delete ids[key];if(!A.dead(m)){A.say(m,1);if(!o.quiet)await reload()}return null}
+    if(raw&&!(env&&env.pre))await idle();else if(raw){if(sent&&sent.on)await new Promise(f=>{const z=setInterval(()=>{if(!sent||!sent.on){clearInterval(z);f()}},60)});clearTimeout(sendT)}else if(action!=='fight')stale=true;const key=action+JSON.stringify(p),id=ids[key]=ids[key]||A.rid(),t=A.token(),w=me();let k=null;if(raw&&env&&env.pre&&!free()){if(!sent)pack();k=sent;k.on=true}   // 還沒存的動作跟這次一起送，少等一趟
+    try{const r=await WANYE_RPC.write('huntV281266',[t,A.device(),{...p,action,requestId:id,...(raw?{lite:true}:{}),...(k?{pre:{id:k.id,list:clean(k.list)}}:{})}],22000);delete ids[key];if(k){k.on=false;if(sent===k)done1(r.pre)}if(w!==me())return null;mark++;++mine;if(!o.hold||raw)adopt(r.hunt);if(r.points!==undefined)A.points(r.points);r.apply=()=>{if(!raw)take(r.hunt)};return r}
+    catch(e){if(k)k.on=false;const m=e.message||'沒有成功，請再試一次。';if(!/逾時|連線|中斷|network|fetch|timeout/i.test(m))delete ids[key];if(!A.dead(m)){A.say(m,1);if(!o.quiet)await reload()}return null}
+    finally{if(raw){if(!free()){if(!(sent&&sent.on)){clearTimeout(sendT);sendT=setTimeout(push,50)}}else quiet.splice(0).forEach(f=>f())}}
   });line=job.catch(()=>null);return job}
-async function reload(){try{if(raw&&!free())return;const r=await getHunt();adopt(r.hunt)}catch(e){}paint()}
+async function reload(force){try{if(raw&&!free()&&!force)return;const r=await getHunt();adopt(r.hunt)}catch(e){}paint()}
+/* 還沒存到後端的動作，動了背包多少：換新資料時補回去，數量才不會跳回舊的 */
+const owed=()=>{const o={};(sent?sent.list:[]).concat(Q).forEach(q=>Object.keys(q._m||{}).forEach(k=>{o[k]=(o[k]||0)+q._m[k]}));return o};
 async function act(key,action,p,o){if(busy||fight)return null;busy=key;paint();const r=await call(action,p,o);busy='';paint();return r}
 
 /* ======================== 畫面 ======================== */
@@ -370,6 +385,6 @@ async function click(b){
 document.addEventListener('change',e=>{if(e.target.id==='hnAuto')auto=e.target.checked;else if(e.target.id==='hnSkipOn'){skipOn=e.target.checked;try{localStorage.setItem('wanye:hnskip',skipOn?'1':'0')}catch(x){}if(skipOn&&fight)fightAll()}else if(e.target.id==='hnApAuto'&&d&&d.job){const on=e.target.checked;d.job.auto=on;call('auto',{on}).then(r=>{if(r){paint();A.say(on?'之後升級會自動配點。':'已經關掉自動配點。')}})}});
 document.addEventListener('click',e=>{const b=e.target.closest('#avHunt [data-hn]');if(b&&!b.disabled)click(b)});
 addEventListener('pagehide',()=>{if(Object.keys(ups).length)flushUp()});
-return{power:()=>A.token()===tok&&d&&d.on?d.stat.power:0,core:{idle,reload,local:()=>!!raw,lootText,mins,span,collect:()=>click({dataset:{hn:'collect'}}),data:()=>A.token()===tok?d:null,err:()=>err,load(){if(A.token()!==tok){d=null;raw=null;Q=[];sent=null}if(!d&&!loading)load()},call,srv,n,cv,pics,reg,rcol,dlg,shut,resDlg,busy:()=>!!busy||!!fight,flush:()=>Object.keys(ups).length?flushUp():Promise.resolve()},ready,tell,show(el,on){root=el;const first=on&&!shown;shown=on;if(!on){auto=false;shut();if(fight)fightAll();return}if(A.token()!==tok){d=null;raw=null;Q=[];sent=null;rank=null}if(first)err='';if(!d&&!loading&&!err)load();else if(first&&d){paint();if(!busy&&!fight&&Date.now()-(d?d.now-d.off:0)>3e5&&(!raw||free()))reload()}}}
+return{power:()=>me()===tok&&d&&d.on?d.stat.power:0,core:{idle,reload,free,owed,mark:()=>mark,local:()=>!!raw,lootText,mins,span,collect:()=>click({dataset:{hn:'collect'}}),data:()=>me()===tok?d:null,err:()=>err,load(){if(me()!==tok){d=null;raw=null;Q=[];sent=null}if(!d&&!loading)load()},call,srv,n,cv,pics,reg,rcol,dlg,shut,resDlg,busy:()=>!!busy||!!fight,flush:()=>Object.keys(ups).length?flushUp():Promise.resolve()},ready,tell,show(el,on){root=el;const first=on&&!shown;shown=on;if(!on){auto=false;shut();if(fight)fightAll();return}if(me()!==tok){d=null;raw=null;Q=[];sent=null;rank=null}if(first)err='';if(!d&&!loading&&!err)load();else if(first&&d){paint();if(!busy&&!fight&&Date.now()-(d?d.now-d.off:0)>3e5&&(!raw||free()))reload()}}}
 };
 })();

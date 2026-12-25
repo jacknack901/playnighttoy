@@ -46,9 +46,9 @@ async function pump(){
   if(running)return;running=true;let got=false;
   while(ops.length){
     const o=ops[0],tk=token();let r=null;
-    for(let n=0;n<2;n++)try{const d=await WANYE_RPC.write('playDailyV281249',[tk,device(),{...o.x,action:o.action,requestId:o.id}],45000);if(tk!==token()){ops.splice(0).forEach(q=>q.resolve(null));running=false;return}
+    for(let n=0;n<6;n++)try{const d=await WANYE_RPC.write('playDailyV281249',[tk,device(),{...o.x,action:o.action,requestId:o.id}],22000);if(tk!==token()){ops.splice(0).forEach(q=>q.resolve(null));running=false;return}
       stamp++;delete failed[same(o.action,o.x)];r=d.result;if(d.shelf)shelf=d.shelf;else merge(d);bad=false;msg=o.done?o.done(r):r.text?'得到 '+r.text:'';try{localStorage.setItem(KEY,JSON.stringify({day:d.day}))}catch(e){}break}
-    catch(e){msg=e.message||'沒有成功，請再試一次。';bad=true;if(/逾時|連線|network|fetch|timeout/i.test(msg)){failed[same(o.action,o.x)]=o.id;if(!n){await wait(1200);continue}}else delete failed[same(o.action,o.x)];if(DEAD.test(msg))window.dispatchEvent(new Event('wanye:expired'));else got='reload';break}
+    catch(e){msg=e.message||'沒有成功，請再試一次。';bad=true;if(/逾時|連線|network|fetch|timeout/i.test(msg)){failed[same(o.action,o.x)]=o.id;if(n<5){await wait(Math.min(8000,1000*(n+1)));continue}}else delete failed[same(o.action,o.x)];if(DEAD.test(msg))window.dispatchEvent(new Event('wanye:expired'));else got='reload';break}
     ops.splice(ops.indexOf(o),1);o.resolve(r);build();paint();toast();if(r&&r.text)got=got||'bag';
   }
   running=false;if(got==='reload')load();if(got)window.dispatchEvent(new Event('wanye:tasks-changed'));

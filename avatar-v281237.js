@@ -380,18 +380,18 @@ let toastT,lastErr='';const snd=(n,v)=>window.SFX&&SFX(n,v);const say=(s,bad)=>{
 function light(o,d){if(!o)return o;const c=d.pet,b=o.box&&o.box.care;return{...o,bag:d.bag||o.bag,pets:c?o.pets.map(p=>p.id===c.id?{...p,...c.set}:p):o.pets,box:c&&c.care&&b?{...o.box,care:{...b,pets:{...b.pets,[c.id]:c.care}}}:o.box}}
 function take(d,keep){
   if(d.light){data=(d._||[d]).reduce(light,data);try{localStorage.setItem(KEY,JSON.stringify({token:token(),data}))}catch(e){}return}
-  data=d;BX.sync(d);shop=d.shop||[];
+  data=d;try{const o=HN.core.owed();if(Object.keys(o).length)bagMove(o)}catch(e){}BX.sync(d);shop=d.shop||[];
   if(d.member&&d.created){const v=JSON.stringify(orderLook(d.look));if(!keep||!saved)look=JSON.parse(v);saved=v}
   ready=true;try{localStorage.setItem(KEY,JSON.stringify({token:token(),data:d}))}catch(e){}
 }
 const orderLook=l=>Object.keys(START).reduce((o,k)=>(o[k]=l[k]??START[k],o),{});
 async function refresh(){
   if(flying.size)return;
-  const mine=++seq;let d=null;const tk=token();
+  const mine=++seq;let d=null,mk=-1;const tk=token();try{mk=HN.core.mark()}catch(e){}
   try{
     if(authed())try{d=await WANYE_RPC.write('getMyAvatarV281237',[tk,device()],45000)}catch(e){if(!DEAD.test(e.message||''))throw e;expired=tk;data=null}
     if(!d)d=await WANYE_RPC.read('getAvatarShopV281237',[],30000);
-    if(mine!==seq)return;take(d,JSON.stringify(look)!==saved&&!!saved);
+    if(mine!==seq)return;let moved=false;try{moved=mk!==HN.core.mark()&&HN.core.local()}catch(e){}if(moved&&member()&&d.bag&&data.bag){d.bag=data.bag;softRefresh()}take(d,JSON.stringify(look)!==saved&&!!saved);
   }catch(e){if(mine!==seq)return;if(MISSING.test(e.message||''))noServer=true;else say(e.message||'讀取失敗，請重新整理。',1)}
   paint();
 }
@@ -420,7 +420,7 @@ const sendWait=new Set(),hold=()=>$('avDlg').open&&busy?' disabled':'';
 async function send(id,name,args,done,stage){
   /* 前一個動作還在存：排隊等它好就自動做，不會按了沒反應。同一個動作連按只算一次 */
   if(busy===id||sendWait.has(id))return false;
-  if(busy||flying.size){sendWait.add(id);if(!stage)say('排隊中，前一個動作存好就做。');while(busy||flying.size){await line;if(busy)await new Promise(r=>setTimeout(r,80))}sendWait.delete(id)}
+  if(busy||flying.size){sendWait.add(id);if(!stage)say('排隊中，前一個動作存好就做。');while(busy||flying.size)await new Promise(r=>setTimeout(r,60));sendWait.delete(id)}
   if(noServer){say('這個功能正在更新，請晚點再來。',1);return false}
   if(!authed()){location.href='./member.html?next='+HASH[tab];return false}
   const show=stage&&window.PX_SHOW?PX_SHOW.open(stage):null;busy=id;++seq;paint();let ok=false;
@@ -584,9 +584,10 @@ ISLAND.mount($('avScene'),id=>{
   tab=T;history.replaceState(null,'','#'+HASH[tab]);paint();(id==='recycle'?$('avRecycle'):$('gShell')).scrollIntoView({behavior:still?'auto':'smooth',block:'start'});
 });
 /* 背景存檔超過一下才顯示「儲存中」 */
-{let n=0,t=0;const e=$('avSync');window.addEventListener('wanye:rpc-write-start',x=>{if(/^get/.test(x.detail.action))return;n++;clearTimeout(t);t=setTimeout(()=>{e.hidden=!n},500)});window.addEventListener('wanye:rpc-write-end',x=>{if(/^get/.test(x.detail.action))return;n=Math.max(0,n-1);if(!n){clearTimeout(t);e.hidden=true}});
+{let n=0,s=0,t=0;const e=$('avSync');/* 打怪、農場這些先在手機算好，背景存就好，不用提醒；只有真的要等的才顯示 */const bg=a=>/^(get|hunt|villageSocial|playDaily|sendVillage|checkIn)/.test(a);
+window.addEventListener('wanye:rpc-write-start',x=>{const a=x.detail.action;if(/^get/.test(a))return;n++;if(bg(a))return;s++;clearTimeout(t);t=setTimeout(()=>{e.hidden=!s},1500)});window.addEventListener('wanye:rpc-write-end',x=>{const a=x.detail.action;if(/^get/.test(a))return;n=Math.max(0,n-1);if(bg(a))return;s=Math.max(0,s-1);if(!s){clearTimeout(t);e.hidden=true}});
 /* 頁面開著過了半夜 12 點：每日任務、免費次數都換新的一天。正在玩、存檔或打字時先等。 */
-const today=()=>Math.floor((Date.now()+288e5)/864e5),day0=today();let gone=false;const turn=()=>{if(gone||document.hidden||today()===day0||n||document.body.classList.contains('g-play')||document.querySelector('dialog[open]')||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))return;gone=true;clearInterval(tm);say('新的一天，每日任務和免費次數更新了。');setTimeout(()=>location.reload(),900)},tm=setInterval(turn,20000);
+const today=()=>Math.floor((Date.now()+288e5)/864e5),day0=today();let gone=false;const turn=()=>{if(gone||document.hidden||today()===day0||n||!HN.core.free()||document.body.classList.contains('g-play')||document.querySelector('dialog[open]')||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))return;gone=true;clearInterval(tm);say('新的一天，每日任務和免費次數更新了。');setTimeout(()=>location.reload(),900)},tm=setInterval(turn,20000);
 document.addEventListener('visibilitychange',()=>setTimeout(turn,300))}
 paint();liveSoon(50);refresh().then(()=>{if(liveBusy||liveW)pushSoon(50);else liveSoon(50)});
 $('avScene').addEventListener('click',()=>pushSoon(120));

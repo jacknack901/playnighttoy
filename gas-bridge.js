@@ -44,7 +44,7 @@
     // sent, so a stuck one is dropped after 22 s and sent again instead of making the member wait.
     const max=timeout||45000,again=!/^linePay/.test(action)&&/requestId|"(TD|DP|REQ|START)-/i.test(JSON.stringify(args||[])),read=/^get/.test(action);
     for(let i=0;;i++){
-      try{return await direct1(action,args,(again||read)&&i===0?Math.min(max,22000):max)}
+      try{return await direct1(action,args,again||read?Math.min(max,22000):max)}
       catch(e){
         const m=String(e&&e.message||''),busy=/人數較多|系統忙碌|主人正在整理|Lock timeout|鎖定逾時|同時叫用|simultaneous/i.test(m)&&i<5,cut=/^連線中斷/.test(m)&&i<(again||read?3:1),late=/逾時/.test(m)&&(again||read)&&i<2;
         if(!busy&&!cut&&!late||/VillageLive|VillageChat/.test(action))throw e;
