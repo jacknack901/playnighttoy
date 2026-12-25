@@ -18,7 +18,7 @@ function cartBack(d){
 function show(d,note){
   last=d;box.dataset.s=d.state;const err=note?`<p role="alert"><b>${esc(note)}</b></p>`:'';let h='';
   if(d.state==='done'){try{localStorage.removeItem('wanye:payCart')}catch(e){}
-    h=`<h1>付款完成</h1><p>${{CART:'我們收到你的訂單了。到貨後會用 LINE 通知你。',BOX:'盲盒券已經放進背包。',PACK:'禮包已經放進背包。',LD:'你的籤已經確定，等時間到開獎。',GT:'店家確認後會把金色抽獎券發給你，發好就能抽。'}[d.kind]}</p>${sum(d)}<div class="pay-act">${d.kind==='CART'?'<a class="go" href="./member.html">查看我的訂單</a>':''}${home(d,d.kind!=='CART')}</div>`}
+    h=`<h1>付款完成</h1><p>${{CART:'我們收到你的訂單了。到貨後會用 LINE 通知你。',BOX:'盲盒券已經放進背包。',PACK:'禮包已經放進背包。',LD:'你的籤已經確定，等時間到開獎。',GT:d.given?`${d.given} 張金色抽獎券已經放進背包，可以抽了。`:'款項收到了，店家會把金色抽獎券發給你，發好就能抽。'}[d.kind]}</p>${sum(d)}<div class="pay-act">${d.kind==='CART'?'<a class="go" href="./member.html">查看我的訂單</a>':''}${home(d,d.kind!=='CART')}</div>`}
   else if(d.state==='fix')h=`<h1>已經收到款項</h1><p>款項收到了，但訂單還在處理。店家已經收到通知，<b>請不要再付一次</b>。</p>${sum(d)}<p class="pay-id">付款編號 ${esc(d.id)}</p><div class="pay-act"><a class="go" href="${LINE}">聯絡官方 LINE</a>${home(d)}</div>`;
   else if(d.state==='busy')h=`<h1>還在確認付款</h1><p>LINE Pay 還沒有回覆。系統會自動繼續確認，<b>請先不要再付一次</b>。幾分鐘後重新整理這一頁就能看到結果。</p>${sum(d)}<p class="pay-id">付款編號 ${esc(d.id)}</p><div class="pay-act"><button type="button" class="go" data-a="look">再確認一次</button><a href="${LINE}">聯絡官方 LINE</a></div>`;
   else if(d.state==='cancel'){const b=cartBack(d);h=`<h1>付款取消了</h1><p>${esc(d.why&&d.why!=='客人取消'?d.why+'。':'沒有扣款。')}${b?'商品已經放回購物車。':''}</p>${sum(d)}<div class="pay-act">${home(d,true)}</div>`}
@@ -27,9 +27,11 @@ function show(d,note){
   box.innerHTML=err+h;
 }
 const bad=e=>{const m=e&&e.message||'連線失敗，請再試一次。';if(last)return show(last,m);box.dataset.s='err';box.innerHTML=`<h1>讀不到付款結果</h1><p>${esc(m)}</p><p>如果已經付款，<b>請不要再付一次</b>。系統會自動確認，也可以把付款編號傳給我們。</p><p class="pay-id">付款編號 ${esc(id)}</p><div class="pay-act"><button type="button" class="go" data-a="look">再試一次</button><a href="${LINE}">聯絡官方 LINE</a></div>`};
+/* 買券：券已經到了，直接帶回剛才那一套 */
+function gold(d){try{const g=JSON.parse(sessionStorage.getItem('wanye:gtGo')||'null');if(!g||g.id!==String(d.id).replace(/-\d+$/,''))return;sessionStorage.setItem('wanye:gtGo',JSON.stringify({...g,done:d.given}))}catch(e){return}setTimeout(()=>location.replace(/^online\.html/.test(back)?'./'+back:'./online.html?mode=timed'),700)}
 async function look(first){
   if(busy)return;busy=true;wait('正在確認付款','請不要關掉這一頁。');
-  try{let d=await rpc(first);for(let i=0;d.state==='busy'&&i<14;i++){await sleep(i<5?2500:6000);d=await rpc('status')}show(d)}catch(e){bad(e)}busy=false;
+  try{let d=await rpc(first);for(let i=0;d.state==='busy'&&i<14;i++){await sleep(i<5?2500:6000);d=await rpc('status')}show(d);if(d.state==='done'){rpc('told').catch(()=>{});if(d.given)gold(d)}}catch(e){bad(e)}busy=false;
 }
 box.addEventListener('click',async e=>{
   const a=e.target.closest('[data-a]')?.dataset.a;if(!a||busy)return;if(a==='look')return void look('confirm');

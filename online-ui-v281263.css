@@ -144,3 +144,4 @@ body[data-page=online] #productModal.product-modal:has(>.ok-sheet){inset:8px!imp
 @media(prefers-reduced-motion:no-preference){.td-tk.go{animation:tdgo .16s linear infinite}@keyframes tdgo{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg) scale(1.03)}}}
 .td-day{margin:0 0 14px;background:#fff6d6}.td-day.done{background:#fff}.td-day p{margin:4px 0 0}.td-day .td-row{margin:0;flex:0 1 auto}.td-stamp{padding:10px 14px;border:3px solid #d9363e;color:#b3261e;font-weight:800;transform:rotate(-4deg)}
 @media(max-width:640px){.td-day .td-row{width:100%;flex:1 1 100%;flex-wrap:nowrap;gap:8px}.td-day .td-row>*{flex:1 1 0;width:auto;min-width:0;margin:0;padding-inline:8px}.td-day .td-stamp{text-align:center}}
+.td-how{margin:10px 0 0;color:var(--mut);line-height:1.7}
