@@ -61,11 +61,17 @@ function cup(){
 /* 日本代購進行中，每一頁上方都放入口 */
 function japan(){
   let j=null;try{j=JSON.parse(set.japan_live||'null')}catch(e){}
-  const old=$('.pn-japan:not(.pn-cup)'),end=j&&j.end?new Date(j.end+':00+08:00').getTime():0;
+  const old=$('.pn-japan:not(.pn-cup):not(.pn-cs)'),end=j&&j.end?new Date(j.end+':00+08:00').getTime():0;
   if(!j||!j.open||(end&&Date.now()>=end)||D.body.dataset.page==='japan'){old?.remove();return}
   const html=`<a href="./japan.html"><b>日本代購進行中</b><span>${esc(j.name)}，現在可以喊單</span><i>去選購</i></a>`,head=$('.site-header');
   if(old){if(old.__h!==html){old.innerHTML=html;old.__h=html}return}
   if(!head)return;const box=D.createElement('div');box.className='pn-japan';box.innerHTML=html;box.__h=html;head.after(box);
+}
+/* 會員寄賣開放時，首頁、商城、會員中心放入口 */
+function consign(){
+  const old=$('.pn-cs'),bars=$$('.pn-japan:not(.pn-cs)'),head=bars[bars.length-1]||$('.site-header');
+  if(set.consign!=='1'||!/^(home|index|shop|member)$/.test(D.body.dataset.page||'')||!head){old?.remove();return}
+  if(old)return;const box=D.createElement('div');box.className='pn-japan pn-cs';box.innerHTML='<a href="./consign.html"><b>會員寄賣</b><span>逛會員的收藏，也能拿來賣</span><i>去看看</i></a>';head.after(box);
 }
 function links(){
   for(const k in LINKS){
@@ -126,7 +132,7 @@ function popup(){
 }
 function paint(){
   const off=Object.keys(OFF).filter(k=>!on(k)).map(k=>OFF[k]).join(' ');D.documentElement.dataset.off=off;
-  links();store();notice();japan();cup();fuku();popup();
+  links();store();notice();japan();cup();consign();fuku();popup();
   say($('.home-new-section h2'),text('home_new_title')||null);say($('.home-closing-preview h2'),text('home_closing_title')||null);
   W.dispatchEvent(new CustomEvent('wanye:site',{detail:set}));
 }
