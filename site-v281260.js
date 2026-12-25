@@ -25,7 +25,10 @@ D.head.insertAdjacentHTML('beforeend',`<style>
 .pn-notice :is(a,span){min-width:0;overflow-wrap:anywhere;color:inherit}.pn-notice a{padding:10px 0;text-decoration:underline;text-underline-offset:3px}.pn-notice span{padding:10px 0}
 .pn-notice button{flex:none;width:44px;height:44px;border:0;background:none;color:inherit;font-size:22px;line-height:1;cursor:pointer}
 .pn-notice :is(a,button):focus-visible{outline:3px solid currentColor;outline-offset:-3px}
-.pn-japan a{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;padding:10px 16px;background:#b3261e;color:#fff;font-size:16px;line-height:1.5;text-decoration:none}.pn-cup a{background:#1f4fb0}.pn-japan b{font-size:18px}.pn-japan i{padding:6px 14px;background:#ffd04a;color:#1d2b4f;font-style:normal;font-weight:700}.pn-japan a:focus-visible{outline:3px solid #1d2b4f;outline-offset:-3px}
+.pn-japan a{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;padding:10px 16px;background:#b3261e;color:#fff;font-size:16px;line-height:1.5;text-decoration:none}.pn-cup a{background:#1f4fb0}.pn-top{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0 6px 0 0;background:#16244a;text-decoration:none}.pn-top svg{display:block;width:32px;height:32px}.pn-top b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);padding:2px 5px;background:#d9363e;color:#fff;font:700 12px/1.300 "Noto Sans TC",sans-serif;white-space:nowrap;box-shadow:0 0 0 2px #101b38}.pn-top b[hidden]{display:none}.pn-top.on{background:#2a4182}.pn-top:focus-visible{outline:3px solid #ffd04a;outline-offset:2px}@media(prefers-reduced-motion:no-preference){.pn-top .sp{transform-origin:16px 16px}.pn-top.on .sp{animation:pntop 1.200s cubic-bezier(.2,.7,.2,1) 3}.pn-top:hover .sp{animation:pntop .9s linear infinite}@keyframes pntop{to{transform:rotate(360deg)}}}@media(max-width:374px){.pn-top{width:38px;height:42px;margin-right:4px}.pn-top svg{width:28px;height:28px}}
+@media(max-width:374px){.pn-top{}.site-header .brand:has(~ .head-actions .pn-top) .name{display:none!important}}@media(min-width:1025px) and (max-width:1500px){.pn-top~[data-open-cart]~.store-btn{display:none!important}}
+.pn-japan a :is(b,span){color:#fff!important}@media(max-width:700px){.pn-japan a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;text-align:left}.pn-japan a b{font-size:16px}.pn-japan a span{grid-row:2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;line-height:1.4}.pn-japan a i{grid-area:1/2/3/3;white-space:nowrap}}
+.pn-japan b{font-size:18px}.pn-japan i{padding:6px 14px;background:#ffd04a;color:#1d2b4f;font-style:normal;font-weight:700}.pn-japan a:focus-visible{outline:3px solid #1d2b4f;outline-offset:-3px}
 #fukubukuro2027 .fuku-buy-btn.is-off,#fukubukuro2027 .fuku-guarantee>a.is-off{opacity:.6;pointer-events:none}
 </style>`);
 
@@ -37,11 +40,21 @@ function notice(){
   if(!box){box=D.createElement('div');box.setAttribute('role','region');box.setAttribute('aria-label','店家公告');D.body.prepend(box);box.addEventListener('click',e=>{if(!e.target.closest('button'))return;try{sessionStorage.setItem('wanye:noticeOff',text('notice_text'))}catch(_){}box.remove()})}
   box.className='pn-notice'+(color?' '+color:'');if(box.__h!==html){box.innerHTML=html;box.__h=html}
 }
+/* 上方的陀螺圖示：每一頁都有。開放報名、比賽中、有新公告時亮標籤 */
+const TOPSVG='<svg viewBox="0 0 32 32" aria-hidden="true"><g class="sp"><path d="M16 2l5 5 7 .5-1.500 6.500L30 20l-6.500 2.500L20 29l-5.500-3L8 28l-1.500-6.500L2 16l4.500-5L8 4.500l6 .5z" fill="#cfd9ee" stroke="#101b38" stroke-width="2" stroke-linejoin="round"/><path d="M16 6.500l3 4.500 5.500.5-3 4.500 1.500 5-5.500-.5L13 25l-1.500-5.500L6.500 17l4.500-3 .5-5.500z" fill="#2f6be0"/><circle cx="16" cy="16" r="5" fill="#ffd04a" stroke="#101b38" stroke-width="2"/><circle cx="16" cy="16" r="1.600" fill="#101b38"/></g></svg>';
+const news=()=>{let n=null;try{n=JSON.parse(set.cup_news||'null')}catch(e){}return n&&n.t&&(!n.end||today()<=n.end)?n:null},seenNews=()=>{try{return Number(localStorage.getItem('wanye:cupNews'))||0}catch(e){return 0}};
+function topIcon(j){
+  const bar=$('.site-header .head-actions'),n=news();if(!bar||D.body.dataset.page==='cup')return;let a=$('.pn-top',bar);
+  if(!a){a=D.createElement('a');a.className='pn-top';a.innerHTML=TOPSVG+'<b hidden></b>';const c=$('[data-open-cart]',bar)||$('.store-btn',bar);bar.insertBefore(a,c)}
+  const fresh=n&&n.at>seenNews(),tag=j&&j.live?'比賽中':fresh?'公告':j&&j.id?'報名中':'',b=$('b',a),href='./cup.html'+(j&&j.id&&!(fresh&&!j.live)?'?id='+encodeURIComponent(j.id):'');
+  if(a.getAttribute('href')!==href)a.setAttribute('href',href);b.hidden=!tag;if(b.textContent!==tag)b.textContent=tag;a.classList.toggle('on',!!tag);const l='陀螺比賽'+(tag?'，'+tag:'');a.setAttribute('aria-label',l);a.title=l;
+}
 /* 陀螺比賽：進行中看誰打誰，報名中去報名 */
 function cup(){
-  let j=null;try{j=JSON.parse(set.cup_live||'null')}catch(e){}
+  let j=null;try{j=JSON.parse(set.cup_live||'null')}catch(e){}topIcon(j);const n=news();
+  if(!(j&&j.live)&&n&&n.at>seenNews()&&D.body.dataset.page!=='cup')j={news:n,id:1};
   const old=$('.pn-cup');if(!j||!j.id||D.body.dataset.page==='cup'){old?.remove();return}
-  const d=new Date(j.start+288e5),html=`<a href="./cup.html?id=${encodeURIComponent(j.id)}"><b>${j.live?'陀螺比賽進行中':(esc(j.lv||'')||'陀螺比賽')+'報名中'}</b><span>${esc(j.name)}${j.live?'':`，${d.getUTCMonth()+1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`}</span><i>${j.live?'看誰打誰':'我要報名'}</i></a>`,head=$('.pn-japan')||$('.site-header');
+  const d=new Date((j.start||0)+288e5),html=j.news?`<a href="./cup.html"><b>陀螺比賽公告</b><span>${esc(j.news.t)}</span><i>看比賽</i></a>`:`<a href="./cup.html?id=${encodeURIComponent(j.id)}"><b>${j.live?'陀螺比賽進行中':(esc(j.lv||'')||'陀螺比賽')+'報名中'}</b><span>${esc(j.name)}${j.live?'':`，${d.getUTCMonth()+1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`}</span><i>${j.live?'看誰打誰':'我要報名'}</i></a>`,head=$('.pn-japan')||$('.site-header');
   if(old){if(old.__h!==html){old.innerHTML=html;old.__h=html}return}
   if(!head)return;const box=D.createElement('div');box.className='pn-japan pn-cup';box.innerHTML=html;box.__h=html;head.after(box);
 }
