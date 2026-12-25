@@ -161,6 +161,8 @@ const DY_ACH_V281298 = [
 ];
 const VX_BACK_V281298 = 300;
 const DY_CARD_V281298 = { g: 240, cap: 1, fert: 2, bag: [['use.energy', 1]] };
+const PV_ORD_V281405 = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+const PV_HOW_V281405 = [['極限', 3], ['出場', 2], ['解體', 2], ['停轉', 1]];
 const SY_STEP_V281300 = [
   ['stage', 1, { g: 60 }], ['reaps', 6, { fert: 3 }], ['deep', 2, { cap: 1 }], ['stage', 5, { g: 90, fert: 1 }], ['stage', 10, { cap: 3, gst: 1, bag: [['boxkey', 1]] }],
   ['level', 8, { g: 90 }], ['orders', 3, { fert: 4 }], ['coins', 5, { cap: 2 }], ['ring', 3, { g: 120, cap: 1 }], ['stage', 20, { cap: 3, bag: [['use.g3', 1]] }],
@@ -909,8 +911,17 @@ function hnPreList_V281298_(s) {
 function vxBuff_V281298_(s) { if (Array.isArray(s.bf)) s.bf = s.bf.map(function (n) { return Math.max(0, n - 1); }); }
 function pvStart_V281300_(ra, rb, sd) { return { hp: [100, 100], sp: [0, 0], n: 0, r: [ra, rb], sd: sd >>> 0, win: -1 }; }
 function pvRnd_V281300_(sd, n, k) { let t = (sd ^ Math.imul(n + 1, 0x9E3779B1) ^ Math.imul(k + 1, 0x85EBCA6B)) >>> 0; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
-function pvBot_V281300_(g, side) { const u = pvRnd_V281300_(g.sd, g.n, 7), v = pvRnd_V281300_(g.sd, g.n, 8); return g.sp[side] >= 3 && u < .72 ? 3 : v < .36 ? 0 : v < .68 ? 1 : 2; }
+function pvTop_V281405_(g, a, b) {
+  const q = [a, b].map(function (x) { x = Math.floor(Number(x)); return x >= 0 && x <= 100 ? x : 0; });
+  if (!g.od) { g.od = q.map(function (x) { return PV_ORD_V281405[x] || PV_ORD_V281405[0]; }); g.n++; return { m: q, od: g.od, win: -1 }; }
+  const k = (g.n - 1) % 3, i = [g.od[0][k], g.od[1][k]], t = [g.tp[0][i[0]], g.tp[1][i[1]]], beat = { atk: 'sta', sta: 'def', def: 'atk' };
+  const v = [0, 1].map(function (s) { const o = 1 - s, e = beat[t[s].type] === t[o].type ? 1.18 : beat[t[o].type] === t[s].type ? .85 : 1; return Math.pow(Math.max(1, t[s].sum) * (1 + .14 * q[s] / 100) * e, 3); }), p = Math.max(.05, Math.min(.95, v[0] / (v[0] + v[1]))), w = pvRnd_V281300_(g.sd, g.n, 0) < p ? 0 : 1, W = t[w], L = t[1 - w];
+  const c = [W.atk * .35, W.atk * 10 / (L.def + 8), W.atk * 6 / (L.lock * 2 + 6), W.sta * 1.2 + W.def * .6 + 1]; let u = pvRnd_V281300_(g.sd, g.n, 1) * (c[0] + c[1] + c[2] + c[3]), h = 0; while (h < 3 && (u -= c[h]) >= 0) h++;
+  g.sc[w] += PV_HOW_V281405[h][1]; g.n++; if (g.sc[w] >= 4) g.win = w; return { m: q, w: w, how: PV_HOW_V281405[h][0], pt: PV_HOW_V281405[h][1], i: i, sc: g.sc.slice(), win: g.win };
+}
+function pvBot_V281300_(g, side) { if (g.tp) return g.od ? Math.round(45 + pvRnd_V281300_(g.sd, g.n, 7) * 55) : Math.floor(pvRnd_V281300_(g.sd, g.n, 7) * 6); const u = pvRnd_V281300_(g.sd, g.n, 7), v = pvRnd_V281300_(g.sd, g.n, 8); return g.sp[side] >= 3 && u < .72 ? 3 : v < .36 ? 0 : v < .68 ? 1 : 2; }
 function pvTurn_V281300_(g, a, b) {
+  if (g.tp) return pvTop_V281405_(g, a, b);
   const m = [a, b].map(function (x, i) { x = Math.floor(Number(x)); x = x >= 0 && x <= 3 ? x : 2; return x === 3 && g.sp[i] < 3 ? 0 : x; }), d = [0, 0], beat = function (x, y) { return x === 3 ? y !== 2 && y !== 3 : x < 3 && y < 3 && (y - x + 3) % 3 === 1; };
   const crit = [0, 1].map(function (i) { return pvRnd_V281300_(g.sd, g.n, i) < .14; });
   [0, 1].forEach(function (i) { const o = 1 - i; let v = 0; if (m[i] === 3) v = m[o] === 2 ? 15 : 34; else if (beat(m[i], m[o])) v = 22; else if (m[o] === 3) v = 0; else if (m[i] === m[o]) v = m[i] === 2 ? 3 : 10; if (m[i] === 3 && m[o] === 3) v = 26; d[o] = Math.round(v * g.r[i] * (crit[i] ? 1.4 : 1) * (.92 + pvRnd_V281300_(g.sd, g.n, 3 + i) * .16)); });

@@ -8,8 +8,8 @@ const {esc,num,snd}=A,still=A.still,wait=ms=>new Promise(r=>setTimeout(r,ms)),of
 const el=(cls,label)=>{const e=document.createElement('dialog');e.className=cls;e.setAttribute('aria-label',label);document.body.append(e);e.addEventListener('close',()=>e.remove());e.addEventListener('cancel',x=>x.preventDefault());return e};
 const PHN={m1:'主要 1',b:'戰鬥',m2:'主要 2',e:'結束'},CON={po:'中毒',bu:'燒傷',sl:'睡著',pa:'麻痺',cf:'混亂'};
 /* ======================== 共用：一場對戰 ======================== */
-async function play(r){
-  const k=r.k==='h'?'p':r.k,EN=CG.ENG[k],me=r.mode==='bot'?0:r.me,bot=r.mode==='bot',foe=r.p[1-me]||{name:'路過的高手',look:null},my=r.p[me];if(!foe.look)foe.look={gender:0,race:'race.human',hair:'hair.spiky',outfit:'outfit.ninja',hat:'hat.none',back:'back.cape',hand:'hand.none',hairC:2,skin:1,eye:3,face:0,cloth:7,cloth2:1};
+async function play(r,L,fin2){
+  const k=r.k==='h'?'p':r.k,EN=CG.ENG[k],me=r.mode==='bot'?0:r.me,bot=r.mode==='bot',two=!!L,WT={p:75,h:75,y:75,z:40,m:40}[r.k]*1000,foe=r.p[1-me]||{name:'路過的高手',look:null},my=r.p[me];if(!foe.look)foe.look={gender:0,race:'race.human',hair:'hair.spiky',outfit:'outfit.ninja',hat:'hat.none',back:'back.cape',hand:'hand.none',hairC:2,skin:1,eye:3,face:0,cloth:7,cloth2:1};
   const e=el('cg-bt bt-'+k+(bot?'':' rt'),GN[k]+'對戰'),T={k,EN,me,bot,foe,my,e,V:null,last:0,fast:false,busy:false,mode:null,over:false,left:r.left||0,at:Date.now(),room:r.id,log:[]};live=T;let G=null,seen=r.v,on=true,done;const end=new Promise(x=>{done=x});
   e.innerHTML=`<div class="bt-in"></div><div class="fxl" aria-hidden="true"></div><p class="bt-say" role="status" aria-live="polite"></p>`;e.showModal();document.body.classList.add('g-play');
   const B={p:boardP,y:boardY,z:boardZ,m:boardM}[k](T);T.B=B;
@@ -20,10 +20,16 @@ async function play(r){
   T.act=async a=>{if(T.busy||T.over)return;T.busy=true;T.mode=null;closeSheet();T.say('');
     if(bot){try{EN.act(G,me,a);T.log.push(a)}catch(x){T.busy=false;A.say(x.message,1);T.paint();return}await show(EN.view(G,me));let n=0;while(G.win<0&&EN.who(G).includes(1-me)&&!EN.who(G).includes(me)&&n++<400){if(!T.fast&&!still)await wait(k==='z'?500:260);if(!on)return;EN.act(G,1-me,EN.bot(G,1-me));await show(EN.view(G,me))}
       if(k==='m'&&G.win<0&&EN.who(G).includes(1-me)&&EN.who(G).includes(me)===false)void 0;T.busy=false;if(G.win>=0)return over();T.paint();B.ask&&B.ask()}
+    else if(two){try{EN.act(G,me,a)}catch(x){T.busy=false;A.say(x.message,1);T.paint();return}T.log.push([me,a]);miss=0;L.send({t:'a',a});await sync()}
     else{T.paint();try{await take((await SOC.rpc('pv.do',{room:r.id,a})).room)}catch(x){A.say(x.message,1);if(/結束/.test(x.message)){on=false;return leave()}}T.busy=false;if(!T.over){T.paint();B.ask&&B.ask()}}};
+  /* 即時對戰：兩邊跑同一套規則，互傳動作就好，不用等後端 */
+  let miss=0,box=[],turnK='',syncing=false,gone='';async function sync(){if(syncing)return;syncing=true;T.busy=true;try{for(;;){await show(EN.view(G,me));if(G.win>=0||!on)break;let hit=false;while(box.length&&EN.who(G).includes(1-me)&&G.win<0){const a=box.shift();try{EN.act(G,1-me,a);T.log.push([1-me,a]);hit=true}catch(x){console.warn('對手的動作不成立',x)}await show(EN.view(G,me));if(!on)break}if(!hit)break}}finally{syncing=false;T.busy=false}
+    if(!on)return;const k=EN.who(G).join()+'|'+G.n+'|'+T.log.length;if(k!==turnK){turnK=k;T.left=WT;T.at=Date.now()}if(G.win>=0)return over(null);T.paint();B.ask&&B.ask()}
+  function away(w){if(gone||!on||T.over)return;gone=w;T.V.win=me;T.V.why=w==='quit'?'對手認輸了':'對手離開了';over(null)}
+  if(two){L.on(m=>{if(m.t==='a'){box.push(m.a);if(T.V&&!syncing&&!T.over)sync()}else if(m.t==='quit'||m.t==='bye')away('quit')});const tw=setInterval(()=>{if(T.over||!on)return clearInterval(tw);if(!G||T.busy)return;const past=Date.now()-T.at-WT;if(past>0&&EN.who(G).includes(me)){if(++miss>=3){L.send({t:'quit'});SOC.rpc('pv.fin2',{room:r.id,quit:true}).catch(()=>{});A.say('太久沒有動作，這場算輸。',1);return leave()}closeSheet();T.mode=null;const was=miss;T.act(EN.bot(G,me)).then(()=>{miss=was})}else if(L.quiet>50000)away('away')},1000)}
   let Q=Promise.resolve();const take=x=>{Q=Q.then(async()=>{if(!on||T.over||x.v<=seen&&T.V)return;seen=Math.max(seen,x.v);r.last=x;T.left=x.left;T.at=Date.now();const was=T.busy;T.busy=true;if(x.cg)await show(x.cg.v);T.busy=was;if(x.st==='end'){await over(x)}else if(!was){T.paint();B.ask&&B.ask()}});return Q};
   async function poll(){while(on&&!T.over){try{const x=(await SOC.rpc('pv.wait',{room:r.id,v:seen})).room;if(!on)return;await take(x)}catch(x){if(/結束/.test(x.message)){if(on&&!T.over){A.say(x.message,1);leave()}return}await wait(1500)}}}
-  async function over(x){if(T.over)return;T.over=true;on=false;closeSheet();const w=T.V.win>=0?T.V.win:x?x.win:1-me,win=w===me,tie=w===2;T.paint();snd(win?'win':'lose');await banner(tie?'平手':win?'勝利！':'落敗',win?'w':'l',1300);let txt='',R=x;if(bot){T.say('正在記錄結果…');for(let i=0;i<3&&!R;i++)try{R=(await SOC.rpc('pv.fin',{room:r.id,l:T.log},60000)).room}catch(y){if(/結束/.test(y.message))break;await wait(1200)}}
+  async function over(x){if(T.over)return;T.over=true;on=false;closeSheet();const w=T.V.win>=0?T.V.win:x?x.win:1-me,win=w===me,tie=w===2;T.paint();snd(win?'win':'lose');await banner(tie?'平手':win?'勝利！':'落敗',win?'w':'l',1300);let txt='',R=x;if(two){T.say('正在記錄結果…');R=await fin2(r,{l:T.log,gone:!!gone})}if(bot){T.say('正在記錄結果…');for(let i=0;i<3&&!R;i++)try{R=(await SOC.rpc('pv.fin',{room:r.id,l:T.log},60000)).room}catch(y){if(/結束/.test(y.message))break;await wait(1200)}}
     const why=((R&&R.why)||T.V.why||'').replace(/^對手(?=場上| 3 張)/,win||tie?'對手':'你');if(R){try{const P=await A.page('pvp');txt=await P.reward({...R,why:''},win)}catch(y){}}else txt='結果沒有存到，請檢查網路。';T.say('');sheet(`<div class="bt-end ${win?'w':tie?'t':'l'}"><h2>${tie?'平手':win?'勝利':'落敗'}</h2><p>${esc(why)}</p><p>${esc(txt.replace(/^(贏了！|輸了，)/,''))}</p><button class="av-btn go" type="button" data-b="bye">離開</button></div>`,()=>0,true)}
   function leave(){on=false;T.over=true;live=null;document.body.classList.remove('g-play');clearInterval(tm);if(e.open)e.close();done()}T.leave=leave;
   /* 底部面板 */
@@ -31,7 +37,7 @@ async function play(r){
   function closeSheet(){if(sh)sh.remove();sh=null;shf=null}T.sheet=sheet;T.close=closeSheet;
   async function quit(){sheet(`<h3>要認輸離開嗎？</h3><p>${bot?'這場會算輸。':'對手會直接獲勝。'}</p><div class="av-row"><button class="av-btn" type="button" data-b="x">繼續打</button><button class="av-btn go" type="button" data-b="giveup">認輸</button></div>`,()=>0)}
   e.addEventListener('click',x=>{const b=x.target.closest('button');if(!b||b.disabled){if(sh&&x.target===sh&&!sh.dataset.lock)closeSheet();return}const d=b.dataset;
-    if(d.b==='bye')return leave();if(d.b==='x')return closeSheet();if(d.b==='quit')return void quit();if(d.b==='fast'){T.fast=!T.fast;return T.paint()}if(d.b==='giveup'){closeSheet();if(!bot)SOC.rpc('pv.quit',{room:r.id}).catch(()=>{});else SOC.rpc('pv.fin',{room:r.id,l:T.log},60000).catch(()=>{});return leave()}
+    if(d.b==='bye')return leave();if(d.b==='x')return closeSheet();if(d.b==='quit')return void quit();if(d.b==='fast'){T.fast=!T.fast;return T.paint()}if(d.b==='giveup'){closeSheet();if(two){L.send({t:'quit'});SOC.rpc('pv.fin2',{room:r.id,quit:true}).catch(()=>{})}else if(!bot)SOC.rpc('pv.quit',{room:r.id}).catch(()=>{});else SOC.rpc('pv.fin',{room:r.id,l:T.log},60000).catch(()=>{});return leave()}
     if(sh&&sh.contains(b)){if(shf)shf(b,sh);return}B.click(b)});
   /* 選東西：照引擎的 need 一步一步問 */
   T.go=async a=>{a={...a,p:[]};for(let i=0;i<5;i++){const w=EN.need(T.V,me,a);if(!w)break;const l=await pick(w,a);if(!l){T.paint();return}a.p.push(l)}if(!a.p.length)delete a.p;return T.act(a)};
@@ -52,7 +58,7 @@ async function play(r){
   /* 倒數 */
   function clock(){const c=e.querySelector('.bt-ck');if(!c)return;if(bot){c.textContent='';return}const s=Math.max(0,Math.ceil((T.left-(Date.now()-T.at))/1000));c.textContent=s+' 秒';c.classList.toggle('hot',s<=10)}const tm=setInterval(clock,1000);
   T.head=(p,s,x)=>`<div class="bt-pl ${s}">${SOC.face(p.look)}<b>${bot&&s==='op'?'<em>BOT</em>':''}${esc(p.name)}</b>${x}</div>`;T.bar=()=>`<div class="bt-tb"><button type="button" data-b="quit">認輸</button><button type="button" data-b="fast" aria-pressed="${T.fast}">${T.fast?'快速':'一般'}</button><span class="bt-ck"></span></div>`;
-  try{T.busy=true;if(bot){G=EN.init(r.cg.sd,r.cg.dk,{half:r.k==='h'});await show(EN.view(G,me));let n=0;while(G.win<0&&EN.who(G).includes(1-me)&&!EN.who(G).includes(me)&&n++<400){EN.act(G,1-me,EN.bot(G,1-me));await show(EN.view(G,me));if(!on)return end}T.busy=false;T.say('');T.paint();B.ask&&B.ask()}else{T.busy=true;await show(r.cg.v);T.busy=false;T.paint();B.ask&&B.ask();poll()}}catch(x){console.error(x);A.say('對戰打不開，請再試一次。',1);leave()}
+  try{T.busy=true;if(bot){G=EN.init(r.cg.sd,r.cg.dk,{half:r.k==='h'});await show(EN.view(G,me));let n=0;while(G.win<0&&EN.who(G).includes(1-me)&&!EN.who(G).includes(me)&&n++<400){EN.act(G,1-me,EN.bot(G,1-me));await show(EN.view(G,me));if(!on)return end}T.busy=false;T.say('');T.paint();B.ask&&B.ask()}else if(two){G=EN.init(r.cg.sd,r.cg.dk,{half:r.k==='h'});T.busy=false;await sync()}else{T.busy=true;await show(r.cg.v);T.busy=false;T.paint();B.ask&&B.ask();poll()}}catch(x){console.error(x);A.say('對戰打不開，請再試一次。',1);leave()}
   return end;
 }
 /* 點場上的目標 */

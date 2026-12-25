@@ -104,5 +104,5 @@ async function arc(){if(busy)return;const d=D();if(!d.ar){busy=true;paint();cons
 function html(){const d=D();return !H.data()?(H.err()?`<p class="av-lead">${esc(H.err())}</p>`:G_LOAD('正在擺桌子','card')):!d?'<p class="av-lead">卡牌館正在布置，店家更新系統後就會開放。</p>':g?game():home()}
 function paint(){if(!root||!on)return;const y=scrollY,sc=root.querySelector('.rk-tabs'),sx=sc?sc.scrollLeft:0;root.innerHTML=html();pics(root);VX.pics(root,A);const n=root.querySelector('.rk-tabs');if(n)n.scrollLeft=sx;if(Math.abs(scrollY-y)>2)scrollTo(0,y)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cg]');if(b&&root&&root.contains(b)&&!b.disabled)act(b)});['wanye:vx','wanye:hunt'].forEach(n=>addEventListener(n,()=>paint()));
-return{async play(r){const P=await A.page('cgplay');return P.play(r)},left:()=>{const d=D();if(!d)return[];const l=[];if(d.free)l.push(['卡牌館免費包還沒開','card']);if(d.af===3)l.push(['機台免費 3 局還沒玩','card']);return l},show(el,v){root=el;const f=v&&!on;on=v;if(v){if(f)edit=null;if(!H.data())H.load();paint()}}}};
+return{async play(r,L,f){const P=await A.page("cgplay");return P.play(r,L,f)},left:()=>{const d=D();if(!d)return[];const l=[];if(d.free)l.push(['卡牌館免費包還沒開','card']);if(d.af===3)l.push(['機台免費 3 局還沒玩','card']);return l},show(el,v){root=el;const f=v&&!on;on=v;if(v){if(f)edit=null;if(!H.data())H.load();paint()}}}};
 })();

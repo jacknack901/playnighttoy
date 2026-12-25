@@ -210,7 +210,34 @@ window.PX_BATTLE={
     if(!dlg.open)return;run++;still0();rings.length=0;S.slow=1;S.freeze=S.neg=S.lines=0;S.big=[r.win?'勝利！':'落敗',r.win?'#ffd768':'#c9d6f3',62,96,r.win?'#ffd768':'#7f92c4'];voice('vwin');S.cheer=r.win?1:2;S.shake=0;snd(r.win?'win':'lose');if(r.win)for(let i=0;i<4;i++)spark(rnd(60,300),rnd(60,130),16,['#ffd768','#5bd6ff','#ff8fb0','#8fe39a'][i]);
     T('score').textContent=r.score.join('：');call.innerHTML=o.summary(r);foot.innerHTML=btn('完成','done',1);foot.querySelector('button').focus();foot.onclick=()=>dlg.close();const id3=run;(async()=>{while(dlg.open&&run===id3)await anim(1000,()=>{drawTop(r.win?as[(r.rounds[r.rounds.length-1]||{}).mine||0]:bs[(r.rounds[r.rounds.length-1]||{}).foe||0],CX,CY+14,performance.now()/22,{s:1.5,fast:true})})})();
   },
-  busy:()=>dlg.open
+  busy:()=>dlg.open,
+  /* v28.14.05 對戰場用：照正規賽一局一局打。排順序 → 倒數發射 → 對撞 → 計分，先拿 4 分。勝負由外面算好再演 */
+  async duel(o){
+    const id=++run;S={me:o.me,foe:o.foe,boss:false,shake:0,flash:0,big:null,cheer:0,fast:false,slow:1,freeze:0,neg:0,lines:0};sparks.length=rings.length=0;still0();if(window.SFX&&SFX.voices)SFX.voices(['v3','v2','v1','vgo','vhit','vwin']);
+    T('me').textContent=o.me.name;T('foe').textContent=o.foe.name;T('score').textContent='0：0';call.textContent='陀螺進場中…';foot.innerHTML='';dlg.classList.remove('boss');if(!dlg.open)dlg.showModal();frame();after();
+    await Promise.race([PX_TOP_LOAD([...o.me.eqs,...o.foe.eqs]),new Promise(q=>setTimeout(q,900))]);const as=o.me.eqs.map(PX_TOP_FRAMES),bs=o.foe.eqs.map(PX_TOP_FRAMES);S.meDoll=doll(o.me.look);S.foeDoll=doll(o.foe.look||NPC);
+    let dead=false,sc=[0,0];const ok=()=>!dead&&dlg.open&&id===run,quit=()=>{if(dead)return;dead=true;cancelAnimationFrame(S.raf);if(o.quit)o.quit()};
+    const btn=(t,k,go)=>`<button type="button" class="av-btn${go?' go':''}" data-b="${k}">${t}</button>`,bye='<button type="button" class="av-btn" data-b="quit">認輸</button>';
+    const giveup=b=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='確定認輸？';return false}quit();return true};
+    /* 兩邊的三顆都亮出來，和現場排隊時一樣 */
+    const line=(pick,u)=>{g.setTransform(K,0,0,K,0,0);g.fillStyle='rgba(8,12,34,.72)';g.fillRect(0,0,W,H);g.font='400 17px "PN Pixel","Noto Sans TC",sans-serif';g.textAlign='center';[[bs,64,AUR[1],o.foe.names],[as,196,AUR[0],o.me.names]].forEach(([l,y,c,nm],r)=>{g.fillStyle=`rgba(${c},.22)`;g.fillRect(0,y-44,W,104);l.forEach((fr,i)=>{const x=64+i*116;drawTop(fr,x,y-2,performance.now()/(120+i*14)*(r?1:-1),{s:1.5,air:true});g.lineWidth=4;g.strokeStyle='#101b38';const t=(nm&&nm[i]||'').slice(0,7);g.strokeText(t,x,y+48);g.fillStyle='#fff';g.fillText(t,x,y+48);if(r&&pick.includes(i)){const n=pick.indexOf(i)+1;g.fillStyle='#ffd04a';g.beginPath();g.arc(x+30,y-28,13,0,TAU);g.fill();g.fillStyle='#1d2b4f';g.fillText(n,x+30,y-22)}})});void u};
+    return{ok,call:t=>{call.innerHTML=t},score:s=>{sc=s;T('score').textContent=s.join('：')},
+      /* 排出場順序，回傳 0～5 */
+      order:ms=>new Promise(done=>{const P=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];let pick=[];const t0=performance.now();const draw=()=>{foot.innerHTML=o.me.eqs.map((_,i)=>`<button type="button" class="av-btn" data-b="p${i}" aria-pressed="${pick.includes(i)}"${pick.includes(i)?' disabled':''}>${pick.includes(i)?'第 '+(pick.indexOf(i)+1)+' 顆 ':''}${esc(o.me.names[i])}</button>`).join('')+(pick.length?btn('重排','re'):'')+bye};draw();
+        const end=l=>{cancelAnimationFrame(S.raf);foot.onclick=null;foot.innerHTML='';done(P.findIndex(p=>p.join()===l.join()))};const go=()=>{if(!ok())return done(0);const s=Math.ceil((ms-(performance.now()-t0))/1000);frame();line(pick);after();call.textContent=`排出場順序：先點第 ${Math.min(3,pick.length+1)} 顆。剩 ${Math.max(0,s)} 秒`;if(s<=0){const r=[0,1,2].filter(i=>!pick.includes(i));return end(pick.concat(r))}S.raf=requestAnimationFrame(go)};S.raf=requestAnimationFrame(go);
+        foot.onclick=e=>{const b=e.target.closest('[data-b]');if(!b||b.disabled)return;const k=b.dataset.b;if(k==='quit'){if(giveup(b))done(0);return}if(k==='re')pick=[];else{pick.push(+k[1]);snd('clack')}if(pick.length===2)pick.push([0,1,2].find(i=>!pick.includes(i)));if(pick.length===3){snd('perfect');return end(pick)}draw()}}),
+      /* 等對方的時候 */
+      idle(t,mode){call.textContent=t;const go=()=>{if(!ok()||S.idle!==go)return;frame();if(mode==='line')line([]);after();S.raf=requestAnimationFrame(go)};S.idle=go;S.raf=requestAnimationFrame(go);return()=>{S.idle=null;cancelAnimationFrame(S.raf)}},
+      /* 力道條：綠色最強；時間到自動發射 */
+      launch:(i,n,ms)=>new Promise(done=>{let p=0;const t0=performance.now();S.big=null;foot.innerHTML=btn('發射！','fire',1)+bye;foot.querySelector('[data-b=fire]').focus();const end=v=>{cancelAnimationFrame(S.raf);foot.onclick=null;foot.innerHTML='';if(v!==null){snd(v>=95?'perfect':'clack');call.textContent=(v>=95?'力道完美！':v>=70?'力道很好！':'力道普通。')+'準備…'}done(v)};
+        const go=t=>{if(!ok())return done(null);p=.5+.5*Math.sin((t-t0)/400-1.57);const s=Math.ceil((ms-(t-t0))/1000);call.textContent=`第 ${n} 局：你派「${o.me.names[i]}」。綠色時按下去，剩 ${Math.max(0,s)} 秒`;frame();launcher(as[i],p,0,false);after();if(s<=0)return end(power(p));S.raf=requestAnimationFrame(go)};S.raf=requestAnimationFrame(go);
+        foot.onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;if(b.dataset.b==='quit'){if(giveup(b))done(null);return}end(power(p))}}),
+      /* 倒數、進場；busy() 還是 true 就繼續纏鬥 */
+      async fight(i,j,n,busy){S.cheer=0;foot.innerHTML='';if(!await countdown(as[i],bs[j])||!ok())return null;S.big=null;snd('launch');call.textContent=`第 ${n} 局：「${o.me.names[i]}」對「${o.foe.names[j]}」`;return warm(as[i],bs[j],busy)},
+      async round(r,first,full){const w=await round(r,as[r.mine],bs[r.foe],first,full,r.me?o.me.names[r.mine]:o.foe.names[r.foe]);S.big=null;S.slow=1;still0();return w},
+      finish(win,text){if(!dlg.open)return Promise.resolve();run++;still0();rings.length=0;S.slow=1;S.freeze=S.neg=S.lines=0;S.big=[win?'勝利！':'落敗',win?'#ffd768':'#c9d6f3',62,96,win?'#ffd768':'#7f92c4'];S.cheer=win?1:2;snd(win?'win':'lose');if(win)voice('vwin');T('score').textContent=sc.join('：');call.textContent=text;foot.innerHTML=btn('離開','done',1);foot.querySelector('button').focus();foot.onclick=()=>dlg.close();const k=run;(async()=>{while(dlg.open&&run===k)await anim(1000,()=>{drawTop((win?as:bs)[0],CX,CY+14,performance.now()/22,{s:1.5,fast:true})})})();return new Promise(q=>dlg.addEventListener('close',q,{once:true}))},
+      close(){dead=true;run++;if(dlg.open)dlg.close()}};
+  }
 };
 dlg.addEventListener('close',()=>{run++;foot.onclick=null;window.dispatchEvent(new Event('wanye:battle-closed'))});
 })();
