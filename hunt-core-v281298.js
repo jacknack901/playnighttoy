@@ -7,7 +7,7 @@ const PLAIN=()=>{throw new Error('這個動作要連線才能做。')};
 function tcDay_V281235_(d){return new Date(d.getTime()+288e5).toISOString().slice(0,10)}
 function ecConfig_V281268_(){return ENV.ec}function ecUsed_V281268_(){return ENV.used}function tcGuard_V281236_(){return ENV.guard}
 function bgQty_V281241_(ss,m,id){return HOOK.qty(id)}function bgItem_V281241_(ss,id){return{id:id,name:HOOK.name(id),icon:id,status:ENV.off[id]?'停用':'啟用'}}
-const fmFolk_V281298_=PLAIN,vnMap_V281268_=PLAIN,vlPub_V281262_=PLAIN,vxHold_V281298_=PLAIN,vxFree_V281298_=()=>{},ecSolid_V281268_=PLAIN,vxSince_V281298_=PLAIN,dpRows_V281249_=()=>[],avPets_V281237_=()=>[],cpRules_V281243_=PLAIN,cpLeft_V281243_=PLAIN,cpMade_V281243_=PLAIN,rwBudget_V281248_=PLAIN,avJson_V281237_=(t,d)=>{try{return JSON.parse(t)}catch(e){return d}},ldHash_V281244_=PLAIN;
+const fmFolk_V281298_=PLAIN,vnMap_V281268_=PLAIN,vlPub_V281262_=PLAIN,vxHold_V281298_=PLAIN,vxFree_V281298_=()=>{},ecSolid_V281268_=PLAIN,vxSince_V281298_=PLAIN,dpRows_V281249_=()=>[],avPets_V281237_=()=>[],cpRules_V281243_=PLAIN,cpLeft_V281243_=PLAIN,cpMade_V281243_=PLAIN,rwBudget_V281248_=PLAIN,avJson_V281237_=(t,d)=>{try{return JSON.parse(t)}catch(e){return d}},ldHash_V281244_=PLAIN,soDo_V281300_=PLAIN,guBonus_V281300_=()=>0;
 const SpreadsheetApp={flush(){}};
 
 const HN_SHEET_V281266 = '打怪進度';
@@ -96,7 +96,7 @@ const HN_ATTR_V281271 = [
 ];
 const HN_PLAN_V281271 = { '': [5, 0, 4, 0, 1, 0], sword: [5, 0, 4, 0, 1, 0], mage: [2, 0, 3, 4, 1, 0], archer: [4, 2, 3, 0, 1, 0], thief: [4, 2, 3, 0, 0, 1], merchant: [4, 0, 4, 0, 0, 2] };
 var VX_NOW_V281298 = 0;
-const VX_ALONE_V281298 = /^(start|quick|swap|supply|fm\.(folk|visit|steal|help|order)|dy\.(back|box|week))$/;
+const VX_ALONE_V281298 = /^(start|quick|swap|supply|fm\.(folk|visit|steal|help|order)|dy\.(back|box|week)|so\.\w+)$/;
 var VX_MOVES_V281298 = null;
 const MN_OUT_V281268 = [['g', 42], ['d', 24], ['c', 20], ['x', 4], ['m', 4], ['k', 3], ['l', 2], ['C', 1]];
 const MN_TOP_V281268 = 50;
@@ -156,9 +156,21 @@ const DY_WEEK_V281298 = [[200, { fert: 3, cap: 1 }], [400, { cap: 2, bag: [['mat
 const DY_SIGN_V281298 = [{ g: 60 }, { fert: 2 }, { cap: 1 }, { bag: [['mat.gear', 1]] }, { g: 120 }, { bag: [['snack.cake', 1]] }, { cap: 2, bag: [['boxkey', 1]] }, { g: 90 }, { fert: 3 }, { bag: [['use.energy', 1]] }, { cap: 1 }, { bag: [['mat.potion', 1]] }, { g: 180 }, { cap: 2, bag: [['shard', 2]] }, { g: 120 }, { fert: 3 }, { bag: [['mat.cloth', 1]] }, { cap: 1 }, { bag: [['use.dust', 1]] }, { g: 240 }, { cap: 3, bag: [['boxkey', 1]] }, { g: 150 }, { fert: 4 }, { bag: [['use.book', 1]] }, { cap: 2 }, { bag: [['mat.star', 2]] }, { g: 300 }, { cap: 5, bag: [['use.g3', 1], ['shard', 3]] }];
 const DY_ACH_V281298 = [
   ['stage', '打怪關卡', '關', [10, 30, 60, 100, 150, 220, 300], 'hunt'], ['level', '角色等級', '級', [10, 20, 35, 50, 70, 100], 'hunt'], ['deep', '礦坑深度', '層', [5, 15, 30, 60, 100, 150], 'mine'], ['farm', '農場等級', '級', [3, 6, 10, 15, 20, 30], 'farm'], ['reaps', '累積收成', '塊', [20, 100, 300, 800, 2000], 'farm'],
-  ['orders', '完成訂單', '張', [5, 20, 60, 150, 300], 'farm'], ['coins', '逆轉幣收集', '種', [5, 10, 15, 20, 24, 36, 48], 'coin'], ['ring', '逆轉幣關卡', '關', [5, 10, 20, 30, 40, 50, 60], 'coin'], ['gems', '最高寶石', '級', [2, 4, 6, 8, 10], 'forge'], ['signs', '累積簽到', '天', [7, 14, 28, 60, 100, 200], 'daily'], ['relics', '礦石收藏', '種', [3, 6, 12, 18, 24], 'mine'], ['crops', '種過的作物', '種', [3, 8, 15, 22, 28], 'farm'], ['duel', '連續打贏挑戰者', '天', [3, 7, 14, 30], 'coin']];
+  ['orders', '完成訂單', '張', [5, 20, 60, 150, 300], 'farm'], ['coins', '逆轉幣收集', '種', [5, 10, 15, 20, 24, 36, 48], 'coin'], ['ring', '逆轉幣關卡', '關', [5, 10, 20, 30, 40, 50, 60], 'coin'], ['gems', '最高寶石', '級', [2, 4, 6, 8, 10], 'forge'], ['signs', '累積簽到', '天', [7, 14, 28, 60, 100, 200], 'daily'], ['relics', '礦石收藏', '種', [3, 6, 12, 18, 24], 'mine'], ['crops', '種過的作物', '種', [3, 8, 15, 22, 28], 'farm'], ['duel', '連續打贏挑戰者', '天', [3, 7, 14, 30], 'coin'],
+  ['win', '對戰勝場', '勝', [1, 10, 30, 60, 100, 200], 'pvp'], ['hearts', '收到愛心', '顆', [5, 30, 80, 200, 500], 'friend'], ['story', '劇情進度', '段', [5, 10, 15, 20, 25, 30, 35], 'story']
+];
 const VX_BACK_V281298 = 300;
 const DY_CARD_V281298 = { g: 240, cap: 1, fert: 2, bag: [['use.energy', 1]] };
+const SY_STEP_V281300 = [
+  ['stage', 1, { g: 60 }], ['reaps', 6, { fert: 3 }], ['deep', 2, { cap: 1 }], ['stage', 5, { g: 90, fert: 1 }], ['stage', 10, { cap: 3, bag: [['boxkey', 1]] }],
+  ['level', 8, { g: 90 }], ['orders', 3, { fert: 4 }], ['coins', 5, { cap: 2 }], ['ring', 3, { g: 120, cap: 1 }], ['stage', 20, { cap: 3, bag: [['use.g3', 1]] }],
+  ['farm', 3, { fert: 5 }], ['relics', 1, { g: 120 }], ['win', 1, { cap: 2 }], ['gems', 2, { g: 150 }], ['stage', 30, { cap: 4, bag: [['boxkey', 1], ['mat.star', 2]] }],
+  ['signs', 5, { cap: 2 }], ['crops', 6, { fert: 6, g: 90 }], ['ring', 8, { cap: 3 }], ['deep', 10, { g: 180 }], ['stage', 45, { cap: 5, bag: [['use.g3', 1]] }],
+  ['orders', 15, { fert: 6 }], ['win', 5, { cap: 3 }], ['coins', 12, { g: 200, cap: 1 }], ['level', 25, { g: 200 }], ['stage', 60, { cap: 6, bag: [['boxkey', 2], ['mat.moon', 1]] }],
+  ['relics', 6, { cap: 3 }], ['farm', 8, { fert: 8 }], ['ring', 15, { cap: 4 }], ['signs', 14, { g: 240 }], ['stage', 80, { cap: 8, bag: [['use.g4', 1]] }],
+  ['win', 15, { cap: 4 }], ['crops', 12, { g: 240, fert: 5 }], ['gems', 5, { cap: 4 }], ['deep', 30, { g: 300 }], ['stage', 100, { cap: 10, bag: [['use.g4', 1], ['boxkey', 3]] }]
+];
+const SY_TITLE_V281300 = [['new', '新來的村民', 'stage', 0, 0], ['walk', '夜路旅人', 'stage', 10, 0], ['brave', '勇敢的冒險者', 'stage', 30, 1], ['slayer', '魔物剋星', 'stage', 60, 2], ['legend', '夜之傳說', 'stage', 100, 3], ['seed', '菜鳥農夫', 'farm', 3, 0], ['farmer', '黃金農夫', 'farm', 10, 1], ['lord', '大地領主', 'farm', 25, 3], ['digger', '地底探險家', 'deep', 15, 1], ['abyss', '深淵行者', 'deep', 60, 3], ['coiner', '翻面高手', 'ring', 10, 1], ['flipper', '逆轉之王', 'ring', 30, 3], ['hoard', '收藏家', 'coins', 15, 1], ['museum', '館長', 'relics', 24, 3], ['fighter', '鬥技新星', 'win', 5, 0], ['duelist', '百戰好手', 'win', 30, 2], ['champ', '不敗鬥神', 'win', 100, 3], ['loyal', '每天都來', 'signs', 14, 1], ['resident', '村裡的老面孔', 'signs', 56, 2], ['kind', '好鄰居', 'hearts', 50, 1], ['love', '人氣王', 'hearts', 200, 2], ['story', '故事裡的人', 'story', 15, 1], ['hero', '頑夜的英雄', 'story', 35, 3], ['jewel', '寶石工匠', 'gems', 6, 2], ['master', '成就大師', 'medal', 40, 3]];
 function hnSet_V281270_(a) { return a && a[2] >= 3 ? Math.floor(hnRng_V281266_((a[4] ^ 0x5e7a11) >>> 0)() * HN_SET_V281270.length) : -1; }
 function jbOf_V281271_(id) { return HN_JOB_V281271.filter(function (x) { return x.id === id; })[0] || null; }
 function jbPath_V281271_(id) { const l = []; let j = jbOf_V281271_(id); while (j) { l.unshift(j); j = jbOf_V281271_(j.up); } return l; }
@@ -328,7 +340,7 @@ function hnXp_V281266_(s, n, res) {
   if (res.up && s.aa) { const n = jbFree_V281271_(s); if (n > 0) { const add = jbPlan_V281271_(s, n); s.ap = s.ap.map(function (x, i) { return x + add[i]; }); } }   // 開了自動配點
 }
 function hnRate_V281266_(s, c) {
-  const st = Math.max(1, s.st), me = hnStat_V281266_(s), v = 1 + (s.vp || 0) / 100;
+  const st = Math.max(1, s.st), me = hnStat_V281266_(s), v = 1 + ((s.vp || 0) + (s.gl || 0)) / 100;
   return { gold: 6 * Math.pow(1.05, st - 1) * (1 + me.gold / 100) * v * c.gold / 100, xp: 5 * Math.pow(1.05, st - 1) * (1 + me.exp / 100) * v * c.exp / 100, gear: c.drop / 100 / 15, book: st >= 10 ? c.drop / 100 / 110 : 0 };
 }
 function hnLoot_V281266_(s, c, min, rnd, res) {
@@ -364,7 +376,7 @@ function hnView_V281266_(s, c) {
   return {
     on: c.on, now: now, at: s.at, capMin: c.hours * 60, rate: q, carry: [s.cg, s.cb], st: s.st, lv: s.lv, xp: s.xp, need: hnNeed_V281266_(s.lv), gold: s.g, dust: s.d,
     stat: { atk: Math.round(me.atk), hp: Math.round(me.hp), def: Math.round(me.def), crit: Math.round(me.crit * 10) / 10, cd: Math.round(me.cd), leech: Math.round(me.leech * 10) / 10, skill: Math.round(me.skill), gold: Math.round(me.gold), exp: Math.round(me.exp), ev: Math.round(me.ev * 10) / 10, power: me.power }, job: jbView_V281271_(s),
-    mine: mnView_V281268_(s, c), rec: hnRec_V281270_(me, nx), pre: s.st < HN_TOP_V281266 ? hnFight_V281266_(s, s.st + 1, hnFightRnd_V281270_(s)) : null, pres: hnPreList_V281298_(s), farm: fmView_V281298_(s, c), coin: rcView_V281298_(s, c), forge: fgView_V281298_(s, c), dy: dyView_V281298_(s), pet: s.pb || 0, vip: s.vp || 0, next: { st: nx.st, boss: nx.boss, trait: nx.trait, atk: Math.round(nx.atk), hp: Math.round(nx.hp), def: Math.round(nx.def) },
+    mine: mnView_V281268_(s, c), rec: hnRec_V281270_(me, nx), pre: s.st < HN_TOP_V281266 ? hnFight_V281266_(s, s.st + 1, hnFightRnd_V281270_(s)) : null, pres: hnPreList_V281298_(s), farm: fmView_V281298_(s, c), coin: rcView_V281298_(s, c), forge: fgView_V281298_(s, c), dy: dyView_V281298_(s), sy: syView_V281300_(s), pet: s.pb || 0, vip: s.vp || 0, next: { st: nx.st, boss: nx.boss, trait: nx.trait, atk: Math.round(nx.atk), hp: Math.round(nx.hp), def: Math.round(nx.def) },
     wear: s.w.map(function (a) { return a ? hnItem_V281266_(a) : null; }), slotLv: s.sl, cost: s.sl.map(cost), upTop: s.lv + 10,
     bag: s.inv.map(hnItem_V281266_).sort(function (a, b) { return b.score - a.score; }), bagMax: HN_BAG_V281266,
     skills: HN_SKILL_V281266.map(function (k) { const b = s.b[k.id]; return { id: k.id, name: k.name, r: k.r, cd: k.cd || 0, passive: !!k.p, desc: k.desc, lv: b ? b[0] : 0, have: b ? b[1] : 0, need: b ? b[0] + 1 : 1 }; }),
@@ -475,7 +487,7 @@ function hnAct_V281298_(ss, memberId, s, c, a, p, rnd, res, points) {
   } else if (/^(dig|relic|pick|fuel|supply|ore|boost|swap)$/.test(a)) {
     extra = mnDo_V281268_(ss, memberId, s, c, a, p, rnd, res);
     if (!Object.keys(extra.moves).length && !extra.points) extra = null;
-  } else if (/^(fm|rc|fg|dy)\.\w+$/.test(a)) {
+  } else if (/^(fm|rc|fg|dy|so|sy)\.\w+$/.test(a)) {
     extra = vxDo_V281298_(ss, memberId, s, c, a, p, rnd, res);
     if (!extra.coupon && !Object.keys(extra.moves).length) extra = null;
   } else throw new Error('請重新整理後再試一次。');
@@ -654,9 +666,10 @@ function gmPct_V281298_(s, pct) {
   const b = s.bf || []; if (b[0] > 0) pct[0] += 20; if (b[1] > 0) { pct[1] += 20; pct[2] += 20; } if (b[2] > 0) pct[3] += 12;
 }
 function fmLevel_V281298_(x) { let lv = 1, need = 60; while (lv < FM_TOP_V281298 && x >= need) { x -= need; lv++; need = Math.round(60 * Math.pow(lv, 1.35)); } return { lv: lv, now: lv >= FM_TOP_V281298 ? 0 : x, need: lv >= FM_TOP_V281298 ? 0 : need }; }
-function fmEvent_V281298_(q, i) { if (FM_CROP_V281298[q[0]][3] < 30 || q[0] === FM_GOLD_V281298) return []; const h = vxHash_V281298_(q[1] + '.' + i), t = q[5] || (q[2] - q[1]); return [[q[1] + Math.round(t * .3), h % 3], [q[1] + Math.round(t * .62), (h >>> 4) % 3]]; }
+function fmEvent_V281298_(q, i) { if (q[0] === FM_GOLD_V281298) return []; const h = vxHash_V281298_(q[1] + '.' + i), t = q[5] || (q[2] - q[1]); return [[q[1] + Math.round(t * .3), h % 3], [q[1] + Math.round(t * .62), (h >>> 4) % 3]]; }
 function fmOpen_V281298_(q, i, now) { return fmEvent_V281298_(q, i).map(function (e, k) { return e[0] <= now && now < q[2] && !(q[4] & (1 << k)) ? k : -1; }).filter(function (k) { return k >= 0; }); }
-function fmYield_V281298_(f, q, i) { const c = FM_CROP_V281298[q[0]]; if (q[0] === FM_GOLD_V281298) return 1; const ev = fmEvent_V281298_(q, i), miss = ev.filter(function (e, k) { return !(q[4] & (1 << k)); }).length; return Math.max(1, Math.round(c[4] * (1 + FM_SOIL_V281298[f.so[i] || 0][1] / 100) * (1 - .12 * miss))) - (q[3] || 0); }
+function fmYield_V281298_(f, q, i) { const c = FM_CROP_V281298[q[0]]; if (q[0] === FM_GOLD_V281298) return 1; const ev = fmEvent_V281298_(q, i), miss = ev.filter(function (e, k) { return !(q[4] & (1 << k)); }).length; return Math.max(1, Math.round(c[4] * (1 + FM_SOIL_V281298[f.so[i] || 0][1] / 100) * (1 - .12 * miss + .08 * (ev.length - miss)))) - (q[3] || 0); }
+function fmDry_V281300_(q, now) { const n = q[6] || 0, t = q[5] || (q[2] - q[1]); return now < q[2] && q[0] !== FM_GOLD_V281298 && n < 3 && (!n || now >= (q[7] || 0) + t * .2); }
 function fmOrders_V281298_(s, key) {
   const f = s.fm, lv = f.ol && f.ol[0] === f.d ? f.ol[1] : fmLevel_V281298_(f.x).lv, sd = (s.m || {}).sd || 1;
   f.ol = [f.d, lv];
@@ -671,7 +684,7 @@ function fmSoilCost_V281298_(k) { return [[5, 90], [12, 300], [20, 900]][k] || n
 function fmView_V281298_(s, hc) {
   const f = s.fm, l = fmLevel_V281298_(f.x), now = vxNow_V281298_(), rate = hnRate_V281266_(s, hc).gold, od = fmOrders_V281298_(s), wk = fmOrders_V281298_(s, 'week');
   return {
-    lv: l.lv, now: l.now, need: l.need, plots: f.p.map(function (q, i) { return q ? { c: q[0], at: q[1], ripe: q[2], got: fmYield_V281298_(f, q, i), lost: q[3] || 0, ev: fmEvent_V281298_(q, i), ok: q[4] || 0, so: f.so[i] || 0 } : { c: -1, so: f.so[i] || 0 }; }),
+    lv: l.lv, now: l.now, need: l.need, plots: f.p.map(function (q, i) { return q ? { c: q[0], at: q[1], ripe: q[2], got: fmYield_V281298_(f, q, i), lost: q[3] || 0, ev: fmEvent_V281298_(q, i), ok: q[4] || 0, so: f.so[i] || 0, wn: q[6] || 0, wt: q[0] === FM_GOLD_V281298 || (q[6] || 0) >= 3 ? 0 : !q[6] ? 1 : (q[7] || 0) + (q[5] || (q[2] - q[1])) * .2 } : { c: -1, so: f.so[i] || 0 }; }),
     max: FM_MAX_V281298, next: f.n < FM_MAX_V281298 ? fmPlotCost_V281298_(f.n) : null, soil: FM_SOIL_V281298, soilCost: [0, 1, 2].map(fmSoilCost_V281298_),
     crops: FM_CROP_V281298.map(function (c, i) { return [c[0], c[1], c[2], c[3], c[4], Math.round(c[5] * rate * 100) / 100, c[6], i === FM_GOLD_V281298 ? 0 : Math.max(1, Math.round(c[7] * rate)), f.b[i] || 0, c[8] || 0]; }), hot: fmHot_V281299_(f.d), season: fmSeason_V281299_(f.d), grown: Object.keys(f.gr || {}).length,
     fert: f.f, free: f.fd ? 0 : 2, seed: f.gs, steal: Math.max(0, FM_STEAL_V281298 - (f.sl || 0)), rate: rate, orders: od, week: Object.assign(wk, { done: !!f.wo }), t: now, reaps: f.rp, log: (f.lg || []).slice(-8)
@@ -694,6 +707,10 @@ function fmDo_V281298_(ss, memberId, s, hc, a, p, rnd, res, out) {
     l.forEach(function (i) { const q = f.p[i]; if (!q) return; fmOpen_V281298_(q, i, now).forEach(function (k) { q[4] |= 1 << k; n++; }); });
     if (!n) throw new Error('目前沒有要照顧的作物。');
     f.x += n * 2; res.care = n; vxCount_V281298_(s, 'care', n);
+  } else if (a === 'water') {
+    const l = idx(p.l).filter(function (i) { return f.p[i] && fmDry_V281300_(f.p[i], now); }); if (!l.length) throw new Error('土還是濕的，晚點再澆。'); let ms = 0;
+    l.forEach(function (i) { const q = f.p[i], cut = Math.round((q[2] - now) * .08); q[5] = q[5] || q[2] - q[1]; q[2] -= cut; ms += cut; q[6] = (q[6] || 0) + 1; q[7] = now; });
+    f.x += l.length; res.water = [l.length, ms]; vxCount_V281298_(s, 'care', l.length);
   } else if (a === 'reap') {
     const l = idx(p.l).filter(function (i) { return f.p[i] && f.p[i][2] <= now + 2000; }), got = {};
     if (!l.length) throw new Error('還沒有成熟的作物。');
@@ -843,7 +860,7 @@ function dyDone_V281298_(ss, memberId, s) {
   return o;
 }
 function dyPoints_V281298_(o) { return Math.min(100, DY_TASK_V281298.reduce(function (n, t) { return n + ((o[t[0]] || 0) >= t[2] ? t[3] : 0); }, 0)); }
-function dyValue_V281298_(s) { const g = Object.keys(s.gi).concat(s.gs).reduce(function (n, k) { return Math.max(n, Number(String(k).split('.')[1]) || 0); }, 0); return { stage: s.st, level: s.lv, deep: (s.m || {}).d || 1, farm: fmLevel_V281298_(s.fm.x).lv, reaps: s.fm.rp, orders: s.fm.on, coins: Object.keys(s.rc.o).length, ring: s.rc.st, gems: g, signs: s.dy.n, relics: Object.keys((s.m || {}).rl || {}).length, crops: Object.keys(s.fm.gr || {}).length, duel: s.rc.ds || 0 }; }
+function dyValue_V281298_(s) { const g = Object.keys(s.gi).concat(s.gs).reduce(function (n, k) { return Math.max(n, Number(String(k).split('.')[1]) || 0); }, 0); return { stage: s.st, level: s.lv, deep: (s.m || {}).d || 1, farm: fmLevel_V281298_(s.fm.x).lv, reaps: s.fm.rp, orders: s.fm.on, coins: Object.keys(s.rc.o).length, ring: s.rc.st, gems: g, signs: s.dy.n, relics: Object.keys((s.m || {}).rl || {}).length, crops: Object.keys(s.fm.gr || {}).length, duel: s.rc.ds || 0, win: (s.so || {}).pw || 0, hearts: (s.so || {}).hc || 0, story: (s.sy || {}).n || 0, medal: Object.keys(s.dy.ac || {}).reduce(function (n, k) { return n + s.dy.ac[k]; }, 0) }; }
 function dyAch_V281298_(i) { return i % 3 === 2 ? { g: 120, cap: 3 } : i % 3 === 1 ? { cap: 2, fert: 3 } : { g: 90, cap: 1, fert: 1 }; }
 function dyView_V281298_(s) {
   const d = s.dy, v = dyValue_V281298_(s);
@@ -869,8 +886,8 @@ function dyDo_V281298_(ss, memberId, s, hc, a, p, rnd, res, out) {
   } else throw new Error('請重新整理後再試一次。');
 }
 function vxDo_V281298_(ss, memberId, s, hc, a, p, rnd, res) {
-  const out = { moves: {}, points: 0, source: '頑夜村' }, m = /^(fm|rc|fg|dy)\.(\w+)$/.exec(a);
-  try { ({ fm: fmDo_V281298_, rc: rcDo_V281298_, fg: fgDo_V281298_, dy: dyDo_V281298_ })[m[1]](ss, memberId, s, hc, m[2], p, rnd, res, out); if (out.free) SpreadsheetApp.flush(); } finally { if (out.free) vxFree_V281298_(out.free[0], out.free[1]); }
+  const out = { moves: {}, points: 0, source: '頑夜村' }, m = /^(fm|rc|fg|dy|so|sy)\.(\w+)$/.exec(a);
+  try { ({ fm: fmDo_V281298_, rc: rcDo_V281298_, fg: fgDo_V281298_, dy: dyDo_V281298_, so: soDo_V281300_, sy: syDo_V281300_ })[m[1]](ss, memberId, s, hc, m[2], p, rnd, res, out); if (out.free) SpreadsheetApp.flush(); } finally { if (out.free) vxFree_V281298_(out.free[0], out.free[1]); }
   // 店家停用的物品改給金幣，不會因為少一樣就整個失敗
   Object.keys(out.moves).forEach(function (k) { if (out.moves[k] < 1) return; const it = bgItem_V281241_(ss, k); if (it && it.status === '啟用') return; const g = vxGold_V281298_(s, hc, 30); s.g += g; res.gold += g; delete out.moves[k]; });
   return out;
@@ -885,6 +902,24 @@ function hnPreList_V281298_(s) {
   return l;
 }
 function vxBuff_V281298_(s) { if (Array.isArray(s.bf)) s.bf = s.bf.map(function (n) { return Math.max(0, n - 1); }); }
+function pvStart_V281300_(ra, rb, sd) { return { hp: [100, 100], sp: [0, 0], n: 0, r: [ra, rb], sd: sd >>> 0, win: -1 }; }
+function pvRnd_V281300_(sd, n, k) { let t = (sd ^ Math.imul(n + 1, 0x9E3779B1) ^ Math.imul(k + 1, 0x85EBCA6B)) >>> 0; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+function pvBot_V281300_(g, side) { const u = pvRnd_V281300_(g.sd, g.n, 7), v = pvRnd_V281300_(g.sd, g.n, 8); return g.sp[side] >= 3 && u < .72 ? 3 : v < .36 ? 0 : v < .68 ? 1 : 2; }
+function pvTurn_V281300_(g, a, b) {
+  const m = [a, b].map(function (x, i) { x = Math.floor(Number(x)); x = x >= 0 && x <= 3 ? x : 2; return x === 3 && g.sp[i] < 3 ? 0 : x; }), d = [0, 0], beat = function (x, y) { return x === 3 ? y !== 2 && y !== 3 : x < 3 && y < 3 && (y - x + 3) % 3 === 1; };
+  const crit = [0, 1].map(function (i) { return pvRnd_V281300_(g.sd, g.n, i) < .14; });
+  [0, 1].forEach(function (i) { const o = 1 - i; let v = 0; if (m[i] === 3) v = m[o] === 2 ? 15 : 34; else if (beat(m[i], m[o])) v = 22; else if (m[o] === 3) v = 0; else if (m[i] === m[o]) v = m[i] === 2 ? 3 : 10; if (m[i] === 3 && m[o] === 3) v = 26; d[o] = Math.round(v * g.r[i] * (crit[i] ? 1.4 : 1) * (.92 + pvRnd_V281300_(g.sd, g.n, 3 + i) * .16)); });
+  [0, 1].forEach(function (i) { g.hp[i] = Math.max(0, g.hp[i] - d[i]); g.sp[i] = m[i] === 3 ? 0 : Math.min(3, g.sp[i] + (d[i] > 0 && d[1 - i] === 0 ? 2 : 1)); });
+  g.n++; if (g.hp[0] <= 0 || g.hp[1] <= 0 || g.n >= 12) g.win = g.hp[0] === g.hp[1] ? (pvRnd_V281300_(g.sd, g.n, 9) < .5 ? 0 : 1) : g.hp[0] > g.hp[1] ? 0 : 1;
+  return { m: m, d: d, c: crit.map(function (c, i) { return c && d[1 - i] > 0; }), hp: g.hp.slice(), sp: g.sp.slice(), win: g.win };
+}
+function syView_V281300_(s) { const v = dyValue_V281298_(s), n = (s.sy || {}).n || 0; return { n: n, total: SY_STEP_V281300.length, step: SY_STEP_V281300.map(function (x) { return x; }), v: v, t: (s.sy || {}).t || '', titles: SY_TITLE_V281300.map(function (t) { return t.concat([v[t[2]] >= t[3] ? 1 : 0]); }) }; }
+function syDo_V281300_(ss, memberId, s, hc, a, p, rnd, res, out) {
+  const y = s.sy = Object.assign({ n: 0, t: '' }, s.sy);
+  if (a === 'next') { if (Number(p.n) !== y.n) throw new Error('這一段已經完成了。'); const x = SY_STEP_V281300[y.n]; if (!x) throw new Error('目前的劇情都完成了，等下一章。'); const v = dyValue_V281298_(s)[x[0]] || 0; if (v < x[1]) throw new Error('還沒完成，現在是 ' + v + ' / ' + x[1] + '。'); y.n++; vxGive_V281298_(s, hc, x[2], out, res); }
+  else if (a === 'title') { const id = cleanText_(p.id), t = SY_TITLE_V281300.filter(function (x) { return x[0] === id; })[0]; if (id && (!t || !(dyValue_V281298_(s)[t[2]] >= t[3]))) throw new Error('還沒有拿到這個稱號。'); y.t = id; }
+  else throw new Error('請重新整理後再試一次。');
+}
 function cleanText_(value) {
   if (value === null || value === undefined) return '';
   return String(value).trim();
@@ -905,6 +940,7 @@ function tcCycle_V281235_(repeat, day) {
   return 'ONCE';
 }
 window.HN_CORE={
+  pv:{start:pvStart_V281300_,turn:pvTurn_V281300_,bot:pvBot_V281300_},
   env(e,hook){ENV=Object.assign({c:{},ec:{on:false},used:{n:0},guard:{},off:{}},e);if(hook)HOOK=hook},
   alone:(a,p)=>VX_ALONE_V281298.test(a)&&!(a==='fm.order'&&p.i!=='week')&&!(a==='quick'&&p.paid!==true),
   view(s,now){VX_NOW_V281298=now||0;try{return hnView_V281266_(s,ENV.c)}finally{VX_NOW_V281298=0}},

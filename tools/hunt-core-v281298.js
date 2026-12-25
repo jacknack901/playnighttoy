@@ -8,9 +8,9 @@ const PLAIN=()=>{throw new Error('這個動作要連線才能做。')};
 function tcDay_V281235_(d){return new Date(d.getTime()+288e5).toISOString().slice(0,10)}
 function ecConfig_V281268_(){return ENV.ec}function ecUsed_V281268_(){return ENV.used}function tcGuard_V281236_(){return ENV.guard}
 function bgQty_V281241_(ss,m,id){return HOOK.qty(id)}function bgItem_V281241_(ss,id){return{id:id,name:HOOK.name(id),icon:id,status:ENV.off[id]?'停用':'啟用'}}
-const fmFolk_V281298_=PLAIN,vnMap_V281268_=PLAIN,vlPub_V281262_=PLAIN,vxHold_V281298_=PLAIN,vxFree_V281298_=()=>{},ecSolid_V281268_=PLAIN,vxSince_V281298_=PLAIN,dpRows_V281249_=()=>[],avPets_V281237_=()=>[],cpRules_V281243_=PLAIN,cpLeft_V281243_=PLAIN,cpMade_V281243_=PLAIN,rwBudget_V281248_=PLAIN,avJson_V281237_=(t,d)=>{try{return JSON.parse(t)}catch(e){return d}},ldHash_V281244_=PLAIN;
+const fmFolk_V281298_=PLAIN,vnMap_V281268_=PLAIN,vlPub_V281262_=PLAIN,vxHold_V281298_=PLAIN,vxFree_V281298_=()=>{},ecSolid_V281268_=PLAIN,vxSince_V281298_=PLAIN,dpRows_V281249_=()=>[],avPets_V281237_=()=>[],cpRules_V281243_=PLAIN,cpLeft_V281243_=PLAIN,cpMade_V281243_=PLAIN,rwBudget_V281248_=PLAIN,avJson_V281237_=(t,d)=>{try{return JSON.parse(t)}catch(e){return d}},ldHash_V281244_=PLAIN,soDo_V281300_=PLAIN,guBonus_V281300_=()=>0;
 const SpreadsheetApp={flush(){}};
-`,stub=new Set([...STUB.matchAll(/(\w+_V\d+_)/g)].map(m=>m[1])),seen=new Map(),q=['hnAct_V281298_','hnView_V281266_','vxRnd_V281298_','VX_NOW_V281298','VX_MOVES_V281298','VX_ALONE_V281298','hnRes_V281266_','vxClock_V281298_'];
+`,stub=new Set([...STUB.matchAll(/(\w+_V\d+_)/g)].map(m=>m[1])),seen=new Map(),q=['hnAct_V281298_','hnView_V281266_','vxRnd_V281298_','VX_NOW_V281298','VX_MOVES_V281298','VX_ALONE_V281298','hnRes_V281266_','vxClock_V281298_','pvStart_V281300_','pvTurn_V281300_','pvBot_V281300_'];
 while(q.length){const k=q.pop();if(seen.has(k)||stub.has(k)||!D[k])continue;seen.set(k,D[k].s);w.full(D[k].n,x=>{if(x.type==='Identifier'&&D[x.name]&&x.name!==k)q.push(x.name)})}
 if(seen.has('CONFIG')||[...seen.keys()].some(k=>/SHEET/.test(k)&&!/HN_SHEET/.test(k)))console.warn('注意：抽到了試算表相關的名稱',[...seen.keys()].filter(k=>/SHEET|CONFIG/.test(k)).join());
 const order=Object.keys(D).filter(k=>seen.has(k)),fn=order.filter(k=>/^(async )?function/.test(D[k].s)),cs=order.filter(k=>!fn.includes(k));
@@ -21,6 +21,7 @@ const out=`/* 頑夜 TOY｜打怪、挖礦、農場、逆轉幣、鑲嵌、每�
 ${cs.map(k=>D[k].s).join('\n')}
 ${fn.map(k=>D[k].s).join('\n')}
 window.HN_CORE={
+  pv:{start:pvStart_V281300_,turn:pvTurn_V281300_,bot:pvBot_V281300_},
   env(e,hook){ENV=Object.assign({c:{},ec:{on:false},used:{n:0},guard:{},off:{}},e);if(hook)HOOK=hook},
   alone:(a,p)=>VX_ALONE_V281298.test(a)&&!(a==='fm.order'&&p.i!=='week')&&!(a==='quick'&&p.paid!==true),
   view(s,now){VX_NOW_V281298=now||0;try{return hnView_V281266_(s,ENV.c)}finally{VX_NOW_V281298=0}},

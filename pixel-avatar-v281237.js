@@ -73,7 +73,9 @@ const FLOWER=['.p.','pyp','.p.'];
 function doll(d,fr=0){
  const S=Sprite(60,62),b=fr===1?1:0,skin=skinRamp(...SKIN[d.skin].slice(1)),hr=ramp(...HAIRC[d.hairC].slice(1)),A=ramp(...CLOTHC[d.cloth].slice(1)),c2=d.cloth2===d.cloth?(d.cloth2+3)%CLOTHC.length:d.cloth2,B=ramp(...CLOTHC[c2].slice(1)),ey=ramp(...EYEC[d.eye].slice(1)),bl=skinRamp(4,88,80);
  const part=(p,r,o)=>S.part(spline(p),r,o),ov=(x,y,a,c,r,o)=>S.part(oval(x,y,a,c),r,o),both=f=>{f(x=>x);f(x=>48-x)};
- const body=p=>[p[0]+6,p[1]+8+b],foot=p=>[p[0]+6,p[1]+8],head=p=>[p[0]+6,p[1]+8+b];
+ /* v28.13.00 比例：頭縮小、身體變窄往上移、露出兩條腿。原本的零件座標照舊，由這裡換算。fr 3、4 是走路 */
+ const step=fr===3?1:fr===4?-1:0;
+ const body=p=>[30+(p[0]-24)*.88,p[1]+3+b],foot=p=>[30+(p[0]-24)*.84,p[1]+8],head=p=>[30+(p[0]-24)*.86,37.4+(p[1]-34.4)*.86+b];
  const W=WHITE,O=d.outfit,Q=d.race||0,girl=d.gender!==0,TEAL=ramp(176,56,62),IMP=ramp(330,46,46);
  S.xform(body);
  if(Q===2)part([[29,44],[37,45],[40,39],[38,33],[42,30],[45,36],[44,45],[38,50],[29,48]],hr,{sh:1});
@@ -109,8 +111,9 @@ function doll(d,fr=0){
  if(H===4)part([[29,10],[36,3],[45,7],[49,17],[47,28],[42,33],[40,26],[39,18],[34,14]],hr,{});
  // 腳
  S.xform(foot);const NIN=ramp(236,24,32),PUM=ramp(26,88,58),GRN=ramp(128,46,44);const shoe=O===14?NIN:O===15?STEEL:O===19?GRN:O===1?STEEL:O===5?W:O===7||O===11?A:O===12?ramp(48,94,60):ramp(24,48,46),leg=O===14?NIN:O===15?W:O===16?ramp(230,22,34):O===17?LEATHER:O===1?STEEL:O===0||O===3||O===9?B:O===7||O===11?A:skin;
- if(O!==2)for(const x of[20,28])S.part([[x-2.6,43],[x+2.6,43],[x+2.6,50],[x-2.6,50]],leg,{sh:1,hi:0});
- for(const x of[19.6,28])ov(x,O===7?50:50.4,O===7?4:3.7,2.7,shoe,{sh:1});
+ for(const [x,u] of[[20,Math.max(0,step)],[28,Math.max(0,-step)]]){const y=u*2.4,f=u*1.4;S.part([[x-2.7,37],[x+2.7,37],[x+2.4-f*.3,49-y],[x-2.4-f*.3,49-y]],leg,{sh:1,hi:0});
+   /* 靴筒 */if(leg===skin)S.part([[x-3,45.4-y],[x+3,45.4-y],[x+2.8,50-y],[x-2.8,50-y]],shoe===W?W:O===7||O===11?A:W,{sh:1,hi:0});
+   ov(x-.3-f*.4,(O===7?50:50.2)-y,O===7?4.2:4,2.7,shoe,{sh:1});}
  if(O===5)for(const x of[20,28])S.line([[x-2,46],[x+1,46]],A,3);
  S.xform(body);
  // 軀幹
@@ -159,12 +162,12 @@ function doll(d,fr=0){
  // 五官：眼距寬、位置低
  const E={k:[INK,0],K:[INK,1],w:[W,5],i:[ey,3],l:[ey,4],d:[ey,1]},L=14,Rr=28,y=23;
  const open=girl?['.KKK.','KkkkK','kwwdk','kwddk','kdiik','kiilk','.lll.']:['.....','.KKK.','KkkkK','kwwdk','kwdik','kiilk','.lll.'],happy=['.kkk.','k...k'];
- {const m1=fr===2?'blink':d.face===2?'happy':'open',m2=fr===2?'blink':d.face===2||d.face===3?'happy':'open',eh=girl?8:7.4,ew=5.4,ec=y+3.6;S.eye(L+2.4,ec,ew,eh,ey,m1,girl,0);S.eye(Rr+2.6,ec,ew,eh,ey,m2,girl,1);
-  S.line([[L+.4,y-(girl?2.4:2)],[L+4,y-(girl?2.8:1.4)]],hr,1.2);S.line([[Rr+.6,y-(girl?2.8:1.4)],[Rr+4.2,y-(girl?2.4:2)]],hr,1.2)}
- S.blush(L-.4,y+8,4.6,bl);S.blush(Rr+5.4,y+8,4.6,bl);
+ {const m1=fr===2?'blink':d.face===2?'happy':'open',m2=fr===2?'blink':d.face===2||d.face===3?'happy':'open',eh=girl?7.8:7.2,ew=girl?5:4.6,ec=y+3;S.eye(L+5,ec,ew,eh,ey,m1,girl,0);S.eye(Rr+4.4,ec,ew*.86,eh,ey,m2,girl,1);
+  S.line([[L+3,y-(girl?2.4:2)],[L+6.8,y-(girl?2.9:1.4)]],hr,1.2);S.line([[Rr+3,y-(girl?2.9:1.4)],[Rr+6.2,y-(girl?2.4:2)]],hr,1.2)}
+ S.blush(L+1.6,y+7.6,4.4,bl);S.blush(Rr+6.6,y+7.6,3.6,bl);
  const mc=skinRamp(4,60,42);
- if(d.face===1||d.face===2){S.part(spline([[21.6,y+7.4,1],[26.4,y+7.4,1],[25.6,y+9.8],[24,y+10.6],[22.4,y+9.8]]),mc,{sh:0,hi:0});S.paint(oval(24,y+10.2,1.5,1),ramp(350,80,70))}
- else S.thin([[21.4,y+7.4],[22.6,y+8.7],[24,y+7.6],[25.4,y+8.7],[26.6,y+7.4]],mc,1);
+ if(d.face===1||d.face===2){S.part(spline([[23,y+7.2,1],[27.8,y+7.2,1],[27,y+9.6],[25.4,y+10.4],[23.8,y+9.6]]),mc,{sh:0,hi:0});S.paint(oval(25.4,y+10,1.5,1),ramp(350,80,70))}
+ else S.thin([[23.8,y+7.6],[24.8,y+8.5],[26.2,y+8.5],[27.2,y+7.6]],mc,1);
  // 前髮：先在額頭留一條影，再蓋髮
  const F={
  0:[[10,27],[8.6,20],[12,11],[19,7],[29,7],[36,11],[39.4,20],[38,27],[36,24],[34,20],[30,22,1],[27,18],[22,22,1],[19,18],[14,22,1],[12,23]],
@@ -182,7 +185,10 @@ function doll(d,fr=0){
  S.part(fp,hr,{sh:2,hi:0,tag:'h'});
  // 一圈亮光
  S.tone(spline([[12.4,17],[15.4,13.4],[20,11.6],[25,11.2],[30,12],[34.6,14.6],[36.4,18],[33.4,16.2],[31,15.6],[29.4,14.2],[27,15.4],[24.4,13.8],[21.6,15.2],[19.4,14.2],[16.6,16.6],[14.8,16.2]]),1.1,'h');
- [[10.6,25,15,10],[14,21,18,9],[18.4,19,21,8],[23,20,23.6,8],[28,19,26.6,8],[32,21,30,9],[37.4,25,33.4,10.6]].forEach(q=>S.thin([[q[2],q[3]],[(q[0]+q[2])/2-(24-q[0])*.1,(q[1]+q[3])/2-1],[q[0],q[1]]],hr,2,'h'));
+ /* 髮流：從右上的髮旋往左下掃，長短不一 */
+ [[10.8,25,16,13],[14.4,21.6,20.6,12],[19,20.6,24.6,11.6],[24,21,28,11],[29.4,21,31,12],[34,22,33.4,13],[38,26,36,15]].forEach((q,i)=>S.thin([[q[2],q[3]+(i%2)*1.6],[(q[0]+q[2])/2+.8,(q[1]+q[3])/2],[q[0],q[1]]],hr,i%2?2.1:1.7,'h'));
+ [[13,20,17,14],[21.6,18,25,13],[31.4,18.4,31.6,13.4],[36.4,23,35,17]].forEach(q=>S.thin([[q[2],q[3]],[(q[0]+q[2])/2+.7,(q[1]+q[3])/2],[q[0],q[1]]],hr,4.6,'h'));
+ S.thin([[29,8.4],[24,8.8],[18,11],[14,15]],hr,2.2,'h');S.thin([[29,8.4],[33,10],[36.4,14]],hr,2.2,'h');
  S.thin([[20,14],[17,15.6],[15.6,18]],hr,4.8,'h');S.thin([[27.6,12.6],[30.6,13.4]],hr,4.9,'h');
  if(H===3)both(X=>S.stamp(Math.min(X(35),X(38)),13,['rrr','rrr','rrr'],{r:[RED,3]}));
  if(H===4)S.stamp(32,9,['.rrr','rrrr','rrr.'],{r:[RED,3]});
