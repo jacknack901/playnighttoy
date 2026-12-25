@@ -96,7 +96,9 @@ const relic=i=>keep('r'+i,()=>{const s=Sprite(32,30),c=ramp(...RL[i]),P=(p,k=c,o
   return tex(s)});
 const put=(c,s)=>{if(!s)return;c.width=s.width;c.height=s.height;c.getContext('2d').drawImage(s,0,0)};
 /* 頁面上的小圖：data-vx="種類:參數" */
-const pics=(root,A)=>root.querySelectorAll('canvas[data-vx]').forEach(c=>{const[k,v]=c.dataset.vx.split('|'),p=(v||'').split('.');try{put(c,k==='fruit'?fruit(+v):k==='plant'?plant(+p[0],+p[1]):k==='gem'?gem(+p[0],+p[1]):k==='relic'?relic(+v):k==='coin'?coin(p[0],+p[1],p[2]==='1'):k==='gold'||k==='dust'?HN_ART.coin(k):k==='cap'?cap():k==='fert'?fert():A.pic(v))}catch(e){}});
+const pics=(root,A)=>root.querySelectorAll('canvas[data-vx]').forEach(c=>{const[k,v]=c.dataset.vx.split('|'),p=(v||'').split('.');try{put(c,k==='fruit'?fruit(+v):k==='plant'?plant(+p[0],+p[1]):k==='gem'?gem(+p[0],+p[1]):k==='relic'?relic(+v):k==='coin'?coin(p[0],+p[1],p[2]==='1'):k==='gold'||k==='dust'?HN_ART.coin(k):k==='cap'?cap():k==='gst'?gstone():k==='fert'?fert():A.pic(v))}catch(e){}});
+/* 公會石：刻著徽記的石板 */
+const gstone=()=>keep('gst',()=>{const s=Sprite(28,28),c=ramp(225,18,62);s.part([[8,2],[20,2],[25,9],[24,21],[17,26],[8,25],[3,18],[4,8]],c,{sh:3,hi:3});s.part([[14,6],[16.4,11],[21.6,11.6],[17.8,15.2],[18.8,20.4],[14,17.9],[9.2,20.4],[10.2,15.2],[6.4,11.6],[11.6,11]],GOLD,{sh:2,hi:3});s.stamp(6,5,['ww','w.'],{w:[WHT,5]});return tex(s)});
 const cap=()=>keep('cap',()=>{const s=Sprite(28,30),v=ramp(262,58,60);s.part(oval(14,12,10.5,10.5),ramp(196,60,86),{sh:1,hi:3});s.part(oval(14,12,5.6,6.4),GOLD,{sh:2,hi:3});s.part(oval(14,12,3.2,3.9),ramp(38,90,48),{sh:0});s.stamp(8,5,['ww','w.','w.'],{w:[WHT,5]});s.part(spline([[3,17,1],[25,17,1],[22,25],[14,28],[6,25]]),v,{sh:2});s.part([[2.4,15.6],[25.6,15.6],[25.6,18.4],[2.4,18.4]],v,{sh:0,hi:3});return tex(s)}),fert=()=>keep('fert',()=>{const s=Sprite(28,28);s.part(spline([[6,8,1],[22,8,1],[24,18],[23,26,1],[5,26,1],[4,18]]),ramp(36,44,64),{sh:3});s.part([[8,3],[20,3],[18,9],[10,9]],ramp(36,44,64),{sh:1});s.line([[8,8],[20,8]],RED,3);s.part(spline([[14,24],[14,18],[8,16],[9,12],[14,16],[19,12],[20,16],[14,18]]),G,{sh:1});return tex(s)});
 const cv=(k,v='',x='')=>`<canvas data-vx="${k}|${v}" ${x}aria-hidden="true"></canvas>`;
 
@@ -105,9 +107,9 @@ let pend=0,late=null,seen=0;
 const kick=()=>dispatchEvent(new Event('wanye:vx'));
 const run=(A,action,p={},patch)=>{const H=A.H,d=H.data();if(!d)return Promise.resolve(null);if(patch)try{patch(d)}catch(e){console.warn(e)}pend++;kick();return H.call(action,p,{hold:true}).then(r=>{pend--;if(r)late=r;if(!pend&&late){const l=late;late=null;l.apply()}kick();return r})};
 /* 獎勵文字：{g,cap,fert,seed,bag} */
-const reward=(A,r)=>[r.g&&['gold','',A.H.n(Math.max(1,r.g*(A.H.data().farm||A.H.data()).rate||0))+' 金幣'],r.cap&&['cap','',r.cap+' 顆幣膠囊'],r.fert&&['fert','',r.fert+' 包肥料'],r.seed&&['fruit','15',r.seed+' 顆黃金種子'],r.tk&&['item','use.cards',r.tk+' 張補充包券']].filter(Boolean).concat((r.bag||[]).map(x=>['item',x[0],A.name(x[0])+' '+x[1]+' 個']));
+const reward=(A,r)=>[r.g&&['gold','',A.H.n(Math.max(1,r.g*(A.H.data().farm||A.H.data()).rate||0))+' 金幣'],r.cap&&['cap','',r.cap+' 顆幣膠囊'],r.fert&&['fert','',r.fert+' 包肥料'],r.seed&&['fruit','15',r.seed+' 顆黃金種子'],r.tk&&['item','use.cards',r.tk+' 張補充包券'],r.gst&&['gst','',r.gst+' 顆公會石']].filter(Boolean).concat((r.bag||[]).map(x=>['item',x[0],A.name(x[0])+' '+x[1]+' 個']));
 const rwHtml=(A,r)=>`<span class="vx-rw">${reward(A,r).map(x=>`<span>${cv(x[0],x[1])}${A.esc(x[2])}</span>`).join('')}</span>`;
-const told=(A,q)=>[q.gold&&A.H.n(q.gold)+' 金幣',q.cap&&q.cap+' 顆幣膠囊',q.dust2&&q.dust2+' 幣塵',q.fert&&q.fert+' 包肥料',q.seed&&q.seed+' 顆黃金種子',q.tk&&q.tk+' 張補充包券',q.coupon].filter(Boolean).join('、');
+const told=(A,q)=>[q.gold&&A.H.n(q.gold)+' 金幣',q.cap&&q.cap+' 顆幣膠囊',q.dust2&&q.dust2+' 幣塵',q.fert&&q.fert+' 包肥料',q.seed&&q.seed+' 顆黃金種子',q.tk&&q.tk+' 張補充包券',q.gst&&q.gst+' 顆公會石',q.coupon].filter(Boolean).join('、');
 
 window.VX={relic,tex,fruit,plant,gem,coin,put,pics,cv,run,busy:()=>pend>0,rwHtml,told,CROP,cap,fert,reward};
 })();
