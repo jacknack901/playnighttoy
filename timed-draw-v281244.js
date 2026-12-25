@@ -46,8 +46,8 @@ async function loadMine(){
 async function send(id,name,args,done,stage){
   if(busy)return false;const show=stage&&window.PX_SHOW?PX_SHOW.open(stage):null;busy=id;msg='';bad=false;paint();let ok=false;const tk=token();
   try{
-    if(id==='pick'&&joining){await joining;const s=set();if(s&&s.q&&!turn(s))throw new Error(myQ(s)&&myQ(s).pos?`剛好有人先加入了，你排第 ${myQ(s).pos} 位。輪到你會響鈴。`:msg||'沒有加入成功，請再按一次「加入抽獎」。')}
-    const d=await again(name,[tk,device(),...args]);qSeq++;if(tk!==token()){if(show)show.fail();return false}mine={...d,need:d.need||(mine||{}).need};if(d.q)takeQ(d.q);if(d.opened)local(args[0].setId,d);if(show)await show.ok(stage.end(d));msg=done(d);ok=true}
+    if(id==='pick'&&joining&&!args[0].join){await joining;const s=set();if(s&&s.q&&!turn(s))throw new Error(myQ(s)&&myQ(s).pos?`剛好有人先加入了，你排第 ${myQ(s).pos} 位。輪到你會響鈴。`:msg||'沒有加入成功，請再按一次「加入抽獎」。')}
+    const d=await again(name,[tk,device(),...args]);qSeq++;if(tk!==token()){if(show)show.fail();return false}if(d.lite)fold(d);else mine={...d,need:d.need||(mine||{}).need};if(id==='pick')ring(1,args[0].numbers,d.opened);if(d.q)takeQ(d.q);if(d.opened)local(args[0].setId,d);if(show)await show.ok(stage.end(d));msg=done(d);ok=true}
   catch(e){if(show)show.fail();msg=e.message||'沒有成功，請再試一次。';bad=true;if(DEAD.test(msg)){dead=tk;mine=null;msg='登入已過期，請重新登入。'}}
   busy='';confirming=false;paint();load(true);
   const m=root().querySelector('.td-msg');if(m)m.scrollIntoView({block:'nearest'});return ok;
@@ -56,6 +56,14 @@ async function send(id,name,args,done,stage){
 /* 開獎編號固定，重送只會拿到同一個結果，所以忙線或斷線時自動再試，不用客人重按 */
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function again(name,args){for(let i=0;;i++){try{return await WANYE_RPC.write(name,args,45000)}catch(e){if(i>=1||!/人數較多|連線中斷|連線逾時|送出逾時|Failed to fetch|暫時|忙/.test(e.message||''))throw e;await wait(900+i*1200)}}}
+/* v28.14.06 後端只回這次抽到的，其他由畫面補上，少等一次重讀 */
+function fold(d){if(!mine)return void loadMine();const seen=new Set(d.add.map(x=>x.id));mine={...mine,picks:[...d.add.slice().reverse(),...mine.picks.filter(x=>!seen.has(x.id))]};if(d.left)mine[d.left[0]==='gold'?'gold':'tickets']=d.left[1]}
+/* ---- 同一套的即時消息 ---- 有人抽走或換人，大家約 0.2 秒就知道；沒開即時連線時照原本的方式定時更新 */
+let W=null;const wid=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>('0'+x.toString(16)).slice(-2)).join(''),pk=(l,b)=>l.reduceRight((a,x)=>a*b+x,0),un=(n,b)=>{const l=[];while(n>0){l.push(n%b);n=Math.floor(n/b)}return l};
+function listen(c){const k=c?c.u+'/v/'+c.r:'';if((W?W.k:'')===k)return;if(W){W.es.close();fetch(W.k+'/'+wid+'.json',{method:'DELETE',keepalive:true}).catch(()=>{});W=null}if(!c||!window.EventSource)return;const es=new EventSource(k+'.json'),w=W={k,es,on:false};
+  const got=(id,d)=>{if(id===wid||!d||W!==w)return;const s=set();if(!s)return;if(d.x===1){const n=un(d.s,512).concat(un(d.k,512)).filter(x=>x>0&&x<=s.total),z=un(d.c,32).concat(un(d.y,32));n.forEach((x,i)=>{if(!s.taken.includes(x))s.taken.push(x);picked.delete(x);if(s.now&&z[i]>0&&s.prizes[z[i]-1]){s.result=s.result||{};s.result[x]=z[i]-1}});if(!busy&&!confirming)paint()}if(myQ(s)&&myQ(s).pos>1||d.x===2)line();clearTimeout(w.t);w.t=setTimeout(()=>{if(!busy&&!confirming)load(true)},1500)};
+  const f=e=>{let m=null;try{m=JSON.parse(e.data)}catch(x){}if(!m)return;const p=String(m.path||'/').split('/').filter(Boolean);if(!p.length){w.on=true;return}if(p.length===1)got(p[0],m.data)};es.addEventListener('put',f);es.addEventListener('patch',f);es.onerror=()=>{w.on=false;if(es.readyState===2&&W===w)W=null}}
+function ring(x,nums=[],opened){if(!W||!W.on)return;const s=set(),n=nums.slice(0,10),g=n.map(no=>{const o=(opened||[]).find(q=>q.no===no);return o&&s?s.prizes.findIndex(z=>z.grade===o.grade&&z.name===o.name)+1:0}),d={x,s:pk(n.slice(0,5),512),k:pk(n.slice(5),512),c:pk(g.slice(0,5),32),y:pk(g.slice(5),32),q:Date.now(),t:{'.sv':'timestamp'}};fetch(W.k+'/'+wid+'.json?print=silent',{method:'PUT',body:JSON.stringify(d)}).catch(()=>{})}
 /* 自己剛開的籤先補到畫面上，不用等重新讀取 */
 function local(id,d){const s=data&&data.sets.find(x=>x.id===id);if(!s)return;d.opened.forEach(o=>{if(!s.taken.includes(o.no))s.taken.push(o.no);const k=s.prizes.findIndex(z=>z.grade===o.grade&&z.name===o.name);if(k>=0){s.result=s.result||{};s.result[o.no]=k}})}
 /* 虛擬獎品在客人翻籤的時候先放進背包；沒成功就留著「領取」按鈕 */
@@ -67,7 +75,7 @@ let Q=null,qAt=0,qBusy=false,qSay='',title='';
 const myQ=s=>Q&&s&&Q.setId===s.id?Q:null,turn=s=>{if(!s.q)return true;if(opt&&opt.id===s.id)return true;const q=myQ(s);return !!q&&q.pos===1&&q.until>now()};
 function chime(){try{const A=window.AudioContext||window.webkitAudioContext,c=new A();[0,.18,.36].forEach((t,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=[660,880,1175][i];g.gain.setValueAtTime(.18,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.3);o.connect(g).connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+.32)});setTimeout(()=>c.close(),1200)}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200,100,400])}catch(e){}}
 function takeQ(q,calm){
-  const was=Q&&q&&Q.setId===q.setId?Q:null;Q=q;if(!q)return;
+  const was=Q&&q&&Q.setId===q.setId?Q:null;Q=q;if(!q)return;if(q.rt!==undefined)listen(q.rt);
   if(q.pos===1&&q.until&&!(was&&was.pos===1)){qSay='';if(!calm){chime();title=title||document.title;document.title='輪到你抽了！'}load(true)}
   else if(q.pos!==1&&title){document.title=title;title=''}
   if(was&&was.pos&&!q.pos){picked.clear();confirming=false;if(busy!=='pick')qSay='你這一輪結束了。還想抽，可以再按一次「加入抽獎」。'}}
@@ -75,15 +83,27 @@ async function line(a){
   const s=set();if(!s||!s.q||!authed()||qBusy)return;qBusy=true;qAt=Date.now();
   /* 現在沒有人在抽：先讓客人選籤，加入的手續在背後辦 */
   if(a==='join'&&full(s)){qBusy=false;msg=fullText(s);bad=true;return paint()}const quick=a==='join'&&!s.q.size;if(quick)opt={id:s.id,until:now()+s.q.min*60000};if(a)paint();const tk=token(),id=s.id,k=qSeq;
-  try{const d=a?await again('queueTimedV281286',[tk,device(),{setId:id,action:a}]):await WANYE_RPC.write('queueTimedV281286',[tk,device(),{setId:id,action:''}],30000);opt=null;if(tk===token()&&openId===id&&k===qSeq&&(a==='join'||busy!=='pick')){if(a==='join')qSay=quick&&d.q&&d.q.pos>1?'剛好有人先加入了。':'';takeQ(d.q,quick);if(d.q&&s.q)s.q.size=d.q.size;if(a==='leave'&&!/^時間到/.test(qSay))qSay='已經換下一位了。'}}
-  catch(e){opt=null;if(a){msg=e.message||'沒有成功，請再按一次。';bad=true}if(DEAD.test(e.message||'')){dead=tk;mine=null}}
+  try{const d=a?await again('queueTimedV281286',[tk,device(),{setId:id,action:a}]):await WANYE_RPC.write('queueTimedV281286',[tk,device(),{setId:id,action:''}],30000);opt=null;if(tk===token()&&openId===id&&k===qSeq&&(a==='join'||busy!=='pick')){if(a==='join')qSay=quick&&d.q&&d.q.pos>1?'剛好有人先加入了。':'';takeQ(d.q,quick);if(d.q&&s.q)s.q.size=d.q.size;if(a)ring(2);if(a==='leave'&&!/^時間到/.test(qSay))qSay='已經換下一位了。'}}
+  catch(e){opt=null;if(a&&!(a==='join'&&(k!==qSeq||busy==='pick'))){msg=e.message||'沒有成功，請再按一次。';bad=true}if(DEAD.test(e.message||'')){dead=tk;mine=null}}
   qBusy=false;paint();if(a==='join'&&navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}
 /* 每人限抽的次數用完：清楚說不能再抽 */
-const used=s=>mine?mine.picks.filter(x=>x.setId===s.id&&/已付款|待/.test(x.pay)).length:0,full=s=>phase(s)==='open'&&authed()&&used(s)>=s.limit,unit=s=>s.mode==='free'?'次':'支';
-const fullText=s=>`這一套每人最多 ${s.limit} ${unit(s)}，你已經抽完了，不能再抽。`;
+const today=()=>new Date(now()+288e5).toISOString().slice(0,10),todays=s=>mine?mine.picks.filter(x=>x.root===s.root&&x.day===today()&&/已付款|待/.test(x.pay)):[];
+const used=s=>s.root?todays(s).length:mine?mine.picks.filter(x=>x.setId===s.id&&/已付款|待/.test(x.pay)).length:0,full=s=>phase(s)==='open'&&authed()&&used(s)>=s.limit,unit=s=>s.mode==='free'?'次':'支';
+const fullText=s=>s.root?'今天的免費抽用完了，明天 0:00 再來。':`這一套每人最多 ${s.limit} ${unit(s)}，你已經抽完了，不能再抽。`;
 /* 抽獎前要先完善資料；缺什麼由伺服器說 */
 const lack=()=>authed()&&mine&&mine.need&&mine.need.length?mine.need:null;
+/* 每天免費一抽：按一下就抽，號碼由手機隨機挑，不用排隊 */
+function dayBox(s,inList){
+  const got=todays(s),out=s.taken.length>=s.total,done=authed()&&used(s)>=s.limit,rest=s.limit-used(s),name=inList?esc(s.name):'今天的免費抽';
+  const act=done?'<span class="td-stamp">今天抽過了</span>':out?'<button class="td-btn" type="button" data-reload>重新整理</button>':!authed()?'<a class="td-btn go" href="./member.html?next=timed">登入後免費抽</a>':lack()?'<a class="td-btn go" href="./member.html#profile" data-setup>去填資料</a>':`<button class="td-btn go" type="button" data-day="${esc(s.id)}"${busy?' disabled':''}>${busy==='pick'?'開獎中…':'免費抽一次'}</button>`;
+  return `<div class="td-line td-day${done?' done':''}" role="status"><div><b>${name}</b><p>${done?`今天抽到 ${got.map(x=>esc(x.prize)).join('、')||'的獎品在「我的籤」'}。明天 0:00 可以再抽。`:out?'這一套剛抽完，請重新整理看看有沒有新的。':lack()?`先填好${lack().map(esc).join('、')}，只要填一次。`:`每人每天 ${s.limit} 次，不用抽獎券，也不用排隊。${mine&&s.limit>1?`今天還有 ${rest} 次。`:''}`}</p></div><div class="td-row">${act}${inList?`<button class="td-btn" type="button" data-open="${esc(s.id)}">看獎項</button>`:''}</div></div>`}
+function dayDraw(s){
+  if(busy)return;const left=[];for(let i=1;i<=s.total;i++)if(!s.taken.includes(i))left.push(i);if(!left.length)return void load(true);
+  const n=left[crypto.getRandomValues(new Uint32Array(1))[0]%left.length],had=mine?used(s):-1;msg='';holdShow([n]);
+  send('pick','pickTimedV281244',[{setId:s.id,numbers:[n],auto:true,requestId:'TD-'+Date.now()+'-'+Math.random().toString(36).slice(2),lite:true}],d=>{openShow(d.last?[...d.opened,d.last]:d.opened);setTimeout(()=>autoClaim(s.id),60);return `抽到 ${d.opened.map(o=>o.grade+' '+o.name).join('、')}。${full(s)?'明天 0:00 可以再抽。':''}`}).then(async ok=>{if(ok)return;const why=msg;dropShow();if(!authed()||had<0||!/連線|逾時|Failed/.test(why))return void loadMine();
+    await loadMine();if(used(s)>had){const x=todays(s)[0];msg='剛才連線中斷，但已經抽好了，沒有多算次數。';bad=false;paint();openShow([{no:x.no,grade:x.prize.split(' ')[0],name:x.prize.split(' ').slice(1).join(' '),icon:x.icon,image:x.image,real:x.give==='待交貨'}])}else{msg=why;bad=true;paint()}})}
 function lineHtml(s){
+  if(s.root&&phase(s)==='open')return dayBox(s);
   if(full(s))return `<div class="td-line full" role="status"><div><b>你的 ${s.limit} ${unit(s)}已經抽完，不能再抽</b><p>這一套每人最多 ${s.limit} ${unit(s)}。你抽到的都在下面的「我的籤」。</p></div><button class="td-btn go" type="button" data-back>看其他套組</button></div>`;
   if(phase(s)==='open'&&s.taken.length>=s.total)return '<div class="td-line full" role="status"><div><b>這一套全部抽完了，不能再抽</b></div><button class="td-btn go" type="button" data-back>看其他套組</button></div>';
   if(phase(s)==='open'&&lack())return `<div class="td-line full" role="status"><div><b>還不能抽，請先填好資料</b><p>還缺：${lack().map(esc).join('、')}。填好就能回來抽，只要填一次。</p></div><a class="td-btn go" href="./member.html#profile" data-setup>去填資料</a></div>`;
@@ -93,7 +113,7 @@ function lineHtml(s){
   return `<div class="td-line"><div><b>${n?`前面有 ${n} 人，加入後要排隊`:'現在沒有人在抽，加入就輪到你'}</b><p>${qSay?esc(qSay)+' ':''}${rule}</p></div>${authed()?`<button class="td-btn go" type="button" data-line="join"${d}>加入抽獎</button>`:'<a class="td-btn go" href="./member.html?next=timed">登入後加入抽獎</a>'}</div>`}
 function card(s,i){
   const p=phase(s),n=s.taken.length,my=mine?mine.picks.filter(x=>x.setId===s.id&&/已付款|待/.test(x.pay)).length:0,z=s.prizes[0]||{};
-  return OK.card({cls:'td-card'+(s.mode==='gold'?' gold':''),image:s.image||z.image,html:px0(z),name:s.name,state:(paid(s)?'付費抽｜':'免費抽｜')+{soon:'即將開始',open:s.now?'即時開獎':'定時開獎',drawing:s.now?'結束中':'開獎中',done:s.now?'已結束':'已開獎'}[p],tone:{soon:'soon',open:'',drawing:'hot',done:'off'}[p],price:cost(s,1),unit:s.mode==='free'?`，每人 ${s.limit} 次`:'／支'+tix(s,1),clock:clock(s),left:p==='done'?'開出 '+n+' 支':'剩 '+(s.total-n)+' 支',right:`${s.q&&p==='open'&&s.q.size?`${s.q.size} 人在抽或排隊`:`共 ${s.total} 支`}${my?`，你有 ${my} 支`:''}`,pct:n/s.total*100,prizes:s.prizes.map(x=>({grade:x.grade,name:x.name,image:x.image,html:px0(x)})),open:`data-open="${esc(s.id)}"`,cta:full(s)?'已抽完，不能再抽':p==='open'?(s.now?'去抽':'去選籤'):p==='done'?'看開獎結果':'看獎項',eager:i<2});
+  return OK.card({cls:'td-card'+(s.mode==='gold'?' gold':''),image:s.image||z.image,html:px0(z),name:s.name,state:(paid(s)?'付費抽｜':s.root?'每天免費｜':'免費抽｜')+{soon:'即將開始',open:s.now?'即時開獎':'定時開獎',drawing:s.now?'結束中':'開獎中',done:s.now?'已結束':'已開獎'}[p],tone:{soon:'soon',open:'',drawing:'hot',done:'off'}[p],price:cost(s,1),unit:s.mode==='free'?`，每人${s.root?'每天':''} ${s.limit} 次`:'／支'+tix(s,1),clock:clock(s),left:p==='done'?'開出 '+n+' 支':'剩 '+(s.total-n)+' 支',right:`${s.q&&p==='open'&&s.q.size?`${s.q.size} 人在抽或排隊`:`共 ${s.total} 支`}${my?`，你有 ${my} 支`:''}`,pct:n/s.total*100,prizes:s.prizes.map(x=>({grade:x.grade,name:x.name,image:x.image,html:px0(x)})),open:`data-open="${esc(s.id)}"`,cta:full(s)?s.root?'今天抽過了，明天再來':'已抽完，不能再抽':p==='open'?(s.now?'去抽':'去選籤'):p==='done'?'看開獎結果':'看獎項',eager:i<2});
 }
 function myPicks(id){
   if(!authed())return '';if(!mine)return '<p role="status">讀取你的籤…</p>';
@@ -112,11 +132,11 @@ function detail(s){
   const cell=i=>{const me=own.has(i),t=taken.has(i),z=r&&r[i]!==undefined?s.prizes[r[i]]:null,g=wait.has(i)?'待確認':z?z.grade:'';
     if(p==='done'||live&&t)return OK.ticket(i,me?'mine':p==='done'&&!t?'blank':'open',g);
     if(me||t)return OK.ticket(i,me?'mine':'taken',me?'我的':'已選',`data-no="${i}" disabled`,i+' 號，'+(me?'你選的':'已被選走'));
-    return p==='open'?OK.ticket(i,picked.has(i)?'on':'free',picked.has(i)?'已選':'',`data-no="${i}" aria-pressed="${picked.has(i)}"${busy||full(s)||lack()||!turn(s)?' disabled':''}`):OK.ticket(i,'blank','')};
-  return `<button class="td-btn td-back" type="button" data-back>回頑夜抽列表</button><div class="td-head">${OK.media({url:s.image||(s.prizes[0]||{}).image,html:px0(s.prizes[0]||{}),alt:s.name,eager:true},500)}<div><h2>${esc(s.name)}</h2><p class="td-price">${cost(s,1)} <small>${s.mode==='free'?`，每個帳號最多 ${s.limit} 次`:`／支${tix(s,1)}，每人最多 ${s.limit} 支`}</small></p><p class="td-clock ${p}">${clock(s)}</p>${s.mode==='gold'?gp()?`<p class="td-desc">這一套用金色抽獎券抽。用 LINE Pay 或轉帳付款，店家確認後會親自發券給你。${authed()&&mine?`你現在有 <b>${num(mine.gold||0)}</b> 張。`:''}</p><button class="td-btn go" type="button" data-buy="${esc(s.id)}">買金色抽獎券</button>`:'<p class="td-desc">這一套只收金色抽獎券。金色抽獎券由店家親自發放，不能合成。</p>':''}${s.desc?`<p class="td-desc">${esc(s.desc)}</p>`:''}</div></div>
+    return p==='open'&&!s.root?OK.ticket(i,picked.has(i)?'on':'free',picked.has(i)?'已選':'',`data-no="${i}" aria-pressed="${picked.has(i)}"${busy||full(s)||lack()||!turn(s)?' disabled':''}`):OK.ticket(i,'blank','')};
+  return `<button class="td-btn td-back" type="button" data-back>回頑夜抽列表</button><div class="td-head">${OK.media({url:s.image||(s.prizes[0]||{}).image,html:px0(s.prizes[0]||{}),alt:s.name,eager:true},500)}<div><h2>${esc(s.name)}</h2><p class="td-price">${cost(s,1)} <small>${s.mode==='free'?`，每個帳號${s.root?'每天':'最多'} ${s.limit} 次`:`／支${tix(s,1)}，每人最多 ${s.limit} 支`}</small></p><p class="td-clock ${p}">${clock(s)}</p>${s.mode==='gold'?gp()?`<p class="td-desc">這一套用金色抽獎券抽。用 LINE Pay 或轉帳付款，店家確認後會親自發券給你。${authed()&&mine?`你現在有 <b>${num(mine.gold||0)}</b> 張。`:''}</p><button class="td-btn go" type="button" data-buy="${esc(s.id)}">買金色抽獎券</button>`:'<p class="td-desc">這一套只收金色抽獎券。金色抽獎券由店家親自發放，不能合成。</p>':''}${s.desc?`<p class="td-desc">${esc(s.desc)}</p>`:''}</div></div>
 ${p==='done'?myPicks(s.id):''}${lineHtml(s)}
 <h3>獎項，共 ${s.total} 支籤，每支都有獎</h3><ul class="ok-prizes td-prizes">${s.prizes.map((z,k)=>OK.prize({grade:z.grade,name:z.name,image:z.image,html:px0(z),out:live&&gone[k]>=z.qty,sub:live?`剩 ${z.qty-gone[k]} / ${z.qty} 支，${rest?`現在 ${+((z.qty-gone[k])/rest*100).toFixed(2)}%`:'已抽完'}`:`${z.qty} 支，${+(z.qty/s.total*100).toFixed(2)}%`})).join('')}${s.last?OK.prize({grade:'最後賞',name:s.last.name,image:s.last.image,html:px0(s.last),sub:s.taken.length>=s.total?'已送出':'選走最後一支的人，多拿這個'}):''}</ul>
-<h3>${p==='done'?'開獎結果':p==='open'?'選你要的籤':'籤盤'}</h3>${p==='open'?`<p class="td-lead">${s.now?s.mode==='free'?'送出後馬上開獎，不能重抽。同一支手機登入過的帳號會合計次數。':'送出後馬上開獎。扣掉的抽獎券不會退，也不能重抽。':'現在選，時間到才開獎。選好後不能換號，也不能取消。'}${s.min?`收款滿 ${s.min} 支才開獎，沒滿就全部退款。`:''}</p>`:''}${wait.size?'<p>有籤還在確認匯款，確認後會公布其他結果。</p>':''}<div class="ok-board td-board">${Array.from({length:s.total},(_,i)=>cell(i+1)).join('')}</div>${p==='open'?'<p class="ok-key"><span><i></i>可以選</span><span><i class="on"></i>你選的</span><span><i class="taken"></i>被選走</span><span><i class="mine"></i>你的籤</span></p>':''}
+<h3>${p==='done'?'開獎結果':p==='open'&&!s.root?'選你要的籤':'籤盤'}</h3>${p==='open'?`<p class="td-lead">${s.root?'號碼由你的手機隨機挑，抽了馬上開獎，不能重抽。同一支手機登入過的帳號會合計次數。':s.now?s.mode==='free'?'送出後馬上開獎，不能重抽。同一支手機登入過的帳號會合計次數。':'送出後馬上開獎。扣掉的抽獎券不會退，也不能重抽。':'現在選，時間到才開獎。選好後不能換號，也不能取消。'}${s.min?`收款滿 ${s.min} 支才開獎，沒滿就全部退款。`:''}</p>`:''}${wait.size?'<p>有籤還在確認匯款，確認後會公布其他結果。</p>':''}<div class="ok-board td-board">${Array.from({length:s.total},(_,i)=>cell(i+1)).join('')}</div>${p==='open'&&!s.root?'<p class="ok-key"><span><i></i>可以選</span><span><i class="on"></i>你選的</span><span><i class="taken"></i>被選走</span><span><i class="mine"></i>你的籤</span></p>':''}
 ${p==='done'?'':myPicks(s.id)}
 <details class="td-fair"><summary>怎麼確定沒有作弊？</summary><p>每支籤的獎項在開放選籤時就決定了，當時會公布下面這組驗證碼。${s.now?'整套抽完或結束後':'開獎後'}會公布原始資料，重新計算會得到同一組驗證碼，代表中途沒有改過。</p><p class="td-code">驗證碼：${esc(s.commit)}</p><p>抽過的人，結束後到會員中心的「我的獎品」就能驗證自己的籤。</p><a class="td-btn" href="./member.html#prizes">去我的獎品</a></details>`;
 }
@@ -133,7 +153,7 @@ function paint(){
   const note=msg?`<p class="td-msg${bad?' bad':''}" role="${bad?'alert':'status'}">${esc(msg)}</p>`:'';
   if(!data)box.innerHTML=err?`<p class="td-msg bad" role="alert">${esc(err)}</p><button class="td-btn" type="button" data-reload>重新讀取</button>`:'<p role="status">讀取中…</p>';
   else if(s)box.innerHTML=note+detail(s);
-  else box.innerHTML=`<div class="td-top"><div><h2>頑夜抽</h2><p>自己選籤。有的選了就開，有的時間到一起開。</p></div>${authed()?`<p class="td-own">${mine?`普通抽獎券 <b>${num(mine.tickets)}</b> 張${mine.gold===undefined?'':`<br>金色抽獎券 <b>${num(mine.gold)}</b> 張`}`:''}${gp()?' <button class="td-btn" type="button" data-buy="">買券、看訂單</button>':''}</p>`:'<a class="td-btn" href="./member.html?next=timed">登入看我的籤</a>'}</div>${note}${kinds()}<div class="ok-grid" data-n="${see().length>2?'many':see().length}">${see().map(card).join('')||`<p class="ok-empty">${on().length?`目前沒有${kind==='free'?'免費':'付費'}的套組，看看另一類。`:'目前沒有開放的套組。新的一套上架後會出現在這裡。'}</p>`}</div>${myPicks('')}`;
+  else box.innerHTML=`<div class="td-top"><div><h2>頑夜抽</h2><p>自己選籤。有的選了就開，有的時間到一起開。</p></div>${authed()?`<p class="td-own">${mine?`普通抽獎券 <b>${num(mine.tickets)}</b> 張${mine.gold===undefined?'':`<br>金色抽獎券 <b>${num(mine.gold)}</b> 張`}`:''}${gp()?' <button class="td-btn" type="button" data-buy="">買券、看訂單</button>':''}</p>`:'<a class="td-btn" href="./member.html?next=timed">登入看我的籤</a>'}</div>${note}${kind==='paid'?'':on().filter(x=>x.root&&phase(x)==='open').slice(0,3).map(x=>dayBox(x,true)).join('')}${kinds()}<div class="ok-grid" data-n="${see().length>2?'many':see().length}">${see().map(card).join('')||`<p class="ok-empty">${on().length?`目前沒有${kind==='free'?'免費':'付費'}的套組，看看另一類。`:'目前沒有開放的套組。新的一套上架後會出現在這裡。'}</p>`}</div>${myPicks('')}`;
   bar.innerHTML=s?pickBar(s):'';box.classList.toggle('picking',!!bar.firstElementChild);
   box.querySelectorAll('details').forEach((d,i)=>{d.open=!!open[i]});if(typed){const f=box.querySelector(`[data-pay="${CSS.escape(typedId)}"] input`);if(f)f.value=typed}
   if(no){const b=box.querySelector(`[data-no="${no}"]`);if(b)b.focus({preventScroll:true})}
@@ -150,17 +170,17 @@ async function recover(s,list){
 }
 /* 即時開獎：先蓋著，點一下翻開；也可以全部打開 */
 const show=document.createElement('dialog');show.className='td td-show';show.setAttribute('aria-label','開獎結果');document.body.append(show);
-let cards=[];
+let cards=[];const snd=()=>{try{navigator.vibrate&&navigator.vibrate([30,40,30,40,60])}catch(e){}};
 function openShow(list){const want=cards.wait?cards.filter(c=>c.want).map(c=>c.no):[],all=cards.wait&&cards.all;cards=list.map(x=>({...x,open:all||want.includes(x.no)&&x.grade!=='最後賞'}));paintShow();if(!show.open)show.showModal()}
 /* 送出的當下就把籤發到手上，結果在背景核對；先點的那幾支，結果一到就自己翻開 */
 function holdShow(nums){cards=nums.map(no=>({no,open:false}));cards.wait=true;paintShow();if(!show.open)show.showModal()}
 function dropShow(){if(cards.wait){cards=[];if(show.open)show.close()}}
 function paintShow(){
   const all=cards.length>0&&cards.every(c=>c.open);
-  show.innerHTML=`<h2>${all?'開獎結果':'點籤打開'}</h2><div class="td-flip">${cards.map((c,i)=>c.open?`<div class="td-tk open" role="status"><b>${c.grade==='最後賞'?'加送':c.no+' 號'}</b>${pic(c)}<strong>${esc(c.grade)}</strong><span>${esc(c.name)}</span></div>`:`<button type="button" class="td-tk" data-tk="${i}" aria-label="打開${c.grade==='最後賞'?'最後賞':` ${c.no} 號籤`}"><b>${c.grade==='最後賞'?'最後賞':c.no+' 號'}</b><em>${c.want||cards.all?'翻開中…':'點我打開'}</em></button>`).join('')}</div>${all?`<p>${cards.some(c=>!c.real)?'虛擬獎品會自動放進頑夜村的背包。':''}${cards.some(c=>c.real)?'實體獎品已放進你的實體背包，可以選到店拿或寄送。':''}</p>`:''}<div class="td-row">${all?'<button class="td-btn go" type="button" data-shut>完成</button>':'<button class="td-btn go" type="button" data-all>全部打開</button>'}</div>`;
+  show.innerHTML=`<h2>${all?'開獎結果':'點籤打開'}</h2><div class="td-flip">${cards.map((c,i)=>c.open?`<div class="td-tk open" role="status"><b>${c.grade==='最後賞'?'加送':c.no+' 號'}</b>${pic(c)}<strong>${esc(c.grade)}</strong><span>${esc(c.name)}</span></div>`:`<button type="button" class="td-tk${c.want||cards.all?' go':''}" data-tk="${i}" aria-label="打開${c.grade==='最後賞'?'最後賞':` ${c.no} 號籤`}"><b>${c.grade==='最後賞'?'最後賞':c.no+' 號'}</b><em>${c.want||cards.all?'翻開中…':'點我打開'}</em></button>`).join('')}</div>${all?`<p>${cards.some(c=>!c.real)?'虛擬獎品會自動放進頑夜村的背包。':''}${cards.some(c=>c.real)?'實體獎品已放進你的實體背包，可以選到店拿或寄送。':''}</p>`:''}<div class="td-row">${all?'<button class="td-btn go" type="button" data-shut>完成</button>':'<button class="td-btn go" type="button" data-all>全部打開</button>'}</div>`;
   pics();
 }
-show.addEventListener('click',e=>{const b=e.target.closest('[data-tk]');if(b){const i=+b.dataset.tk;if(cards.wait){cards[i].want=true;return paintShow()}cards[i].open=true;paintShow();(show.querySelector('[data-tk]')||show.querySelector('[data-shut]')).focus()}else if(e.target.closest('[data-all]')){if(cards.wait){cards.all=true;return paintShow()}cards.forEach(c=>c.open=true);paintShow();show.querySelector('[data-shut]').focus()}else if(e.target.closest('[data-shut]'))show.close()});
+show.addEventListener('click',e=>{const b=e.target.closest('[data-tk]');if(b){const i=+b.dataset.tk;if(cards.wait){cards[i].want=true;snd();return paintShow()}cards[i].open=true;paintShow();(show.querySelector('[data-tk]')||show.querySelector('[data-shut]')).focus()}else if(e.target.closest('[data-all]')){if(cards.wait){cards.all=true;snd();return paintShow()}cards.forEach(c=>c.open=true);paintShow();show.querySelector('[data-shut]').focus()}else if(e.target.closest('[data-shut]'))show.close()});
 show.addEventListener('close',()=>{paint();const m=root().querySelector('.td-mine');if(m)m.scrollIntoView({block:'center'})});
 /* ---- 買金色抽獎券 v28.14.05：付款後由店家發券 ---- */
 const shop=document.createElement('dialog');shop.className='td td-show td-buy';shop.setAttribute('aria-label','買金色抽獎券');document.body.append(shop);
@@ -185,13 +205,14 @@ shop.addEventListener('submit',e=>{e.preventDefault();const f=e.target.closest('
 shop.addEventListener('close',()=>{shop.innerHTML='';loadMine()});
 /* 演出用的籤 */
 function ticketPic(c){c.width=40;c.height=60;const g=c.getContext('2d'),f=(k,x,y,w,h)=>{g.fillStyle=k;g.fillRect(x,y,w,h)};f('#1d2b4f',0,0,40,60);f('#ffd04a',3,3,34,54);f('#fffaf0',8,11,24,32);f('#d9363e',18,18,4,4);[[16,20],[22,20],[14,24],[24,24],[17,27],[21,27],[18,22]].forEach(p=>f('#d9363e',p[0],p[1],3,3));f('#1d2b4f',12,48,16,3)}
-function go(id){if(Q&&Q.pos&&Q.setId!==id&&!confirm('離開這一頁，會放棄排隊。確定嗎？'))return;if(Q&&Q.pos&&Q.setId!==id){const k=Q.setId;WANYE_RPC.write('queueTimedV281286',[token(),device(),{setId:k,action:'leave'}],30000).catch(()=>{})}if(title){document.title=title;title=''}Q=null;qAt=0;qSay='';openId=id;picked.clear();confirming=false;msg='';paint();try{const u=new URL(location.href);u.searchParams.set('mode','timed');id?u.searchParams.set('set',id):u.searchParams.delete('set');history.replaceState(null,'',u.pathname+u.search)}catch(e){}$('#timed').scrollIntoView({block:'start'})}
+function go(id){if(Q&&Q.pos&&Q.setId!==id&&!confirm('離開這一頁，會放棄排隊。確定嗎？'))return;if(Q&&Q.pos&&Q.setId!==id){const k=Q.setId;WANYE_RPC.write('queueTimedV281286',[token(),device(),{setId:k,action:'leave'}],30000).catch(()=>{})}if(title){document.title=title;title=''}Q=null;qAt=0;qSay='';listen(null);openId=id;picked.clear();confirming=false;msg='';paint();try{const u=new URL(location.href);u.searchParams.set('mode','timed');id?u.searchParams.set('set',id):u.searchParams.delete('set');history.replaceState(null,'',u.pathname+u.search)}catch(e){}$('#timed').scrollIntoView({block:'start'})}
 
 [root(),bar].forEach(el=>el.addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let b;
   if(q('[data-setup]')){try{sessionStorage.setItem('wanye:backDraw',location.pathname+location.search)}catch(x){}return}
   if(b=q('[data-kind]')){kind=b.dataset.kind;try{sessionStorage.setItem('wanye:tdKind',kind)}catch(x){}return paint()}
   if(b=q('[data-buy]')){if(!authed()){location.href='./member.html?next=timed';return}return buyOpen(b.dataset.buy,+b.dataset.n||0)}
+  if(b=q('[data-day]')){const x=data.sets.find(z=>z.id===b.dataset.day);if(x)dayDraw(x);return}
   if(b=q('[data-open]'))return go(b.dataset.open);
   if(q('[data-back]'))return go('');
   if(b=q('[data-line]')){msg='';const a=b.dataset.line,p=line(a);if(a==='join'){joining=p;p.finally(()=>{joining=null})}return}
@@ -201,7 +222,7 @@ function go(id){if(Q&&Q.pos&&Q.setId!==id&&!confirm('離開這一頁，會放棄
   if(q('[data-ask]')){confirming=true;reqId='';return paint()}
   if(q('[data-no-go]')){confirming=false;return paint()}
   if(q('[data-send]')){const s=set(),list=[...picked].sort((x,y)=>x-y);reqId=reqId||'TD-'+Date.now()+'-'+Math.random().toString(36).slice(2);if(s.now)holdShow(list);
-    return void send('pick','pickTimedV281244',[{setId:s.id,numbers:list,requestId:reqId,adult}],d=>{const last=d.last?` 你選走最後一支，多拿到最後賞「${d.last.name}」！`:'';if(d.opened){openShow(d.last?[...d.opened,d.last]:d.opened);setTimeout(()=>autoClaim(s.id),60);return `已開出 ${d.opened.map(o=>o.no).join('、')} 號。${last}結果在「我的籤」。${full(s)?fullText(s):''}`}return `選籤成功：${(d.picked||list).join('、')} 號。${s.mode==='cash'?'請在開獎前完成匯款，並在「我的籤」填後五碼。':when(s.drawAt)+' 開獎。'}${last}`},s.now?null:{kind:'ticket',title:'送出你的籤',icon:PX_SHOW_PIC&&PX_SHOW_PIC(ticketPic),min:s.now?500:700,lines:s.now?['正在撕開你的籤…','核對獎項…']:['正在保留你選的號碼…'],end:d=>d.opened?{title:'開出來了！',text:'點籤看你抽到什麼。',auto:250}:{title:'選籤成功！',text:(d.picked||list).join('、')+' 號是你的了。'}}).then(ok=>{if(!ok)dropShow();if(ok){picked.clear();reqId='';adult=false;paint()}else if(authed())recover(s,list)})}
+    return void send('pick','pickTimedV281244',[{setId:s.id,numbers:list,requestId:reqId,adult,lite:true,join:!!(data.v&&opt&&opt.id===s.id)}],d=>{const last=d.last?` 你選走最後一支，多拿到最後賞「${d.last.name}」！`:'';if(d.opened){openShow(d.last?[...d.opened,d.last]:d.opened);setTimeout(()=>autoClaim(s.id),60);return `已開出 ${d.opened.map(o=>o.no).join('、')} 號。${last}結果在「我的籤」。${full(s)?fullText(s):''}`}return `選籤成功：${(d.picked||list).join('、')} 號。${s.mode==='cash'?'請在開獎前完成匯款，並在「我的籤」填後五碼。':when(s.drawAt)+' 開獎。'}${last}`},s.now?null:{kind:'ticket',title:'送出你的籤',icon:PX_SHOW_PIC&&PX_SHOW_PIC(ticketPic),min:s.now?500:700,lines:s.now?['正在撕開你的籤…','核對獎項…']:['正在保留你選的號碼…'],end:d=>d.opened?{title:'開出來了！',text:'點籤看你抽到什麼。',auto:250}:{title:'選籤成功！',text:(d.picked||list).join('、')+' 號是你的了。'}}).then(ok=>{if(!ok)dropShow();if(ok){picked.clear();reqId='';adult=false;paint()}else if(authed())recover(s,list)})}
   if(b=q('[data-claim]'))return void send('claim','claimTimedV281244',[b.dataset.claim],d=>d.gotText?`領到${/^\d/.test(d.gotText)?' ':''}${d.gotText}，已放進頑夜村的背包。`:'已經領過了。');
 }));
 bar.addEventListener('change',e=>{if(e.target.matches('[data-adult]')){adult=e.target.checked;paint()}});
@@ -213,7 +234,7 @@ root().addEventListener('submit',e=>{e.preventDefault();const f=e.target.closest
 const active=()=>!document.hidden&&$('#timed').classList.contains('is-active');let tries=0,last=0;
 setInterval(()=>{
   /* 排隊時就算切到別的分頁也要回報，不然會被當成離開 */
-  {const s=set(),q=s&&myQ(s);if(s&&s.q&&authed()&&!qBusy&&busy!=='pick'){if(q&&q.pos===1&&q.until&&q.until<=now()){if(q.size>1){qSay='時間到了，換下一位。還想抽，可以再加入一次。';line('leave')}else if(Date.now()-qAt>3000)line()}else if(Date.now()-qAt>(q&&q.pos?q.pos===1?15000:q.pos===2?5000:12000:q?30000:0))line()}}
+  {const s=set(),q=s&&myQ(s);if(s&&s.q&&authed()&&!qBusy&&busy!=='pick'&&!busy){if(q&&q.pos===1&&q.until&&q.until<=now()){if(q.size>1){qSay='時間到了，換下一位。還想抽，可以再加入一次。';line('leave')}else if(Date.now()-qAt>3000)line()}else if(Date.now()-qAt>(q&&q.pos?q.pos===1?15000:q.pos===2?5000:12000:q?30000:0))line()}}
   if(!active()||!data)return;
   root().querySelectorAll('[data-left]').forEach(b=>{const v=left(+b.dataset.left-now());if(b.textContent!==v)b.textContent=v});
   const due=data.sets.some(s=>phase(s)==='drawing'||s.status==='soon'&&s.start<=now()),gap=due?Math.min(30000,2500*(tries+1)):25000;
