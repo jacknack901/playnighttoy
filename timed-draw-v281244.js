@@ -33,7 +33,7 @@ function pics(){
 async function load(quiet){
   if(loading)return;loading=true;
   try{
-    const d=await WANYE_RPC.read('getTimedListV281244',[seq=(seq+1)%8],30000);skew=d.now-Date.now();data=d;err='';try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}
+    const d=await WANYE_RPC.read('getTimedListV281244',[seq=(seq+1)%8],30000);skew=d.now-Date.now();d.sets.forEach(s=>{const c=(window.WANWAN_TIMED_COVER||{})[String(s.name||'').trim()];if(!s.image&&c)s.image=c});data=d;err='';try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}
     const s=set();if(s)s.taken.forEach(n=>picked.delete(n));
   }catch(e){if(!quiet||!data)err=MISSING.test(e.message||'')?'頑夜抽正在準備中，請晚點再來。':e.message||'讀取失敗。'}
   loading=false;paint();
