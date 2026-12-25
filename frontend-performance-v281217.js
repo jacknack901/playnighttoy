@@ -6,7 +6,7 @@ var seenPrefetch=new Set();
 var routeAssets={
   'index.html':[
     ['./ui-v281114.css?v=281269a','style'],['./ui-home-group-v281211.css?v=281211','style'],['./ui-group-fix-v281213.css?v=281219','style'],
-    ['./app-v281117-home.js?v=281299b','script'],['./home-group-v281211.js?v=281240a','script'],['./home-rate-v281129.js?v=281270a','script']
+    ['./app-v281117-home.js?v=281401b','script'],['./home-group-v281211.js?v=281240a','script'],['./home-rate-v281129.js?v=281270a','script']
   ],
   'shop.html':[
     ['./ui-v281114.css?v=281269a','style'],['./app-v281214-shopcategories.js?v=281299b','script']
@@ -111,7 +111,7 @@ function idleRoutePrefetch(){
 function registerFastCache(){
   try{
     if('serviceWorker' in navigator){
-      navigator.serviceWorker.register('./sw-v281217.js?v=281298c').catch(function(e){console.warn('[perf] service worker skipped',e)});
+      navigator.serviceWorker.register('./sw-v281217.js?v=281401b').catch(function(e){console.warn('[perf] service worker skipped',e)});
     }
   }catch(e){}
 }
