@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 let A=null;const KEY='wanye:soc',esc=s=>A.esc(s),num=v=>A.num(v),off=x=>x?' disabled':'',cv=(...x)=>VX.cv(...x);
-const KN={hero:'角色',top:'陀螺',coin:'逆轉幣'},TIER=[[1850,'大師','#ff5d7a'],[1600,'鑽石','#5bd6ff'],[1400,'白金','#7fe0c8'],[1250,'黃金','#ffc52e'],[1100,'白銀','#b9c6dc'],[0,'青銅','#c98a5a']],tier=p=>TIER.find(t=>p>=t[0]);
+const KN={hero:'角色',top:'陀螺',coin:'逆轉幣',p:'怪獸卡（60 張）',h:'怪獸卡（30 張）',y:'決鬥卡',z:'骰獸',m:'機台對決'},TIER=[[1850,'大師','#ff5d7a'],[1600,'鑽石','#5bd6ff'],[1400,'白金','#7fe0c8'],[1250,'黃金','#ffc52e'],[1100,'白銀','#b9c6dc'],[0,'青銅','#c98a5a']],tier=p=>TIER.find(t=>p>=t[0]);
 const JOB=id=>{const j=A.H.data()&&A.H.data().job;return j&&j.all&&(j.all.find(x=>x.id===id)||{}).name||''};
 /* ---- 資料 ---- */
 const SOC=window.SOC={d:null,off:false,err:'',busy:'',at:0,wait:null,

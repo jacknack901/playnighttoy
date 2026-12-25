@@ -26,7 +26,7 @@ async function seek(k){if(room||seekT)return;const id=++run,e=dlg('av-dlg pv-see
   if(run===id)stop()}
 async function bot(k,fid){if(room||busy)return;busy='bot'+k;SOC.kick();try{const r=await rpc('bot',{k,id:fid});busy='';SOC.kick();play(r.room)}catch(e){busy='';SOC.kick();A.say(e.message,1)}}
 /* 選要跟好友打什麼 */
-function friend(id){const c=(SOC.d&&SOC.d.friends.find(f=>f.id===id))||{id,name:'這位村民',on:false},e=dlg('av-dlg pv-pick','挑戰好友');const btn=(m,go)=>['hero','top','coin'].map(k=>`<button class="av-btn${go?' go':''}" type="button" data-m="${m}" data-k="${k}">${SOC.KN[k]}</button>`).join('');
+function friend(id){const c=(SOC.d&&SOC.d.friends.find(f=>f.id===id))||{id,name:'這位村民',on:false},e=dlg('av-dlg pv-pick','挑戰好友');const btn=(m,go)=>['hero','top','coin','p','h','y','z','m'].filter(k=>k.length>1||(A.H.data()||{}).cg).map(k=>`<button class="av-btn${go?' go':''}" type="button" data-m="${m}" data-k="${k}">${SOC.KN[k]}</button>`).join('');
   e.innerHTML=`<div><h2>挑戰 ${esc(c.name)}</h2>${c.on?`<h3>即時對戰（邀請他一起玩）</h3><div class="av-row">${btn('live',1)}</div>`:''}<h3>跟他的隊伍打（由 BOT 操作，不算積分）</h3><div class="av-row">${btn('bot',!c.on)}</div><button class="av-btn" type="button" data-m="x">關閉</button></div>`;e.showModal();e.onclick=x=>{const b=x.target.closest('[data-m]');if(!b)return;e.close();if(b.dataset.m==='bot')bot(b.dataset.k,id);else if(b.dataset.m==='live')invite(c,b.dataset.k)}}
 async function invite(c,k){const id=++run,e=dlg('av-dlg pv-seek','邀請對戰');e.innerHTML=`<div><div class="pv-radar"><i></i><i></i>${SOC.face(c.look,'big')}</div><h2>等 ${esc(c.name)} 答應</h2><p role="status">邀請 45 秒內有效</p><button class="av-btn" type="button">取消</button></div>`;SOC.pics(e);e.showModal();const stop=()=>{if(run===id)run++;if(e.open)e.close()};e.addEventListener('cancel',stop);e.querySelector('button').onclick=stop;const t=Date.now();
   try{const n=(await rpc('invite',{id:c.id,k})).invite;while(run===id&&Date.now()-t<50000){const r=await rpc('ask',{no:n});if(run!==id)return;if(r.answer==='no'){stop();return A.say(c.name+'現在不方便，等一下再試。')}if(r.room){e.close();A.snd('bell');return play(r.room)}}if(run===id){stop();A.say('對方沒有回應，可以先跟他的隊伍打。')}}catch(x){stop();A.say(x.message,1)}}
@@ -37,7 +37,7 @@ addEventListener('wanye:invite',e=>invited(e.detail));
 
 /* ======================== 對戰 ======================== */
 async function reward(r,win){SOC.at=0;const q=await A.H.call('so.pv',{id:r.id},{quiet:true}),t=q&&q.huntDone,me=r.me,dp=r.dp;setTimeout(()=>SOC.load(true),200);return(win?'贏了！':'輸了，')+(r.why?r.why+'。':'')+(r.rated?`積分 ${dp>0?'+':''}${dp}。`:'')+(t&&!t.full?'得到 '+VX.told(A,t)+'。':t?'今天的對戰獎勵拿滿了。':'')}
-async function play(r){if(room)return;room=r;try{if(r.k==='coin')await coin(r);else await duel(r)}catch(e){console.error(e);A.say('對戰中斷了，請再試一次。',1)}finally{room=null;SOC.load(true)}}
+async function play(r){if(room)return;room=r;try{if(r.cg){const C=await A.page('card');await C.play(r)}else if(r.k==='coin')await coin(r);else await duel(r)}catch(e){console.error(e);A.say('對戰中斷了，請再試一次。',1)}finally{room=null;SOC.load(true)}}
 /* ---- 逆轉幣 ---- */
 async function coin(r){const C=await A.page('coin'),K=C.kit,me=r.me,foe=r.p[1-me],hd=x=>parseInt(r.id.slice(x,x+4),16);return new Promise(ok=>{
   if(r.mode==='bot'){const l=foe?foe.dk:null;const all=A.H.data().coin.coins,pick=[];for(let i=0;!l&&pick.length<3&&i<60;i++){const c=all[(hd(0)*7+i*131)%all.length];if(c[3]<3&&!pick.includes(c[0])&&pick.reduce((a,x)=>a+all.find(y=>y[0]===x)[4],0)+c[4]<=15000)pick.push(c[0])}
@@ -102,5 +102,5 @@ async function duel(r){
 
 window.PAGE_PVP=a=>{A=a;SOC.init(a);let root=null,on=false;const paint=()=>{if(!root||!on||room)return;const y=scrollY;root.innerHTML=html(SOC.d);SOC.pics(root);kinds(root);if(Math.abs(scrollY-y)>2)scrollTo(0,y)};addEventListener('wanye:social',paint);
   document.addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b||!on||!root||!root.contains(b)||b.disabled)return;const k=b.dataset.pv;if(k==='seek')seek(b.dataset.k);else if(k==='bot')bot(b.dataset.k);else if(k==='friend')friend(b.dataset.id);else if(k==='season'){A.snd('rare');SOC.gain('season',{},d=>{d.pv.sgot=d.pv.last.s}).then(r=>r&&A.say('賽季獎勵：'+VX.told(A,r.huntDone)+'。'))}});
-  return{friend,invited,busy:()=>!!room,show(el,v){root=el;const f=v&&!on;on=v;if(v){SOC.load(f);paint()}}}};
+  return{seek,bot,reward,rpc,friend,invited,busy:()=>!!room,show(el,v){root=el;const f=v&&!on;on=v;if(v){SOC.load(f);paint()}}}};
 })();

@@ -7,7 +7,7 @@ const PLAIN=()=>{throw new Error('這個動作要連線才能做。')};
 function tcDay_V281235_(d){return new Date(d.getTime()+288e5).toISOString().slice(0,10)}
 function ecConfig_V281268_(){return ENV.ec}function ecUsed_V281268_(){return ENV.used}function tcGuard_V281236_(){return ENV.guard}
 function bgQty_V281241_(ss,m,id){return HOOK.qty(id)}function bgItem_V281241_(ss,id){return{id:id,name:HOOK.name(id),icon:id,status:ENV.off[id]?'停用':'啟用'}}
-const fmFolk_V281298_=PLAIN,vnMap_V281268_=PLAIN,vlPub_V281262_=PLAIN,vxHold_V281298_=PLAIN,vxFree_V281298_=()=>{},ecSolid_V281268_=PLAIN,vxSince_V281298_=PLAIN,dpRows_V281249_=()=>[],avPets_V281237_=()=>[],cpRules_V281243_=PLAIN,cpLeft_V281243_=PLAIN,cpMade_V281243_=PLAIN,rwBudget_V281248_=PLAIN,avJson_V281237_=(t,d)=>{try{return JSON.parse(t)}catch(e){return d}},ldHash_V281244_=PLAIN,soDo_V281300_=PLAIN,guBonus_V281300_=()=>0;
+const fmFolk_V281298_=PLAIN,vnMap_V281268_=PLAIN,vlPub_V281262_=PLAIN,vxHold_V281298_=PLAIN,vxFree_V281298_=()=>{},ecSolid_V281268_=PLAIN,vxSince_V281298_=PLAIN,dpRows_V281249_=()=>[],avPets_V281237_=()=>[],cpRules_V281243_=PLAIN,cpLeft_V281243_=PLAIN,cpMade_V281243_=PLAIN,rwBudget_V281248_=PLAIN,avJson_V281237_=(t,d)=>{try{return JSON.parse(t)}catch(e){return d}},ldHash_V281244_=PLAIN,soDo_V281300_=PLAIN,guBonus_V281300_=()=>0,cgLib_V281400_=()=>{if(!window.CG)throw new Error('卡牌館還沒載入，請再按一次。');return window.CG};
 const SpreadsheetApp={flush(){}};
 
 const HN_SHEET_V281266 = '打怪進度';
@@ -107,7 +107,7 @@ const MN_RELIC_V281299 = [
   ['生鏽懷錶', 15, 0], ['古代銅幣', 20, 0], ['斷掉的劍', 25, 1], ['黃金面具', 35, 2], ['隕石碎片', 45, 2], ['夜之心', 60, 2]
 ];
 const MN_SET_V281299 = [['基本礦物', { g: 180, fert: 3 }], ['遠古化石', { cap: 5, bag: [['mat.star', 2]] }], ['寶石原礦', { cap: 5, bag: [['use.g3', 1]] }], ['地底遺物', { cap: 10, bag: [['use.g4', 1]] }]];
-const US_ITEM_V281270 = { 'use.g3': 3, 'use.g4': 4, 'use.g5': 5, 'use.gold': 1, 'use.xp': 1, 'use.dust': 1, 'use.energy': 1, 'use.book': 1, 'use.book3': 1, 'use.cap': 1, 'use.fert': 1, 'use.seed': 1, 'use.month': 1 };
+const US_ITEM_V281270 = { 'use.g3': 3, 'use.g4': 4, 'use.g5': 5, 'use.gold': 1, 'use.xp': 1, 'use.dust': 1, 'use.energy': 1, 'use.book': 1, 'use.book3': 1, 'use.cap': 1, 'use.fert': 1, 'use.seed': 1, 'use.month': 1, 'use.cards': 1 };
 const FM_CROP_V281298 = [
   ['radish', '白蘿蔔', 1, 10, 10, .25, 4, .5], ['wheat', '小麥', 1, 30, 12, .4, 8, 1], ['tomato', '番茄', 2, 60, 12, .6, 14, 1.5], ['corn', '玉米', 3, 120, 14, .75, 22, 2], ['berry', '草莓', 4, 180, 14, .95, 30, 2.5],
   ['chili', '辣椒', 5, 240, 14, 1.1, 38, 3], ['pumpkin', '南瓜', 6, 360, 12, 1.7, 52, 4], ['blue', '藍莓', 8, 480, 18, 1.4, 66, 5], ['egg', '茄子', 10, 300, 14, 1.4, 48, 4], ['melon', '西瓜', 12, 600, 10, 3.2, 84, 6],
@@ -171,6 +171,9 @@ const SY_STEP_V281300 = [
   ['win', 15, { cap: 4 }], ['crops', 12, { g: 240, fert: 5 }], ['gems', 5, { cap: 4 }], ['deep', 30, { g: 300 }], ['stage', 100, { cap: 10, bag: [['use.g4', 1], ['boxkey', 3]] }]
 ];
 const SY_TITLE_V281300 = [['new', '新來的村民', 'stage', 0, 0], ['walk', '夜路旅人', 'stage', 10, 0], ['brave', '勇敢的冒險者', 'stage', 30, 1], ['slayer', '魔物剋星', 'stage', 60, 2], ['legend', '夜之傳說', 'stage', 100, 3], ['seed', '菜鳥農夫', 'farm', 3, 0], ['farmer', '黃金農夫', 'farm', 10, 1], ['lord', '大地領主', 'farm', 25, 3], ['digger', '地底探險家', 'deep', 15, 1], ['abyss', '深淵行者', 'deep', 60, 3], ['coiner', '翻面高手', 'ring', 10, 1], ['flipper', '逆轉之王', 'ring', 30, 3], ['hoard', '收藏家', 'coins', 15, 1], ['museum', '館長', 'relics', 24, 3], ['fighter', '鬥技新星', 'win', 5, 0], ['duelist', '百戰好手', 'win', 30, 2], ['champ', '不敗鬥神', 'win', 100, 3], ['loyal', '每天都來', 'signs', 14, 1], ['resident', '村裡的老面孔', 'signs', 56, 2], ['kind', '好鄰居', 'hearts', 50, 1], ['love', '人氣王', 'hearts', 200, 2], ['story', '故事裡的人', 'story', 15, 1], ['hero', '頑夜的英雄', 'story', 35, 3], ['jewel', '寶石工匠', 'gems', 6, 2], ['master', '成就大師', 'medal', 40, 3]];
+const CG_PACK_V281400 = 60;
+const CG_PLAY_V281400 = 20;
+const CG_FREE_V281400 = 3;
 function hnSet_V281270_(a) { return a && a[2] >= 3 ? Math.floor(hnRng_V281266_((a[4] ^ 0x5e7a11) >>> 0)() * HN_SET_V281270.length) : -1; }
 function jbOf_V281271_(id) { return HN_JOB_V281271.filter(function (x) { return x.id === id; })[0] || null; }
 function jbPath_V281271_(id) { const l = []; let j = jbOf_V281271_(id); while (j) { l.unshift(j); j = jbOf_V281271_(j.up); } return l; }
@@ -376,7 +379,7 @@ function hnView_V281266_(s, c) {
   return {
     on: c.on, now: now, at: s.at, capMin: c.hours * 60, rate: q, carry: [s.cg, s.cb], st: s.st, lv: s.lv, xp: s.xp, need: hnNeed_V281266_(s.lv), gold: s.g, dust: s.d,
     stat: { atk: Math.round(me.atk), hp: Math.round(me.hp), def: Math.round(me.def), crit: Math.round(me.crit * 10) / 10, cd: Math.round(me.cd), leech: Math.round(me.leech * 10) / 10, skill: Math.round(me.skill), gold: Math.round(me.gold), exp: Math.round(me.exp), ev: Math.round(me.ev * 10) / 10, power: me.power }, job: jbView_V281271_(s),
-    mine: mnView_V281268_(s, c), rec: hnRec_V281270_(me, nx), pre: s.st < HN_TOP_V281266 ? hnFight_V281266_(s, s.st + 1, hnFightRnd_V281270_(s)) : null, pres: hnPreList_V281298_(s), farm: fmView_V281298_(s, c), coin: rcView_V281298_(s, c), forge: fgView_V281298_(s, c), dy: dyView_V281298_(s), sy: syView_V281300_(s), pet: s.pb || 0, vip: s.vp || 0, next: { st: nx.st, boss: nx.boss, trait: nx.trait, atk: Math.round(nx.atk), hp: Math.round(nx.hp), def: Math.round(nx.def) },
+    mine: mnView_V281268_(s, c), rec: hnRec_V281270_(me, nx), pre: s.st < HN_TOP_V281266 ? hnFight_V281266_(s, s.st + 1, hnFightRnd_V281270_(s)) : null, pres: hnPreList_V281298_(s), farm: fmView_V281298_(s, c), coin: rcView_V281298_(s, c), forge: fgView_V281298_(s, c), dy: dyView_V281298_(s), cg: cgView_V281400_(s, c), sy: syView_V281300_(s), pet: s.pb || 0, vip: s.vp || 0, next: { st: nx.st, boss: nx.boss, trait: nx.trait, atk: Math.round(nx.atk), hp: Math.round(nx.hp), def: Math.round(nx.def) },
     wear: s.w.map(function (a) { return a ? hnItem_V281266_(a) : null; }), slotLv: s.sl, cost: s.sl.map(cost), upTop: s.lv + 10,
     bag: s.inv.map(hnItem_V281266_).sort(function (a, b) { return b.score - a.score; }), bagMax: HN_BAG_V281266,
     skills: HN_SKILL_V281266.map(function (k) { const b = s.b[k.id]; return { id: k.id, name: k.name, r: k.r, cd: k.cd || 0, passive: !!k.p, desc: k.desc, lv: b ? b[0] : 0, have: b ? b[1] : 0, need: b ? b[0] + 1 : 1 }; }),
@@ -487,7 +490,7 @@ function hnAct_V281298_(ss, memberId, s, c, a, p, rnd, res, points) {
   } else if (/^(dig|relic|pick|fuel|supply|ore|boost|swap)$/.test(a)) {
     extra = mnDo_V281268_(ss, memberId, s, c, a, p, rnd, res);
     if (!Object.keys(extra.moves).length && !extra.points) extra = null;
-  } else if (/^(fm|rc|fg|dy|so|sy)\.\w+$/.test(a)) {
+  } else if (/^(fm|rc|fg|dy|so|sy|cg)\.\w+$/.test(a)) {
     extra = vxDo_V281298_(ss, memberId, s, c, a, p, rnd, res);
     if (!extra.coupon && !Object.keys(extra.moves).length) extra = null;
   } else throw new Error('請重新整理後再試一次。');
@@ -633,6 +636,7 @@ function usDo_V281270_(ss, memberId, s, hc, p, rnd, res) {
   else if (id === 'use.dust') { const d = Math.round((40 + st * 4) * n); s.d += d; res.dust = (res.dust || 0) + d; }
   else if (id === 'use.energy') { const c = ecConfig_V281268_(), m = mnState_V281268_(s, c, vxNow_V281298_()); m.b += 20 * n; res.fuel = 20 * n; }
   else if (id === 'use.cap') { s.rc.cp += n; res.cap = n; }
+  else if (id === 'use.cards') { cgS_V281400_(s).tk += 3 * n; res.tk = 3 * n; }
   else if (id === 'use.fert') { s.fm.f += 5 * n; res.fert = 5 * n; }
   else if (id === 'use.seed') { s.fm.gs += n; res.seed = n; }
   else if (id === 'use.month') { s.dy.mc = Math.max(vxNow_V281298_(), s.dy.mc || 0) + 30 * 86400000 * n; res.card = 30 * n; }
@@ -657,6 +661,7 @@ function vxGold_V281298_(s, hc, min) { return Math.max(1, Math.round(hnRate_V281
 function vxGive_V281298_(s, hc, r, out, res) {
   if (r.g) { const g = vxGold_V281298_(s, hc, r.g); s.g += g; res.gold += g; }
   if (r.cap) { s.rc.cp += r.cap; res.cap = (res.cap || 0) + r.cap; }
+  if (r.tk) { cgS_V281400_(s).tk += r.tk; res.tk = (res.tk || 0) + r.tk; }
   if (r.fert) { s.fm.f += r.fert; res.fert = (res.fert || 0) + r.fert; }
   if (r.seed) { s.fm.gs += r.seed; res.seed = (res.seed || 0) + r.seed; }
   (r.bag || []).forEach(function (x) { out.moves[x[0]] = (out.moves[x[0]] || 0) + x[1]; });
@@ -882,12 +887,12 @@ function dyDo_V281298_(ss, memberId, s, hc, a, p, rnd, res, out) {
   else if (a === 'back') {
     const sum = ecSolid_V281268_(ss, memberId, vxSince_V281298_()), n = Math.min(10, Math.floor(sum / VX_BACK_V281298) - d.sp);
     if (n < 1) throw new Error('目前沒有可以領的回饋禮。店裡每消費滿 ' + VX_BACK_V281298 + ' 元、過了 ' + tcGuard_V281236_().holdDays + ' 天退貨期，就有 1 份。結帳要報會員。');
-    d.sp += n; vxGive_V281298_(s, hc, { seed: n, cap: 2 * n, fert: 3 * n }, out, res); res.back = n;
+    d.sp += n; vxGive_V281298_(s, hc, { seed: n, cap: 2 * n, fert: 3 * n, tk: 2 * n }, out, res); res.back = n;
   } else throw new Error('請重新整理後再試一次。');
 }
 function vxDo_V281298_(ss, memberId, s, hc, a, p, rnd, res) {
-  const out = { moves: {}, points: 0, source: '頑夜村' }, m = /^(fm|rc|fg|dy|so|sy)\.(\w+)$/.exec(a);
-  try { ({ fm: fmDo_V281298_, rc: rcDo_V281298_, fg: fgDo_V281298_, dy: dyDo_V281298_, so: soDo_V281300_, sy: syDo_V281300_ })[m[1]](ss, memberId, s, hc, m[2], p, rnd, res, out); if (out.free) SpreadsheetApp.flush(); } finally { if (out.free) vxFree_V281298_(out.free[0], out.free[1]); }
+  const out = { moves: {}, points: 0, source: '頑夜村' }, m = /^(fm|rc|fg|dy|so|sy|cg)\.(\w+)$/.exec(a);
+  try { ({ fm: fmDo_V281298_, rc: rcDo_V281298_, fg: fgDo_V281298_, dy: dyDo_V281298_, so: soDo_V281300_, sy: syDo_V281300_, cg: cgDo_V281400_ })[m[1]](ss, memberId, s, hc, m[2], p, rnd, res, out); if (out.free) SpreadsheetApp.flush(); } finally { if (out.free) vxFree_V281298_(out.free[0], out.free[1]); }
   // 店家停用的物品改給金幣，不會因為少一樣就整個失敗
   Object.keys(out.moves).forEach(function (k) { if (out.moves[k] < 1) return; const it = bgItem_V281241_(ss, k); if (it && it.status === '啟用') return; const g = vxGold_V281298_(s, hc, 30); s.g += g; res.gold += g; delete out.moves[k]; });
   return out;
@@ -919,6 +924,36 @@ function syDo_V281300_(ss, memberId, s, hc, a, p, rnd, res, out) {
   if (a === 'next') { if (Number(p.n) !== y.n) throw new Error('這一段已經完成了。'); const x = SY_STEP_V281300[y.n]; if (!x) throw new Error('目前的劇情都完成了，等下一章。'); const v = dyValue_V281298_(s)[x[0]] || 0; if (v < x[1]) throw new Error('還沒完成，現在是 ' + v + ' / ' + x[1] + '。'); y.n++; vxGive_V281298_(s, hc, x[2], out, res); }
   else if (a === 'title') { const id = cleanText_(p.id), t = SY_TITLE_V281300.filter(function (x) { return x[0] === id; })[0]; if (id && (!t || !(dyValue_V281298_(s)[t[2]] >= t[3]))) throw new Error('還沒有拿到這個稱號。'); y.t = id; }
   else throw new Error('請重新整理後再試一次。');
+}
+function cgS_V281400_(s) { const c = s.kd = Object.assign({ o: {}, du: 0, tk: 3, d: '', fr: 0, af: 0, dk: {}, st: [], w: 0 }, s.kd), t = tcDay_V281235_(new Date(vxNow_V281298_())); if (c.d !== t) { c.d = t; c.fr = 0; c.af = 0; } return c; }
+function cgView_V281400_(s, hc) { const c = cgS_V281400_(s); return { o: c.o, du: c.du, tk: c.tk, free: !c.fr, dk: c.dk, st: c.st, ar: c.ar || null, af: Math.max(0, CG_FREE_V281400 - c.af), pack: vxGold_V281298_(s, hc, CG_PACK_V281400), play: vxGold_V281298_(s, hc, CG_PLAY_V281400), w: c.w }; }
+function cgAdd_V281400_(c, g, id, res) { const L = cgLib_V281400_(), cap = L.cap(g), n = c.o[id] || 0, r = Math.max(0, L.cards(g)[id].r), d = n >= cap ? L.DUST[r] : 0; if (d) c.du += d; else c.o[id] = n + 1; (res.cards = res.cards || []).push([id, n ? 0 : 1, d]); }
+function cgRoll_V281400_(g, rnd) {
+  const L = cgLib_V281400_(); if (g === 'z') { const u = rnd() * 100, l = L.ZO.filter(function (x) { return L.Z[x].r === (u < 70 ? 1 : 2); }); return [l[Math.floor(rnd() * l.length)]]; }
+  const T = L.RATE[g], C = L.cards(g), out = []; for (let i = 0; i < 5; i++) { let u = rnd() * 100, r = 0; const t = i === 4 ? [0, 72, 22, 6] : T; for (r = 0; r < 3; r++) { u -= t[r]; if (u < 0) break; } const l = L.order(g).filter(function (x) { return C[x].r === r; }); out.push(l[Math.floor(rnd() * l.length)]); } return out;   // 第 5 張至少稀有
+}
+function cgDo_V281400_(ss, memberId, s, hc, a, p, rnd, res, out) {
+  const c = cgS_V281400_(s), L = cgLib_V281400_(), g = cleanText_(p.g), pay = function (m) { const n = vxGold_V281298_(s, hc, m); if (Number(p.cost) !== n) throw new Error('價格剛更新過，請再按一次。'); if (s.g < n) throw new Error('金幣不夠，還差 ' + (n - s.g) + '。'); s.g -= n; res.gold -= n; };
+  if (a === 'start') {
+    const i = vxInt_V281298_(p.i, 0, 7, '起始牌組'); if (c.st.indexOf(g) >= 0) throw new Error('這個遊戲的起始牌組已經領過了。');
+    if (g === 'p') { const x = L.SPD[i]; if (!x) throw new Error('沒有這副牌組。'); const d = L.deckP(x); L.uniq(d).forEach(function (id) { if (L.K[id].k !== 'en') c.o[id] = Math.max(c.o[id] || 0, L.cnt(d, id)); }); c.dk.p = d; }
+    else if (g === 'y') { const x = L.SY[i]; if (!x) throw new Error('沒有這副牌組。'); const d = x[1].m.concat(x[1].x); L.uniq(d).forEach(function (id) { c.o[id] = Math.max(c.o[id] || 0, L.cnt(d, id)); }); c.dk.y = { m: x[1].m.slice(), x: x[1].x.slice() }; }
+    else if (g === 'z') { const id = L.ZO.filter(function (z) { return L.Z[z].r === 1; })[i]; if (!id) throw new Error('沒有這隻骰獸。'); c.o[id] = 1; c.dk.z = { id: id, mv: [0, 1, 4, 6], dc: L.zDefault(L.Z[id].t) }; } else throw new Error('沒有這個遊戲。');
+    c.st.push(g);
+  } else if (a === 'pack') {
+    if (['p', 'y', 'z'].indexOf(g) < 0) throw new Error('沒有這種補充包。'); const n = p.how === 'tk10' ? 10 : 1;
+    if (p.how === 'free') { if (c.fr) throw new Error('今天的免費包開過了，明天再來。'); c.fr = 1; } else if (p.how === 'tk' || p.how === 'tk10') { if (c.tk < n) throw new Error('補充包券不夠，還差 ' + (n - c.tk) + ' 張。'); c.tk -= n; } else pay(CG_PACK_V281400);
+    for (let i = 0; i < n; i++) cgRoll_V281400_(g, rnd).forEach(function (id) { cgAdd_V281400_(c, g, id, res); });
+  } else if (a === 'make') {
+    const id = cleanText_(p.id), C = ['p', 'y', 'z'].indexOf(g) >= 0 ? L.cards(g)[id] : null; if (!C || C.r < 0) throw new Error('找不到這張卡。'); const n = L.MAKE[C.r] * (g === 'z' ? 2 : 1); if ((c.o[id] || 0) >= L.cap(g)) throw new Error('這張已經滿了。'); if (c.du < n) throw new Error('粉塵不夠，還差 ' + (n - c.du) + '。'); c.du -= n; c.o[id] = (c.o[id] || 0) + 1; res.cards = [[id, c.o[id] === 1 ? 1 : 0, 0]];
+  } else if (a === 'deck') {
+    if (['p', 'y', 'z', 'm'].indexOf(g) < 0) throw new Error('沒有這個遊戲。'); c.dk[g] = L.check(g, p.d, function (id) { return c.o[id] || 0; });
+  } else if (a === 'coin') {   // 機台投幣：決定這一局的場地
+    if (c.ar && p.again !== true) throw new Error('上一局還沒打完。'); if (c.af < CG_FREE_V281400) c.af++; else pay(CG_PLAY_V281400); c.ar = { sd: Math.floor(rnd() * 4294967296) }; vxCount_V281298_(s, 'arcade');
+  } else if (a === 'arc') {   // 機台結束：照玩家的操作重打一次，抓到的才給
+    if (!c.ar) throw new Error('請先投幣。'); const t = L.check('m', p.t, function (id) { return c.o[id] || 0; }), G = L.ENG.m.wild(c.ar.sd, vxInt_V281298_(p.a, 0, 2, '場地'), t); (Array.isArray(p.l) ? p.l : []).slice(0, 30).forEach(function (x) { if (G.win < 0) L.ENG.m.act(G, 0, x); }); if (G.win < 0) throw new Error('這一局還沒打完。');
+    const got = G.win_ || [], keep = vxInt_V281298_(p.k || 0, 0, Math.max(0, got.length - 1), '要帶走的牌'); c.ar = null; if (got.length) { cgAdd_V281400_(c, 'm', got[keep], res); got.forEach(function (id, i) { if (i !== keep) { const d = Math.round(L.DUST[Math.min(3, L.M[id].r)] / 2); c.du += d; res.cdust = (res.cdust || 0) + d; } }); vxGive_V281298_(s, hc, { g: 15 }, out, res); } else vxGive_V281298_(s, hc, { g: 8 }, out, res);
+  } else throw new Error('請重新整理後再試一次。');
 }
 function cleanText_(value) {
   if (value === null || value === undefined) return '';

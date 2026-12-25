@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 const css=document.createElement('style');css.textContent=`
-.hn{display:grid;gap:18px;--r0:#8d9ab8;--r1:#3fa877;--r2:#4a80ea;--r3:#9a58dc;--r4:#e8981c;--r5:#e0475c}.hn [hidden]{display:none!important}.hn canvas{image-rendering:pixelated}
+.hn{display:grid;gap:18px;--r0:#8d9ab8;--r1:#3fa877;--r2:#4a80ea;--r3:#9a58dc;--r4:#e8981c;--r5:#e0475c}.hn [hidden]{display:none!important}.hn canvas{image-rendering:auto}
 .hn-view{position:relative;height:236px;overflow:hidden;background:#cdf1fb;box-shadow:0 0 0 3px var(--ink)}.hn-view>canvas{display:block;position:absolute;left:0;top:0}
 .hn-top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:8px;padding:8px;pointer-events:none}.hn-top>span{padding:4px 10px;background:rgba(16,27,56,.88);color:#fff;font:400 16px/1.35 var(--pix)}.hn-top>span:last-child{text-align:right;max-width:64%}
 .hn-bars{position:absolute;left:10px;right:10px;top:44px;display:grid;grid-template-columns:1fr 1fr;gap:14px}.hn-bars p{margin:0;color:#fff;font:400 14px/1.4 var(--pix);text-shadow:0 1px 0 #101b38,1px 0 0 #101b38,-1px 0 0 #101b38,0 -1px 0 #101b38}.hn-bars div:last-child{text-align:right}.hn-bars i{display:block;height:12px;background:#101b38;box-shadow:0 0 0 2px #101b38}.hn-bars u{display:block;height:100%;background:#4fc06f;box-shadow:inset 0 -4px 0 #2f8f50}.hn-bars div:last-child u{margin-left:auto;background:#e8576b;box-shadow:inset 0 -4px 0 #b33346}
@@ -53,7 +53,7 @@ const take=h=>{d=h;R.use(d.job&&d.job.id);stale=false;if(d.on){d.off=d.now-Date.
  * 沒送出的動作也記在手機裡，斷線、關掉網頁都不會掉，下次打開會補送；同一批有編號，不會重複。 */
 const E=window.HN_CORE,SAVE='wanye:hunt2';let raw=null,env=null,off0=0,Q=[],sent=null,sendT=0,tries=0,quiet=[];const TAB=(()=>{try{return sessionStorage.PN_TAB||(sessionStorage.PN_TAB=Math.random().toString(36).slice(2))}catch(e){return 'x'}})();/* 同一個分頁重新整理就直接接手沒存完的；別的分頁要停 12 秒以上才接手，避免兩邊各送一次 */
 const hook={qty:id=>{const x=A.bag().find(y=>y.id===id);return x?x.qty:0},name:id=>{const x=A.bag().find(y=>y.id===id);return x?x.name:A.nameOf?A.nameOf(id):id}};
-const clock=()=>Date.now()+off0,see=()=>{const v=E.view(JSON.parse(JSON.stringify(raw)),clock());v.raw=1;take(v)};
+const clock=()=>Date.now()+off0,see=()=>{const v=E.view(JSON.parse(JSON.stringify(raw)),clock());v.raw=1;if(!env.cgv)v.cg=null;take(v)};
 const store=()=>{try{localStorage.setItem(SAVE,JSON.stringify({t:A.token().slice(-20),at:Date.now(),day:new Date(Date.now()+288e5).toISOString().slice(0,10),raw,env,off:off0,Q,sent,tab:TAB}))}catch(e){}};let stT=0;const storeSoon=()=>{clearTimeout(stT);stT=setTimeout(store,250)};
 /* 收到後端資料：還沒存到的動作接著重算一次，畫面不會倒退 */
 function adopt(h){
@@ -208,7 +208,7 @@ const S=2,H=118;let W=0,ctx=null,ax={x:0,t:0,kill:0,mob:null,phase:'walk',hit:0,
 function stage(){
   const v=$('hnView'),c=$('hnCv');if(!v||!c)return;const w=v.clientWidth,h=v.clientHeight,dpr=Math.min(3,window.devicePixelRatio||1),k=Math.round(w*dpr);
   if(c.width!==k||c.dataset.h!==String(h)){c.width=k;c.height=Math.round(h*dpr);c.dataset.h=h;c.style.width=w+'px';c.style.height=h+'px'}
-  W=w/S;ctx=c.getContext('2d');ctx.setTransform(S*dpr,0,0,S*dpr,0,0);ctx.imageSmoothingEnabled=false;const lb=$('hnBars'),sk=$('hnSkip');if(lb)lb.hidden=!fight;if(sk)sk.hidden=!fight||!fight.now;label();draw()}
+  W=w/S;ctx=c.getContext('2d');ctx.setTransform(S*dpr,0,0,S*dpr,0,0);ctx.imageSmoothingEnabled=true;const lb=$('hnBars'),sk=$('hnSkip');if(lb)lb.hidden=!fight;if(sk)sk.hidden=!fight||!fight.now;label();draw()}
 const label=()=>{const e=$('hnMob');if(!e||!d)return;const f=fight&&fight.now;e.textContent=f?`第 ${f.st} 關${f.boss?' Boss':''}`:`${R.mobName(ax.seed||1)}`;const z=$('hnZone');if(z)z.textContent=R.zone(f?f.st:Math.max(1,d.st)).name;const o=$('hnFoe');if(o&&f)o.textContent=R.mobName(f.st,f.boss)};
 const spawn=()=>{ax.seed=R.far(Math.max(1,d.st))+ax.kill%37;ax.mob=R.mob(ax.seed);ax.mx=W+30;ax.phase='walk';ax.hit=0;ax.need=2+ax.kill%2;label()};
 const pop=(t,x,y,c,big)=>{ax.pops.push({t,x,y,c,big,a:0});if(ax.pops.length>12)ax.pops.shift()};

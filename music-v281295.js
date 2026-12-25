@@ -15,7 +15,7 @@ async function apply(){
   job='';if(want!==k)apply();
 }
 ['pointerup','click','keydown'].forEach(n=>addEventListener(n,()=>{if(!cur||cur.k!==want)setTimeout(apply,60)},{passive:true}));
-const place=t=>/^(coin|top|pvp)$/.test(t)?'battle':/^(hunt|mine)$/.test(t)?'field':t==='fish'?'pond':t==='temple'?'temple':'town',btn=document.getElementById('gBgm');
+const place=t=>/^(coin|top|pvp|card)$/.test(t)?'battle':/^(hunt|mine)$/.test(t)?'field':t==='fish'?'pond':t==='temple'?'temple':'town',btn=document.getElementById('gBgm');
 const show=()=>{if(!btn)return;btn.dataset.lv=on?2:0;btn.querySelector('span').textContent=on?'音樂':'音樂關';btn.setAttribute('aria-pressed',on);btn.setAttribute('aria-label',on?'背景音樂：開，按一下關閉':'背景音樂：關，按一下打開')};
 if(btn){if(!(window.AudioContext||window.webkitAudioContext))btn.hidden=true;show();btn.addEventListener('click',()=>{on=!on;try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}show();apply()})}
 window.BGM={go(t){const w=place(t);if(w!==want){want=w;apply()}},sync(){if(cur&&SFX.level())cur.g.gain.linearRampToValueAtTime(SFX.level()===1?VOL*.45:VOL,ctx.currentTime+.2);apply()},now:()=>cur&&cur.k};

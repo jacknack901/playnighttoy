@@ -29,7 +29,7 @@ body[data-page=online] :is(.perf-auto-grid,.ok-panel){content-visibility:visible
 /* 圖片框：比例固定，圖完整顯示、永遠在正中間 */
 .ok-media{position:relative;display:block;width:100%;aspect-ratio:1/1;overflow:hidden;background:#fff}
 .ok-media>img,.ok-media>canvas{position:absolute!important;inset:0!important;display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:var(--pad,0)!important;border:0!important;border-radius:0!important;transform:none!important;object-fit:contain!important;object-position:center!important}
-.ok-media>canvas{image-rendering:pixelated;padding:12%!important}
+.ok-media>canvas{image-rendering:auto;padding:12%!important}
 .ok-media>img[hidden]{display:none!important}
 .ok-none{position:absolute;inset:0;display:none;place-items:center;padding:8px;background:var(--pale);color:#7384ad;font-size:15px;font-weight:800;text-align:center}.ok-media.none>.ok-none{display:grid}
 

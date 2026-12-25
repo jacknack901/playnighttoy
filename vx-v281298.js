@@ -105,9 +105,9 @@ let pend=0,late=null,seen=0;
 const kick=()=>dispatchEvent(new Event('wanye:vx'));
 const run=(A,action,p={},patch)=>{const H=A.H,d=H.data();if(!d)return Promise.resolve(null);if(patch)try{patch(d)}catch(e){console.warn(e)}pend++;kick();return H.call(action,p,{hold:true}).then(r=>{pend--;if(r)late=r;if(!pend&&late){const l=late;late=null;l.apply()}kick();return r})};
 /* 獎勵文字：{g,cap,fert,seed,bag} */
-const reward=(A,r)=>[r.g&&['gold','',A.H.n(Math.max(1,r.g*(A.H.data().farm||A.H.data()).rate||0))+' 金幣'],r.cap&&['cap','',r.cap+' 顆幣膠囊'],r.fert&&['fert','',r.fert+' 包肥料'],r.seed&&['fruit','15',r.seed+' 顆黃金種子']].filter(Boolean).concat((r.bag||[]).map(x=>['item',x[0],A.name(x[0])+' '+x[1]+' 個']));
+const reward=(A,r)=>[r.g&&['gold','',A.H.n(Math.max(1,r.g*(A.H.data().farm||A.H.data()).rate||0))+' 金幣'],r.cap&&['cap','',r.cap+' 顆幣膠囊'],r.fert&&['fert','',r.fert+' 包肥料'],r.seed&&['fruit','15',r.seed+' 顆黃金種子'],r.tk&&['item','use.cards',r.tk+' 張補充包券']].filter(Boolean).concat((r.bag||[]).map(x=>['item',x[0],A.name(x[0])+' '+x[1]+' 個']));
 const rwHtml=(A,r)=>`<span class="vx-rw">${reward(A,r).map(x=>`<span>${cv(x[0],x[1])}${A.esc(x[2])}</span>`).join('')}</span>`;
-const told=(A,q)=>[q.gold&&A.H.n(q.gold)+' 金幣',q.cap&&q.cap+' 顆幣膠囊',q.dust2&&q.dust2+' 幣塵',q.fert&&q.fert+' 包肥料',q.seed&&q.seed+' 顆黃金種子',q.coupon].filter(Boolean).join('、');
+const told=(A,q)=>[q.gold&&A.H.n(q.gold)+' 金幣',q.cap&&q.cap+' 顆幣膠囊',q.dust2&&q.dust2+' 幣塵',q.fert&&q.fert+' 包肥料',q.seed&&q.seed+' 顆黃金種子',q.tk&&q.tk+' 張補充包券',q.coupon].filter(Boolean).join('、');
 
 window.VX={relic,tex,fruit,plant,gem,coin,put,pics,cv,run,busy:()=>pend>0,rwHtml,told,CROP,cap,fert,reward};
 })();
