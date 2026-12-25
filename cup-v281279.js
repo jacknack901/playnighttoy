@@ -1,4 +1,4 @@
-/* 頑夜 TOY｜陀螺比賽 v28.14.00：報名、現在誰打誰、即時比分、排名、賽季榜、積分兌換、個人戰績。網址加 &tv=1 是店內電視用的大字版。 */
+/* 頑夜 TOY｜陀螺比賽 v28.14.13：報名、現在誰打誰、即時比分、排名、賽季榜、積分兌換、個人戰績。網址加 &tv=1 是店內電視用的大字版。 */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])),num=n=>Math.round(Number(n)||0).toLocaleString('zh-TW');
@@ -19,10 +19,10 @@ async function load(force){
     else{L=await WANYE_RPC.raw('getTopCupV281279',['',''],30000);put('wanye:cup:list',L)}err='';
   }catch(e){const m=e.message||'';err=/不支援的公開 API/.test(m)?'比賽功能正在準備中，請晚點再來。':/還沒公開|找不到/.test(m)?(C=null,m):C||(!id&&L)?'':'沒有讀到資料，請再試一次。'}
   load.on=false;paint()}
-let rid=null;async function mine(p,ok){if(!token())return;let good=false;busy=!!p;if(p)paint();try{const r=await WANYE_RPC.write('topCupV281279',[token(),device(),p||{}],45000);M=r;merr='';if(r.cup){C=r.cup;put('wanye:cup:one',C)}good=true;if(ok)say(ok)}catch(e){merr=e.message||'';if(p)say(merr||'沒有成功，請再試一次。',1)}busy=false;paint();return good}
+let rid=null;async function mine(p,ok){if(!token())return;let good=false;busy=!!p;if(p)paint();try{const q=p&&/^(join|leave)$/.test(p.action)?{...p,lite:true,requestId:'CJ-'+p.id}:p||{},r=await WANYE_RPC.write('topCupV281279',[token(),device(),q],45000);if(r.lite){const pts=C&&C.feePts;M=M||{ok:true,join:{},season:{pts:0,rank:0,games:0},nick:''};if(r.me)M.join[r.cup.id]=r.me;else delete M.join[r.cup.id];if(pts||!M.wallet)setTimeout(()=>mine(),50)}else M=r;merr='';if(r.cup){C=r.cup;put('wanye:cup:one',C)}good=true;if(ok)say(ok)}catch(e){merr=e.message||'';if(p)say(merr||'沒有成功，請再試一次。',1)}busy=false;paint();return good}
 
 /* 免登入報名：只要參賽名和手機。取消用的鑰匙只存在這支手機 */
-let gid=null;async function guest(p,ok){busy=true;paint();let good=false;try{const r=await WANYE_RPC.write('topCupV281279',['',device()||'g',p],45000);const l=gl().filter(x=>x.gk!==p.gk);if(r.guest)l.push({c:C.id,gk:p.gk,id:r.guest.id,nick:r.guest.nick});put('wanye:cup:guest',l.slice(-40));C=r.cup;put('wanye:cup:one',C);good=true;paint.done=1;say(ok)}catch(e){const m=e.message||'';say(/登入|memberToken|會員登入/.test(m)&&!/這場/.test(m)?'免登入報名正在準備中，請先登入會員報名。':m||'沒有成功，請再試一次。',1)}busy=false;paint();return good}
+let gid=null;async function guest(p,ok){busy=true;paint();let good=false;try{const r=await WANYE_RPC.write('topCupV281279',['',device()||'g',{...p,requestId:'CG-'+p.gk}],45000);const l=gl().filter(x=>x.gk!==p.gk);if(r.guest)l.push({c:C.id,gk:p.gk,id:r.guest.id,nick:r.guest.nick});put('wanye:cup:guest',l.slice(-40));C=r.cup;put('wanye:cup:one',C);good=true;paint.done=1;say(ok)}catch(e){const m=e.message||'';say(/登入|memberToken|會員登入/.test(m)&&!/這場/.test(m)?'免登入報名正在準備中，請先登入會員報名。':m||'沒有成功，請再試一次。',1)}busy=false;paint();return good}
 const share=()=>{const z=C.prizes.filter(x=>x.min>C.joined).sort((a,b)=>a.min-b.min)[0],need=Math.max(0,C.min-C.joined);return 'https://line.me/R/share?text='+encodeURIComponent(`${C.name}\n${when(C.start)}${C.place?'，'+C.place:''}\n${need?`再 ${need} 人就開賽`:z?`再 ${z.min-C.joined} 人就加開「${z.name}」`:`已經 ${C.joined} 人報名`}，一起來打！\n${location.origin+location.pathname}?id=${encodeURIComponent(C.id)}`)};
 const cal=()=>{const f=ms=>new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g,'');return 'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:C.name,dates:f(C.start)+'/'+f(C.start+72e5),location:C.place||'',details:location.origin+location.pathname+'?id='+C.id})};
 /* ---- 小元件 ---- */

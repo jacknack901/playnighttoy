@@ -1,4 +1,4 @@
-/* 頑夜 TOY｜陀螺比賽現場控台 v28.12.80（店家用）：報到、抽籤、排場次、叫號、計分、發獎、交兌換品。可以好幾支手機同時用。 */
+/* 頑夜 TOY｜陀螺比賽現場控台 v28.14.13（店家用）：報到、抽籤、排場次、叫號、計分、發獎、交兌換品。可以好幾支手機同時用。 */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])),get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -6,7 +6,7 @@ const hk=/k=([0-9a-f]{32,})/.exec(location.hash);if(hk)put('cupdesk:key',hk[1]);
 let L=null,C=null,id=get('cupdesk:id',''),pad='',padT=0,bad='',err='',busy='',swap=false,view='now',mine=get('cupdesk:table',0),auto=get('cupdesk:voice',false),pick='',mix=false,find='',last=0,send=null,tapAt=0,tapK='',seen=null;
 const PT={x:3,o:2,b:2,s:1,f:1},NM={x:'極限',o:'擊飛',b:'爆裂',s:'旋轉',f:'對手犯規'},PZ={join:'參加獎',x:'極限王',lucky:'幸運獎'},place=n=>['冠軍','亞軍','季軍','殿軍'][n-1]||'第 '+n+' 名';
 const say=(t,b)=>{const e=$('toast');e.textContent=t;e.className=b?'bad':'';e.hidden=false;if(e.showPopover)try{if(e.matches(':popover-open'))e.hidePopover();e.showPopover()}catch(x){}clearTimeout(say.t);say.t=setTimeout(()=>{e.hidden=true;try{e.hidePopover()}catch(x){}},b?6500:2200)};
-const p2=n=>String(n).padStart(2,'0'),when=ms=>{const d=new Date(ms+288e5);return `${d.getUTCMonth()+1}/${d.getUTCDate()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`},P=k=>C.players.find(x=>x.id===k),nick=k=>{const p=P(k);return p?p.nick:'等待中'},M=k=>C.matches.find(m=>m.id===k),goal=m=>m.st==='k'?C.goalK:C.goal,pair=m=>nick(m.a)+' vs '+nick(m.b);
+const p2=n=>String(n).padStart(2,'0'),when=ms=>{const d=new Date(ms+288e5);return `${d.getUTCMonth()+1}/${d.getUTCDate()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`},P=k=>C.players.find(x=>x.id===k)||(/^t/.test(k||'')?C.players.find(x=>'t'+x.nick===k):undefined),nick=k=>{const p=P(k);return p?p.nick:'等待中'},M=k=>C.matches.find(m=>m.id===k),goal=m=>m.st==='k'?C.goalK:C.goal,pair=m=>nick(m.a)+' vs '+nick(m.b);
 const stage=m=>m.st==='s'?(C.plan.type==='group'?'AB'[m.g-1]+' 組 ':'')+`第 ${m.r} 輪`:m.third?'季軍戰':m.left===2?'冠軍戰':m.left===4?'準決賽':m.left+' 強賽';
 const onNow=()=>C.matches.filter(m=>m.t&&!m.done).sort((a,b)=>a.t-b.t),queue=()=>C.matches.map((m,i)=>({m,i})).filter(({m})=>!m.done&&!m.t&&m.a&&m.b).sort((a,b)=>(a.m.o||0)-(b.m.o||0)||a.i-b.i).map(x=>x.m),
   upNext=t=>{const now=onNow().filter(m=>m.t!==t),no=new Set(now.flatMap(m=>[m.a,m.b]));return queue().find(m=>!no.has(m.a)&&!no.has(m.b))};
@@ -22,16 +22,42 @@ const sure=(t,p,ok,red)=>ask({t,p,op:[['1',ok,red?'red':'go2']]});
 function voice(m){if(!('speechSynthesis' in window))return say('這支手機不能念出聲音。',1);const u=new SpeechSynthesisUtterance(`${C.tables>1?m.t+' 號戰鬥盤，':''}請 ${nick(m.a)}，和 ${nick(m.b)}，準備上場`);u.lang='zh-TW';u.rate=.95;speechSynthesis.speak(u)}
 function calls(){if(!C||C.status!=='進行中'){seen=null;return}const now=onNow(),was=seen;seen=new Set(now.map(m=>m.id+':'+m.t));if(!auto||!was)return;now.filter(m=>!was.has(m.id+':'+m.t)&&(!mine||m.t===mine)).forEach(voice)}
 
-async function sync(){if(sync.on||busy||send||!KEY)return;sync.on=true;last=Date.now();const was=id;try{const r=await rpc(id?{id}:{});if(!busy&&!send&&was===id){if(r.list)L=r.list;else C=r.cup;err='';calls();paint()}}catch(e){if(!fail(e)){if(/找不到/.test(e.message||'')){id='';C=null;put('cupdesk:id','')}else err='網路不穩，畫面可能不是最新的';paint()}}sync.on=false;if(was!==id)sync()}
-async function act(p,ok,key){if(busy)return false;if(send)return say('分數還在儲存，請等一下。',1),false;busy=key||p.action;paint();let good=false;try{const was=C&&C.status,r=await rpc({id,...p},60000);C=r.cup;good=true;if(was!==C.status){scrollTo(0,0);view='now'}calls();if(ok)say(ok)}catch(e){if(!fail(e))say(old(e.message||'沒有成功，請再按一次。'),1)}busy='';paint();if(!good)sync();return good}
+/* v28.14.13 報到、加人、繳費、改名、發獎：按了先改畫面，後面再存；連著按的合成一趟送出。
+   還沒存好的動作和分數，每次收到新資料都會補回畫面上，不會跳回去 */
+let QU=[],qs=null,noB=false;const LOGS={};
+const cleanN=v=>String(v||'').replace(/[<>"'&\\\u200b-\u200f\u202a-\u202e]/g,'').replace(/\s+/g,' ').trim().slice(0,12),byPid=c=>C.players.find(x=>c[0]==='@'?x.nick===c.slice(1):x.id===c);
+function ap(p){const x=p.pid&&p.action!=='gave'?byPid(p.pid):null,a=p.action;
+  if(a==='on'&&x){x.on=p.off?0:1;if(x.on)x.wait=0}else if(a==='onall')C.players.forEach(y=>{if(!y.wait)y.on=1});
+  else if(a==='add'){if(!C.players.some(y=>y.nick.toLowerCase()===p.nick.toLowerCase())){C.players.push({id:'t'+p.nick,nick:p.nick,on:1,wait:0,out:0,house:p.house?1:0,mem:p.phone?1:0,paid:0,pp:0,tmp:1});if(!p.house)C.joined++}}
+  else if(a==='paid'&&x){x.paid=p.off?0:1;if(p.off)x.pp=0}else if(a==='nick'&&x)x.nick=p.nick;else if(a==='remove'&&x)C.players=C.players.filter(y=>y!==x);
+  else if(a==='gave'){C.done=C.done||{};const g=p.i+':'+p.pid;if(p.off)delete C.done[g];else C.done[g]=1}else if(a==='setup'){if(p.tables)C.tables=+p.tables;if(p.want!==undefined)C.want=p.want}}
+function mark(m,log){const g=goal(m);m.log=log;m.s=score(log,g);m.done=Math.max(...m.s)>=g?1:0;m.w=m.s[1]>m.s[0]?1:0;m.dirty=1}
+function setC(c){C=c;for(const x in LOGS){const m=C.matches&&M(x);if(m)mark(m,LOGS[x]);else delete LOGS[x]}(qs||[]).concat(QU).forEach(o=>ap(o.p))}
+function quick(p,ok){if(busy)return;const x=p.pid&&p.action!=='gave'?P(p.pid):null;if(x)p.pid=x.tmp?'@'+x.nick:x.id;const o={p,ok,who:x?x.nick:p.nick||''};QU.push(o);ap(p);paint();clearTimeout(quick.t);quick.t=setTimeout(push,250)}
+async function push(){
+  if(qs||!QU.length)return;clearTimeout(quick.t);while(send)await nap(120);if(qs||!QU.length)return;const at=id;qs=noB?QU.splice(0,1):QU.splice(0,80);paint();
+  const rid='CB-'+Date.now()+'-'+Math.random().toString(36).slice(2);let n=0;
+  for(;;){try{
+    const one=noB?{...qs[0].p}:null;if(one&&String(one.pid||'')[0]==='@'){const x=byPid(one.pid);if(x&&!x.tmp)one.pid=x.id}
+    const r=await rpc(one?{id:at,...one}:{id:at,action:'batch',requestId:rid,ops:qs.map(o=>o.p)},60000),done=qs;qs=null;err='';if(id===at){setC(r.cup);(r.errs||[]).forEach(e=>{const o=done[e.i]||{};say((o.who?`「${o.who}」`:'')+e.m,1)});if(!(r.errs||[]).length&&!QU.length){const t=done.map(o=>o.ok).filter(Boolean).pop(),w=$('toast');if(t&&(w.hidden||w.className!=='bad'))say(t)}}break}
+  catch(e){const m=e.message||'';
+    if(!noB&&/不支援的操作/.test(m)){noB=true;QU=qs.concat(QU);qs=null;break}
+    if(/逾時|中斷|連線失敗|network|fetch|忙碌|人數較多/i.test(m)&&++n<20){err=`網路不穩，${qs.length+QU.length} 筆還沒存好，會自動重試`;paint();await nap(Math.min(15000,1500*n));continue}
+    const w=qs[0];qs=null;if(!fail(e)){say((w&&w.who?`「${w.who}」`:'')+old(m||'沒有存到，請再按一次。'),1);if(!noB)QU=[];if(!QU.length)sync()}break}}
+  paint();if(QU.length)push()}
+const nap=ms=>new Promise(r=>setTimeout(r,ms)),saving=()=>!!(qs||QU.length||send||Object.keys(LOGS).length);
+async function drain(){const t=Date.now();push();for(const x in LOGS)flush(x);while(saving()&&Date.now()-t<60000)await nap(100);return !saving()}
+
+async function sync(){if(sync.on||busy||saving()||!KEY)return;sync.on=true;last=Date.now();const was=id;try{const r=await rpc(id?{id,rev:C?C.rev:0}:{},20000);if(!busy&&!saving()&&was===id){if(r.list)L=r.list;else if(!r.same)setC(r.cup);err='';calls();paint()}}catch(e){if(!fail(e)){if(/找不到/.test(e.message||'')){id='';C=null;put('cupdesk:id','')}else err='網路不穩，畫面可能不是最新的';paint()}}sync.on=false;if(was!==id)sync()}
+async function act(p,ok,key){if(busy)return false;busy=key||p.action;paint();let good=false;try{if(saving()&&!await drain())throw new Error('前面的動作還沒存好，請確認網路後再按一次。');if(p.pid){const x=P(p.pid);if(x)p={...p,pid:x.id}}const was=C&&C.status,r=await rpc({id,...p},60000);setC(r.cup);good=true;if(was!==C.status){scrollTo(0,0);view='now'}calls();if(ok)say(ok)}catch(e){if(!fail(e))say(old(e.message||'沒有成功，請再按一次。'),1)}busy='';paint();if(!good)sync();return good}
 
 /* 計分：先改畫面，再把整串紀錄送出去；連按時只送最新的一次 */
 const score=(log,g)=>{const s=[0,0];for(let i=0;i<log.length;i+=2)s[+log[i]]+=PT[log[i+1]];return s.map(x=>Math.min(g,x))};
 function tap(side,k){const m=M(pad),now=Date.now();if(!m||m.done||now-tapAt<450&&(tapK===side+k||!tapK))return;tapAt=now;tapK=side+k;m.log+=side+k;local(m)}
-function local(m){const g=goal(m);m.s=score(m.log,g);m.done=Math.max(...m.s)>=g?1:0;m.w=m.s[1]>m.s[0]?1:0;m.dirty=1;try{navigator.vibrate&&navigator.vibrate(m.done?[30,60,30]:18)}catch(e){}paint();flush(m.id)}
-async function flush(k){if(send)return;const m=M(k);if(!m||!m.dirty)return;send=k;const log=m.log;paint();
-  try{const r=await rpc({id,action:'score',m:k,v:m.v||0,log},45000);const now=M(k),more=now&&now.log!==log?now.log:null;C=r.cup;flush.n=0;send=null;err='';const x=M(k);if(more!==null&&x){x.log=more;x.s=score(more,goal(x));x.done=Math.max(...x.s)>=goal(x)?1:0;x.w=x.s[1]>x.s[0]?1:0;x.dirty=1;paint();return flush(k)}if(x&&x.done)calls();else seen=new Set(onNow().map(y=>y.id+':'+y.t));paint()}
-  catch(e){send=null;if(fail(e))return;const net=/逾時|中斷|連線失敗|network|fetch|忙碌|人數較多/i.test(e.message||'');if(net&&(flush.n=(flush.n||0)+1)<20){err='網路不穩，分數還沒存好，會自動重試';paint();return setTimeout(()=>flush(k),Math.min(15000,2000*flush.n))}m.dirty=0;say(e.message||'分數沒有存到。',1);sync()}}
+function local(m){mark(m,m.log);LOGS[m.id]=m.log;try{navigator.vibrate&&navigator.vibrate(m.done?[30,60,30]:18)}catch(e){}paint();flush(m.id)}
+async function flush(k){if(send||qs)return void(qs&&setTimeout(()=>flush(k),150));if(LOGS[k]===undefined)return;const m=M(k);if(!m){delete LOGS[k];return}send=k;const log=LOGS[k];paint();
+  try{const r=await rpc({id,action:'score',m:k,v:m.v||0,log,requestId:'CS-'+k},45000);if(LOGS[k]===log)delete LOGS[k];flush.n=0;send=null;err='';setC(r.cup);const x=M(k);if(x&&x.done&&!x.dirty)calls();else seen=new Set(onNow().map(y=>y.id+':'+y.t));paint();const nx=Object.keys(LOGS)[0];if(nx)flush(nx)}
+  catch(e){send=null;if(fail(e))return;const net=/逾時|中斷|連線失敗|network|fetch|忙碌|人數較多/i.test(e.message||'');if(net&&(flush.n=(flush.n||0)+1)<20){err='網路不穩，分數還沒存好，會自動重試';paint();return setTimeout(()=>flush(k),Math.min(15000,2000*flush.n))}delete LOGS[k];m.dirty=0;say(e.message||'分數沒有存到。',1);const nx=Object.keys(LOGS)[0];nx?flush(nx):sync()}}
 
 /* ---- 畫面 ---- */
 const dis=()=>busy?' disabled':'',btn=(a,t,c='',d='')=>`<button type="button" class="${c}" data-a="${a}" ${d}${dis()}>${busy&&busy===(a+(/data-id="([^"]+)"/.exec(d)||['',''])[1])?'處理中…':t}</button>`;
@@ -49,7 +75,7 @@ function signup(){
 function padHtml(){const m=M(pad),W=m.w||0,g=goal(m),o=swap?[1,0]:[0,1],ids=[m.a,m.b],log=(m.log.match(/../g)||[]),t=m.t||padT,nx=m.done?upNext(t)||onNow().find(x=>x.t===t):null,k3=C.deck==='3on3'||m.st==='k';
   return `<div class="pad${m.done?' fin':''}"><div class="row ph"><button type="button" class="sm" data-a="shut">返回</button><b>${t&&C.tables>1?t+' 號，':''}${stage(m)}<small>先拿 ${g} 分${k3?'，每人 3 顆':''}</small></b><button type="button" class="sm" data-a="swap">左右換</button></div>
   <div class="sides">${o.map(i=>`<section class="c${i}${m.done&&W===i?' win':''}"><header><h2>${esc(nick(ids[i]))}</h2><strong>${m.s[i]}</strong></header><div>${'xobsf'.split('').map(k=>`<button type="button" class="k${k}" data-a="tap" data-i="${i}" data-k="${k}"${m.done?' disabled':''}>${NM[k]}<b>+${PT[k]}</b></button>`).join('')}</div></section>`).join('')}</div>
-  ${m.done?`<div class="res"><p>${esc(nick(ids[W]))} 獲勝${m.ff?'（對手棄權）':` ${m.s[W]} : ${m.s[1-W]}`}</p><button type="button" class="go" data-a="nextgame"${m.dirty?' disabled':''}>${m.dirty?'儲存中…':nx?`下一場：${esc(pair(nx))}`:'完成'}</button></div>`:`<p class="lg">${log.length?'紀錄：'+log.map(x=>`${esc(nick(ids[+x[0]]))} ${NM[x[1]]}`).join('、'):'誰得分，就按誰那邊的得分方式。平手不用按，直接重打。'}</p>`}
+  ${m.done?`<div class="res"><p>${esc(nick(ids[W]))} 獲勝${m.ff?'（對手棄權）':` ${m.s[W]} : ${m.s[1-W]}`}</p><button type="button" class="go" data-a="nextgame">${nx?`下一場：${esc(pair(nx))}`:'完成'}</button></div>`:`<p class="lg">${log.length?'紀錄：'+log.map(x=>`${esc(nick(ids[+x[0]]))} ${NM[x[1]]}`).join('、'):'誰得分，就按誰那邊的得分方式。平手不用按，直接重打。'}</p>`}
   <div class="row ft"><button type="button" data-a="undo"${log.length?'':' disabled'}>退回一筆</button><span class="sv ${m.dirty?'wait':''}">${m.dirty?'儲存中…':log.length?'已儲存':''}</span><button type="button" data-a="ff"${m.done?' disabled':''}>有人棄權</button></div></div>`}
 function nowHtml(){
   const nxt=queue().slice(0,C.tables),on=onNow().filter(m=>!mine||m.t===mine),left=C.matches.filter(m=>!m.done).length,step={next:['這一輪打完了','排下一輪'],final:['預賽打完了','排決賽'],end:['全部打完了','結束比賽，公布名次']}[C.step];
@@ -71,7 +97,7 @@ function over(){const g=C.done||{},un=C.players.filter(p=>!p.mem&&!p.house).leng
 function paint(){
   const m=$('main');if(!KEY||bad){m.innerHTML=`<div class="box"><h1>${bad?'連結失效了':'請用專用連結打開'}</h1><p>到後台「陀螺比賽」按「產生控台連結」，用這支手機打開。</p></div>`;$('nav').hidden=true;return}
   const st=id&&C?C.status:'',going=st==='進行中',inPad=going&&pad&&M(pad);
-  document.body.className=(inPad?'inpad ':'')+(going&&!inPad?'hasnav':'');$('ttl').textContent=id&&C?C.name:'陀螺比賽控台';$('net').textContent=err||(st?`${C.n} 人${C.mult>1?`，${C.lvName}積分 ${C.mult} 倍`:''}`:'');$('net').className=err?'bad':'';$('home').hidden=!id;
+  document.body.className=(inPad?'inpad ':'')+(going&&!inPad?'hasnav':'');$('ttl').textContent=id&&C?C.name:'陀螺比賽控台';const wn=(qs?qs.length:0)+QU.length;$('net').textContent=err||(wn?`正在存 ${wn} 筆，可以繼續按`:'')||(st?`${C.n} 人${C.mult>1?`，${C.lvName}積分 ${C.mult} 倍`:''}`:'');$('net').className=err?'bad':'';$('home').hidden=!id;
   $('step').hidden=!st;if(st)$('step').innerHTML=['報到','比賽','發獎'].map((x,i)=>`<li${['報名中','進行中','已結束'][i]===st?' aria-current="step"':''}>${i+1} ${x}</li>`).join('');
   $('nav').hidden=!going||!!inPad;if(going)$('nav').innerHTML=[['now','戰鬥盤'],['plan','排場次'],['rank','排名'],['more','更多']].map(x=>`<button type="button" data-a="view" data-id="${x[0]}"${view===x[0]?' aria-current="page"':''}>${x[1]}</button>`).join('');
   const h=!id?pickList():!C?'<p>讀取中…</p>':going?live():st==='已結束'?over():signup();if(h===paint.h)return;paint.h=h;
@@ -84,21 +110,21 @@ async function who(k){const p=P(k),reg=C.status==='報名中',o=[];if(!p)return;
   if(!p.mem&&!p.house)o.push(['link','綁會員（累積積分）']);if(C.fee||C.feePts)if(!p.house){if(p.paid)o.push(['unpaid',p.pp?`取消繳費，退回 ${p.pp} 分`:'取消「已繳費」']);else{if(C.fee)o.push(['paid',`已收現金 NT$${C.fee}`]);if(C.feePts&&p.mem)o.push(['payPts',`用可用積分報名，扣 ${C.feePts} 分`])}}
   o.push(['nick','改參賽名']);if(reg)o.push(['remove','從名單移除','red']);else if(C.status==='進行中')o.push(['out','棄賽','red']);
   const a=await ask({t:p.nick,p:tag(p),op:o,no:'關閉'});if(!a)return;
-  if(a==='link')return link(k);if(a==='paid')return act({action:'paid',pid:k},'已登記繳費');if(a==='unpaid')return act({action:'paid',pid:k,off:true},'已取消');if(a==='payPts')return await sure(`從「${p.nick}」扣 ${C.feePts} 分？`,'請先跟本人確認。取消繳費會退回。','確定扣分')&&act({action:'payPts',pid:k},'已扣積分');
-  if(a==='nick'){const n=await ask({t:'新的參賽名',p:'會公開，最多 12 個字。',input:'maxlength="12"',v:p.nick,ok:'改名'});return n&&act({action:'nick',pid:k,nick:n},'已改名')}
-  if(a==='remove')return await sure(`移除「${p.nick}」？`,p.pp?'用掉的積分會退回。':'','移除',1)&&act({action:'remove',pid:k},'已移除');
+  if(a==='link')return link(k);if(a==='paid')return quick({action:'paid',pid:k},'已登記繳費');if(a==='unpaid')return quick({action:'paid',pid:k,off:true},'已取消');if(a==='payPts')return await sure(`從「${p.nick}」扣 ${C.feePts} 分？`,'請先跟本人確認。取消繳費會退回。','確定扣分')&&act({action:'payPts',pid:k},'已扣積分');
+  if(a==='nick'){const n=await ask({t:'新的參賽名',p:'會公開，最多 12 個字。',input:'maxlength="12"',v:p.nick,ok:'改名'});if(!n)return;const c=cleanN(n);if(!c||C.players.some(x=>x.id!==k&&x.nick.toLowerCase()===c.toLowerCase()))return say(c?`「${c}」已經有人用了，請換一個參賽名。`:'請填參賽名。',1);return quick({action:'nick',pid:k,nick:c},'已改名')}
+  if(a==='remove')return await sure(`移除「${p.nick}」？`,p.pp?'用掉的積分會退回。':'','移除',1)&&quick({action:'remove',pid:k},'已移除');
   if(a==='out')return await sure(`「${p.nick}」棄賽？`,'還沒打的場次都算對手贏。這個動作不能復原。','確定棄賽',1)&&act({action:'out',pid:k},'已棄賽')}
 async function link(k){const n=await ask({t:`綁定「${P(k).nick}」的會員`,p:'輸入會員註冊時的手機號碼。',input:'inputmode="tel" maxlength="20"',ok:'綁定'});return n&&act({action:'link',pid:k,phone:n},'已綁定會員')}
 document.addEventListener('click',async e=>{
   const b=e.target.closest('#main [data-a],#nav [data-a],header [data-a]');if(!b)return;const a=b.dataset.a,k=b.dataset.id;
-  if(a==='home'){if(M&&send)return say('分數還在儲存，請等一下。',1);id='';C=null;pad='';view='now';seen=null;put('cupdesk:id','');paint();return sync()}if(a==='ev'){id=k;C=null;seen=null;put('cupdesk:id',k);paint();return sync()}
+  if(a==='home'){if(saving()){say('正在存最後幾筆，存好就會離開。');if(!await drain())return say('還沒存好，請確認網路。',1)}id='';C=null;pad='';view='now';seen=null;put('cupdesk:id','');paint();return sync()}if(a==='ev'){id=k;C=null;seen=null;put('cupdesk:id',k);paint();return sync()}
   if(a==='view'){view=k;mix=false;pick='';scrollTo(0,0);return paint()}if(a==='mine'){mine=+k;put('cupdesk:table',mine);return paint()}if(a==='code')return code();if(a==='who')return who(k);if(a==='voice')return voice(M(k));
   if(a==='pad'){pad=k;padT=M(k).t||0;swap=false;scrollTo(0,0);return paint()}if(a==='shut'){pad='';return paint()}if(a==='swap'){swap=!swap;return paint()}if(a==='tap')return tap(b.dataset.i,b.dataset.k);
   if(a==='undo'){const m=M(pad);m.log=m.log.slice(0,-2);return local(m)}
-  if(a==='nextgame'){const n=C.matches.find(x=>x.t===padT&&!x.done);pad=n?n.id:'';swap=false;tapAt=Date.now();tapK='';view='now';scrollTo(0,0);return paint()}
+  if(a==='nextgame'){const n=C.matches.find(x=>x.t===padT&&!x.done)||upNext(padT);if(n&&!n.t)n.t=padT;pad=n?n.id:'';swap=false;tapAt=Date.now();tapK='';view='now';scrollTo(0,0);return paint()}
   if(a==='ff'){const m=M(pad),w=await ask({t:'誰棄權？',p:'對手直接獲勝，不計分差。',op:[['1',nick(m.a)+' 棄權'],['0',nick(m.b)+' 棄權']]});return w&&act({action:'ff',m:m.id,win:w==='1'},'已登記')}
-  if(a==='on')return act({action:'on',pid:k,off:!!P(k).on});if(a==='onall')return act({action:'onall'},'全部報到了');if(a==='link')return link(k);
-  if(a==='bulk'){const v=await ask({t:'一次加很多人',p:'一行一個參賽名，加入後直接算報到。這樣加的人沒有綁會員，之後可以補綁。',area:'小夜\n阿丁\n火龍',ok:'全部加入'});if(!v)return;const l=v.split(/[\n,，、]+/).map(x=>x.trim()).filter(Boolean),n=C.players.length;if(await act({action:'bulk',names:l})){const k=C.players.length-n;say(`已加入 ${k} 人`+(k<l.length?`，${l.length-k} 個同名的沒有重複加`:''))}return}
+  if(a==='on')return quick({action:'on',pid:k,off:!!P(k).on});if(a==='onall')return quick({action:'onall'},'全部報到了');if(a==='link')return link(k);
+  if(a==='bulk'){const v=await ask({t:'一次加很多人',p:'一行一個參賽名，加入後直接算報到。這樣加的人沒有綁會員，之後可以補綁。',area:'小夜\n阿丁\n火龍',ok:'全部加入'});if(!v)return;const l=v.split(/[\n,，、]+/).map(x=>x.trim()).filter(Boolean),had=new Set(C.players.map(x=>x.nick.toLowerCase()));let n=0;l.slice(0,64).forEach(x=>{const c=cleanN(x);if(!c||had.has(c.toLowerCase())||/^[\d\s-]+$/.test(c)&&c.replace(/\D/g,'').length>7)return;had.add(c.toLowerCase());quick({action:'add',nick:c});n++});say(n?`已加入 ${n} 人`+(n<l.length?`，${l.length-n} 個同名或不能用的沒有加`:''):'沒有可以加入的人。名單是空的，或參賽名都已經有了。',!n);return}
   if(a==='start'){const n=C.players.filter(p=>p.on).length,no=C.players.filter(p=>!p.on&&!p.wait).map(p=>p.nick);return await ask({t:`${n} 人，抽籤開始？`,p:planSay(n)+(no.length?` 還沒報到、不會上場的有 ${no.length} 人：${no.slice(0,8).join('、')}${no.length>8?'…':''}。`:'')+(C.min>n?` 還沒到設定的最少 ${C.min} 人，沒達到人數的獎品不會送。`:''),op:[['1','抽籤，開始比賽','go2']],no:'再等一下'})&&act({action:'start'},'抽籤完成，比賽開始！')}
   if(a==='next')return act({action:'next'},'排好了');if(a==='later')return act({action:'later',m:k},'換下一場先打','later'+k);if(a==='first')return act({action:'first',m:k},'排到最前面了','first'+k);
   if(a==='call'){const m=M(k),now=onNow();let t='1';if(C.tables>1){t=await ask({t:`${pair(m)}，到哪個戰鬥盤？`,p:'那裡原本的對戰會先回到等待。',op:Array.from({length:C.tables},(_,i)=>{const x=now.find(y=>y.t===i+1);return [String(i+1),`${i+1} 號${x?'（'+pair(x)+(x.log?'，已開打':'')+'）':'（空的）'}`]})});if(!t)return}else if(now[0]&&now[0].log&&!await sure('這場還沒打完',`${pair(now[0])} 會先回到等待，分數會留著。`,'換成這場'))return;return act({action:'call',m:k,t:+t},'已叫上場','call'+k)}
@@ -106,12 +132,14 @@ document.addEventListener('click',async e=>{
   if(a==='mixp'){if(!pick||pick===k){pick=pick===k?'':k;return paint()}const x=pick;pick='';return act({action:'swap',pid:x,with:k},`${nick(x)} 和 ${nick(k)} 換好了`)}
   if(a==='end')return await sure('結束比賽？','會公布名次並發積分。之後發現有錯，還可以重新打開。','結束比賽')&&act({action:'end'},'比賽結束');if(a==='endnow')return await sure('還有對戰沒打完','現在結束，會照目前成績排名次和發積分。','照目前成績結束',1)&&act({action:'end',sure:true},'比賽結束');
   if(a==='restart')return await sure('全部重來？','所有對戰和分數都會清掉，回到報到畫面。這個動作不能復原。','清掉，重新抽籤',1)&&act({action:'restart',sure:true},'已回到報到');if(a==='reopen')return await sure('重新打開比賽？','會先收回這場發出的積分。改好後再結束一次，就會重新發。','重新打開')&&act({action:'reopen'},'已重新打開');
-  if(a==='lucky')return act({action:'lucky',i:k},'抽出來了！','lucky'+k);if(a==='gave')return act({action:'gave',i:b.dataset.i,pid:k,off:b.getAttribute('aria-pressed')==='true'});
+  if(a==='lucky')return act({action:'lucky',i:k},'抽出來了！','lucky'+k);if(a==='gave')return quick({action:'gave',i:b.dataset.i,pid:k,off:b.getAttribute('aria-pressed')==='true'});
 });
 document.addEventListener('input',e=>{if(e.target.matches('[data-find]')){find=e.target.value;paint()}});
-document.addEventListener('change',e=>{if(e.target.matches('[data-voice]')){auto=e.target.checked;put('cupdesk:voice',auto);if(auto&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance('自動叫號已打開');u.lang='zh-TW';speechSynthesis.speak(u)}return}const s=e.target.dataset.s;if(!s)return;if(s==='want')C.want=e.target.value;act({action:'setup',[s]:e.target.value})});
-document.addEventListener('submit',async e=>{if(e.target.id!=='add')return;e.preventDefault();const f=e.target,v={action:'add',nick:f.nick.value.trim(),phone:f.phone.value.trim(),house:!!(f.house&&f.house.checked)};if(!v.nick)return;if(await act(v,'已加入'+v.nick,'add')){const n=$('add');if(n){n.reset();n.nick.focus()}}});
-addEventListener('hashchange',()=>location.reload());addEventListener('beforeunload',e=>{if(send||C&&C.matches&&C.matches.some(m=>m.dirty))e.preventDefault()});setInterval(()=>{if(!document.hidden&&Date.now()-last>(C&&C.status==='進行中'?8000:20000))sync()},1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+document.addEventListener('change',e=>{if(e.target.matches('[data-voice]')){auto=e.target.checked;put('cupdesk:voice',auto);if(auto&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance('自動叫號已打開');u.lang='zh-TW';speechSynthesis.speak(u)}return}const s=e.target.dataset.s;if(!s)return;if(C.status==='報名中')quick({action:'setup',[s]:e.target.value});else act({action:'setup',[s]:e.target.value})});
+document.addEventListener('submit',async e=>{if(e.target.id!=='add')return;e.preventDefault();const f=e.target,v={action:'add',nick:f.nick.value.trim(),phone:f.phone.value.trim(),house:!!(f.house&&f.house.checked)};if(!v.nick)return;
+  if(C.status==='報名中'){v.nick=cleanN(v.nick);if(!v.nick)return say('請填參賽名，最多 12 個字。',1);if(/^[\d\s-]+$/.test(v.nick)&&v.nick.replace(/\D/g,'').length>7)return say('參賽名會公開，請不要填電話。',1);if(C.players.some(x=>x.nick.toLowerCase()===v.nick.toLowerCase()))return say(`「${v.nick}」已經有人用了，請換一個參賽名。`,1);f.reset();quick(v,'已加入'+v.nick);const n=$('add');if(n)n.nick.focus();return}
+  if(await act(v,'已加入'+v.nick,'add')){const n=$('add');if(n){n.reset();n.nick.focus()}}});
+addEventListener('hashchange',()=>location.reload());addEventListener('beforeunload',e=>{if(saving())e.preventDefault()});setInterval(()=>{if(!document.hidden&&Date.now()-last>(C&&C.status==='進行中'?8000:20000))sync()},1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 const awake=async()=>{try{if(!document.hidden&&navigator.wakeLock)await navigator.wakeLock.request('screen')}catch(e){}};document.addEventListener('click',awake,{once:true});document.addEventListener('visibilitychange',awake);
 paint();sync();
 })();
