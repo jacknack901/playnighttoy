@@ -1,5 +1,5 @@
 /* 日本代購拍照頁專用：沒網路也打得開。只管 japan-cam.html，不影響官網其他頁。 */
-const NAME='japan-cam-281295a',FILES=['./japan-cam.html','./config.js?v=281401b','./gas-bridge.js?v=281299b','./japan-cam-v281276.js?v=281276a','./assets/logo.png?v=281240a'];
+const NAME='japan-cam-281295a',FILES=['./japan-cam.html','./config.js?v=281401b','./gas-bridge.js?v=281405b','./japan-cam-v281276.js?v=281276a','./assets/logo.png?v=281240a'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(NAME).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith('japan-cam-')&&k!==NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

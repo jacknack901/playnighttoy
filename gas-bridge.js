@@ -34,7 +34,7 @@
   // v28.12.51: the form route needs a second trip just to ask for the answer (~5.5s). The backend
   // also takes a JSON POST and replies in the same trip (~3s). Used for the village and member
   // actions, which the backend can safely receive twice; orders stay on the form route.
-  var DIRECT=/^(memberAccount|prizeBag|gachaV|getVillageLive|sendVillageChat|reportVillageChat|getDailyPlay|playDaily|getMyAvatar|saveMyAvatar|createMyAvatar|hatchPet|petAction|buyAvatarItem|getSeason|claimSeason|drawLucky|craftV|recycleV|buyShardItem|claimSale|exchangeTicket|getMemberTasks|claimMemberTask|promoTask|japanBuy|japanCam|topCup|cupDesk|queueTimed|liveDraw|store|linePay|villageName|hunt|getHunt|checkInMember|getMyTimed|pickTimed|reportTimedPay|claimTimed|memberPortalLoginV281040|memberPortalRegisterV281040|memberPortalRefreshV280)/;
+  var DIRECT=/^(memberAccount|prizeBag|gachaV|getVillageLive|sendVillageChat|reportVillageChat|getDailyPlay|playDaily|getMyAvatar|saveMyAvatar|createMyAvatar|hatchPet|petAction|buyAvatarItem|getSeason|claimSeason|drawLucky|craftV|recycleV|buyShardItem|claimSale|exchangeTicket|getMemberTasks|claimMemberTask|promoTask|japanBuy|japanCam|topCup|cupDesk|villageSocial|queueTimed|liveDraw|store|linePay|villageName|hunt|getHunt|checkInMember|getMyTimed|pickTimed|reportTimedPay|claimTimed|memberPortalLoginV281040|memberPortalRegisterV281040|memberPortalRefreshV280)/;
   function note(type,action){try{window.dispatchEvent(new CustomEvent('wanye:rpc-write-'+type,{detail:{action:String(action||'')}}))}catch(e){}}
   // v28.12.94: when the shop is busy the backend turns a request away before doing anything, and
   // every action here is safe to receive twice. So try again quietly instead of asking the
