@@ -44,7 +44,7 @@ const GAP=92;
 const oxOf=c=>{const m=D().m&&D().m[c.id];return m?m[c.face]:c.c[4]},TOTAL=l=>l.reduce((a,c)=>a+c.c[4],0);
 const mk=(id,k,i,n,face)=>{const c=by(id);return{id,c,k,r:23,m:3.2+c[5]*.6,x:W/2+(i-(n-1)/2)*92,y:k?T+34:B-34,vx:0,vy:0,a:k?Math.PI:0,w:0,out:false,z:0,fz:null,spot:.42+c[6]*.1,sa:0,face,side:face,im:[VX.coin(id,c[3],false),VX.coin(id,c[3],true)]}};
 function fight(st,daily,o){
-  const d=D(),s=o?o.s:daily?dayFoe():stage(st),me=o&&o.live?o.me:sideNow();let l=d.dk.filter(own);if(!l.length)l=d.coins.filter(c=>c[7]).map(c=>c[0]).slice(0,1);if(!l.length)return A.say('先去開膠囊，至少要有 1 枚。',1);if(!s.three)l=l.slice(0,1);if(o&&o.l)l=o.l;
+  const d=D(),s=o?o.s:daily?dayFoe():stage(st),me=o&&o.live?o.me:sideNow();let l=o&&o.l?o.l:d.dk.filter(own);if(!l.length)l=d.coins.filter(c=>c[7]).map(c=>c[0]).slice(0,1);if(!l.length)return A.say('先去開膠囊，至少要有 1 枚。',1);if(!s.three)l=l.slice(0,1);if(o&&o.l)l=o.l;
   const e=document.createElement('dialog');e.className='rc-dlg';e.setAttribute('aria-label','逆轉幣對戰');e.innerHTML=`<div class="rc-hd"><b>你</b><span id="rcTurn" role="status"></span><b>${esc(s.name)}</b></div><canvas width="${W*2}" height="${H*2}" role="img" aria-label="對戰桌。按住自己的幣往後拉，放開彈出"></canvas><p id="rcCall" role="status"></p><div class="rc-ft"><button class="av-btn" type="button" data-rx="quit">認輸離開</button></div>`;document.body.append(e);e.showModal();
   cv0=e.querySelector('canvas');g=cv0.getContext('2d');
   M={e,s,l,me,o,live:o&&o.live,daily:!!daily,p:[],turn:0,no:0,phase:'toss',drag:null,fx:[],shake:0,big:null,done:false,slow:0,put:[],ang:0};lay();
@@ -52,7 +52,7 @@ function fight(st,daily,o){
   cv0.addEventListener('pointerdown',x=>{if(!M)return;const q=pt(x);if(M.phase==='place'){x.preventDefault();return placeAt(q[0],q[1])}if(M.phase!=='aim'||M.turn)return;const c=M.p.filter(c=>!c.k&&!c.out).sort((a,b)=>Math.hypot(a.x-q[0],a.y-q[1])-Math.hypot(b.x-q[0],b.y-q[1]))[0];if(!c)return;/* 按在桌上哪裡都能拉：離自己的幣最近的那枚會動，靠近螢幕邊緣也拉得滿 */M.drag={c,x:q[0],y:q[1],ox:q[0],oy:q[1]};try{cv0.setPointerCapture(x.pointerId)}catch(z){}x.preventDefault()});
   cv0.addEventListener('pointermove',x=>{if(M){const q=pt(x);if(M.drag){M.drag.x=q[0];M.drag.y=q[1]}else if(M.phase==='place')M.at=q}});
   const up=()=>{if(!M||!M.drag)return;const z=M.drag,dx=z.ox-z.x,dy=z.oy-z.y,p=Math.min(130,Math.hypot(dx,dy));M.drag=null;if(p<14)return;shoot(z.c,Math.atan2(dy,dx),p/130)};cv0.addEventListener('pointerup',up);cv0.addEventListener('pointercancel',()=>{if(M&&M.drag)up()});
-  e.addEventListener('click',x=>{const b=x.target.closest('[data-rx]');if(!b)return;if(b.dataset.rx==='quit'){if(M&&M.o&&!M.done&&!b.dataset.sure){b.dataset.sure=1;b.textContent='確定認輸？';return}finish(false,true)}else{const again=b.dataset.rx;close();if(again==='next')fight(Math.min(D().top,st+1));else if(again==='again')fight(st,daily)}});e.addEventListener('cancel',x=>{x.preventDefault();if(M&&M.done)close()});
+  e.addEventListener('click',x=>{const b=x.target.closest('[data-rx]');if(!b)return;if(b.dataset.rx==='quit'){if(M&&M.o&&!M.done&&!b.dataset.sure){b.dataset.sure=1;b.textContent='確定認輸？';return}finish(false,true)}else{const again=b.dataset.rx;close();if(again==='next')fight(Math.min(D().top,st+1));else if(again==='again')fight(st,daily)}});e.addEventListener('cancel',x=>{x.preventDefault();if(M&&M.done)close()});e.addEventListener('close',()=>{if(M&&M.e===e)shut()});
   loop(performance.now());M.watch=setInterval(guard,500);if(M.live)M.live.start(M);else toss()}
 /* 擺幣：面對面，兩邊隔 6 枚幣；同隊隔 1 枚幣 */
 const lay=()=>{M.p=M.l.map((id,i)=>mk(id,0,i,M.l.length,M.me)).concat(M.s.l.map((id,i)=>mk(id,1,i,M.s.l.length,1-M.me)));M.post=M.s.field===2?[[W/2-74,H/2],[W/2+74,H/2]].map(q=>({x:q[0],y:q[1],r:15})):[]};
@@ -67,6 +67,8 @@ function guard(){if(!M||M.done||document.hidden)return;const k=M.phase+M.no+M.tu
   else if(M.phase==='toss'&&M.gt>=5)go();
   else if(M.phase==='wait'&&!M.live&&M.gt>=6){M.p.forEach(c=>{c.fell=0;c.fz=null;c.z=0;if(c.kill){c.out=true;c.kill=0}});M.put=[];endTurn()}
   else if(M.phase==='aim'&&M.turn&&!M.live&&M.gt>=4)think()}
+/* 視窗被關掉（手機返回鍵、換頁）：真人和對戰場的局要算認輸，對手才不會一直等 */
+const shut=()=>{const m=M;if(!m)return;if(m.o&&!m.done)finish(false,true);if(M===m)close()};
 const close=()=>{cancelAnimationFrame(raf);if(M)clearInterval(M.watch);const e=M&&M.e;M=null;if(e){if(e.open)e.close();e.remove()}paint()},alive=k=>M.p.filter(c=>c.k===k&&!c.out),call=t=>{const e=M.e.querySelector('#rcCall');if(e.textContent!==t)e.textContent=t},say=()=>{M.e.querySelector('#rcTurn').textContent=(M.turn?'對手的回合':'輪到你')+'　第 '+(M.no+1)+' / 30 手'};
 const VMAX=15.5,FR=.24,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),onSpot=(c,at)=>[0,Math.PI].some(q=>Math.abs(wrap(at-(c.a+c.sa+q)))<c.spot);
 function shoot(c,a,p){M.p.forEach(o=>{o.px=o.x;o.py=o.y;o.rel=0;o.fl=0;o.up=0;o.off=0;o.fell=0});c.vx=Math.cos(a)*p*VMAX;c.vy=Math.sin(a)*p*VMAX;c.w=rnd(-.05,.05);M.phase='roll';M.act=c;M.t=0;if(M.live&&!M.turn)M.live.shot(M.p.indexOf(c),a,p);A.snd('launch',.4+p*.6);call(M.turn?'對手出手了！':p>.85?'全力彈出！':'彈出！')}
@@ -162,5 +164,5 @@ window.PAGE_M=()=>M;/* 真人對戰用：桌面座標一律用先手方的視角
 const flip=(q,on)=>on?[W-q[0],H-q[1],q[2]+Math.PI]:q;
 const snap=m=>{const side=k=>m.p.filter(c=>c.k===k),l=m.me===0?side(0).concat(side(1)):side(1).concat(side(0));return l.map(c=>{const q=flip([c.x,c.y,c.a],m.me===1);return[q[0],q[1],q[2],c.face,c.out?1:0]})};
 const apply=(m,l)=>{const side=k=>m.p.filter(c=>c.k===k),o=m.me===0?side(0).concat(side(1)):side(1).concat(side(0));o.forEach((c,i)=>{const q=flip(l[i],m.me===1);c.x=q[0];c.y=q[1];c.a=q[2];c.face=l[i][3];if(l[i][4]&&!c.out){c.out=true;A.snd('out')}c.fell=c.off=0;if(!c.out)c.gone=0;c.fz=null;c.z=0;c.vx=c.vy=c.w=0})};
-return{duel:(o)=>fight(0,false,o),kit:{snap,apply,lay:()=>lay(),go:()=>go(),shoot:(i,a,p)=>shoot(M.p[i],a,p),call:t=>call(t),big:(t,s,c)=>{M.big={t,c:c||'#ffd04a',a:0,s:s||''}},finish:w=>finish(w),close:()=>close(),m:()=>M,FIELD},show(el,v){root=el;const f=v&&!on;on=v;if(v){if(f){show='';pick=[];got=null;if(window.SFX&&SFX.voices)SFX.voices(['vrev','vwin']);const d=D();if(d&&!d.coins.some(c=>c[7]))tab='draw'}if(!H0.data())H0.load();paint()}else if(M)close()},_m:()=>M}};
+return{duel:(o)=>fight(0,false,o),kit:{snap,apply,lay:()=>lay(),go:()=>go(),shoot:(i,a,p)=>shoot(M.p[i],a,p),call:t=>call(t),big:(t,s,c)=>{M.big={t,c:c||'#ffd04a',a:0,s:s||''}},finish:(w,q)=>finish(w,q),close:()=>close(),m:()=>M,FIELD},show(el,v){root=el;const f=v&&!on;on=v;if(v){if(f){show='';pick=[];got=null;if(window.SFX&&SFX.voices)SFX.voices(['vrev','vwin']);const d=D();if(d&&!d.coins.some(c=>c[7]))tab='draw'}if(!H0.data())H0.load();paint()}else if(M)shut()},_m:()=>M}};
 })();
