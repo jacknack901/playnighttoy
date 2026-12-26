@@ -1048,7 +1048,9 @@ function reconcileShopGridV281222(grid,list){
   });
   have.forEach(el=>el.remove());
 }
-function renderShop(reset,list){const grid=$('#shopGrid');if(!grid)return;reconcileShopGridV281222(grid,list||S.products);$('#shopResult')&&($('#shopResult').textContent=`${Number(S.total||S.products.length).toLocaleString()} 件`);$('#shopTotal')&&($('#shopTotal').textContent=Number(S.counts.all??S.total??S.products.length).toLocaleString());$('#shopNew')&&($('#shopNew').textContent=Number(S.counts.new??0).toLocaleString());$('#shopClosing')&&($('#shopClosing').textContent=Number(S.counts.closing??0).toLocaleString());$$('[data-shop-mode]').forEach(b=>b.classList.toggle('on',b.dataset.shopMode===S.mode));if($('#shopMore')){$('#shopMore').style.display=S.hasMore?'inline-flex':'none';$('#shopMore').disabled=false;$('#shopMore').textContent='載入更多商品'}}
+// v28.14.22 會員寄賣的橫排排在預購中間；重畫商品後要放回原位
+function shopShelfV281422(){const w=window;w.SHOP_VIEW={q:String(S.query||'').trim(),plain:!S.query&&!S.ip&&!S.cat&&!S.smart&&S.mode==='all'&&!SHOP_FACETS_V281223.some(k=>S[k])};if(w.CSSHELF)w.CSSHELF.place()}
+function renderShop(reset,list){const grid=$('#shopGrid');if(!grid)return;reconcileShopGridV281222(grid,list||S.products);shopShelfV281422();$('#shopResult')&&($('#shopResult').textContent=`${Number(S.total||S.products.length).toLocaleString()} 件`);$('#shopTotal')&&($('#shopTotal').textContent=Number(S.counts.all??S.total??S.products.length).toLocaleString());$('#shopNew')&&($('#shopNew').textContent=Number(S.counts.new??0).toLocaleString());$('#shopClosing')&&($('#shopClosing').textContent=Number(S.counts.closing??0).toLocaleString());$$('[data-shop-mode]').forEach(b=>b.classList.toggle('on',b.dataset.shopMode===S.mode));if($('#shopMore')){$('#shopMore').style.display=S.hasMore?'inline-flex':'none';$('#shopMore').disabled=false;$('#shopMore').textContent='載入更多商品'}}
 async function fetchShop(reset=true){
   const token=++S.shopRenderToken;
   const q=shopQuery(reset?0:S.nextOffset);

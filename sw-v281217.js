@@ -2,7 +2,7 @@ const CACHE='playnight-fast-v281240a';
 const CORE=[
   './style.css?v=281129mobilelayout9',
   './frontend-core-v281217.css?v=281269a',
-  './frontend-performance-v281217.js?v=281408a',
+  './frontend-performance-v281217.js?v=281422a',
   './assets/logo.png?v=281240a',
   './assets/ui-icons.svg'
 ];

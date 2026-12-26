@@ -8,7 +8,10 @@ try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&Date.now()-c.at<
 const say=(t,bad)=>{const e=$('jpToast');e.textContent=t;e.className='jp-toast'+(bad?' bad':'');e.hidden=false;if(e.showPopover)try{if(e.matches(':popover-open'))e.hidePopover();e.showPopover()}catch(x){}clearTimeout(say.t);say.t=setTimeout(()=>{e.hidden=true;try{e.hidePopover()}catch(x){}},bad?6000:3200)};
 const typing=()=>{const a=document.activeElement;return !!a&&root.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)};
 
-async function load(){if(load.on)return;load.on=true;try{const r=await WANYE_RPC.raw('getConsignV281417',[D&&D.rev||''],30000);err='';if(!r.same){D=r;try{localStorage.setItem(KEY,JSON.stringify({at:Date.now(),d:D}))}catch(e){}if(!typing())paint()}}catch(e){if(!D){err=/不支援|not a function/.test(e.message||'')?'寄賣功能還沒有開放。':'沒有讀到資料，正在自動重試…';paint();again(load,!/還沒有開放/.test(err))}}load.on=false}
+async function load(){if(load.on)return;load.on=true;try{const r=await WANYE_RPC.raw('getConsignV281417',[D&&D.rev||''],30000);err='';if(!r.same){D=r;try{localStorage.setItem(KEY,JSON.stringify({at:Date.now(),d:D}))}catch(e){}if(!typing())paint()}deep()}catch(e){if(!D){err=/不支援|not a function/.test(e.message||'')?'寄賣功能還沒有開放。':'沒有讀到資料，正在自動重試…';paint();again(load,!/還沒有開放/.test(err))}}load.on=false}
+/* 從商城點進來：直接打開那一件 */
+let want=new URLSearchParams(location.search).get('item')||'';
+function deep(){if(!want||!D)return;const x=(D.items||[]).find(y=>y.id===want);want='';history.replaceState(null,'',location.pathname+location.hash);if(x)detail(x);else say('這件剛剛賣掉或下架了，看看其他寄賣商品。',1)}
 /* 第一次沒讀到就自己再試，不用等客人按 */
 function again(fn,ok){fn.k=(fn.k||0)+1;if(ok&&fn.k<8)setTimeout(fn,Math.min(10000,800*fn.k))}
 async function mine(){if(!token())return;const no=mine.n=(mine.n||0)+1;try{const r=await WANYE_RPC.write('consignV281417',[token(),device(),{}],30000);if(busy||no!==mine.n)return;M=r;merr=''}catch(e){merr=e.message||'沒有讀到資料，請再試一次。';if(!token())M=null;else if(!M)again(mine,/逾時|中斷|網路|連線|忙碌|人數較多/.test(merr))}if(!typing())paint()}

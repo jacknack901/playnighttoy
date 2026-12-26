@@ -67,12 +67,15 @@ function japan(){
   if(old){if(old.__h!==html){old.innerHTML=html;old.__h=html}return}
   if(!head)return;const box=D.createElement('div');box.className='pn-japan';box.innerHTML=html;box.__h=html;head.after(box);
 }
-/* 會員寄賣開放時，首頁、商城、會員中心放入口 */
+/* 會員寄賣：首頁有商品才放入口；會員中心讓想寄賣的人找得到；商城改成排進商品列表裡 */
 function consign(){
   const old=$('.pn-cs'),bars=$$('.pn-japan:not(.pn-cs)'),head=bars[bars.length-1]||$('.site-header');
-  if(set.consign!=='1'||!/^(home|index|shop|member)$/.test(D.body.dataset.page||'')||!head){old?.remove();return}
-  if(old)return;const box=D.createElement('div');box.className='pn-japan pn-cs';box.innerHTML='<a href="./consign.html"><b>會員寄賣</b><span>逛會員的收藏，也能拿來賣</span><i>去看看</i></a>';head.after(box);
+  const pg=D.body.dataset.page||'',mb=pg==='member';if(pg==='shop')shelf();
+  if(set.consign!=='1'||!(mb||/^(home|index)$/.test(pg)&&set.consign_has==='1')||!head){old?.remove();return}
+  if(old)return;const box=D.createElement('div');box.className='pn-japan pn-cs';box.innerHTML='<a href="./consign.html"><b>會員寄賣</b><span>'+(mb?'把收藏寄到店裡，我們幫你賣':'逛會員的收藏，也能拿來賣')+'</span><i>'+(mb?'去申請':'去看看')+'</i></a>';if(mb)box.firstChild.href='./consign.html#sell';head.after(box);
 }
+/* 沒有人寄賣時，商城完全不載入這支 */
+function shelf(){const go=set.consign==='1'&&set.consign_has==='1';if(W.CSSHELF)return W.CSSHELF.on(go);if(!go||shelf.t)return;shelf.t=1;const s=D.createElement('script');s.src='./consign-shelf-v281422.js?v=281422a';s.onerror=()=>{shelf.t=0;s.remove()};D.head.append(s)}
 function links(){
   for(const k in LINKS){
     const to=url(set[k]);if(!to)continue;
