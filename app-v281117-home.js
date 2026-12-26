@@ -52,7 +52,9 @@ const PINNED_HOME_BANNER_NARUTO_V281208={
 const HOME_BANNER_CONSIGN_V281424={sort:2,type:'公告',title:'會員寄賣，你的收藏頑夜幫你賣',subtitle:'官網和西門店面一起展示，月費 NT$599，賣出不抽成',buttonText:'我要申請寄賣',buttonUrl:'./consign.html#sell',desktopImage:'./assets/banner-consign-281424.webp',mobileImage:'./assets/banner-consign-281424.webp'};
 function withPinnedHomeBannerV281019(items){
   const l=homeBannerListV281424(items);if(window.WANYE_SITE?.settings.consign!=='1'||!l.length||l.some(x=>/consign\.html/.test(String(x.buttonUrl||''))))return l;
-  return l.slice(0,1).concat(HOME_BANNER_CONSIGN_V281424,l.slice(1));
+  // 輕量寄賣有開放才用寫了兩種方案的那張
+  const im='./assets/banner-consign-'+(window.WANYE_SITE.settings.consign_lite==='1'?'281425':'281424')+'.webp',b=HOME_BANNER_CONSIGN_V281424;b.desktopImage=b.mobileImage=im;b.subtitle=im.includes('281425')?'輕量寄賣免月費、賣出抽成 20%；月費方案 NT$599、賣出不抽成':'官網和西門店面一起展示，月費 NT$599，賣出不抽成';
+  return l.slice(0,1).concat(b,l.slice(1));
 }
 function homeBannerListV281424(items){
   if(window.WANYE_SITE?.managed())return (Array.isArray(items)?items:[]).filter(Boolean).sort((a,b)=>Number(a.sort||0)-Number(b.sort||0));   // 後台接管後，只用後台清單
@@ -349,7 +351,7 @@ function siteChangedV281260(){
   const w=window.WANYE_SITE;if(!w)return;
   const counts=homeCountV281260('home_new_count')+'|'+homeCountV281260('home_closing_count')+'|'+bannerSecondsV281260();
   if(w.managed())applyHomeBannerSettings(w.settings);
-  else if((w.settings.consign==='1')!==HOME_BANNER.items.some(x=>x===HOME_BANNER_CONSIGN_V281424))bootHomeBanners();
+  else{const k=(w.settings.consign||'')+(w.settings.consign_lite||'');if(siteChangedV281260.cs!==k){siteChangedV281260.cs=k;bootHomeBanners()}}
   if(siteChangedV281260.was===counts)return;const first=!siteChangedV281260.was;siteChangedV281260.was=counts;
   if(first&&counts==='5|5|5')return;
   startHomeBanner();if(S.products.length&&$('#homeProducts'))renderHomeShopProductsNowV281260();renderHomeClosingLiveV281129();

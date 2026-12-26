@@ -70,7 +70,8 @@ function japan(){
 /* 會員寄賣：首頁有商品才放入口；會員中心讓想寄賣的人找得到；商城改成排進商品列表裡 */
 function consign(){
   const old=$('.pn-cs'),bars=$$('.pn-japan:not(.pn-cs)'),head=bars[bars.length-1]||$('.site-header');
-  const pg=D.body.dataset.page||'',mb=pg==='member';if(pg==='shop')shelf();
+  const pg=D.body.dataset.page||'',mb=pg==='member';if(pg==='shop')shelf();let u=0;try{u=+localStorage.getItem('wanye:cs:until')||0}catch(e){}const dy=Math.ceil((u-Date.now())/864e5),due=u&&dy<=7&&dy>-30&&set.consign==='1'&&(mb||/^(home|index)$/.test(pg));
+  if(due&&head){old?.remove();const x=D.createElement('div');x.className='pn-japan pn-cs';x.innerHTML='<a href="./consign.html#sell"><b>寄賣月費'+(dy>0?'剩 '+dy+' 天':'到期了')+'</b><span>'+(dy>0?'到期後商品會先隱藏':'續費後商品會自動恢復')+'</span><i>去續費</i></a>';head.after(x);return}
   if(set.consign!=='1'||!(mb||/^(home|index)$/.test(pg)&&set.consign_has==='1')||!head){old?.remove();return}
   if(old)return;const box=D.createElement('div');box.className='pn-japan pn-cs';box.innerHTML='<a href="./consign.html"><b>會員寄賣</b><span>'+(mb?'把收藏寄到店裡，我們幫你賣':'逛會員的收藏，也能拿來賣')+'</span><i>'+(mb?'去申請':'去看看')+'</i></a>';if(mb)box.firstChild.href='./consign.html#sell';head.after(box);
 }

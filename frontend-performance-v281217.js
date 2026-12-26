@@ -6,7 +6,7 @@ var seenPrefetch=new Set();
 var routeAssets={
   'index.html':[
     ['./ui-v281114.css?v=281269a','style'],['./ui-home-group-v281211.css?v=281211','style'],['./ui-group-fix-v281213.css?v=281219','style'],
-    ['./app-v281117-home.js?v=281424a','script'],['./home-group-v281211.js?v=281240a','script'],['./home-rate-v281129.js?v=281270a','script']
+    ['./app-v281117-home.js?v=281425a','script'],['./home-group-v281211.js?v=281240a','script'],['./home-rate-v281129.js?v=281270a','script']
   ],
   'shop.html':[
     ['./ui-v281114.css?v=281269a','style'],['./app-v281214-shopcategories.js?v=281422a','script']
