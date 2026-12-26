@@ -48,7 +48,13 @@ const PINNED_HOME_BANNER_NARUTO_V281208={
   desktopImage:'https://drive.google.com/thumbnail?id=1GOQIJ1rsLSeOZaAUwBGVhhP-ahAErgGr&sz=w1920',
   mobileImage:'https://drive.google.com/thumbnail?id=1GOQIJ1rsLSeOZaAUwBGVhhP-ahAErgGr&sz=w1920'
 };
+// v28.14.24 會員寄賣廣告：後台開放寄賣才出現，排第 2 張；關閉就自動拿掉。後台輪播已經有寄賣申請連結時，不重複放
+const HOME_BANNER_CONSIGN_V281424={sort:2,type:'公告',title:'會員寄賣，你的收藏頑夜幫你賣',subtitle:'官網和西門店面一起展示，月費 NT$599，賣出不抽成',buttonText:'我要申請寄賣',buttonUrl:'./consign.html#sell',desktopImage:'./assets/banner-consign-281424.webp',mobileImage:'./assets/banner-consign-281424.webp'};
 function withPinnedHomeBannerV281019(items){
+  const l=homeBannerListV281424(items);if(window.WANYE_SITE?.settings.consign!=='1'||!l.length||l.some(x=>/consign\.html/.test(String(x.buttonUrl||''))))return l;
+  return l.slice(0,1).concat(HOME_BANNER_CONSIGN_V281424,l.slice(1));
+}
+function homeBannerListV281424(items){
   if(window.WANYE_SITE?.managed())return (Array.isArray(items)?items:[]).filter(Boolean).sort((a,b)=>Number(a.sort||0)-Number(b.sort||0));   // 後台接管後，只用後台清單
   const pinned=[PINNED_HOME_BANNER_V281019,PINNED_HOME_BANNER_KUJI_V281129,PINNED_HOME_BANNER_SHIDEN_V281208,PINNED_HOME_BANNER_NARUTO_V281208];
   const arr=(Array.isArray(items)?items:[]).filter(x=>{
@@ -343,6 +349,7 @@ function siteChangedV281260(){
   const w=window.WANYE_SITE;if(!w)return;
   const counts=homeCountV281260('home_new_count')+'|'+homeCountV281260('home_closing_count')+'|'+bannerSecondsV281260();
   if(w.managed())applyHomeBannerSettings(w.settings);
+  else if((w.settings.consign==='1')!==HOME_BANNER.items.some(x=>x===HOME_BANNER_CONSIGN_V281424))bootHomeBanners();
   if(siteChangedV281260.was===counts)return;const first=!siteChangedV281260.was;siteChangedV281260.was=counts;
   if(first&&counts==='5|5|5')return;
   startHomeBanner();if(S.products.length&&$('#homeProducts'))renderHomeShopProductsNowV281260();renderHomeClosingLiveV281129();
