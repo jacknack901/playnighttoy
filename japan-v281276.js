@@ -18,7 +18,9 @@ async function load(){
   }catch(e){if(!D){err='商品沒有讀到，請再試一次。';paint()}}
   load.on=false}
 async function mine(){if(!token()||!D||!D.on)return;try{M=await WANYE_RPC.write('japanBuyV281276',[token(),device(),{trip:D.id}],30000);merr=''}catch(e){merr=e.message||'';if(!token())M=null}bar();if($('jpMine').open)mineHtml()}
-async function act(p){if(busy)return null;busy=true;document.body.classList.add('jp-busy');try{const r=await WANYE_RPC.write('japanBuyV281276',[token(),device(),{trip:D.id,requestId:p.requestId||rid(),...p}],45000);M=r;bar();return r}catch(e){say(e.message||'沒有成功，請再試一次。',1);if(/價格|剩|喊完|下架|截止/.test(e.message||''))load();return null}finally{busy=false;document.body.classList.remove('jp-busy')}}
+const wait=new Map();let turn=Promise.resolve();
+function act(p){const k=JSON.stringify({...p,requestId:0});if(wait.has(k))return Promise.resolve(null);wait.set(k,1);const r=turn.then(()=>act1(p)).finally(()=>{wait.delete(k)});turn=r.catch(()=>{});return r}
+async function act1(p){busy=true;document.body.classList.add('jp-busy');try{const r=await WANYE_RPC.write('japanBuyV281276',[token(),device(),{trip:D.id,requestId:p.requestId||rid(),...p}],45000);M=r;bar();return r}catch(e){say(e.message||'沒有成功，請再試一次。',1);if(/價格|剩|喊完|下架|截止/.test(e.message||''))load();return null}finally{busy=wait.size>1;if(!busy)document.body.classList.remove('jp-busy')}}
 
 const soldOut=x=>x.out||x.left===0;
 function card(x){const n=M?M.orders.filter(o=>o.item===x.id&&/待購買|已買到/.test(o.buy)).reduce((a,o)=>a+o.n,0):0;
@@ -55,7 +57,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-jp]'
   if(a==='new'){fresh=0;shown=24;shop='';only=false;paint();scrollTo({top:0,behavior:'smooth'});return}
   if(a==='q'){const i=$('jpN');i.value=Math.max(1,Math.min(+i.max,(+i.value||1)+ +b.dataset.d));return sum()}
   if(a==='mine'){mineHtml();$('jpMine').showModal();return mine()}
-  if(busy)return;
   if(a==='buy'){const x=D.items.find(y=>y.id===cur),n=Math.floor(+$('jpN').value);if(!(n>=1))return say('請填數量。',1);const r=document.querySelector('[name=jpPay]:checked'),later=!!r&&r.value==='later',same=[cur,n,x.price,later].join(),rq=act.k===same&&act.rq||rid();act.k=same;act.rq=rq;b.disabled=true;const old=b.innerHTML;b.textContent='送出中…';
     const o=await act({action:'order',id:cur,n,price:x.price,later,requestId:rq});b.disabled=false;b.innerHTML=old;if(o){act.k='';$('jpItem').close();say('喊單成功！'+(later?'到貨再付。':'記得到「我的喊單」付款。'));load();paint()}else if($('jpItem').open)sum();return}
   if(a==='cancel'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='確定取消？';return}const r=await act({action:'cancel',id});if(r){say('已經取消。');mineHtml();load()}return}

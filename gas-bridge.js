@@ -34,7 +34,12 @@
   // v28.12.51: the form route needs a second trip just to ask for the answer (~5.5s). The backend
   // also takes a JSON POST and replies in the same trip (~3s). Used for the village and member
   // actions, which the backend can safely receive twice; orders stay on the form route.
-  var DIRECT=/^(memberAccount|prizeBag|gachaV|getVillageLive|sendVillageChat|reportVillageChat|getDailyPlay|playDaily|getMyAvatar|saveMyAvatar|createMyAvatar|hatchPet|petAction|buyAvatarItem|getSeason|claimSeason|drawLucky|craftV|recycleV|buyShardItem|claimSale|exchangeTicket|getMemberTasks|claimMemberTask|promoTask|japanBuy|japanCam|topCup|cupDesk|consign|villageSocial|queueTimed|liveDraw|store|linePay|villageName|villageSocial|hunt|getHunt|checkInMember|getMyTimed|pickTimed|reportTimedPay|claimTimed|memberPortalLoginV281040|memberPortalRegisterV281040|memberPortalRefreshV280)/;
+  var DIRECT=/^(memberAccount|prizeBag|gachaV|getVillageLive|sendVillageChat|reportVillageChat|getDailyPlay|playDaily|getMyAvatar|saveMyAvatar|createMyAvatar|hatchPet|petAction|buyAvatarItem|getSeason|claimSeason|drawLucky|craftV|recycleV|buyShardItem|claimSale|exchangeTicket|getMemberTasks|claimMemberTask|promoTask|japanBuy|japanCam|topCup|cupDesk|consign|villageSocial|queueTimed|liveDraw|store|linePay|villageName|villageSocial|hunt|getHunt|checkInMember|getMyTimed|pickTimed|reportTimedPay|claimTimed|memberPortalLoginV281040|memberPortalRegisterV281040|memberPortalRefreshV280|memberPortalLogoutV280|memberConfirmPreorderPickup|getPreorderCredit|getPublicV281129MemberPoints|savePublicV28MemberPreference|submitShopCartSafe|submitShopCartWithPoints|submitShopCartCredit|submitKujiGroupOrder|submitKujiActivitySignup)/;
+  // v28.14.26: measured on the live site, one trip costs 3-4 s, so the form route's second trip
+  // doubled every order. ORDER: the backend already finds an order by its own number and answers
+  // with the same one, so it may be sent again. ONCE: no such number, so it is sent one time only,
+  // and if the line drops we ask for the answer instead of sending the order twice.
+  var ORDER=/^submit(ShopCart|KujiGroupOrder|KujiActivity)/,ONCE=/^(submitOnlineKujiRequest|submitJapanOnlineProxyReservation|submitPublicV28Wish)/;
   function note(type,action){try{window.dispatchEvent(new CustomEvent('wanye:rpc-write-'+type,{detail:{action:String(action||'')}}))}catch(e){}}
   // v28.12.94: when the shop is busy the backend turns a request away before doing anything, and
   // every action here is safe to receive twice. So try again quietly instead of asking the
@@ -44,20 +49,33 @@
     // sent, so a stuck one is dropped after 22 s and sent again instead of making the member wait.
     const max=timeout||45000,again=!/^linePay/.test(action)&&/requestId|"(TD|DP|REQ|START)-/i.test(JSON.stringify(args||[])),read=/^get/.test(action);
     for(let i=0;;i++){
-      try{return await direct1(action,args,again||read?Math.min(max,22000):max)}
+      try{return await direct1(action,args,ORDER.test(action)?Math.max(max,45000):again||read?Math.min(max,22000):max)}
       catch(e){
-        const m=String(e&&e.message||''),busy=/人數較多|系統忙碌|主人正在整理|Lock timeout|鎖定逾時|同時叫用|simultaneous/i.test(m)&&i<5,cut=/^連線中斷/.test(m)&&i<(again||read?3:1),late=/逾時/.test(m)&&(again||read)&&i<2;
+        const m=String(e&&e.message||''),held=ORDER.test(action)&&/處理中/.test(m)&&i<6,busy=held||/人數較多|系統忙碌|主人正在整理|Lock timeout|鎖定逾時|同時叫用|simultaneous/i.test(m)&&i<5,cut=/^連線中斷/.test(m)&&i<(again||read?3:1),late=/逾時/.test(m)&&(again||read)&&i<2;
         if(!busy&&!cut&&!late||/VillageLive|VillageChat/.test(action))throw e;
-        await new Promise(r=>setTimeout(r,350+i*600+Math.random()*400));
+        await new Promise(r=>setTimeout(r,held?3000:350+i*600+Math.random()*400));
       }
     }
   }
-  async function direct1(action,args,timeout){
+  async function once(action,args,timeout){
+    const rid='v281426_'+Date.now()+'_'+Math.random().toString(36).slice(2);
+    try{return await direct1(action,args,timeout||45000,rid)}
+    catch(e){
+      if(!/^連線/.test(String(e&&e.message||'')))throw e;
+      for(let i=0;i<5;i++){
+        await new Promise(r=>setTimeout(r,1500+i*800));
+        let r=null;try{r=await jsonp('getPublicFormRpcAckV271210',[rid],12000)}catch(_){}
+        if(r&&r.ready){if(r.payload&&r.payload.ok)return r.payload.data;throw new Error(r.payload&&r.payload.error||'送出失敗')}
+      }
+      throw new Error('網路中斷，還不確定有沒有送出。請先重新整理確認，沒有看到再送一次。');
+    }
+  }
+  async function direct1(action,args,timeout,rid){
     const url=endpoint();if(!url)throw new Error('尚未設定 GAS 網址');
     const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),timeout||30000),started=Date.now(),isRead=/^(get|memberPortal)/.test(action);let text='';
     note('start',action);
     // keepalive only allows 64 KB, so a request with a screenshot goes without it.
-    const body=JSON.stringify({action:action,args:Array.isArray(args)?args:[]});
+    const body=JSON.stringify({action:action,args:Array.isArray(args)?args:[],...(rid?{rid:rid}:{})});
     try{
       const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body,signal:ctl.signal,keepalive:!isRead&&body.length<30000});
       text=await res.text();
@@ -97,6 +115,7 @@
   }
   function send(action,args,timeout,viaForm){
     if(!viaForm&&DIRECT.test(String(action||''))&&window.fetch&&window.AbortController)return direct(String(action),args,timeout);
+    if(!viaForm&&ONCE.test(String(action||''))&&window.fetch&&window.AbortController)return once(String(action),args,timeout);
     return new Promise(function(resolve,reject){
       const url=endpoint(); if(!url){reject(new Error('尚未設定 GAS 網址'));return;}
       const requestId='v281_'+Date.now()+'_'+Math.random().toString(36).slice(2);

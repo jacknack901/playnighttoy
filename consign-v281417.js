@@ -16,9 +16,11 @@ function deep(){if(!want||!D)return;const x=(D.items||[]).find(y=>y.id===want);w
 function again(fn,ok){fn.k=(fn.k||0)+1;if(ok&&fn.k<8)setTimeout(fn,Math.min(10000,800*fn.k))}
 async function mine(){if(!token())return;const no=mine.n=(mine.n||0)+1;try{const r=await WANYE_RPC.write('consignV281417',[token(),device(),{}],30000);if(busy||no!==mine.n)return;M=r;merr=''}catch(e){merr=e.message||'沒有讀到資料，請再試一次。';if(!token())M=null;else if(!M)again(mine,/逾時|中斷|網路|連線|忙碌|人數較多/.test(merr))}if(!typing())paint()}
 /* key 相同就用同一個編號，斷線重按不會重複建立 */
-async function act(p,key){if(busy)return null;busy=true;mine.n=(mine.n||0)+1;const k=key||'';if(k)rq[k]=rq[k]||rid();try{const r=await WANYE_RPC.write('consignV281417',[token(),device(),{...p,requestId:k?rq[k]:rid()}],70000);if(k)delete rq[k];M=r;merr='';return r}catch(e){if(k&&!/逾時|連線|網路|timeout/i.test(e.message||''))delete rq[k];say(e.message||'沒有成功，請再試一次。',1);load();return null}finally{busy=false}}
+const wait=new Map();let turn=Promise.resolve();
+function act(p,key){const k=JSON.stringify(p);if(wait.has(k))return Promise.resolve(null);wait.set(k,1);const r=turn.then(()=>act1(p,key)).finally(()=>{wait.delete(k)});turn=r.catch(()=>{});return r}
+async function act1(p,key){busy=true;mine.n=(mine.n||0)+1;const k=key||'';if(k)rq[k]=rq[k]||rid();try{const r=await WANYE_RPC.write('consignV281417',[token(),device(),{...p,requestId:k?rq[k]:rid()}],70000);if(k)delete rq[k];M=r;merr='';return r}catch(e){if(k&&!/逾時|連線|網路|timeout/i.test(e.message||''))delete rq[k];say(e.message||'沒有成功，請再試一次。',1);load();return null}finally{busy=wait.size>1}}
 /* 先改畫面，失敗再改回來 */
-async function quick(p,change,ok){const was=JSON.stringify(M);change();paint();say(ok);const r=await act(p);if(!r){M=JSON.parse(was);paint()}else paint();load()}
+async function quick(p,change,ok){const was=JSON.stringify(M);change();paint();say(ok);const r=await act(p);if(!r){if(busy)mine();else{M=JSON.parse(was);paint()}}else if(!busy)paint();load()}
 
 const OST={待付款:['還沒付款','wait'],待確認:['店家確認款項中','wait'],已付款:['已付款，準備中','ok'],已交貨:['已完成','ok'],已取消:['已取消','no'],待退款:['等待退款','wait'],已退款:['已退款','no']},IST={審核中:'wait',待寄到店:'wait',待開套:'wait',開套中:'wait',上架中:'ok',未通過:'no',待退還:'wait',已退還:'',已撤回:''};
 const st=(t,c)=>`<span class="cs-st ${c||''}">${esc(t)}</span>`,soon=(o)=>o.st==='待付款';

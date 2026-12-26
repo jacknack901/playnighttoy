@@ -43,14 +43,19 @@ function news(){
   dispatchEvent(new Event('wanye:store'))}
 async function load(force){
   if(!A.on())return;const t=A.token();if(tk!==t){tk=t;S=null;at=0;try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.t===t)S=c.S}catch(e){}if(S)setTimeout(news,0)}
-  if(loading||!force&&Date.now()-at<120000)return;loading=true;err='';
-  try{const d=await WANYE_RPC.write('storeV281270',[t,A.device(),{}],45000);if(t!==A.token())return;S=d.store;at=Date.now();keep()}
+  if(loading||pend.size||!force&&Date.now()-at<120000)return;loading=true;err='';
+  try{const d=await WANYE_RPC.write('storeV281270',[t,A.device(),{}],45000);if(t!==A.token()||pend.size)return;S=d.store;at=Date.now();keep()}
   catch(e){at=Date.now()-60000;const m=e.message||'';if(!A.dead(m))err=/不支援的公開 API|不允許|is not defined/.test(m)?'補給站正在準備中，請晚點再來。':m||'讀取失敗，請再試一次。'}
   finally{loading=false;news();paint()}}
-async function call(key,p,patch,show){
-  if(busy)return null;busy=key;const old=JSON.stringify(S);if(patch)patch(S);paint();const id=order[key]=order[key]||A.rid(),t=A.token();
-  try{const d=await WANYE_RPC.write('storeV281270',[t,A.device(),{...p,requestId:id}],60000);delete order[key];if(t!==A.token())return null;S=d.store;at=Date.now();keep();A.done(d);busy='';news();paint();return d}
-  catch(e){busy='';const m=e.message||'沒有成功，請再試一次。';if(!/逾時|連線|中斷|network|fetch|timeout/i.test(m))delete order[key];S=JSON.parse(old);if(show)show.fail();if(!A.dead(m))A.say(m,1);news();paint();load(true);return null}}
+/* 領獎這種先改畫面的，按了就算，可以一直按下一個，後端依序存；買東西那種要等結果的，一次一筆 */
+let turn=Promise.resolve(),base='';const pend=new Map(),again=()=>pend.forEach(f=>{try{f&&f(S)}catch(e){}});
+function call(key,p,patch,show){
+  if(pend.has(key)||busy&&!patch)return Promise.resolve(null);if(!pend.size)base=JSON.stringify(S);if(!patch)busy=key;else patch(S);pend.set(key,patch);paint();
+  const r=turn.then(()=>call1(key,p,patch,show));turn=r.catch(()=>{});return r}
+async function call1(key,p,patch,show){
+  const id=order[key]=order[key]||A.rid(),t=A.token(),end=()=>{pend.delete(key);if(!patch)busy=''};
+  try{const d=await WANYE_RPC.write('storeV281270',[t,A.device(),{...p,requestId:id}],60000);delete order[key];end();if(t!==A.token())return null;S=d.store;base=JSON.stringify(S);at=Date.now();keep();again();A.done(d);news();paint();return d}
+  catch(e){end();const m=e.message||'沒有成功，請再試一次。';if(!/逾時|連線|中斷|network|fetch|timeout/i.test(m))delete order[key];S=JSON.parse(base);again();if(show)show.fail();if(!A.dead(m))A.say(m,1);news();paint();if(!pend.size)load(true);return null}}
 /* ---- 補給站 ---- */
 const claimBtn=(x,line,key)=>x.state==='claimed'?'<span class="note">已領取</span>':`<button class="av-btn${x.state==='ready'?' go':''}" type="button" data-st="claim" data-l="${line}" data-k="${esc(key)}"${off(x.state!=='ready'||busy)}>${x.state==='ready'?'領取':'還沒到'}</button>`;
 function storeHtml(){
@@ -111,7 +116,7 @@ document.addEventListener('click',async e=>{
   if(a==='guide'){shut();A.snd('win');const d=await call('guide',{action:'claim',line:'guide',key:'1'},s=>{s.guide=null});if(d)A.say('領到'+d.done.got+'。到打怪的「道具」使用。');return}
   if(a==='flip')return void doFlip(+k);if(a==='flipnext'){flip=null;return paint()}
   if(a==='club'){const d=await call('club'+k,{action:'club',id:k});if(d){A.snd('win');A.say('領到店家限定「'+d.done.got+'」！'+(/^(pet|room)/.test(k)?'到「寵物」就看得到。':'到衣櫃換上吧。'))}return}
-  if(a==='claim'){const l=b.dataset.l,x=(l==='mission'?S.missions:l==='zone'?S.ex.zone.tiers:S[l].tiers).find(y=>String(l==='mission'?y.id:y.at)===k);if(!x)return;A.snd('chest');A.say('領到'+x.rewards.map(r=>r.name+' '+r.n+' 個').join('、')+'，放進背包了。');return void call('claim'+l+k,{action:'claim',line:l,key:k},()=>{x.state='claimed'})}
+  if(a==='claim'){const l=b.dataset.l,at0=s=>(l==='mission'?s.missions:l==='zone'?s.ex.zone.tiers:s[l].tiers).find(y=>String(l==='mission'?y.id:y.at)===k),x=at0(S);if(!x)return;A.snd('chest');A.say('領到'+x.rewards.map(r=>r.name+' '+r.n+' 個').join('、')+'，放進背包了。');return void call('claim'+l+k,{action:'claim',line:l,key:k},s=>{at0(s).state='claimed'})}
 });
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='stLast')last5=t.value.replace(/\D/g,'');else if(t.id==='stCode')codeT=t.value;else if(t.id==='stVisit')visT=t.value;else if(t.id==='stPal')pal=t.value;else if(t.id==='stAdult')adult=t.checked});
 document.addEventListener('submit',async e=>{const f=e.target;if(!f.matches('[data-stpaid],[data-stcode],[data-stvisit],[data-stteam]'))return;e.preventDefault();if(busy)return;
