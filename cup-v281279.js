@@ -5,7 +5,9 @@ const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,
 const Q=new URLSearchParams(location.search),TV=Q.get('tv')==='1',root=$('cu'),token=()=>localStorage.getItem('wanye:memberToken')||'',device=()=>localStorage.getItem('wanye:deviceId')||'',get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const newK=()=>self.crypto&&crypto.randomUUID?crypto.randomUUID():[...Array(32)].map(()=>'0123456789abcdef'[Math.random()*16|0]).join('');
 let IN=/^[0-9a-f]{6,20}$/.test(Q.get('in')||'')?Q.get('in'):'',CK=null,H={},want=0,id=Q.get('id')||'',L=get('wanye:cup:list'),C=null,M=null,tab='',err='',busy=false,last=0,merr='',page=/^(rank|shop|me|rule)$/.test(Q.get('p')||'')?Q.get('p'):'play';
-if(id){const c=get('wanye:cup:one');if(c&&c.id===id)C=c}if(TV)document.documentElement.classList.add('cu-tv');
+/* 後端還沒更新前，先在這裡把店家要隱藏的比賽拿掉；新版後端（有 fl）會自己處理 */
+const HID=['CUP-20261225162943-FA4088EF','CUP-20261225214406-E6F54BC4'],clean=d=>{if(!d||d.fl)return d;const n=['週五陀螺小比賽','週五小比賽2'];if(d.list){d.list=d.list.filter(x=>!(HID.includes(x.id)&&x.status==='已結束'));d.season=null}if(d.wallet){const w=d.wallet;w.events=w.events.filter(x=>!HID.includes(x.id));w.log=w.log.filter(x=>!(x.t==='比賽'&&n.some(k=>x.s.startsWith(k+'，'))))}return d};
+L=clean(L);if(id&&!HID.includes(id)){const c=get('wanye:cup:one');if(c&&c.id===id)C=c}if(TV)document.documentElement.classList.add('cu-tv');
 const p2=n=>String(n).padStart(2,'0'),when=ms=>{const d=new Date(ms+288e5);return `${d.getUTCMonth()+1}/${d.getUTCDate()}（${'日一二三四五六'[d.getUTCDay()]}）${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`};
 const say=(t,bad)=>{const e=$('cuToast');e.textContent=t;e.className='jp-toast'+(bad?' bad':'');e.hidden=false;if(e.showPopover)try{if(e.matches(':popover-open'))e.hidePopover();e.showPopover()}catch(x){}clearTimeout(say.t);say.t=setTimeout(()=>{e.hidden=true;try{e.hidePopover()}catch(x){}},bad?6000:3200)};
 const FIN={x:'極限 3',o:'擊飛 2',b:'爆裂 2',s:'旋轉 1',f:'對手犯規 1'},PZ={join:'每位參加者',x:'極限王（打出最多次極限）',lucky:'幸運獎（前三名以外抽一位）'},place=n=>['冠軍','亞軍','季軍','殿軍'][n-1]||'第 '+n+' 名';
@@ -16,11 +18,11 @@ const stage=m=>m.st==='s'?C.plan.type==='group'?`${'AB'[m.g-1]||''} 組第 ${m.r
 async function load(force){
   if(load.on)return;load.on=true;last=Date.now();
   try{
-    if(id){const r=await WANYE_RPC.raw('getTopCupV281279',[id,C?C.rev:0],30000);if(!r.same){const was=C&&C.status;if(C&&C.id===r.cup.id&&C.rev>r.cup.rev){load.on=false;return}C=r.cup;put('wanye:cup:one',C);if(was&&was!==C.status){tab='';if(!TV&&C.status==='進行中')say(`比賽開始。本場 ${C.n} 人：${C.plan.text}。`)}}}
-    else{L=await WANYE_RPC.raw('getTopCupV281279',['',''],30000);put('wanye:cup:list',L)}err='';
+    if(id){const r=await WANYE_RPC.raw('getTopCupV281279',[id,C?C.rev:0],30000);if(!r.same){if(!r.fl&&HID.includes(id)&&r.cup.status==='已結束')throw new Error('這場比賽的戰績還沒公開。');const was=C&&C.status;if(C&&C.id===r.cup.id&&C.rev>r.cup.rev){load.on=false;return}C=r.cup;put('wanye:cup:one',C);if(was&&was!==C.status){tab='';if(!TV&&C.status==='進行中')say(`比賽開始。本場 ${C.n} 人：${C.plan.text}。`)}}}
+    else{L=clean(await WANYE_RPC.raw('getTopCupV281279',['',''],30000));put('wanye:cup:list',L)}err='';
   }catch(e){const m=e.message||'';err=/不支援的公開 API/.test(m)?'比賽功能正在準備中，請晚點再來。':/還沒公開|找不到/.test(m)?(C=null,m):C||(!id&&L)?'':'沒有讀到資料，請再試一次。'}
   load.on=false;wire();paint()}
-let rid=null;async function mine(p,ok){if(!token())return;let good=false;busy=!!p;if(p)paint();try{const q=p&&/^(join|leave)$/.test(p.action)?{...p,lite:true,requestId:'CJ-'+p.id}:p||{},r=await WANYE_RPC.write('topCupV281279',[token(),device(),q],45000);if(r.lite){const pts=C&&C.feePts;M=M||{ok:true,join:{},season:{pts:0,rank:0,games:0},nick:''};if(r.me)M.join[r.cup.id]=r.me;else delete M.join[r.cup.id];if(pts||!M.wallet)setTimeout(()=>mine(),50)}else M=r;merr='';if(r.cup){C=r.cup;put('wanye:cup:one',C)}good=true;if(ok)say(ok)}catch(e){merr=e.message||'';if(p)say(merr||'沒有成功，請再試一次。',1)}busy=false;paint();return good}
+let rid=null;async function mine(p,ok){if(!token())return;let good=false;busy=!!p;if(p)paint();try{const q=p&&/^(join|leave)$/.test(p.action)?{...p,lite:true,requestId:'CJ-'+p.id}:p||{},r=await WANYE_RPC.write('topCupV281279',[token(),device(),q],45000);if(r.lite){const pts=C&&C.feePts;M=M||{ok:true,join:{},season:{pts:0,rank:0,games:0},nick:''};if(r.me)M.join[r.cup.id]=r.me;else delete M.join[r.cup.id];if(pts||!M.wallet)setTimeout(()=>mine(),50)}else M=clean(r);merr='';if(r.cup){C=r.cup;put('wanye:cup:one',C)}good=true;if(ok)say(ok)}catch(e){merr=e.message||'';if(p)say(merr||'沒有成功，請再試一次。',1)}busy=false;paint();return good}
 
 /* 免登入報名：只要參賽名和手機。取消用的鑰匙只存在這支手機 */
 let gid=null;async function guest(p,ok){busy=true;paint();let good=false;try{const r=await WANYE_RPC.write('topCupV281279',['',device()||'g',{...p,requestId:'CG-'+p.gk}],45000);const l=gl().filter(x=>x.gk!==p.gk);if(r.guest)l.push({c:C.id,gk:p.gk,id:r.guest.id,nick:r.guest.nick});put('wanye:cup:guest',l.slice(-40));C=r.cup;put('wanye:cup:one',C);good=true;paint.done=1;say(ok)}catch(e){const m=e.message||'';say(/登入|memberToken|會員登入/.test(m)&&!/這場/.test(m)?'免登入報名正在準備中，請先登入會員報名。':m||'沒有成功，請再試一次。',1)}busy=false;paint();return good}
@@ -153,5 +155,5 @@ addEventListener('popstate',()=>{id=new URLSearchParams(location.search).get('id
 const gap=()=>{if(id&&!C)return 2500;const l=window.CUPRT&&CUPRT.live;return id&&C&&C.status==='進行中'?l?20000:4500:id?l?25000:10000:45000};
 {const k=get('wanye:cup:ck');if(!TV&&k&&k.id===id&&Date.now()-k.at<12*36e5){CK=k;if(k.st==='go')setTimeout(ckSend,50)}}
 setInterval(()=>{if(!document.hidden&&Date.now()-last>gap())load()},1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>5000)load()});
-if(!id&&!L)fetch('./snapshot/cup-list.json').then(r=>r.ok?r.json():null).then(x=>{if(x&&x.data&&!L){L=x.data;paint()}}).catch(()=>{});paint();load();if(!TV){mine();if(id&&!L)WANYE_RPC.raw('getTopCupV281279',['',''],30000).then(d=>{L=d;put('wanye:cup:list',d);paint()}).catch(()=>{})}
+if(!id&&!L)fetch('./snapshot/cup-list.json').then(r=>r.ok?r.json():null).then(x=>{if(x&&x.data&&!L){L=clean(x.data);paint()}}).catch(()=>{});paint();load();if(!TV){mine();if(id&&!L)WANYE_RPC.raw('getTopCupV281279',['',''],30000).then(d=>{L=clean(d);put('wanye:cup:list',d);paint()}).catch(()=>{})}
 })();

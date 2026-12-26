@@ -392,7 +392,11 @@ def refresh_snapshots():
     save('kuji-details.json', 'getPublicKuji', kuji_details(kuji['items']))
     save('home-lite.json', 'getPublicV283HomeLite', call('getPublicV283HomeLite'))
     try:  # 陀螺比賽：後端還沒有這個功能時就略過
-        save('cup-list.json', 'getTopCupV281279', call('getTopCupV281279', ['', ''], tries=2))
+        cups = call('getTopCupV281279', ['', ''], tries=2)
+        if not cups.get('fl'):  # 舊版後端還不會隱藏，先在這裡拿掉
+            cups['list'] = [x for x in cups.get('list') or [] if x.get('id') not in ('CUP-20261225162943-FA4088EF', 'CUP-20261225214406-E6F54BC4')]
+            cups['season'] = None
+        save('cup-list.json', 'getTopCupV281279', cups)
     except RuntimeError as e:
         print('cup list skipped:', e)
 
