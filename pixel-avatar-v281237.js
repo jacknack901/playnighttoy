@@ -311,6 +311,7 @@ const PETC=[['奶油',42,86,88],['焦糖',28,72,64],['霧藍',206,66,74],['葡�
 const MARK=['素色','斑點','條紋','襪子','雙色'];const ACC=names('acc');
 function petDNA(seed){const r=rng(seed*13+5),k=a=>Math.floor(r()*a.length);const c=k(PETC);let c2=k(PETC);if(c2===c)c2=(c+4)%PETC.length;const q=r();return{kind:k(KIND),c,c2,mark:k(MARK),eye:k(EYEC),acc:r()<.35?0:1+Math.floor(r()*(ACC.length-1)),rare:q<.02?3:q<.1?2:q<.35?1:0}}
 const RARE=['普通','少見','稀有','閃光'];
+const ACC_HID={5:[3],6:[3],37:[3],40:[3,5],46:[1],48:[3,4],49:[3],50:[2,3,12],52:[1,2,3,4,6,12]},ACC_POS={6:[31.6,7,29,7],37:[31.6,7,29,7],52:[27,8,20,8]};
 function pet(d,stage=2,fr=0){
  const S=Sprite(52,46).tint(d.vk),pc=PETC[d.c],PT=d.rare===3?ramp(pc[1]+150,80,60):d.c===7?ramp(236,16,32):ramp(...pc.slice(1)),A=d.kind===22?ramp(pc[1],14,95):d.rare===3?ramp(pc[1]+150,90,82):ramp(...pc.slice(1)),B=ramp(...PETC[d.c2].slice(1)),ey=ramp(...EYEC[d.eye].slice(1)),b=fr===1?1:0,W=WHITE;
  const belly=d.c===7?ramp(26,70,93):ramp(pc[1],Math.min(70,pc[2]+10),Math.min(96,pc[3]+(d.c===8?48:16))),pink=skinRamp(348,86,82);
@@ -407,6 +408,10 @@ function pet(d,stage=2,fr=0){
  S.xform(xf);
  // 幼年頂著蛋殼
  if(baby&&![4,7,9,11,13,14].includes(d.acc)){const t=[[-8,1],[-6,-5],[0,-8],[6,-5],[8,1],[5,-1.6],[2.6,1.4],[0,-1.4],[-2.6,1.4],[-5,-1.6]],y=({4:5,5:5,6:16,13:8,14:6,16:13,17:5,18:7,19:3})[K]||9;S.xform(p=>{const q=xf([20,y]);return[q[0]+p[0],q[1]+p[1]-(K===5?3:0)]});S.part(t,belly===A?W:ramp(42,60,94),{sh:1});S.dot(-3,-5,A,3);S.dot(2,-4,A,3);S.xform(xf)}
+ // v28.14.28 這幾種寵物原本戴了看不出來（被身體蓋住或沒畫）：補一份畫在最前面的
+ {const H=(ACC_HID[K]||[]).includes(d.acc);if(H){S.xform(xf);const a=d.acc,[ny,nw,fx,fy]=ACC_POS[K]||[27,8,29,7];
+  if(a===3){part([[20-nw-3,ny-1],[20,ny+1.6],[20+nw+3,ny-1],[20+nw+6,ny+9],[20+nw-1,ny+6],[20,ny+7.4],[21-nw,ny+6],[14-nw,ny+9]],B,{sh:1});ov(20,ny+1.8,2,2,GOLD,{sh:0})}
+  else if(a===4)flower(fx,fy);else if(a===5){S.xform();const q=eyes?eyes[1]:xf([fx,fy]);S.part(oval(q[0],q[1]+.5,3.6,3.4),INK,{sh:0,hi:0});S.line([[q[0]-9,q[1]-5],[q[0]+4,q[1]-1]],INK,1);S.xform(xf)}else neck(ny,nw)}}
  if(d.rare===3)[[3,8],[47,11],[45,36],[4,34]].forEach((p,i)=>{if((i+(fr===1?1:0))%2)S.xform().stamp(p[0]-1,p[1]-1,['.w.','www','.w.'],{w:[GOLD,5]})});
  return S}
 const PETFIX={'pet.shadowdragon':{c:3,c2:8},'pet.goldrobot':{c:1,c2:0},'pet.bluefox':{c:2,c2:7},'pet.nightowl':{c:8,c2:3},'pet.goldunicorn':{c:9,c2:1},'pet.mintturtle':{c:5,c2:10},'pet.rosebunny':{c:4,c2:7},'pet.lavacat':{c:8,c2:6,mark:1},'pet.skybear':{c:2,c2:7},'pet.inkoctopus':{c:8,c2:3},'pet.mintslime':{c:10,c2:2},'pet.sakuradeer':{c:4,c2:7},'pet.snowotter':{c:7,c2:2},'pet.nightwolf':{c:8,c2:3},'pet.grapekirin':{c:3,c2:9},'pet.skygriffin':{c:2,c2:7}};

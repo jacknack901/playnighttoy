@@ -10,14 +10,19 @@ const SOC=window.SOC={d:null,off:false,err:'',busy:'',at:0,wait:null,
   set(d){SOC.d=d;SOC.at=Date.now();SOC.err='';try{localStorage.setItem(KEY,JSON.stringify({t:A.token().slice(-20),d}))}catch(e){}SOC.kick()},
   kick(){dispatchEvent(new Event('wanye:social'))},
   rpc(action,p,ms){return WANYE_RPC.write('villageSocialV281300',[A.token(),A.device(),{...p,action}],ms||45000)},
-  async load(force){if(SOC.off||!A||!A.token()||SOC.wait||!force&&Date.now()-SOC.at<25000)return SOC.wait;SOC.wait=SOC.rpc('view',{}).then(r=>SOC.set(r.social),e=>{const m=e.message||'';if(/不支援的公開 API|此 API 不允許|is not defined/.test(m))SOC.off=true;else SOC.err=m;SOC.kick()}).finally(()=>{SOC.wait=null});return SOC.wait},
+  pend:new Set(),async load(force){if(SOC.off||!A||!A.token()||SOC.wait||!force&&Date.now()-SOC.at<25000)return SOC.wait;SOC.wait=SOC.rpc('view',{}).then(r=>{if(!SOC.pend.size)SOC.set(r.social)},e=>{const m=e.message||'';if(/不支援的公開 API|此 API 不允許|is not defined/.test(m))SOC.off=true;else SOC.err=m;SOC.kick()}).finally(()=>{SOC.wait=null});return SOC.wait},
   /* 先改畫面再送；失敗就讀回後端的資料 */
-  async act(action,p,patch,ok){if(SOC.busy)return null;SOC.busy=action+(p.id||'');if(patch&&SOC.d)try{patch(SOC.d)}catch(e){}SOC.kick();let r=null;try{r=await SOC.rpc(action,p);if(r.social){SOC.busy='';SOC.set(r.social)}if(ok)A.say(ok)}catch(e){A.say(e.message||'沒有成功，請再試一次。',1);SOC.at=0}SOC.busy='';SOC.kick();if(!r)SOC.load(true);return r},
+  async act(action,p,patch,ok){
+    if(patch){const k=action+JSON.stringify(p);if(SOC.pend.has(k))return null;SOC.pend.add(k);if(SOC.d)try{patch(SOC.d)}catch(e){}if(ok)A.say(ok);SOC.kick();
+      const job=(SOC.q||Promise.resolve()).then(async()=>{let r=null,bad=false;try{r=await SOC.rpc(action,p)}catch(e){bad=true;A.say(e.message||'沒有成功，請再試一次。',1)}SOC.pend.delete(k);if(!SOC.pend.size){if(!bad&&r&&r.social)SOC.set(r.social);else if(bad||r&&!r.social){SOC.at=0;SOC.load(true)}}else if(bad)SOC.at=0;return r});SOC.q=job.catch(()=>{});return job}
+    if(SOC.busy)return null;SOC.busy=action+(p.id||'');if(patch&&SOC.d)try{patch(SOC.d)}catch(e){}SOC.kick();let r=null;try{r=await SOC.rpc(action,p);if(r.social){SOC.busy='';SOC.set(r.social)}if(ok)A.say(ok)}catch(e){A.say(e.message||'沒有成功，請再試一次。',1);SOC.at=0}SOC.busy='';SOC.kick();if(!r)SOC.load(true);return r},
   /* v28.14.05 好友動作：畫面馬上改、馬上能按下一個，後端在背景存；對方的畫面也會馬上跳出來 */
   sent:new Set(),async quick(action,id,patch,ok){if(action==='add'){if(SOC.sent.has(id))return;SOC.sent.add(id)}if(patch&&SOC.d)try{patch(SOC.d)}catch(e){}if(ok)A.say(ok);SOC.kick();
     SOC.q=(SOC.q||Promise.resolve()).then(async()=>{for(let i=0;;i++)try{const r=await SOC.rpc(action,{id,lite:true});if(window.RT&&RT.signal&&action!=='refuse')RT.signal(action==='add'?'f':'a',id);if(r.social)SOC.set(r.social);else{clearTimeout(SOC.qt);SOC.qt=setTimeout(()=>SOC.load(true),action==='add'?6000:800)}return}catch(e){if(i<2&&/連線|逾時|人數較多/.test(e.message||'')){await new Promise(k=>setTimeout(k,900));continue}SOC.sent.delete(id);A.say(e.message||'沒有成功，請再試一次。',1);SOC.load(true);return}});return SOC.q},
   /* 獎勵走打怪的存檔 */
-  async gain(a,p,patch){if(SOC.busy)return null;SOC.busy='gain';if(patch&&SOC.d)try{patch(SOC.d)}catch(e){}SOC.kick();const r=await A.H.call('so.'+a,p||{});SOC.busy='';if(!r)SOC.load(true);else{SOC.at=0;A.refresh()}SOC.kick();return r},
+  async gain(a,p,patch){
+    if(patch){const k='gain'+a+JSON.stringify(p||{});if(SOC.pend.has(k))return null;SOC.pend.add(k);if(SOC.d)try{patch(SOC.d)}catch(e){}SOC.kick();const r=await A.H.call('so.'+a,p||{});SOC.pend.delete(k);SOC.at=0;if(r)A.refresh();if(!r&&!SOC.pend.size)SOC.load(true);SOC.kick();return r}
+    if(SOC.busy)return null;SOC.busy='gain';if(patch&&SOC.d)try{patch(SOC.d)}catch(e){}SOC.kick();const r=await A.H.call('so.'+a,p||{});SOC.busy='';if(!r)SOC.load(true);else{SOC.at=0;A.refresh()}SOC.kick();return r},
   left(){const d=SOC.d;if(!d)return{mail:0,friend:0,ad:0,guild:0};const m=d.mail.filter(x=>!x.got&&Object.keys(x.gift).length).length,g=d.guild;return{mail:m,friend:d.asks.length+(d.hearts?1:0),ad:d.ad?Math.max(0,d.ad.n-d.ad.used):0,guild:g&&!g.mob.won&&!g.mob.me?1:0}},
   tier,KN};
 /* ---- 小人 ---- */
