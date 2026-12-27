@@ -147,3 +147,15 @@ body[data-page=online] #productModal.product-modal:has(>.ok-sheet){inset:8px!imp
 .td-how{margin:10px 0 0;color:var(--mut);line-height:1.7}
 .td-pg{display:flex;gap:8px;align-items:end;justify-content:center;margin:12px 0;scroll-margin-top:80px}.td-pg label{display:grid;gap:2px;font-size:14px;color:var(--mut)}.td-pg select{min-height:44px;padding:0 10px;border:2px solid var(--deep);background:#fff;color:var(--deep);font:inherit;font-size:16px}.td-lucky{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}.td-lucky b{margin-right:4px}.td-lucky .td-btn{min-width:64px;margin:0}.td-lucky label{display:flex;gap:8px;align-items:center;min-height:44px;margin-left:auto}.td-lucky input{width:22px;height:22px}
 @media(max-width:640px){.td-lucky b{width:100%}.td-lucky .td-btn{flex:1;min-width:0;padding-inline:6px}.td-lucky label{width:100%;margin:0}.td-pg .td-btn{padding-inline:12px}.td-pg select{max-width:150px}}
+
+/* v28.14.27 購買抽獎券 */
+.td-buy .td-for{display:grid;gap:4px;padding:12px 14px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.td-paying{padding:28px 8px;text-align:center}
+.td-paying i{display:block;width:46px;height:46px;margin:0 auto 18px;border:5px solid #d5deef;border-top-color:#06c755;border-radius:50%!important;animation:tdPay .9s linear infinite}
+@keyframes tdPay{to{transform:rotate(1turn)}}
+.td-paying .bar{height:10px;margin:16px auto 8px;max-width:320px;border-radius:5px;background:#d5deef;overflow:hidden}
+.td-paying .bar b{display:block;width:4%;height:100%;background:#06c755;transition:width .5s linear}
+.td-paying .sec{color:var(--mut);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.td-paying i{animation:none}.td-paying .bar b{transition:none}}
+.td-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}.td-chips .td-btn{flex:1 1 70px;margin:0;min-width:0;padding-inline:6px}.td-chips [aria-pressed=true]{background:var(--deep);color:#fff}
+.td-buy .td-aft{text-align:center;color:var(--mut)}

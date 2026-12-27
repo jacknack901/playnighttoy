@@ -28,6 +28,8 @@ D.head.insertAdjacentHTML('beforeend',`<style>
 .pn-japan a{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;padding:10px 16px;background:#b3261e;color:#fff;font-size:16px;line-height:1.5;text-decoration:none}.pn-cup a{background:#1f4fb0}.pn-top{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0 6px 0 0;background:#16244a;text-decoration:none}.pn-top svg{display:block;width:32px;height:32px}.pn-top b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);padding:2px 5px;background:#d9363e;color:#fff;font:700 12px/1.300 "Noto Sans TC",sans-serif;white-space:nowrap;box-shadow:0 0 0 2px #101b38}.pn-top b[hidden]{display:none}.pn-top.on{background:#2a4182}.pn-top:focus-visible{outline:3px solid #ffd04a;outline-offset:2px}@media(prefers-reduced-motion:no-preference){.pn-top .sp{transform-origin:16px 16px}.pn-top.on .sp{animation:pntop 1.200s cubic-bezier(.2,.7,.2,1) 3}.pn-top:hover .sp{animation:pntop .9s linear infinite}@keyframes pntop{to{transform:rotate(360deg)}}}@media(max-width:374px){.pn-top{width:38px;height:42px;margin-right:4px}.pn-top svg{width:28px;height:28px}}
 @media(max-width:374px){.pn-top{}.site-header .brand:has(~ .head-actions .pn-top) .name{display:none!important}}@media(min-width:1025px) and (max-width:1500px){.pn-top~[data-open-cart]~.store-btn{display:none!important}}
 .pn-japan a :is(b,span){color:#fff!important}@media(max-width:700px){.pn-japan a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;text-align:left}.pn-japan a b{font-size:16px}.pn-japan a span{grid-row:2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;line-height:1.4}.pn-japan a i{grid-area:1/2/3/3;white-space:nowrap}}
+.pn-new{position:relative}.pn-new a{background:#5b2a9d;padding-right:60px}.pn-new button{position:absolute;right:6px;top:50%;width:44px;height:44px;transform:translateY(-50%);border:0;background:none;color:#fff;font-size:24px;line-height:1;cursor:pointer}.pn-new button:focus-visible{outline:3px solid #ffd04a;outline-offset:-3px}
+.pn-push{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 16px;padding:14px 16px;border-radius:12px;background:#fff;color:#1d2b4f;box-shadow:inset 0 0 0 1px #c9d4ea}.pn-push div{flex:1 1 220px;min-width:0}.pn-push b{font-size:17px}.pn-push p{margin:2px 0 0;font-size:15px;line-height:1.6}.pn-push .bad{color:#b3261e;font-weight:700}.pn-push :is(button,a){min-height:48px;display:inline-flex;align-items:center;padding:0 18px;border:1.5px solid #9fb0d0;border-radius:12px;background:#fff;color:#1d2b4f;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}.pn-push .go{border-color:#5b2a9d;background:#5b2a9d;color:#fff}.pn-push button:disabled{opacity:.6}
 .pn-japan b{font-size:18px}.pn-japan i{padding:6px 14px;background:#ffd04a;color:#1d2b4f;font-style:normal;font-weight:700}.pn-japan a:focus-visible{outline:3px solid #1d2b4f;outline-offset:-3px}
 #fukubukuro2027 .fuku-buy-btn.is-off,#fukubukuro2027 .fuku-guarantee>a.is-off{opacity:.6;pointer-events:none}
 </style>`);
@@ -54,14 +56,14 @@ function cup(){
   let j=null;try{j=JSON.parse(set.cup_live||'null')}catch(e){}topIcon(j);const n=news();
   if(!(j&&j.live)&&n&&n.at>seenNews()&&D.body.dataset.page!=='cup')j={news:n,id:1};
   const old=$('.pn-cup');if(!j||!j.id||D.body.dataset.page==='cup'){old?.remove();return}
-  const d=new Date((j.start||0)+288e5),html=j.news?`<a href="./cup.html"><b>陀螺比賽公告</b><span>${esc(j.news.t)}</span><i>看比賽</i></a>`:`<a href="./cup.html?id=${encodeURIComponent(j.id)}"><b>${j.live?'陀螺比賽進行中':(esc(j.lv||'')||'陀螺比賽')+'報名中'}</b><span>${esc(j.name)}${j.live?'':`，${d.getUTCMonth()+1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`}</span><i>${j.live?'看誰打誰':'我要報名'}</i></a>`,head=$('.pn-japan')||$('.site-header');
+  const d=new Date((j.start||0)+288e5),html=j.news?`<a href="./cup.html"><b>陀螺比賽公告</b><span>${esc(j.news.t)}</span><i>看比賽</i></a>`:`<a href="./cup.html?id=${encodeURIComponent(j.id)}"><b>${j.live?'陀螺比賽進行中':(esc(j.lv||'')||'陀螺比賽')+'報名中'}</b><span>${esc(j.name)}${j.live?'':`，${d.getUTCMonth()+1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`}</span><i>${j.live?'看誰打誰':'我要報名'}</i></a>`,head=$('.pn-japan:not(.pn-new)')||$('.pn-new')||$('.site-header');
   if(old){if(old.__h!==html){old.innerHTML=html;old.__h=html}return}
   if(!head)return;const box=D.createElement('div');box.className='pn-japan pn-cup';box.innerHTML=html;box.__h=html;head.after(box);
 }
 /* 日本代購進行中，每一頁上方都放入口 */
 function japan(){
   let j=null;try{j=JSON.parse(set.japan_live||'null')}catch(e){}
-  const old=$('.pn-japan:not(.pn-cup):not(.pn-cs)'),end=j&&j.end?new Date(j.end+':00+08:00').getTime():0;
+  const old=$('.pn-japan:not(.pn-cup):not(.pn-cs):not(.pn-new)'),end=j&&j.end?new Date(j.end+':00+08:00').getTime():0;
   if(!j||!j.open||(end&&Date.now()>=end)||D.body.dataset.page==='japan'){old?.remove();return}
   const html=`<a href="./japan.html"><b>日本代購進行中</b><span>${esc(j.name)}，現在可以喊單</span><i>去選購</i></a>`,head=$('.site-header');
   if(old){if(old.__h!==html){old.innerHTML=html;old.__h=html}return}
@@ -75,6 +77,40 @@ function consign(){
   if(set.consign!=='1'||!(mb||/^(home|index)$/.test(pg)&&set.consign_has==='1')||!head){old?.remove();return}
   if(old)return;const box=D.createElement('div');box.className='pn-japan pn-cs';box.innerHTML='<a href="./consign.html"><b>會員寄賣</b><span>'+(mb?'把收藏寄到店裡，我們幫你賣':'逛會員的收藏，也能拿來賣')+'</span><i>'+(mb?'去申請':'去看看')+'</i></a>';if(mb)box.firstChild.href='./consign.html#sell';head.after(box);
 }
+/* v28.14.27 新套組上線：每一頁上方放一條，按過或關掉就不再出現，最多放 7 天 */
+const NK='wanye:newSets',seenSets=()=>{try{return Number(localStorage.getItem(NK))||0}catch(e){return 0}},seeSets=a=>{try{localStorage.setItem(NK,String(Math.max(a,seenSets())))}catch(e){}};
+function newSets(){
+  const old=$('.pn-new');let l=[];try{l=JSON.parse(set.new_sets||'[]')}catch(e){}l=l.filter(x=>x&&x.t&&x.a<=Date.now()&&x.a>Date.now()-6048e5&&x.a>seenSets()).sort((a,b)=>b.a-a.a);
+  if(!l.length){old?.remove();return}
+  const x=l[0],to=l.length>1?'./online.html'+(l.every(y=>y.k==='ld')?'?mode=timed':''):x.k==='ld'?'./online.html?mode=timed&set='+encodeURIComponent(x.i):'./online.html',html=`<a href="${esc(to)}"><b>新套組上線</b><span>${esc(x.t)}${l.length>1?`，共 ${l.length} 套`:''}</span><i>去看看</i></a><button type="button" aria-label="關閉新套組通知">×</button>`,head=$('.site-header');
+  if(old){old.__a=x.a;if(old.__h!==html){old.innerHTML=html;old.__h=html}return}
+  if(!head)return;const box=D.createElement('div');box.className='pn-japan pn-new';box.innerHTML=html;box.__h=html;box.__a=x.a;head.after(box);
+  box.addEventListener('click',e=>{const b=e.target.closest('a,button');if(!b)return;seeSets(box.__a);if(b.tagName==='BUTTON')box.remove()});
+}
+/* 手機通知：由客人自己按才會開，不會一進來就跳詢問 */
+const PU={st:'',msg:'',bad:false},PKEY='wanye:push',ios=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,inApp=()=>/\bLine\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent),alone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const can=()=>'serviceWorker' in navigator&&'PushManager' in W&&'Notification' in W,isOn=()=>{try{return can()&&Notification.permission==='granted'&&localStorage.getItem(PKEY)==='1'}catch(e){return false}};
+const keyOf=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),limit=(p,ms,t)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error(t)),ms))]);
+W.PN_PUSH={html(){
+  if(!text('push_key'))return '';const m=PU.msg?`<p class="${PU.bad?'bad':''}" role="${PU.bad?'alert':'status'}">${esc(PU.msg)}</p>`:'';
+  if(isOn())return `<div class="pn-push on"><div><b>新套組通知已開啟</b>${m||'<p>有新套組上線，手機會跳通知。</p>'}</div><button type="button" data-push="off"${PU.st?' disabled':''}>${PU.st?'關閉中…':'關閉'}</button></div>`;
+  if(can())return `<div class="pn-push"><div><b>新套組上線通知你</b>${m||(Notification.permission==='denied'?'<p>通知被關掉了。請到手機或瀏覽器的設定，把這個網站的通知打開。</p>':'<p>不用一直回來看，上架就跳通知。</p>')}</div>${Notification.permission==='denied'?'':`<button type="button" class="go" data-push="on"${PU.st?' disabled':''}>${PU.st?'開啟中…':'開啟通知'}</button>`}</div>`;
+  const line=esc(W.WANWAN_OFFICIAL_LINE_URL||LINKS.link_line),how=inApp()?'你現在是在 App 裡面看，收不到通知。請用 '+(ios()?'Safari':'Chrome')+' 開這個網站'+(ios()?'，再加到主畫面':'')+'，或加官方 LINE。':ios()&&!alone()?'iPhone 要先按 Safari 的分享，選「加入主畫面」，再從主畫面打開，就能開啟通知。':'這個瀏覽器不支援通知，可以加官方 LINE。';
+  return `<div class="pn-push"><div><b>新套組上線通知你</b><p>${how}</p></div><a href="${line}" target="_blank" rel="noopener">加官方 LINE</a></div>`},
+ async go(a){
+  if(PU.st)return;PU.st=a;PU.msg='';PU.bad=false;paintPush();
+  try{
+    const ask=a==='on'?await Notification.requestPermission():'';if(a==='on'&&ask!=='granted')throw new Error(ask==='denied'?'你選了不允許。要收通知，請到瀏覽器設定打開。':'還沒有允許通知，請再按一次並選「允許」。');
+    await navigator.serviceWorker.register('./sw-v281217.js?v=281427a');const reg=await limit(navigator.serviceWorker.ready,15000,'通知沒有準備好，請重新整理再試。');let sub=await reg.pushManager.getSubscription();
+    if(a==='on'){const k=keyOf(text('push_key'));if(sub&&sub.options.applicationServerKey&&btoa(String.fromCharCode(...new Uint8Array(sub.options.applicationServerKey)))!==btoa(String.fromCharCode(...k))){await sub.unsubscribe();sub=null}
+      sub=sub||await limit(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k}),20000,'瀏覽器沒有回應，請再試一次。');
+      const g=n=>localStorage.getItem(n)||'',r=await WANYE_RPC.write('newsPushV281427',[{action:'on',url:sub.endpoint},g('wanye:memberToken'),g('wanye:deviceId')],45000);localStorage.setItem(PKEY,'1');PU.msg=r.code>=200&&r.code<300?'開好了。等一下會收到一則測試通知。':'開好了，但是測試通知沒有送成功（代碼 '+(r.code||'無回應')+'）。沒收到通知的話，請加官方 LINE。'}
+    else{localStorage.removeItem(PKEY);if(sub){const u=sub.endpoint;await sub.unsubscribe();WANYE_RPC.write('newsPushV281427',[{action:'off',url:u},'',''],45000).catch(()=>{})}PU.msg='已經關閉。'}
+  }catch(e){PU.bad=true;PU.msg=/不支援的公開 API|不允許|不支援的操作/.test(e.message||'')?'通知功能正在準備中，請晚點再來。':e.name==='AbortError'?'這個瀏覽器連不到通知服務，請換 Chrome 或加官方 LINE。':e.message||'沒有開成功，請再試一次。'}
+  PU.st='';paintPush();
+ }};
+const paintPush=()=>$$('.pn-push').forEach(x=>{x.outerHTML=W.PN_PUSH.html()});
+D.addEventListener('click',e=>{const b=e.target.closest('[data-push]');if(b&&!b.disabled)W.PN_PUSH.go(b.dataset.push)});
 /* 沒有人寄賣時，商城完全不載入這支 */
 function shelf(){const go=set.consign==='1'&&set.consign_has==='1';if(W.CSSHELF)return W.CSSHELF.on(go);if(!go||shelf.t)return;shelf.t=1;const s=D.createElement('script');s.src='./consign-shelf-v281422.js?v=281422a';s.onerror=()=>{shelf.t=0;s.remove()};D.head.append(s)}
 function links(){
@@ -136,7 +172,7 @@ function popup(){
 }
 function paint(){
   const off=Object.keys(OFF).filter(k=>!on(k)).map(k=>OFF[k]).join(' ');D.documentElement.dataset.off=off;
-  links();store();notice();japan();cup();consign();fuku();popup();
+  links();store();notice();japan();cup();consign();newSets();fuku();popup();if($('.pn-push'))paintPush();
   say($('.home-new-section h2'),text('home_new_title')||null);say($('.home-closing-preview h2'),text('home_closing_title')||null);
   W.dispatchEvent(new CustomEvent('wanye:site',{detail:set}));
 }

@@ -15,7 +15,7 @@ var routeAssets={
     ['./ui-v281114.css?v=281269a','style'],['./member-v281212.css?v=281268a','style'],['./app-v281212-member.js?v=281299a','script']
   ],
   'online.html':[
-    ['./ui-v281114.css?v=281269a','style'],['./online-ui-v281263.css?v=281408a','style'],['./online-ui-v281263.js?v=281263a','script'],
+    ['./ui-v281114.css?v=281269a','style'],['./online-ui-v281263.css?v=281427a','style'],['./online-ui-v281263.js?v=281263a','script'],
     ['./app-v281108.js?v=281263a','script'],['./online-group-v281213.js?v=281263a','script']
   ],
   'activities.html':[
@@ -111,7 +111,7 @@ function idleRoutePrefetch(){
 function registerFastCache(){
   try{
     if('serviceWorker' in navigator){
-      navigator.serviceWorker.register('./sw-v281217.js?v=281401b').catch(function(e){console.warn('[perf] service worker skipped',e)});
+      navigator.serviceWorker.register('./sw-v281217.js?v=281427a').catch(function(e){console.warn('[perf] service worker skipped',e)});
     }
   }catch(e){}
 }
