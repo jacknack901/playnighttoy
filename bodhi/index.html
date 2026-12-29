@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>頑夜廟</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--lac:#4c3032;--lac2:#6b4541;--deep:#35211f;--gold:#f3b843;--pale:#ffe9b8;--cream:#fff6e4;--ink:#4a2614;--frame:linear-gradient(150deg,#fff3b8,#f2b440 28%,#b8741e 52%,#ffe48c 74%,#c98426);--red:#c8202c;--jade:#14655c;--f:"LXGW WenKai TC","Kaiti TC","BiauKai","DFKai-SB","Noto Serif TC","PingFang TC",serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--deep);color:var(--cream);font:17px/1.6 var(--f);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+.btn{position:relative;min-height:50px;padding:8px 26px;border-radius:999px;background:radial-gradient(ellipse 60% 34% at 34% 20%,#fffbe2,#fff6c000 90%),linear-gradient(#ffdf7c,#f6b63c 55%,#dd8f22);color:var(--ink);font-weight:700;font-size:19px;box-shadow:0 5px 0 #a3631a,0 9px 14px #2a100a66,inset 0 -4px 6px #b86c1666,inset 0 2px 2px #fffbe0;white-space:nowrap}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #a3631a,inset 0 2px 2px #fffbe0}
+.btn.alt{background:radial-gradient(ellipse 60% 34% at 34% 20%,#b98a7e88,#0000 90%),linear-gradient(#8a5d55,#5d3c3a);color:var(--pale);box-shadow:0 5px 0 #38211f,inset 0 0 0 2px #d8a04a,inset 0 2px 2px #ffe9c866}
+.btn:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 在頑夜村裡打開時，左上角留給「回村子」 */
+.in #hud{padding-left:112px}
+</style>
+<script>if(parent!==window)document.documentElement.classList.add("in")</script>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hud{position:fixed;inset:0 0 auto;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;pointer-events:none;z-index:5}
+#meter{flex:1;max-width:520px;margin-inline:auto;transition:opacity .4s}
+#meter .row{display:flex;justify-content:space-between;font-weight:700;font-size:16px;text-shadow:0 1px 3px #000a;padding-inline:6px}
+#bar{height:26px;border-radius:999px;background:linear-gradient(#2c1917,#4a2e2a) padding-box,var(--frame) border-box;border:4px solid transparent;padding:2px;box-shadow:0 4px 10px #3a14104d,inset 0 3px 5px #0008}
+#fill{height:100%;width:0;border-radius:999px;background:linear-gradient(#fffbe0 0 14%,#ffe07a 30%,#ffb02e 62%,#ee7a26);box-shadow:inset 0 -2px 3px #b8501688}
+#meter.full #bar{animation:pul 1s infinite alternate}@keyframes pul{to{box-shadow:0 0 22px 6px #ffd65c}}
+.ic{pointer-events:auto;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 34% 26%,#b08478,#6b4541 46%,#432a2a) padding-box,var(--frame) border-box;border:3.5px solid transparent;box-shadow:0 4px 9px #3a141055,inset 0 2px 2px #ffffff40;display:grid;place-items:center;flex:none}
+.ic svg{width:25px;height:25px;fill:none;stroke:var(--pale);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#title{position:fixed;top:11%;left:0;right:0;text-align:center;pointer-events:none;z-index:4;transition:opacity .6s}
+#title h1{font-size:clamp(44px,12vw,72px);line-height:1.1;letter-spacing:.06em;color:transparent;background:linear-gradient(#fffbe4 18%,#ffd968 46%,#f0a02c 62%,#ffe79a 84%);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:0;filter:drop-shadow(0 2px 0 #9a5a1a) drop-shadow(0 3px 0 #7a4214) drop-shadow(0 6px 8px #1a3a1e99)}
+#title p{font-size:18px;display:inline-block;margin-top:10px;padding:4px 18px;border-radius:999px;background:linear-gradient(#7a514b,#4c3032) padding-box,var(--frame) border-box;border:3px solid transparent;color:#ffeab8;box-shadow:0 4px 10px #1a2a1e66}#title{padding-inline:12px}
+.plate{position:fixed;z-index:3;writing-mode:vertical-rl;background:linear-gradient(100deg,#e8584c,#c8332f 40%,#a52526) padding-box,var(--frame) border-box;border:4.5px solid transparent;box-shadow:0 6px 14px #3a141066,inset 2px 3px 3px #ffb8a066,inset -2px -3px 5px #6a1212aa;color:#fff0b4;text-shadow:0 1.5px 1px #7a1a14;font-weight:700;padding:14px 7px;border-radius:14px;opacity:0;transform:translateY(-16px);transition:.7s;pointer-events:none;line-height:1.25;white-space:nowrap}
+.plate.on{opacity:1;transform:none}
+#pn{font-size:clamp(21px,3.1vh,30px);letter-spacing:.08em}#pb{font-size:clamp(16px,2.2vh,21px);letter-spacing:.06em}
+#fan{position:fixed;left:0;top:0;z-index:4}
+#fan button{position:absolute;transition:transform .5s cubic-bezier(.2,1.3,.4,1),opacity .4s}
+#fan button:hover{z-index:9;filter:brightness(1.12)}
+.lb{border-radius:8px;background:linear-gradient(100deg,#fffbe6,#ffefb0 45%,#eec262);border:0;box-shadow:inset 0 0 0 1.6px #c8843a,inset 2px 2px 2px #fff,0 3px 6px #5a240a66!important;color:var(--red);font-weight:700;display:flex;justify-content:center;padding-top:6px;line-height:1;box-shadow:0 2px 5px #0005}
+.tb{border-radius:7px;border:2px solid var(--gold);background:radial-gradient(circle at 46% 46%,#fff6c4,#f3b843 9%,#b8741e 11%,transparent 12%),repeating-conic-gradient(from 0deg,#ffe28a3a 0 7.5deg,transparent 7.5deg 15deg),linear-gradient(140deg,#5a8ed0,#2f5aa0 50%,#1f3f7a);box-shadow:0 4px 8px #3a141066,inset 0 0 0 3px #2a4f90,inset 0 0 0 4.4px #f5bd45,inset 3px 4px 4px #ffffff55}
+#held{position:fixed;z-index:4;transform:translate(-50%,-50%);transition:left .8s cubic-bezier(.4,0,.2,1),top .8s cubic-bezier(.4,0,.2,1),transform .8s;filter:drop-shadow(0 0 14px #ffe28a)}
+#sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(680px,100%);z-index:6;padding:16px 18px max(18px,env(safe-area-inset-bottom));background:linear-gradient(#7d534d,#5a3a38 40%,#442b2b) padding-box,var(--frame) border-box;border-radius:28px 28px 0 0;border:5px solid transparent;border-bottom:0;box-shadow:0 -8px 24px #3a141055,inset 0 3px 3px #ffe9c859;text-align:center;transition:transform .45s cubic-bezier(.2,.9,.3,1)}
+#sheet.off{transform:translate(-50%,110%)}
+#sheet p{font-size:18px;line-height:1.5;text-wrap:balance}#sheet h2{font-size:22px;line-height:1.3;color:#ffdf8a}
+#sheet small{font-size:15px;color:#f3cfae;display:block;line-height:1.45}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.who{color:#ffdf8a;font-weight:700}
+#inc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:10px}
+#inc button{background:linear-gradient(#fff4dc,#f3d6a6);color:#5a3018;border-radius:16px;padding:4px 2px 7px;box-shadow:inset 0 0 0 2.5px #d89a42,inset 0 3px 3px #fff,0 4px 0 #a3713a;line-height:1.25;font-size:16px}
+#inc button:hover{filter:brightness(1.06)}#sheet #inc small{color:#8a5a38}
+#inc canvas{width:100%;height:78px;display:block}
+#inc small{font-size:13px;padding-inline:2px}
+@media(max-width:560px){#inc{grid-template-columns:repeat(3,minmax(0,1fr))}#inc canvas{height:62px}#sheet{padding-inline:12px}#inc small{display:none}}
+#sutra{font-size:24px!important;font-weight:700;letter-spacing:.1em;color:#d89a78;min-height:36px}#sutra b{color:#ffe28a}
+#sutra+small{margin-top:2px}
+.chant{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:nowrap}.chant p{flex:0 1 330px}#sheet .chant+small{margin-top:6px}
+@media(max-width:560px){#sutra{font-size:21px!important;letter-spacing:.04em}}
+</style>
+<div id="boot"><p>香爐點燈中</p><div><i></i></div></div>
+<style>#boot{position:fixed;inset:0;z-index:50;display:grid;place-content:center;gap:14px;text-align:center;background:linear-gradient(#f59a64,#ffd592 60%,#e8a06c);transition:opacity .6s}#boot.off{opacity:0;pointer-events:none}#boot p{font-size:26px;font-weight:700;color:#6b3a1c}#boot div{width:240px;height:22px;border-radius:99px;background:#6b4541;padding:4px;box-shadow:0 0 0 4px #f3b843}#boot i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(#fff3b0,#f6b63c);transition:width .3s}</style>
+<canvas id="stage" aria-label="菩提樹下的香爐與法輪"></canvas>
+<div id="title"><h1>頑夜廟</h1><p>點一炷香，轉動法輪，看看今天誰來見你</p></div>
+<div id="hud">
+ <button class="ic" id="bMenu" aria-label="選單"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+ <button class="ic" id="bSnd" aria-label="關閉聲音" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path id="sw" d="M16.5 9a4.5 4.5 0 010 6M19 6.5a8 8 0 010 11"/></svg></button>
+ <div id="meter" style="opacity:0"><div class="row"><span>顯靈值</span><span id="laps">法輪 0 圈</span><span id="pct">0</span></div><div id="bar" role="progressbar" aria-label="顯靈值" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div></div>
+ <button class="ic" id="bCol" aria-label="打開收藏庫"><svg viewBox="0 0 24 24"><path d="M4 10h16v10H4zM3 6h18v4H3zM10 13h4"/></svg></button>
+</div>
+<div class="plate" id="pn"></div><div class="plate" id="pb"></div>
+<button id="ff" hidden>點畫面可以快轉</button><div id="fan"></div><div id="held" hidden></div>
+<section id="sheet" class="off" aria-live="polite"></section>
+<style>
+#modal{position:fixed;inset:0;z-index:20;background:#2a1512d9;overflow-y:auto;overscroll-behavior:contain;display:grid;place-items:center;padding:18px 14px}
+.box{width:min(880px,100%);background:linear-gradient(#7d534d,#5a3a38 40%,#442b2b) padding-box,var(--frame) border-box;border:6px solid transparent;border-radius:30px;box-shadow:0 14px 50px #1a0806aa,inset 0 4px 4px #ffe9c84d;padding:clamp(18px,3vw,30px);position:relative;animation:pop .45s cubic-bezier(.2,1.2,.4,1)}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.96)}}
+.box h2{font-size:clamp(26px,5vw,34px);line-height:1.2;color:#ffe28a;text-align:center}
+.box .sub{text-align:center;color:#f7d8b8;margin-top:4px}
+.box .x{position:absolute;right:12px;top:12px;width:44px;height:44px;font-size:30px;line-height:1;border-radius:50%;color:var(--pale)}
+.read{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,3vw,34px);align-items:center}
+.read h3{font-size:18px;color:#ffcf6a;margin-top:14px}.read h3:first-child{margin-top:0}
+.read .say{font-size:22px;line-height:1.5;font-weight:700;color:var(--cream)}
+.read .acts{justify-content:flex-start;margin-top:20px}
+@media(max-width:640px){.read{grid-template-columns:minmax(0,1fr);justify-items:center}.read .acts{justify-content:center}}
+/* 籤紙與塔羅牌：尺寸全以 em 計，可任意縮放 */
+.lot,.tarot{position:relative;flex:none;display:block;font-size:16px;color:var(--red);text-align:center;box-shadow:0 .4em 1.4em #0007;overflow:hidden}
+.lot{width:12.6em;height:22.6em;background:linear-gradient(120deg,#fffbe8,#fff0bc 50%,#f3d48a);border-radius:.8em;padding:.7em .8em;line-height:1.2}
+.lot::before{content:"";position:absolute;inset:.4em;border-radius:.55em;border:.12em solid var(--red);pointer-events:none}
+.lot[data-g="0"]{background:linear-gradient(120deg,#fdf0e2,#f6dcc2 50%,#dcb896)}
+.lot b{display:block;font-size:1.04em;white-space:nowrap;letter-spacing:-.01em;border-bottom:.1em solid;padding:.35em 0 .4em;margin-inline:.1em}
+.lot i{font-style:normal;display:block;font-size:2.7em;font-weight:700;line-height:1.25}
+.lot u{text-decoration:none;display:block;font-size:.95em}
+.lot .v{writing-mode:vertical-rl;margin:.55em auto 0;height:9.6em;font-size:1.22em;line-height:1.5;letter-spacing:.14em;color:#4a1418;font-weight:700}
+.lot .v span{display:block}
+.lot .d{position:absolute;bottom:.8em;left:.6em;right:.6em;font-size:.86em}
+.tarot{width:13em;height:22.6em;background:linear-gradient(#fffaf0,#ffeecb) padding-box,var(--frame) border-box;border-radius:1.1em;padding:.42em;border:.3em solid transparent}
+.tarot .art{height:17.5em;border-radius:.7em;overflow:hidden;box-shadow:inset 0 0 0 .14em #d89a42}.ta{height:100%;display:grid;place-items:center;border-radius:inherit;box-shadow:inset 0 .3em .5em #ffffff88,inset 0 -.4em .7em #00000030}.tarot .ta i{width:11.4em;height:15.4em;background:url(a/tarot.webp) 0 0/600% 400%;display:block;filter:drop-shadow(0 .35em .3em #0004)}
+.tarot b{display:block;font-size:1.45em;line-height:1.25;color:#4a1418;margin-top:.12em}.tarot u{text-decoration:none;font-size:.86em;color:#8a4a20;display:block;line-height:1.1}
+.paw{position:absolute;width:3.9em;height:3.9em;translate:-50% -50%;mix-blend-mode:multiply;opacity:.88;pointer-events:none}.paw svg,.tarot .paw svg{width:100%;height:100%;overflow:visible}
+.tarot .paw{mix-blend-mode:normal;opacity:1}.tarot .paw svg{overflow:visible;stroke:#fff6e0;stroke-width:5;paint-order:stroke}
+.paw.new{animation:st .3s}@keyframes st{from{scale:1.5;opacity:0}}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,46%),1fr));gap:12px;margin-top:18px}
+.picks.c{grid-template-columns:repeat(auto-fit,minmax(min(145px,46%),1fr))}
+.picks button{background:linear-gradient(#fff6e2,#f4d9ac);color:#5a3018;border-radius:22px;padding:8px 8px 12px;box-shadow:inset 0 0 0 3px #d89a42,inset 0 4px 4px #fff,0 5px 0 #a3713a;line-height:1.35;transition:.2s}
+.picks button:hover{filter:brightness(1.05);transform:translateY(-4px)}
+.picks canvas{width:100%;height:130px;display:block}.picks b{display:block;font-size:20px;color:#7a3a18}.picks span{font-size:15px;color:#7a5238}
+#mat{position:relative;height:clamp(360px,56vh,470px);margin-top:10px;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#f3cf98,#dca466 62%,#b67a44);box-shadow:inset 0 0 0 4px #e2a94a,inset 0 0 30px #7a3a1a88;perspective:900px}
+#mat::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(92deg,#0000 0 46px,#3a14101f 46px 48px),repeating-linear-gradient(90deg,#ffdca008 0 7px,#0000 7px 19px)}
+#slip{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotateX(30deg)}
+#slip .lot,#slip .tarot{font-size:clamp(14.5px,2.4vh,18px)}#slip>*>*{pointer-events:none}
+#walk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.tabs button{min-height:44px;padding:4px 18px;border-radius:999px;box-shadow:inset 0 0 0 1.5px #d8953a;color:var(--pale)}
+.tabs [aria-selected=true]{background:var(--gold);color:var(--ink);font-weight:700}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px;min-height:260px;align-content:start}
+.shelf>*{background:linear-gradient(#fff6e2,#f4d9ac);color:#5a3018;border-radius:20px;padding:10px 6px;text-align:center;line-height:1.35;font-size:16px;display:grid;justify-items:center;align-content:start;gap:4px;box-shadow:inset 0 0 0 3px #d89a42,inset 0 4px 4px #fff,0 5px 0 #a3713a}
+.shelf canvas{width:110px;height:130px;max-width:100%}.shelf small{font-size:13px;color:#7a5238}.shelf .lot,.shelf .tarot{font-size:7px}
+.none{grid-column:1/-1;padding:44px 20px!important;font-size:18px!important}
+.big{display:grid;justify-items:center;gap:6px;text-align:center}.big canvas{width:220px;height:260px}
+.note{font-size:14px;color:#e8bfa0;text-align:center;margin-top:16px}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0}
+
+/* 固定在底部的操作列 */
+.foot{position:sticky;bottom:-18px;z-index:5;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px -8px -6px;padding:14px 8px 10px;background:linear-gradient(#50343200,#4b302f 26%);border-radius:0 0 22px 22px}
+.kw{color:#f7d8b8}
+/* 快轉提示 */
+#ff{position:fixed;left:0;right:var(--sw,0px);margin:auto;width:max-content;bottom:max(16px,env(safe-area-inset-bottom));z-index:3;padding:7px 18px;border-radius:99px;background:#3a201fb0;color:var(--pale);font-size:15px;pointer-events:none}
+/* 大片香品選單 */
+#inc.many{max-height:min(44vh,380px);overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 8px}
+#inc button{position:relative}#inc .p{background:linear-gradient(#fff3c4,#f6c866)}#inc .nw::after{content:"新";position:absolute;right:4px;top:4px;background:var(--red);color:#fff;border-radius:99px;font-size:13px;width:24px;height:24px;display:grid;place-items:center}
+#sheet{max-height:62vh;overflow-y:auto}
+/* 扇形選籤 */
+#fan{touch-action:none;display:none;transition:transform .7s cubic-bezier(.3,1.25,.5,1)}#fan.on{display:block;right:var(--sw,0px);bottom:0}#fan button.hi{filter:brightness(1.12) drop-shadow(0 0 10px #ffe28a);z-index:9}
+.bb{border-radius:8px;border:2px solid var(--gold);background:radial-gradient(circle at 50% 50%,#ffd76a 0 13%,#fff8 14% 20%,transparent 21%),repeating-conic-gradient(from 0deg,#fff6 0 15deg,transparent 15deg 30deg),linear-gradient(140deg,#fffdf6,#cfe2fa);box-shadow:0 4px 8px #3a141066,inset 0 0 0 3px #fff,inset 0 0 0 4.4px #f5bd45}
+.tarot .ta i.bi{background-image:url(a/bless.webp);background-size:400% 300%}
+/* 選單與說明 */
+.menu{display:grid;gap:12px;max-width:340px;margin:18px auto 0}.menu .btn{width:100%}
+.cupx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px;text-align:center}.cupx canvas{width:100%;height:86px;object-fit:contain}.cupx b{display:block;color:#ffe28a;font-size:20px}.cupx span{font-size:15px;line-height:1.4;display:block}
+.share img{display:block;margin:14px auto 0;max-width:100%;max-height:62vh;border-radius:14px;box-shadow:0 8px 26px #0007;-webkit-touch-callout:default}
+.shelf .off canvas{filter:brightness(0) opacity(.32)}.shelf .off{opacity:.8}
+.del{color:#f0b8a0;text-decoration:underline;min-height:44px;padding:0 12px;font-size:15px}
+.inc2 canvas{width:260px!important;height:260px!important}
+@media(max-width:560px){#hud{padding:8px;gap:6px}.ic{width:44px;height:44px}.ic svg{width:21px;height:21px}#meter .row{font-size:14px}#bar{height:22px}.read .lot,.read .tarot{font-size:13.5px}.box .x{right:6px;top:6px}.tabs{gap:6px}.tabs button{padding:4px 12px;font-size:16px}#title h1{white-space:nowrap;font-size:min(13vw,60px)}#title p{font-size:15px;white-space:nowrap;padding:4px 12px}#inc.many{max-height:40vh}}
+@media(max-height:700px){#title{top:66px}#sheet{padding-top:12px}.acts{margin-top:9px}#sheet p{font-size:17px}}
+@media(max-width:420px){.foot .btn,.acts .btn{font-size:17px;padding-inline:17px}.foot{gap:8px}}
+.sub{text-wrap:balance}
+.fus{display:inline-flex;gap:7px;vertical-align:middle}.fus i{font-style:normal;font-weight:700;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:#caa38c;background:#3a2220;box-shadow:inset 0 0 0 2px #8a5f50}
+.fus .on{color:#9c1c1c;background:radial-gradient(circle at 35% 28%,#fff6c4,#ffd04a 55%,#e09a28);box-shadow:inset 0 0 0 2px #fff0b0,0 0 10px #ffc84a88}.fus .nw{animation:fu .7s .35s cubic-bezier(.3,1.7,.5,1) backwards}@keyframes fu{from{transform:scale(0) rotate(-180deg)}}
+.fur{display:flex;gap:6px 12px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:9px;text-align:center}.fur small{margin:0}.box .fur{margin:12px 0 4px}.fur small{text-wrap:balance}
+.picks.x3{display:flex;justify-content:center}.picks.x3 button{flex:1 1 0;max-width:210px;min-width:0}@media(max-width:560px){.picks.x3{gap:8px;margin-inline:-8px}.picks.x3 canvas{height:104px}.picks.x3 b{font-size:16px}.picks.x3 span{font-size:13px;line-height:1.35;display:block;text-wrap:balance}}@media(max-height:480px){.picks.x3 canvas{height:96px}}
+@media(prefers-reduced-motion:reduce){.fus .nw{animation:none}}
+.acts.tp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:520px;margin-inline:auto;gap:10px 8px}.acts.tp .btn{padding-inline:2px;white-space:nowrap}@media(max-width:560px){.acts.tp .btn{font-size:16px}}.side .acts.tp{grid-template-columns:repeat(2,118px)}
+/* 手機橫放：說明移到右側 */
+.side #sheet{left:auto;right:0;top:0;bottom:0;width:var(--sw);max-height:none;transform:none;border-radius:26px 0 0 26px;border:5px solid transparent;border-right:0;display:grid;align-content:center;padding:12px 14px}
+.side #sheet.off{transform:translateX(110%)}.side #hud{right:var(--sw)}.side #title{right:var(--sw);top:58px}.side #title h1{font-size:38px}.side #title p{font-size:14px;margin-top:4px}
+.side #inc{grid-template-columns:repeat(3,minmax(0,1fr))}.side #inc.many{max-height:calc(100vh - 90px)}.side #inc small{display:none}.side #inc canvas{height:52px}.side .chant{flex-direction:column;gap:8px}.side .chant p{flex:none}.side .btn{white-space:normal;font-size:17px;padding-inline:18px;min-height:46px}
+.side .plate{padding:9px 4px}.side #pn{font-size:17px}.side #pb{font-size:14px}
+.side .read{grid-template-columns:auto minmax(0,1fr);justify-items:start}.side #mat{height:calc(100vh - 178px);min-height:150px;margin-top:8px}.side .box:has(#mat){padding-block:12px}.side .box:has(#mat) h2{font-size:24px}.side .box:has(#mat) .foot{margin-top:4px;padding-top:8px}.side #slip .lot,.side #slip .tarot{font-size:max(7px,calc((100vh - 190px)/21))}
+</style>
+<div id="modal" hidden></div>
+<script src="data.js?v=281432a"></script>
+<script src="more.js?v=281432a"></script>
+<script src="sprites.js?v=281432a"></script>
+<script src="core.js?v=281432a"></script>
+<script src="fx.js?v=281432a"></script>
+<script src="audio.js?v=281432a"></script>
+<script src="game.js?v=281432a"></script>
+</body>
+</html>
