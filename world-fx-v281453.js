@@ -77,7 +77,7 @@ function hero(g,u,t){
   g.save();g.translate(u.x,u.y);g.scale(u.f<0?-1:1,1);
   if(u.down>0){g.translate(-6,-3);g.rotate(-1.45)}else{g.translate(ox,oy);g.rotate(tilt);g.scale(sx,sy)}
   const d=pic(u,fr),z=d.k||1,W=d.width/z,H=d.height/z;
-  const wp=()=>{const q=u.wear;if(!q||rope||u.down>0)return;const k=q.k||1,qw=q.width/k,qh=q.height/k;g.save();g.translate(hx,hy);g.rotate(w);g.scale(ws,ws);if(u.rare>=3){g.shadowColor=['','','','#c08bff','#ffc23a','#ff5a6a'][u.rare]||'#ffc23a';g.shadowBlur=6}g.drawImage(q,-7,-(qh-6),qw,qh);g.shadowBlur=0;g.restore();
+  const wp=()=>{const q=u.wear;if(!q||rope||u.down>0)return;const k=q.k||1,qw=q.width/k,qh=q.height/k;g.save();g.translate(hx,hy);g.rotate(w);g.scale(ws,ws);if(u.rare>=3){dot(g,['','','','#c08bff','#ffc23a','#ff5a6a'][u.rare]||'#ffc23a',qw*.42,-qh*.45,qw*.75,.5+Math.sin(t/260)*.12);g.globalAlpha=1}g.drawImage(q,-7,-(qh-6),qw,qh);g.restore();
     /* 握住武器的手 */g.fillStyle='#7a4a3c';g.beginPath();g.ellipse(hx,hy,3.7,3.4,0,0,7);g.fill();g.fillStyle=SK[(u.skin||0)]||SK[1];g.beginPath();g.ellipse(hx,hy,2.9,2.7,0,0,7);g.fill()};
   if(u.dash>0){for(let i=3;i>0;i--){g.globalAlpha=.13*(4-i);g.drawImage(d,-W/2-i*11,-H+1,W,H)}g.globalAlpha=1}
   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(d,-W/2,-H+1,W,H);if(front)wp();g.restore()}
@@ -85,5 +85,5 @@ function hero(g,u,t){
 const act=(u,t,slot)=>{const q=TIME[slot]||TIME.atk;u.at={t,d:q.dur,m:u.s.m,s:slot==='s2'||slot==='s1'};return q};
 /* 傷害數字：一位一位往上疊，會心比較大 */
 function num(g,p){const u=p.a/.9,k=p.a<.09?lp(1.75,1,p.a/.09):1,s=(p.big?15:11.5)*k,y=p.y-out(u)*20,a=u>.65?(1-u)/.35:1;g.save();g.globalAlpha=cl(a);g.font=`400 ${s.toFixed(1)}px "PN Pixel","PN Pixel Full","Noto Sans TC",sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=s*.34;g.strokeStyle=p.dk||'#5a1408';g.strokeText(p.t,p.x,y);g.lineWidth=s*.16;g.strokeStyle='#fff';g.strokeText(p.t,p.x,y);const q=g.createLinearGradient(0,y-s*.8,0,y);q.addColorStop(0,p.c0||'#fff3a0');q.addColorStop(1,p.c1||'#ff8a1e');g.fillStyle=q;g.fillText(p.t,p.x,y);g.restore()}
-window.WD_FX={make,draw,skill,hero,act,num,dot,TIME,K};
+window.WD_FX={warm:c=>glow(hex(c)),make,draw,skill,hero,act,num,dot,TIME,K};
 })();

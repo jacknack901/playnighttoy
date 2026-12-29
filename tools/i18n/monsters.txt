@@ -1,0 +1,385 @@
+露珠果凍|Dew Jelly|つゆゼリー
+暗影露珠果凍|Shadow Dew Jelly|暗影のつゆゼリー
+狂化露珠果凍|Frenzied Dew Jelly|狂化つゆゼリー
+遠古露珠果凍|Ancient Dew Jelly|太古のつゆゼリー
+深淵露珠果凍|Abyss Dew Jelly|深淵のつゆゼリー
+混沌露珠果凍|Chaos Dew Jelly|混沌のつゆゼリー
+神話露珠果凍|Mythic Dew Jelly|神話のつゆゼリー
+終焉露珠果凍|Final Dew Jelly|終焉のつゆゼリー
+慢慢蝸|Slow Snail|のんびりカタツムリ
+暗影慢慢蝸|Shadow Slow Snail|暗影ののんびりカタツムリ
+狂化慢慢蝸|Frenzied Slow Snail|狂化のんびりカタツムリ
+遠古慢慢蝸|Ancient Slow Snail|太古ののんびりカタツムリ
+深淵慢慢蝸|Abyss Slow Snail|深淵ののんびりカタツムリ
+混沌慢慢蝸|Chaos Slow Snail|混沌ののんびりカタツムリ
+神話慢慢蝸|Mythic Slow Snail|神話ののんびりカタツムリ
+終焉慢慢蝸|Final Slow Snail|終焉ののんびりカタツムリ
+樹樁叔叔|Uncle Stump|切り株おじさん
+暗影樹樁叔叔|Shadow Uncle Stump|暗影の切り株おじさん
+狂化樹樁叔叔|Frenzied Uncle Stump|狂化切り株おじさん
+遠古樹樁叔叔|Ancient Uncle Stump|太古の切り株おじさん
+深淵樹樁叔叔|Abyss Uncle Stump|深淵の切り株おじさん
+混沌樹樁叔叔|Chaos Uncle Stump|混沌の切り株おじさん
+神話樹樁叔叔|Mythic Uncle Stump|神話の切り株おじさん
+終焉樹樁叔叔|Final Uncle Stump|終焉の切り株おじさん
+花苞咬咬|Bud Biter|かみつきつぼみ
+暗影花苞咬咬|Shadow Bud Biter|暗影のかみつきつぼみ
+狂化花苞咬咬|Frenzied Bud Biter|狂化かみつきつぼみ
+遠古花苞咬咬|Ancient Bud Biter|太古のかみつきつぼみ
+深淵花苞咬咬|Abyss Bud Biter|深淵のかみつきつぼみ
+混沌花苞咬咬|Chaos Bud Biter|混沌のかみつきつぼみ
+神話花苞咬咬|Mythic Bud Biter|神話のかみつきつぼみ
+終焉花苞咬咬|Final Bud Biter|終焉のかみつきつぼみ
+橫衝野豬|Rushing Boar|突進イノシシ
+暗影橫衝野豬|Shadow Rushing Boar|暗影の突進イノシシ
+狂化橫衝野豬|Frenzied Rushing Boar|狂化突進イノシシ
+遠古橫衝野豬|Ancient Rushing Boar|太古の突進イノシシ
+深淵橫衝野豬|Abyss Rushing Boar|深淵の突進イノシシ
+混沌橫衝野豬|Chaos Rushing Boar|混沌の突進イノシシ
+神話橫衝野豬|Mythic Rushing Boar|神話の突進イノシシ
+終焉橫衝野豬|Final Rushing Boar|終焉の突進イノシシ
+森林大樹王|Great Tree King|森の大樹王
+暗影森林大樹王|Shadow Great Tree King|暗影の森の大樹王
+狂化森林大樹王|Frenzied Great Tree King|狂化森の大樹王
+遠古森林大樹王|Ancient Great Tree King|太古の森の大樹王
+深淵森林大樹王|Abyss Great Tree King|深淵の森の大樹王
+混沌森林大樹王|Chaos Great Tree King|混沌の森の大樹王
+神話森林大樹王|Mythic Great Tree King|神話の森の大樹王
+終焉森林大樹王|Final Great Tree King|終焉の森の大樹王
+紅傘菇|Red Cap|赤傘キノコ
+暗影紅傘菇|Shadow Red Cap|暗影の赤傘キノコ
+狂化紅傘菇|Frenzied Red Cap|狂化赤傘キノコ
+遠古紅傘菇|Ancient Red Cap|太古の赤傘キノコ
+深淵紅傘菇|Abyss Red Cap|深淵の赤傘キノコ
+混沌紅傘菇|Chaos Red Cap|混沌の赤傘キノコ
+神話紅傘菇|Mythic Red Cap|神話の赤傘キノコ
+終焉紅傘菇|Final Red Cap|終焉の赤傘キノコ
+孢子蝠|Spore Bat|胞子コウモリ
+暗影孢子蝠|Shadow Spore Bat|暗影の胞子コウモリ
+狂化孢子蝠|Frenzied Spore Bat|狂化胞子コウモリ
+遠古孢子蝠|Ancient Spore Bat|太古の胞子コウモリ
+深淵孢子蝠|Abyss Spore Bat|深淵の胞子コウモリ
+混沌孢子蝠|Chaos Spore Bat|混沌の胞子コウモリ
+神話孢子蝠|Mythic Spore Bat|神話の胞子コウモリ
+終焉孢子蝠|Final Spore Bat|終焉の胞子コウモリ
+毛毛菇仔|Fuzzy Shroom|もふもふキノコ
+暗影毛毛菇仔|Shadow Fuzzy Shroom|暗影のもふもふキノコ
+狂化毛毛菇仔|Frenzied Fuzzy Shroom|狂化もふもふキノコ
+遠古毛毛菇仔|Ancient Fuzzy Shroom|太古のもふもふキノコ
+深淵毛毛菇仔|Abyss Fuzzy Shroom|深淵のもふもふキノコ
+混沌毛毛菇仔|Chaos Fuzzy Shroom|混沌のもふもふキノコ
+神話毛毛菇仔|Mythic Fuzzy Shroom|神話のもふもふキノコ
+終焉毛毛菇仔|Final Fuzzy Shroom|終焉のもふもふキノコ
+倒掛布偶|Hanging Doll|ぶら下がり人形
+暗影倒掛布偶|Shadow Hanging Doll|暗影のぶら下がり人形
+狂化倒掛布偶|Frenzied Hanging Doll|狂化ぶら下がり人形
+遠古倒掛布偶|Ancient Hanging Doll|太古のぶら下がり人形
+深淵倒掛布偶|Abyss Hanging Doll|深淵のぶら下がり人形
+混沌倒掛布偶|Chaos Hanging Doll|混沌のぶら下がり人形
+神話倒掛布偶|Mythic Hanging Doll|神話のぶら下がり人形
+終焉倒掛布偶|Final Hanging Doll|終焉のぶら下がり人形
+吐絲蛇|Silk Snake|糸吐きヘビ
+暗影吐絲蛇|Shadow Silk Snake|暗影の糸吐きヘビ
+狂化吐絲蛇|Frenzied Silk Snake|狂化糸吐きヘビ
+遠古吐絲蛇|Ancient Silk Snake|太古の糸吐きヘビ
+深淵吐絲蛇|Abyss Silk Snake|深淵の糸吐きヘビ
+混沌吐絲蛇|Chaos Silk Snake|混沌の糸吐きヘビ
+神話吐絲蛇|Mythic Silk Snake|神話の糸吐きヘビ
+終焉吐絲蛇|Final Silk Snake|終焉の糸吐きヘビ
+萬年菇皇|Elder Shroom Emperor|万年キノコ皇
+暗影萬年菇皇|Shadow Elder Shroom Emperor|暗影の万年キノコ皇
+狂化萬年菇皇|Frenzied Elder Shroom Emperor|狂化万年キノコ皇
+遠古萬年菇皇|Ancient Elder Shroom Emperor|太古の万年キノコ皇
+深淵萬年菇皇|Abyss Elder Shroom Emperor|深淵の万年キノコ皇
+混沌萬年菇皇|Chaos Elder Shroom Emperor|混沌の万年キノコ皇
+神話萬年菇皇|Mythic Elder Shroom Emperor|神話の万年キノコ皇
+終焉萬年菇皇|Final Elder Shroom Emperor|終焉の万年キノコ皇
+小礦石人|Little Oreling|小さな鉱石人
+暗影小礦石人|Shadow Little Oreling|暗影の小さな鉱石人
+狂化小礦石人|Frenzied Little Oreling|狂化小さな鉱石人
+遠古小礦石人|Ancient Little Oreling|太古の小さな鉱石人
+深淵小礦石人|Abyss Little Oreling|深淵の小さな鉱石人
+混沌小礦石人|Chaos Little Oreling|混沌の小さな鉱石人
+神話小礦石人|Mythic Little Oreling|神話の小さな鉱石人
+終焉小礦石人|Final Little Oreling|終焉の小さな鉱石人
+水晶刺蝟|Crystal Hedgehog|水晶ハリネズミ
+暗影水晶刺蝟|Shadow Crystal Hedgehog|暗影の水晶ハリネズミ
+狂化水晶刺蝟|Frenzied Crystal Hedgehog|狂化水晶ハリネズミ
+遠古水晶刺蝟|Ancient Crystal Hedgehog|太古の水晶ハリネズミ
+深淵水晶刺蝟|Abyss Crystal Hedgehog|深淵の水晶ハリネズミ
+混沌水晶刺蝟|Chaos Crystal Hedgehog|混沌の水晶ハリネズミ
+神話水晶刺蝟|Mythic Crystal Hedgehog|神話の水晶ハリネズミ
+終焉水晶刺蝟|Final Crystal Hedgehog|終焉の水晶ハリネズミ
+礦坑蝙蝠|Mine Bat|鉱山コウモリ
+暗影礦坑蝙蝠|Shadow Mine Bat|暗影の鉱山コウモリ
+狂化礦坑蝙蝠|Frenzied Mine Bat|狂化鉱山コウモリ
+遠古礦坑蝙蝠|Ancient Mine Bat|太古の鉱山コウモリ
+深淵礦坑蝙蝠|Abyss Mine Bat|深淵の鉱山コウモリ
+混沌礦坑蝙蝠|Chaos Mine Bat|混沌の鉱山コウモリ
+神話礦坑蝙蝠|Mythic Mine Bat|神話の鉱山コウモリ
+終焉礦坑蝙蝠|Final Mine Bat|終焉の鉱山コウモリ
+獨眼礦燈|One-Eyed Lamp|一つ目ランプ
+暗影獨眼礦燈|Shadow One-Eyed Lamp|暗影の一つ目ランプ
+狂化獨眼礦燈|Frenzied One-Eyed Lamp|狂化一つ目ランプ
+遠古獨眼礦燈|Ancient One-Eyed Lamp|太古の一つ目ランプ
+深淵獨眼礦燈|Abyss One-Eyed Lamp|深淵の一つ目ランプ
+混沌獨眼礦燈|Chaos One-Eyed Lamp|混沌の一つ目ランプ
+神話獨眼礦燈|Mythic One-Eyed Lamp|神話の一つ目ランプ
+終焉獨眼礦燈|Final One-Eyed Lamp|終焉の一つ目ランプ
+藍晶蝸牛|Blue Crystal Snail|青晶カタツムリ
+暗影藍晶蝸牛|Shadow Blue Crystal Snail|暗影の青晶カタツムリ
+狂化藍晶蝸牛|Frenzied Blue Crystal Snail|狂化青晶カタツムリ
+遠古藍晶蝸牛|Ancient Blue Crystal Snail|太古の青晶カタツムリ
+深淵藍晶蝸牛|Abyss Blue Crystal Snail|深淵の青晶カタツムリ
+混沌藍晶蝸牛|Chaos Blue Crystal Snail|混沌の青晶カタツムリ
+神話藍晶蝸牛|Mythic Blue Crystal Snail|神話の青晶カタツムリ
+終焉藍晶蝸牛|Final Blue Crystal Snail|終焉の青晶カタツムリ
+紫晶巨像|Amethyst Colossus|紫晶の巨像
+暗影紫晶巨像|Shadow Amethyst Colossus|暗影の紫晶の巨像
+狂化紫晶巨像|Frenzied Amethyst Colossus|狂化紫晶の巨像
+遠古紫晶巨像|Ancient Amethyst Colossus|太古の紫晶の巨像
+深淵紫晶巨像|Abyss Amethyst Colossus|深淵の紫晶の巨像
+混沌紫晶巨像|Chaos Amethyst Colossus|混沌の紫晶の巨像
+神話紫晶巨像|Mythic Amethyst Colossus|神話の紫晶の巨像
+終焉紫晶巨像|Final Amethyst Colossus|終焉の紫晶の巨像
+泥巴怪|Mud Monster|どろんこ怪
+暗影泥巴怪|Shadow Mud Monster|暗影のどろんこ怪
+狂化泥巴怪|Frenzied Mud Monster|狂化どろんこ怪
+遠古泥巴怪|Ancient Mud Monster|太古のどろんこ怪
+深淵泥巴怪|Abyss Mud Monster|深淵のどろんこ怪
+混沌泥巴怪|Chaos Mud Monster|混沌のどろんこ怪
+神話泥巴怪|Mythic Mud Monster|神話のどろんこ怪
+終焉泥巴怪|Final Mud Monster|終焉のどろんこ怪
+沼澤蛙魚|Swamp Frogfish|沼カエル魚
+暗影沼澤蛙魚|Shadow Swamp Frogfish|暗影の沼カエル魚
+狂化沼澤蛙魚|Frenzied Swamp Frogfish|狂化沼カエル魚
+遠古沼澤蛙魚|Ancient Swamp Frogfish|太古の沼カエル魚
+深淵沼澤蛙魚|Abyss Swamp Frogfish|深淵の沼カエル魚
+混沌沼澤蛙魚|Chaos Swamp Frogfish|混沌の沼カエル魚
+神話沼澤蛙魚|Mythic Swamp Frogfish|神話の沼カエル魚
+終焉沼澤蛙魚|Final Swamp Frogfish|終焉の沼カエル魚
+毒霧章魚|Poison Octopus|毒霧ダコ
+暗影毒霧章魚|Shadow Poison Octopus|暗影の毒霧ダコ
+狂化毒霧章魚|Frenzied Poison Octopus|狂化毒霧ダコ
+遠古毒霧章魚|Ancient Poison Octopus|太古の毒霧ダコ
+深淵毒霧章魚|Abyss Poison Octopus|深淵の毒霧ダコ
+混沌毒霧章魚|Chaos Poison Octopus|混沌の毒霧ダコ
+神話毒霧章魚|Mythic Poison Octopus|神話の毒霧ダコ
+終焉毒霧章魚|Final Poison Octopus|終焉の毒霧ダコ
+鬼火燭台|Ghost Candle|鬼火の燭台
+暗影鬼火燭台|Shadow Ghost Candle|暗影の鬼火の燭台
+狂化鬼火燭台|Frenzied Ghost Candle|狂化鬼火の燭台
+遠古鬼火燭台|Ancient Ghost Candle|太古の鬼火の燭台
+深淵鬼火燭台|Abyss Ghost Candle|深淵の鬼火の燭台
+混沌鬼火燭台|Chaos Ghost Candle|混沌の鬼火の燭台
+神話鬼火燭台|Mythic Ghost Candle|神話の鬼火の燭台
+終焉鬼火燭台|Final Ghost Candle|終焉の鬼火の燭台
+霧裡幽魂|Mist Ghost|霧の幽霊
+暗影霧裡幽魂|Shadow Mist Ghost|暗影の霧の幽霊
+狂化霧裡幽魂|Frenzied Mist Ghost|狂化霧の幽霊
+遠古霧裡幽魂|Ancient Mist Ghost|太古の霧の幽霊
+深淵霧裡幽魂|Abyss Mist Ghost|深淵の霧の幽霊
+混沌霧裡幽魂|Chaos Mist Ghost|混沌の霧の幽霊
+神話霧裡幽魂|Mythic Mist Ghost|神話の霧の幽霊
+終焉霧裡幽魂|Final Mist Ghost|終焉の霧の幽霊
+九頭沼蛇|Swamp Hydra|九頭の沼蛇
+暗影九頭沼蛇|Shadow Swamp Hydra|暗影の九頭の沼蛇
+狂化九頭沼蛇|Frenzied Swamp Hydra|狂化九頭の沼蛇
+遠古九頭沼蛇|Ancient Swamp Hydra|太古の九頭の沼蛇
+深淵九頭沼蛇|Abyss Swamp Hydra|深淵の九頭の沼蛇
+混沌九頭沼蛇|Chaos Swamp Hydra|混沌の九頭の沼蛇
+神話九頭沼蛇|Mythic Swamp Hydra|神話の九頭の沼蛇
+終焉九頭沼蛇|Final Swamp Hydra|終焉の九頭の沼蛇
+迷你雪人|Mini Snowman|ミニ雪だるま
+暗影迷你雪人|Shadow Mini Snowman|暗影のミニ雪だるま
+狂化迷你雪人|Frenzied Mini Snowman|狂化ミニ雪だるま
+遠古迷你雪人|Ancient Mini Snowman|太古のミニ雪だるま
+深淵迷你雪人|Abyss Mini Snowman|深淵のミニ雪だるま
+混沌迷你雪人|Chaos Mini Snowman|混沌のミニ雪だるま
+神話迷你雪人|Mythic Mini Snowman|神話のミニ雪だるま
+終焉迷你雪人|Final Mini Snowman|終焉のミニ雪だるま
+雪球獸|Snowball Beast|雪玉の獣
+暗影雪球獸|Shadow Snowball Beast|暗影の雪玉の獣
+狂化雪球獸|Frenzied Snowball Beast|狂化雪玉の獣
+遠古雪球獸|Ancient Snowball Beast|太古の雪玉の獣
+深淵雪球獸|Abyss Snowball Beast|深淵の雪玉の獣
+混沌雪球獸|Chaos Snowball Beast|混沌の雪玉の獣
+神話雪球獸|Mythic Snowball Beast|神話の雪玉の獣
+終焉雪球獸|Final Snowball Beast|終焉の雪玉の獣
+冰錐鳥|Icicle Bird|つらら鳥
+暗影冰錐鳥|Shadow Icicle Bird|暗影のつらら鳥
+狂化冰錐鳥|Frenzied Icicle Bird|狂化つらら鳥
+遠古冰錐鳥|Ancient Icicle Bird|太古のつらら鳥
+深淵冰錐鳥|Abyss Icicle Bird|深淵のつらら鳥
+混沌冰錐鳥|Chaos Icicle Bird|混沌のつらら鳥
+神話冰錐鳥|Mythic Icicle Bird|神話のつらら鳥
+終焉冰錐鳥|Final Icicle Bird|終焉のつらら鳥
+溜冰海獅怪|Skating Sea Lion|スケートアシカ
+暗影溜冰海獅怪|Shadow Skating Sea Lion|暗影のスケートアシカ
+狂化溜冰海獅怪|Frenzied Skating Sea Lion|狂化スケートアシカ
+遠古溜冰海獅怪|Ancient Skating Sea Lion|太古のスケートアシカ
+深淵溜冰海獅怪|Abyss Skating Sea Lion|深淵のスケートアシカ
+混沌溜冰海獅怪|Chaos Skating Sea Lion|混沌のスケートアシカ
+神話溜冰海獅怪|Mythic Skating Sea Lion|神話のスケートアシカ
+終焉溜冰海獅怪|Final Skating Sea Lion|終焉のスケートアシカ
+長牙雪豬|Tusked Snow Pig|牙の雪ブタ
+暗影長牙雪豬|Shadow Tusked Snow Pig|暗影の牙の雪ブタ
+狂化長牙雪豬|Frenzied Tusked Snow Pig|狂化牙の雪ブタ
+遠古長牙雪豬|Ancient Tusked Snow Pig|太古の牙の雪ブタ
+深淵長牙雪豬|Abyss Tusked Snow Pig|深淵の牙の雪ブタ
+混沌長牙雪豬|Chaos Tusked Snow Pig|混沌の牙の雪ブタ
+神話長牙雪豬|Mythic Tusked Snow Pig|神話の牙の雪ブタ
+終焉長牙雪豬|Final Tusked Snow Pig|終焉の牙の雪ブタ
+暴雪領主|Blizzard Lord|吹雪の領主
+暗影暴雪領主|Shadow Blizzard Lord|暗影の吹雪の領主
+狂化暴雪領主|Frenzied Blizzard Lord|狂化吹雪の領主
+遠古暴雪領主|Ancient Blizzard Lord|太古の吹雪の領主
+深淵暴雪領主|Abyss Blizzard Lord|深淵の吹雪の領主
+混沌暴雪領主|Chaos Blizzard Lord|混沌の吹雪の領主
+神話暴雪領主|Mythic Blizzard Lord|神話の吹雪の領主
+終焉暴雪領主|Final Blizzard Lord|終焉の吹雪の領主
+惡魔萊姆|Devil Lime|悪魔ライム
+暗影惡魔萊姆|Shadow Devil Lime|暗影の悪魔ライム
+狂化惡魔萊姆|Frenzied Devil Lime|狂化悪魔ライム
+遠古惡魔萊姆|Ancient Devil Lime|太古の悪魔ライム
+深淵惡魔萊姆|Abyss Devil Lime|深淵の悪魔ライム
+混沌惡魔萊姆|Chaos Devil Lime|混沌の悪魔ライム
+神話惡魔萊姆|Mythic Devil Lime|神話の悪魔ライム
+終焉惡魔萊姆|Final Devil Lime|終焉の悪魔ライム
+火尾小鬼|Firetail Imp|火の尾の小鬼
+暗影火尾小鬼|Shadow Firetail Imp|暗影の火の尾の小鬼
+狂化火尾小鬼|Frenzied Firetail Imp|狂化火の尾の小鬼
+遠古火尾小鬼|Ancient Firetail Imp|太古の火の尾の小鬼
+深淵火尾小鬼|Abyss Firetail Imp|深淵の火の尾の小鬼
+混沌火尾小鬼|Chaos Firetail Imp|混沌の火の尾の小鬼
+神話火尾小鬼|Mythic Firetail Imp|神話の火の尾の小鬼
+終焉火尾小鬼|Final Firetail Imp|終焉の火の尾の小鬼
+熔岩蟹|Lava Crab|溶岩ガニ
+暗影熔岩蟹|Shadow Lava Crab|暗影の溶岩ガニ
+狂化熔岩蟹|Frenzied Lava Crab|狂化溶岩ガニ
+遠古熔岩蟹|Ancient Lava Crab|太古の溶岩ガニ
+深淵熔岩蟹|Abyss Lava Crab|深淵の溶岩ガニ
+混沌熔岩蟹|Chaos Lava Crab|混沌の溶岩ガニ
+神話熔岩蟹|Mythic Lava Crab|神話の溶岩ガニ
+終焉熔岩蟹|Final Lava Crab|終焉の溶岩ガニ
+火苗龍仔|Ember Dragon|火の粉竜
+暗影火苗龍仔|Shadow Ember Dragon|暗影の火の粉竜
+狂化火苗龍仔|Frenzied Ember Dragon|狂化火の粉竜
+遠古火苗龍仔|Ancient Ember Dragon|太古の火の粉竜
+深淵火苗龍仔|Abyss Ember Dragon|深淵の火の粉竜
+混沌火苗龍仔|Chaos Ember Dragon|混沌の火の粉竜
+神話火苗龍仔|Mythic Ember Dragon|神話の火の粉竜
+終焉火苗龍仔|Final Ember Dragon|終焉の火の粉竜
+煤炭石人|Coal Golem|石炭ゴーレム
+暗影煤炭石人|Shadow Coal Golem|暗影の石炭ゴーレム
+狂化煤炭石人|Frenzied Coal Golem|狂化石炭ゴーレム
+遠古煤炭石人|Ancient Coal Golem|太古の石炭ゴーレム
+深淵煤炭石人|Abyss Coal Golem|深淵の石炭ゴーレム
+混沌煤炭石人|Chaos Coal Golem|混沌の石炭ゴーレム
+神話煤炭石人|Mythic Coal Golem|神話の石炭ゴーレム
+終焉煤炭石人|Final Coal Golem|終焉の石炭ゴーレム
+炎獄龍王|Inferno Dragon King|炎獄竜王
+暗影炎獄龍王|Shadow Inferno Dragon King|暗影の炎獄竜王
+狂化炎獄龍王|Frenzied Inferno Dragon King|狂化炎獄竜王
+遠古炎獄龍王|Ancient Inferno Dragon King|太古の炎獄竜王
+深淵炎獄龍王|Abyss Inferno Dragon King|深淵の炎獄竜王
+混沌炎獄龍王|Chaos Inferno Dragon King|混沌の炎獄竜王
+神話炎獄龍王|Mythic Inferno Dragon King|神話の炎獄竜王
+終焉炎獄龍王|Final Inferno Dragon King|終焉の炎獄竜王
+軟糖怪|Gummy Monster|グミ怪
+暗影軟糖怪|Shadow Gummy Monster|暗影のグミ怪
+狂化軟糖怪|Frenzied Gummy Monster|狂化グミ怪
+遠古軟糖怪|Ancient Gummy Monster|太古のグミ怪
+深淵軟糖怪|Abyss Gummy Monster|深淵のグミ怪
+混沌軟糖怪|Chaos Gummy Monster|混沌のグミ怪
+神話軟糖怪|Mythic Gummy Monster|神話のグミ怪
+終焉軟糖怪|Final Gummy Monster|終焉のグミ怪
+棒棒糖兵|Lollipop Soldier|キャンディ兵
+暗影棒棒糖兵|Shadow Lollipop Soldier|暗影のキャンディ兵
+狂化棒棒糖兵|Frenzied Lollipop Soldier|狂化キャンディ兵
+遠古棒棒糖兵|Ancient Lollipop Soldier|太古のキャンディ兵
+深淵棒棒糖兵|Abyss Lollipop Soldier|深淵のキャンディ兵
+混沌棒棒糖兵|Chaos Lollipop Soldier|混沌のキャンディ兵
+神話棒棒糖兵|Mythic Lollipop Soldier|神話のキャンディ兵
+終焉棒棒糖兵|Final Lollipop Soldier|終焉のキャンディ兵
+薑餅布偶|Gingerbread Doll|ジンジャー人形
+暗影薑餅布偶|Shadow Gingerbread Doll|暗影のジンジャー人形
+狂化薑餅布偶|Frenzied Gingerbread Doll|狂化ジンジャー人形
+遠古薑餅布偶|Ancient Gingerbread Doll|太古のジンジャー人形
+深淵薑餅布偶|Abyss Gingerbread Doll|深淵のジンジャー人形
+混沌薑餅布偶|Chaos Gingerbread Doll|混沌のジンジャー人形
+神話薑餅布偶|Mythic Gingerbread Doll|神話のジンジャー人形
+終焉薑餅布偶|Final Gingerbread Doll|終焉のジンジャー人形
+糖霜鳥|Frosting Bird|砂糖がけ鳥
+暗影糖霜鳥|Shadow Frosting Bird|暗影の砂糖がけ鳥
+狂化糖霜鳥|Frenzied Frosting Bird|狂化砂糖がけ鳥
+遠古糖霜鳥|Ancient Frosting Bird|太古の砂糖がけ鳥
+深淵糖霜鳥|Abyss Frosting Bird|深淵の砂糖がけ鳥
+混沌糖霜鳥|Chaos Frosting Bird|混沌の砂糖がけ鳥
+神話糖霜鳥|Mythic Frosting Bird|神話の砂糖がけ鳥
+終焉糖霜鳥|Final Frosting Bird|終焉の砂糖がけ鳥
+跳跳糖球|Popping Candy|はじけるキャンディ
+暗影跳跳糖球|Shadow Popping Candy|暗影のはじけるキャンディ
+狂化跳跳糖球|Frenzied Popping Candy|狂化はじけるキャンディ
+遠古跳跳糖球|Ancient Popping Candy|太古のはじけるキャンディ
+深淵跳跳糖球|Abyss Popping Candy|深淵のはじけるキャンディ
+混沌跳跳糖球|Chaos Popping Candy|混沌のはじけるキャンディ
+神話跳跳糖球|Mythic Popping Candy|神話のはじけるキャンディ
+終焉跳跳糖球|Final Popping Candy|終焉のはじけるキャンディ
+糖果女巫|Candy Witch|お菓子の魔女
+暗影糖果女巫|Shadow Candy Witch|暗影のお菓子の魔女
+狂化糖果女巫|Frenzied Candy Witch|狂化お菓子の魔女
+遠古糖果女巫|Ancient Candy Witch|太古のお菓子の魔女
+深淵糖果女巫|Abyss Candy Witch|深淵のお菓子の魔女
+混沌糖果女巫|Chaos Candy Witch|混沌のお菓子の魔女
+神話糖果女巫|Mythic Candy Witch|神話のお菓子の魔女
+終焉糖果女巫|Final Candy Witch|終焉のお菓子の魔女
+星塵水母|Stardust Jellyfish|星くずクラゲ
+暗影星塵水母|Shadow Stardust Jellyfish|暗影の星くずクラゲ
+狂化星塵水母|Frenzied Stardust Jellyfish|狂化星くずクラゲ
+遠古星塵水母|Ancient Stardust Jellyfish|太古の星くずクラゲ
+深淵星塵水母|Abyss Stardust Jellyfish|深淵の星くずクラゲ
+混沌星塵水母|Chaos Stardust Jellyfish|混沌の星くずクラゲ
+神話星塵水母|Mythic Stardust Jellyfish|神話の星くずクラゲ
+終焉星塵水母|Final Stardust Jellyfish|終焉の星くずクラゲ
+遺跡守衛|Ruin Guard|遺跡の番人
+暗影遺跡守衛|Shadow Ruin Guard|暗影の遺跡の番人
+狂化遺跡守衛|Frenzied Ruin Guard|狂化遺跡の番人
+遠古遺跡守衛|Ancient Ruin Guard|太古の遺跡の番人
+深淵遺跡守衛|Abyss Ruin Guard|深淵の遺跡の番人
+混沌遺跡守衛|Chaos Ruin Guard|混沌の遺跡の番人
+神話遺跡守衛|Mythic Ruin Guard|神話の遺跡の番人
+終焉遺跡守衛|Final Ruin Guard|終焉の遺跡の番人
+月影幽靈|Moonshadow Ghost|月影の幽霊
+暗影月影幽靈|Shadow Moonshadow Ghost|暗影の月影の幽霊
+狂化月影幽靈|Frenzied Moonshadow Ghost|狂化月影の幽霊
+遠古月影幽靈|Ancient Moonshadow Ghost|太古の月影の幽霊
+深淵月影幽靈|Abyss Moonshadow Ghost|深淵の月影の幽霊
+混沌月影幽靈|Chaos Moonshadow Ghost|混沌の月影の幽霊
+神話月影幽靈|Mythic Moonshadow Ghost|神話の月影の幽霊
+終焉月影幽靈|Final Moonshadow Ghost|終焉の月影の幽霊
+觀星巨眼|Stargazing Eye|星見の巨眼
+暗影觀星巨眼|Shadow Stargazing Eye|暗影の星見の巨眼
+狂化觀星巨眼|Frenzied Stargazing Eye|狂化星見の巨眼
+遠古觀星巨眼|Ancient Stargazing Eye|太古の星見の巨眼
+深淵觀星巨眼|Abyss Stargazing Eye|深淵の星見の巨眼
+混沌觀星巨眼|Chaos Stargazing Eye|混沌の星見の巨眼
+神話觀星巨眼|Mythic Stargazing Eye|神話の星見の巨眼
+終焉觀星巨眼|Final Stargazing Eye|終焉の星見の巨眼
+流星小龍|Meteor Dragon|流星の小竜
+暗影流星小龍|Shadow Meteor Dragon|暗影の流星の小竜
+狂化流星小龍|Frenzied Meteor Dragon|狂化流星の小竜
+遠古流星小龍|Ancient Meteor Dragon|太古の流星の小竜
+深淵流星小龍|Abyss Meteor Dragon|深淵の流星の小竜
+混沌流星小龍|Chaos Meteor Dragon|混沌の流星の小竜
+神話流星小龍|Mythic Meteor Dragon|神話の流星の小竜
+終焉流星小龍|Final Meteor Dragon|終焉の流星の小竜
+虛空星魔|Void Star Demon|虚空の星魔
+暗影虛空星魔|Shadow Void Star Demon|暗影の虚空の星魔
+狂化虛空星魔|Frenzied Void Star Demon|狂化虚空の星魔
+遠古虛空星魔|Ancient Void Star Demon|太古の虚空の星魔
+深淵虛空星魔|Abyss Void Star Demon|深淵の虚空の星魔
+混沌虛空星魔|Chaos Void Star Demon|混沌の虚空の星魔
+神話虛空星魔|Mythic Void Star Demon|神話の虚空の星魔
+終焉虛空星魔|Final Void Star Demon|終焉の虚空の星魔
+霸主|Boss|ボス

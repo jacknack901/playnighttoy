@@ -4,7 +4,7 @@
  * 加 data-i18n-off 的區塊不翻（客人自己打的字、人名）。 */
 (function(){
 'use strict';
-const KEY='wanye:lang',NAMES={'zh-TW':'繁體中文',en:'English',ja:'日本語','zh-CN':'简体中文'},V='281453a',D=document,W=window;
+const KEY='wanye:lang',NAMES={'zh-TW':'繁體中文',en:'English',ja:'日本語','zh-CN':'简体中文'},V='281455a',D=document,W=window;
 let lang='zh-TW';try{const q=new URLSearchParams(location.search).get('lang');if(q&&NAMES[q])localStorage.setItem(KEY,q);const s=localStorage.getItem(KEY);if(NAMES[s])lang=s}catch(e){}
 const set=l=>{if(!NAMES[l])return;try{localStorage.setItem(KEY,l)}catch(e){}const u=new URL(location.href);u.searchParams.delete('lang');if(u.href===location.href)location.reload();else location.replace(u.href)};
 W.I18N={lang,names:NAMES,set,t:s=>s,ready:Promise.resolve()};
@@ -23,7 +23,7 @@ if(lang==='zh-TW')return;
 D.documentElement.lang=lang;
 {const s=D.createElement('style');s.textContent='html:is([lang=en],[lang=ja]) .site-header .brand .name{display:none!important}@media(min-width:1025px) and (max-width:1500px){html:is([lang=en],[lang=ja]) .site-header :is(nav,.nav) a{padding-inline:8px!important;font-size:14px!important}}html:is([lang=en],[lang=ja]) :is(.av-btn,.bt){overflow-wrap:break-word}html[lang=en] #gDock button{font-size:12px!important;letter-spacing:-.02em}.wd-b button{font-size:13px!important}.wd-b [data-w=atk]{font-size:17px!important}';D.head.append(s)}
 const CJK=/[\u3400-\u9fff]/,cn=lang==='zh-CN';let dict=null,map=null;const memo=new Map(),NUM=/\d[\d,]*(?:\.\d+)?/g;
-const fix=s=>{let m=/^([\d.,]+) ?萬$/.exec(s);if(m)return JP?m[1]+'万':Math.round(parseFloat(m[1].replace(/,/g,''))*10)+'k';m=/^村民([0-9A-Z]{4})(.*)$/.exec(s);return m&&!CJK.test(m[2])?(JP?'村人':'Villager ')+m[1]+m[2]:null};
+const fix=s=>{let w=/^(.{2,6})(也想看的|說)$/.exec(s);if(w&&dict[w[1]]!==undefined){const n=dict[w[1]];return w[2]==='說'?JP?n+'の話':n+' says':JP?n+'も気になる':'Picks from '+n}let m=/^([\d.,]+) ?萬$/.exec(s);if(m)return JP?m[1]+'万':Math.round(parseFloat(m[1].replace(/,/g,''))*10)+'k';m=/^村民([0-9A-Z]{4})(.*)$/.exec(s);return m&&!CJK.test(m[2])?(JP?'村人':'Villager ')+m[1]+m[2]:null};
 const look=s=>{const q=fix(s);if(q!==null)return q;const n=[],k=s.replace(NUM,x=>{n.push(x);return '#'}),v=dict[k];if(v===undefined)return null;let i=0;return /#\d/.test(v)?v.replace(/#(\d)/g,(_,q)=>n[q-1]??''):v.replace(/#/g,()=>n[i++]??'')};
 const PUN={'，':', ','。':'. ','、':', ','！':'! ','？':'? ','：':': ','；':'; ','（':' (','）':') ','　':'  ','／':' / ','「':'“','」':'”','｜':' | ','・':' · ','／ ':' / '},JP=lang==='ja';
 /* 整句找不到就拆：先拆句子，每一句各自換；一句裡面再拆逗號，要每一段都認得才換，避免一句話中英夾雜。「」裡的名字照原樣 */
