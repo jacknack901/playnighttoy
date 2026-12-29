@@ -5,9 +5,10 @@ const D=document,$=(s,r=D)=>r.querySelector(s),grid=$('#kujiRateGrid');if(!grid|
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])),nt=n=>'NT$ '+Number(n||0).toLocaleString('en-US');
 const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},put=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
 const token=()=>get('wanye:memberToken'),device=()=>get('wanye:deviceId'),DEAD=/登入(已)?(失效|過期)|重新登入|裝置/,FLAG='wanye:live',READY='wanye:liveReady',DONE=['已完成','已取消','已婉拒','已逾時','已退款'],p2=n=>String(n).padStart(2,'0');
-let pub=null,mine=null,sure=false,wished={},skew=0,busy=false,msg='',bad=false,openId='',n=1,ship='到店取貨',addr='',five='',pubAt=0,askAt=0,sig='',title='',dead='',asked=0;
+let lineOn=false,pub=null,mine=null,sure=false,wished={},skew=0,busy=false,msg='',bad=false,openId='',n=1,ship='到店取貨',addr='',five='',pubAt=0,askAt=0,sig='',title='',dead='',asked=0;
 const authed=()=>!!token()&&token()!==dead,now=()=>Date.now()+skew,left=t=>{const s=Math.max(0,Math.ceil((t-now())/1000));return Math.floor(s/60)+' 分 '+p2(s%60)+' 秒'};
-const active=()=>!!mine&&!DONE.includes(mine.st),follow=()=>active()||!!(mine&&mine.owes),can=id=>!!pub&&pub.on&&pub.until>now()&&pub.ids.includes(id),seeBtn=id=>!!id&&(pub?pub.ready&&!(pub.off||[]).includes(id):get(READY)==='1');
+const find=id=>id==='RED'?(pub&&pub.pool)||null:window.WANYE_KUJI_FIND&&window.WANYE_KUJI_FIND(id);
+const active=()=>!!mine&&!DONE.includes(mine.st),follow=()=>active()||!!(mine&&mine.owes),can=id=>!!pub&&pub.on&&pub.until>now()&&pub.ids.includes(id),seeBtn=id=>id==='RED'?!!(pub&&pub.ready&&pub.pool):!!id&&(pub?pub.ready&&!(pub.off||[]).includes(id):get(READY)==='1');
 D.head.insertAdjacentHTML('beforeend',`<style>
 .kf-act{align-self:end;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;margin-bottom:14px!important;margin-top:10px!important}#kujiRateGrid .kuji-fix .kf-act .draw-cta{margin:0!important;width:100%!important;padding-left:4px!important;padding-right:4px!important;white-space:nowrap}.kf-act:has(>[data-live-draw][hidden]){grid-template-columns:1fr}
 .kf-live{background:#ffd04a!important;color:#1d2b4f!important;border-color:#1d2b4f!important}.kf-live[hidden]{display:none!important}.kf-act .draw-cta:not(.kf-live):not(:last-child){background:#fff!important}.kf-act:has(>[data-live-draw][hidden]) .draw-cta{background:#ffd04a!important}.kuji-rate-summary .kf-live{width:100%;min-height:48px;margin-top:12px}
@@ -39,20 +40,21 @@ function body(){
   const e=msg?`<p class="err" role="alert">${esc(msg)}</p>`:'',off=busy?' disabled':'',m=mine,head=m?`<p class="set">${esc(m.name)}，${m.n} 抽，${nt(m.sum)}</p>`:'';
   if(!openId&&m){
     const close='<button class="no" type="button" data-lx="close">關閉</button>',cancel=`<button class="no" type="button" data-lx="cancel"${off}>取消，不抽了</button>`;
-    const payForm=`<div class="box">${esc(m.pay)}</div><p>請匯 <b>${nt(m.sum)}</b>，然後填你匯款帳號的後五碼。</p><label>匯款帳號後五碼<input type="text" id="lvFive" inputmode="numeric" maxlength="5" autocomplete="off" value="${esc(five)}"></label>${e}<button class="go" type="button" data-lx="pay"${off}>${busy?'送出中…':'我匯好了'}</button>`;
+    const payForm=`<div class="lv-ways">${m.line||lineOn?`<button class="pn-way" type="button" data-lx="line"${off}><span class="ic l">LINE<br>Pay</span><span><b>LINE Pay</b><small>付完店家馬上知道</small></span><u>付 ${Number(m.sum).toLocaleString()}</u></button>`:''}${window.PN_WALLET&&PN_WALLET.on()?`<button class="pn-way" type="button" data-lx="coin"${off}><span class="ic">幣</span><span><b>頑夜幣</b><small>你有 ${Number(PN_WALLET.coin()).toLocaleString()} 幣</small></span><u>付 ${Number(m.sum).toLocaleString()}</u></button>`:''}</div><div class="box lv-bank">${esc(m.pay)}</div><p>或是匯款 <b>${nt(m.sum)}</b>，然後填你匯款帳號的後五碼。</p><label>匯款帳號後五碼<input type="text" id="lvFive" inputmode="numeric" maxlength="5" autocomplete="off" value="${esc(five)}"></label>${e}<button class="go" type="button" data-lx="pay"${off}>${busy?'送出中…':'我匯好了'}</button>`;
     if(m.st==='呼叫中')return `<h3>${m.ahead?`前面還有 ${m.ahead} 位，請稍等`:'正在呼叫店家'}</h3>${head}<p>${m.ahead?'輪到你時，這一頁會響鈴。':m.until?`最多再等 <b data-lt="${m.until}">${left(m.until)}</b>。沒有接到會自動取消，不會收錢。`:''}請留在這一頁，不要關掉螢幕。</p>${e}${cancel}`;
     if(m.st==='待付款')return `<h3>店家接受了，請付款</h3>${head}<p>請在 <b data-lt="${m.until}">${left(m.until)}</b> 內完成。</p>${m.note?`<p class="err">${esc(m.note)}</p>`:''}${payForm}${cancel}`;
+    if(m.st==='待確認付款'&&/^(LINEP|NCOIN)$/.test(m.last5))return `<h3>付款完成</h3>${head}<p>店家準備開視訊。這裡會出現進入視訊的按鈕，也會響鈴，請留在這一頁。</p>${e}`;
     if(m.st==='待確認付款')return `<h3>店家正在對帳</h3>${head}<p>後五碼 ${esc(m.last5)}。確認收到後，這裡會出現進入視訊的按鈕，也會響鈴。</p>${e}`;
     if(m.st==='連線中')return `<h3>輪到你了，請進視訊</h3>${head}<a class="go" href="${esc(/^https:\/\//i.test(m.meet)?m.meet:'#')}" target="_blank" rel="noopener noreferrer">進入視訊</a><p>進去後按「要求加入」，店家會讓你進來，現場抽給你看。抽完回到這一頁看結果。</p>${e}`;
-    if(m.st==='已完成')return `<h3>抽獎結果</h3>${head}<ul class="got">${m.got.map(g=>`<li>${esc(g.g)} ${esc(g.n)} × ${g.q}</li>`).join('')}</ul><p>${m.sent==='已交貨'?'獎品已經交給你了。':m.ship==='寄送'?'店家會依你填的資料寄出。':'獎品留在門市，到店報手機號碼就能領取。'}</p>${close}`;
+    if(m.st==='已完成')return `<h3>抽獎結果</h3>${head}<ul class="got">${m.got.map(g=>`<li>${g.s?`<small>${esc(g.s)}</small><br>`:''}${esc(g.g)} ${esc(g.n)} × ${g.q}</li>`).join('')}</ul><p>${m.sent==='已交貨'?'獎品已經交給你了。':m.ship==='寄送'?'店家會依你填的資料寄出。':'獎品留在門市，到店報手機號碼就能領取。'}</p>${close}`;
     if(m.owes)return `<h3>超過付款時間了</h3>${head}<p>還沒匯款的話，請不要再匯，重新按一次「線上抽」就好。</p><p>如果已經匯款，請填後五碼，店家會處理。</p><label>匯款帳號後五碼<input type="text" id="lvFive" inputmode="numeric" maxlength="5" autocomplete="off" value="${esc(five)}"></label>${e}<button class="go" type="button" data-lx="pay"${off}>我已經匯款了</button>${close}`;
     const t={'已逾時':['店家沒有接到','這次沒有收錢。可以晚點再試一次。'],'已婉拒':['店家這次沒辦法接',''],'已取消':['已經取消','這次沒有收錢。'],'待退款':['店家會退款給你',''],'已退款':['已經退款','款項已經退回。有問題請用 LINE 聯絡店家。']}[m.st]||[m.st,''];
     return `<h3>${t[0]}</h3>${head}<p>${esc([m.st==='已取消'?'':m.note,t[1]].filter(Boolean).join('。'))}</p>${close}`;
   }
-  const x=window.WANYE_KUJI_FIND&&window.WANYE_KUJI_FIND(openId);if(!x)return '<p>這一套的資料還在讀取，請稍等。</p>';
+  const x=find(openId);if(!x)return '<p>這一套的資料還在讀取，請稍等。</p>';
   n=Math.max(1,Math.min(n,room(x)));
-  const intro=`<p class="set">${esc(x.name||x.title)}</p><ol><li>選抽數，按「呼叫店家」。</li><li>店家接受後，你匯款並填後五碼。</li><li>店家對帳完成，你進視訊看現場抽。</li></ol>`;
-  if(!sure)return `<h3>要線上抽這一套嗎？</h3><p class="set">${esc(x.name||x.title)}，${nt(x.price)}／抽</p><p>線上抽會跟店家視訊連線，看店家現場抽。要先匯款才開抽，抽到什麼就是什麼，開抽後不能退換。</p><button class="go" type="button" data-lx="sure">要，我要線上抽</button><button class="no" type="button" data-lx="close">先不要</button>`;
+  const intro=(openId==='RED'?`<p class="box">紅包是 ${x.sets} 套一起抽，不能指定哪一套。目前剩 ${x.remainingDraws} 包。抽到哪一套、什麼獎，店家現場開給你看。</p>`:'')+`<p class="set">${esc(x.name||x.title)}</p><ol><li>選抽數，按「呼叫店家」。</li><li>店家接受後，你匯款並填後五碼。</li><li>店家對帳完成，你進視訊看現場抽。</li></ol>`;
+  if(!sure)return `<h3>要線上抽這一套嗎？</h3><p class="set">${esc(x.name||x.title)}，${nt(x.price)}／${openId==='RED'?'包':'抽'}</p>${openId==='RED'?`<p>紅包是 ${x.sets} 套一起抽，不能指定哪一套。</p>`:''}<p>線上抽會跟店家視訊連線，看店家現場抽。要先匯款才開抽，抽到什麼就是什麼，開抽後不能退換。</p><button class="go" type="button" data-lx="sure">要，我要線上抽</button><button class="no" type="button" data-lx="close">先不要</button>`;
   if(!authed())return intro+'<a class="go" href="./member.html?next=kuji">先登入會員</a>';
   if(!pub)return '<p>正在確認店家在不在線上…</p>';
   if(!can(openId)){
@@ -78,7 +80,7 @@ function marks(){
   if(o.__h!==t){o.__h=t;o.className='lv-note'+(on?' on':'');o.innerHTML=t}
 }
 function take(d){
-  skew=d.now-Date.now();const was=mine;mine=d.mine;put(FLAG,follow()?'1':'');
+  skew=d.now-Date.now();lineOn=!!d.line;const was=mine;mine=d.mine;put(FLAG,follow()?'1':'');
   if(was&&mine&&was.id===mine.id&&was.st!==mine.st){msg='';if(['待付款','連線中','已完成','已婉拒','已逾時'].includes(mine.st)){chime();title=title||D.title;D.title={'待付款':'店家接受了，請付款','連線中':'輪到你了，請進視訊','已完成':'抽獎結果出來了'}[mine.st]||'線上抽有更新'}}
 }
 async function look(){pubAt=Date.now();try{const d=await window.WANYE_RPC.read('getLiveDrawV281287',[]);if(!d||!d.ids)return;skew=d.now-Date.now();pub=d;put(READY,d.ready?'1':'');paint()}catch(e){if(/不支援|不允許/.test(e.message||''))pubAt=Infinity}}
@@ -96,11 +98,13 @@ D.addEventListener('click',e=>{
   if(!dlg.contains(e.target))return;const w=e.target.closest('[data-way]');if(w){ship=w.dataset.way;return paint(true)}
   const b=e.target.closest('[data-lx]');if(!b||b.disabled)return;const a=b.dataset.lx;msg='';
   if(a==='close')return dlg.close();
-  if(a==='less'||a==='more'){const x=window.WANYE_KUJI_FIND(openId);n=Math.max(1,Math.min(room(x),n+(a==='more'?1:-1)));return paint(true)}
+  if(a==='less'||a==='more'){const x=find(openId);n=Math.max(1,Math.min(room(x),n+(a==='more'?1:-1)));return paint(true)}
   if(a==='sure'){sure=true;return paint(true)}
   if(a==='wish')return void ask({action:'wish',id:openId});
-  if(a==='call'){const x=window.WANYE_KUJI_FIND(openId);if(ship==='寄送'&&addr.trim().length<6){msg='請填寄送資料：收件人、電話、地址或超商門市。';return paint(true)}return void ask({action:'call',id:openId,n,sum:price(x),ship,addr})}
+  if(a==='call'){const x=find(openId);if(ship==='寄送'&&addr.trim().length<6){msg='請填寄送資料：收件人、電話、地址或超商門市。';return paint(true)}return void ask({action:'call',id:openId,n,sum:price(x),ship,addr})}
   if(a==='cancel'){if(confirm('要取消這次線上抽嗎？如果已經匯款，請不要取消，改填後五碼。'))ask({action:'cancel',id:mine.id});return}
+  if(a==='line'){busy=true;paint(true);window.LPAY.__w=window.LPAY.__w||0;WANYE_RPC.write('linePayV281299',[{action:'start',kind:'LV',ref:mine.id},token(),device()],80000).then(d=>{if(!LPAY.go(d,'kuji.html'))location.href='./pay.html?o='+encodeURIComponent(d.id)}).catch(x=>{busy=false;msg=(x.message||'LINE Pay 沒有打開。')+' 還沒有扣款。';paint(true)});return}
+  if(a==='coin'){busy=true;paint(true);PN_WALLET.pay('LV',mine.id,mine.sum,'kuji.html').then(d=>{busy=false;if(d)ask();else paint(true)}).catch(x=>{busy=false;msg=x.message||'沒有付成功。';paint(true)});return}
   if(a==='pay'){if(!/^\d{5}$/.test(five)){msg='請填 5 個數字。';return paint(true)}return void ask({action:'pay',id:mine.id,last5:five})}
 });
 dlg.addEventListener('input',e=>{if(e.target.id==='lvAddr')addr=e.target.value;if(e.target.id==='lvFive')five=e.target.value=e.target.value.replace(/\D/g,'')});

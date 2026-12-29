@@ -47,6 +47,7 @@ const TOPSVG='<svg viewBox="0 0 32 32" aria-hidden="true"><g class="sp"><path d=
 const news=()=>{let n=null;try{n=JSON.parse(set.cup_news||'null')}catch(e){}return n&&n.t&&(!n.end||today()<=n.end)?n:null},seenNews=()=>{try{return Number(localStorage.getItem('wanye:cupNews'))||0}catch(e){return 0}};
 function topIcon(j){
   const bar=$('.site-header .head-actions'),n=news();if(!bar||D.body.dataset.page==='cup')return;let a=$('.pn-top',bar);
+  if(!(j&&j.id)&&!n){a?.remove();return}   // 沒有開放報名、比賽或公告，就不放圖示
   if(!a){a=D.createElement('a');a.className='pn-top';a.innerHTML=TOPSVG+'<b hidden></b>';const c=$('[data-open-cart]',bar)||$('.store-btn',bar);bar.insertBefore(a,c)}
   const fresh=n&&n.at>seenNews(),tag=j&&j.live?'比賽中':fresh?'公告':j&&j.id?'報名中':'',b=$('b',a),href='./cup.html'+(j&&j.id&&!(fresh&&!j.live)?'?id='+encodeURIComponent(j.id):'');
   if(a.getAttribute('href')!==href)a.setAttribute('href',href);b.hidden=!tag;if(b.textContent!==tag)b.textContent=tag;a.classList.toggle('on',!!tag);const l='陀螺比賽'+(tag?'，'+tag:'');a.setAttribute('aria-label',l);a.title=l;
@@ -82,7 +83,7 @@ const NK='wanye:newSets',seenSets=()=>{try{return Number(localStorage.getItem(NK
 function newSets(){
   const old=$('.pn-new');let l=[];try{l=JSON.parse(set.new_sets||'[]')}catch(e){}l=l.filter(x=>x&&x.t&&x.a<=Date.now()&&x.a>Date.now()-6048e5&&x.a>seenSets()).sort((a,b)=>b.a-a.a);
   if(!l.length){old?.remove();return}
-  const x=l[0],to=l.length>1?'./online.html'+(l.every(y=>y.k==='ld')?'?mode=timed':''):x.k==='ld'?'./online.html?mode=timed&set='+encodeURIComponent(x.i):'./online.html',html=`<a href="${esc(to)}"><b>新套組上線</b><span>${esc(x.t)}${l.length>1?`，共 ${l.length} 套`:''}</span><i>去看看</i></a><button type="button" aria-label="關閉新套組通知">×</button>`,head=$('.site-header');
+  const x=l[0],to=l.length>1?'./online.html'+(l.every(y=>y.k==='ld')?'?mode=timed':''):x.k==='ld'?'./online.html?mode=timed&set='+encodeURIComponent(x.i):'./online.html?mode=regular',html=`<a href="${esc(to)}"><b>新套組上線</b><span>${esc(x.t)}${l.length>1?`，共 ${l.length} 套`:''}</span><i>去看看</i></a><button type="button" aria-label="關閉新套組通知">×</button>`,head=$('.site-header');
   if(old){old.__a=x.a;if(old.__h!==html){old.innerHTML=html;old.__h=html}return}
   if(!head)return;const box=D.createElement('div');box.className='pn-japan pn-new';box.innerHTML=html;box.__h=html;box.__a=x.a;head.after(box);
   box.addEventListener('click',e=>{const b=e.target.closest('a,button');if(!b)return;seeSets(box.__a);if(b.tagName==='BUTTON')box.remove()});
@@ -112,7 +113,7 @@ W.PN_PUSH={html(){
 const paintPush=()=>$$('.pn-push').forEach(x=>{x.outerHTML=W.PN_PUSH.html()});
 D.addEventListener('click',e=>{const b=e.target.closest('[data-push]');if(b&&!b.disabled)W.PN_PUSH.go(b.dataset.push)});
 /* 沒有人寄賣時，商城完全不載入這支 */
-function shelf(){const go=set.consign==='1'&&set.consign_has==='1';if(W.CSSHELF)return W.CSSHELF.on(go);if(!go||shelf.t)return;shelf.t=1;const s=D.createElement('script');s.src='./consign-shelf-v281422.js?v=281422a';s.onerror=()=>{shelf.t=0;s.remove()};D.head.append(s)}
+function shelf(){const go=set.consign==='1'&&set.consign_has==='1';if(W.CSSHELF)return W.CSSHELF.on(go);if(!go||shelf.t)return;shelf.t=1;const s=D.createElement('script');s.src='./consign-shelf-v281422.js?v=281431a';s.onerror=()=>{shelf.t=0;s.remove()};D.head.append(s)}
 function links(){
   for(const k in LINKS){
     const to=url(set[k]);if(!to)continue;
@@ -197,6 +198,8 @@ async function ask(){
 }
 if(old)old.live=old.at;
 ask();
+/* 錢包、付款欄位：每一頁都有 */
+if(!/^(cup-poster|cup-champ)$/.test(D.body.dataset.page||'')){const w=D.createElement('script');w.src='./wallet-v281431.js?v=281431a';w.async=true;D.head.append(w)}
 D.addEventListener('visibilitychange',()=>{if(!D.hidden)ask()});setInterval(ask,180000);
 // 後來才長出來的連結（彈窗、購物車）也要用新網址
 D.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(a)for(const k in LINKS){const to=url(set[k]);if(to&&a.getAttribute('href').startsWith(LINKS[k])&&a.getAttribute('href')!==to){a.setAttribute('href',to);a.dataset.siteLink=k}}},true);

@@ -57,7 +57,7 @@ function stateOf(x){
   return {key:'open',label:'集單中',remain};
 }
 function switchMode(mode,scroll){
-  if(!['regular','timed','group','japan'].includes(mode))mode='regular';
+  if(!['regular','timed','group','japan'].includes(mode))mode='timed';
   $$('.ok-tab').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));$$('.ok-tab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
   ['regular','timed','group','japan'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('is-active',id===mode)});
   if(mode==='group')loadGroups(false);
@@ -202,7 +202,7 @@ async function submitGroup(){
   try{
     const r=await rpcWrite('submitKujiGroupOrderV28124',[active.id,{name,phone,lineId,qty,selectedNumbers:picked,numbers:picked,bankLast5:last5,deliveryMethod:delivery,note:[note,numberNote].filter(Boolean).join('｜'),requestId}]);
     msg.innerHTML='集單已送出，編號 <b>'+esc(r.id||'')+'</b><br>選號 <b>'+picked.join('、')+'</b>｜應付 '+money(r.expectedAmount||Number(active.price||0)*qty);
-    msg.className='ok-msg ok';btn.textContent='已送出';
+    msg.className='ok-msg ok';btn.textContent='已送出';if(!last5&&window.PN_WALLET)PN_WALLET.after(msg,'KG',r.id,Number(r.expectedAmount||Number(active.price||0)*qty),'online.html?mode=group');
     setTimeout(async()=>{await loadGroups(true);active=groups.find(x=>String(x.id)===String(active?.id))||active;renderNumberBoard()},180);
   }catch(e){
     msg.textContent=e&&e.message||'送出失敗';msg.className='ok-msg bad';btn.disabled=false;btn.textContent='送出集單';
@@ -228,8 +228,8 @@ window.addEventListener('pageshow',()=>{
   try{window.scrollTo({top:0,left:0,behavior:'auto'})}catch(e){window.scrollTo(0,0)}
 });
 window.addEventListener('DOMContentLoaded',()=>{
-  const qsMode=new URLSearchParams(location.search).get('mode');
-  const mode=['regular','timed','group','japan'].includes(qsMode)?qsMode:'regular';
+  const qs0=new URLSearchParams(location.search),qsMode=qs0.get('mode');
+  const mode=['regular','timed','group','japan'].includes(qsMode)?qsMode:qs0.get('draw')?'regular':'timed';   // 頑夜抽是主要頁面
   const mobile=window.matchMedia&&window.matchMedia('(max-width:820px)').matches;
   if('scrollRestoration' in history)history.scrollRestoration='manual';
   if(mobile){

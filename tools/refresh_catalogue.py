@@ -396,6 +396,10 @@ def refresh_snapshots():
     save('kuji-list.json', 'getPublicKujiList', kuji)
     save('kuji-details.json', 'getPublicKuji', kuji_details(kuji['items']))
     save('home-lite.json', 'getPublicV283HomeLite', call('getPublicV283HomeLite'))
+    try:  # 首頁第一區的頑夜抽，讓第一次來的人馬上看得到
+        save('timed-list.json', 'getTimedListV281244', call('getTimedListV281244', tries=2))
+    except Exception as e:
+        print('timed-list skipped:', e)
     try:  # 陀螺比賽：後端還沒有這個功能時就略過
         cups = call('getTopCupV281279', ['', ''], tries=2)
         if not cups.get('fl'):  # 舊版後端還不會隱藏，先在這裡拿掉
