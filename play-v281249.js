@@ -97,6 +97,12 @@ function odd(mine,foes,level){
   const M=Array.isArray(mine[0])?mine:[mine],la=M.length,lb=foes.length,cnt=la%lb===0?la:lb%la===0?lb:la*lb,beat={atk:'sta',sta:'def',def:'atk'},rs=Array.from({length:cnt},(_,z)=>{const a=pow(M[z%la]),b=pow(foes[z%lb]),e=beat[a.type]===b.type?1.25:beat[b.type]===a.type?.8:1,x=(a.sum*1.03*e)**2,y=(b.sum*level)**2,how=(w,l)=>{const k=[w.atk*.35,w.atk*10/(l.def+8),w.atk*6/(l.lock*2+6),w.sta*1.2+w.def*.6+1],t=k.reduce((n,v)=>n+v,0);return k.map(v=>v/t)};return{p:Math.max(level>1.3?.03:.15,Math.min(.85,x/(x+y))),w:how(a,b),l:how(b,a)}}),memo={};
   const go=(i,j,n)=>{if(i>=4)return 1;if(j>=4)return 0;const k=i+'-'+j+'-'+n,r=rs[n%rs.length];return memo[k]??(memo[k]=FIN.reduce((t,f,q)=>t+r.p*r.w[q]*go(i+f,j,n+1)+(1-r.p)*r.l[q]*go(i,j+f,n+1),0))};return go(0,0,0);
 }
+/* 整場對戰在手機上直接算，按發射就開打，不用等後端。後端用同一個種子、同一套算法再算一次才記錄，獎勵以後端為準。
+ * 只有一般對手這樣做（獎勵只有夜礦）。這幾個函式和 AvatarShop.gs 的 dpRound、dpRng、dpFight 要一起改 */
+const LAST=[['極限',3],['出場',2],['解體',2],['停轉',1]],pairs=(m,f)=>{const a=m.length,b=f.length,n=a%b===0?a:b%a===0?b:a*b;return Array.from({length:n},(_,i)=>({m:m[i%a],f:f[i%b],mi:i%a,fi:i%b}))};
+function rng(seed,k){let a=(parseInt(seed.slice(0,8),16)^Math.imul(k+1,0x9E3779B1))|0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function rnd1(m,f,level,pw){const a=pow(m),b=pow(f),beat={atk:'sta',sta:'def',def:'atk'},e=beat[a.type]===b.type?1.25:beat[b.type]===a.type?.8:1,x=Math.pow(a.sum*(1+.06*pw)*e,2),y=Math.pow(b.sum*(level||1),2),how=(w,l)=>{const k=[w.atk*.35,w.atk*10/(l.def+8),w.atk*6/(l.lock*2+6),w.sta*1.2+w.def*.6+1],t=k.reduce((n,v)=>n+v,0);return k.map(v=>v/t)};return{p:Math.max(level>1.3?.03:.15,Math.min(.85,x/(x+y))),w:how(a,b),l:how(b,a)}}
+function fightNow(m,f,level,power,r){const ps=pairs(m,f),rs=ps.map(x=>rnd1(x.m,x.f,level,Math.max(0,Math.min(100,power))/100)),o={a:0,b:0,rounds:[]};while(o.a<4&&o.b<4){const n=o.rounds.length%rs.length,x=rs[n],w=r()<x.p,d=w?x.w:x.l;let q=r(),k=0;while(k<3&&(q-=d[k])>=0)k++;o[w?'a':'b']+=LAST[k][1];o.rounds.push({me:w,how:LAST[k][0],point:LAST[k][1],foe:ps[n].fi,mine:ps[n].mi})}return o}
 /* 三顆一組。後端還沒更新時只有一顆，畫面照舊 */
 let di=0;const deck=()=>data.top.deck||[data.top.eq],cur=()=>deck()[di]||deck()[0],inDeck=id=>deck().findIndex(e=>e.includes(id));
 function putIn(dk,i,id){
@@ -142,7 +148,7 @@ function deckRow(t){const by=by0,dk=deck();return dk.length>1?`<div class="pl-de
 function fightHtml(t){
   let h='';if(fight)h+=`<div class="box" role="status"><b>${fight.win?'你贏了！':'這場輸了。'} ${fight.score.join('：')}</b><p>${fight.point?`積分 +${fight.point}。`:''}${fight.damage!==undefined?`對 Boss 累積 +${fight.damage} 分。`:''}得到 ${esc(fight.text)}。</p><p class="note">${rounds(fight)}</p></div>`;
   h+=`<section class="g-card tp-my"><div class="row"><h2>出場的陀螺</h2><button class="av-btn" type="button" data-p="tv" data-k="build">換零件</button></div>${deckRow(t)||`<div class="pl-deck one"><button type="button" data-p="tv" data-k="build"><canvas data-top="${esc(cur().join())}" aria-hidden="true"></canvas></button></div>`}</section>`;
-  h+=`<section class="g-card"><h2>選對手，今天還有 ${t.left} 場</h2>${t.left?`<ul class="pl-foes" style="margin-top:10px">${t.foes.map((f,i)=>`<li${f.eqs?' class="t3"':''}>${(f.eqs||[f.eq]).map((e,n)=>f.eqs?`<figure><canvas data-top="${esc(e.join())}" aria-hidden="true"></canvas><figcaption>${n+1} ${TYPE[pow(e).type]}</figcaption></figure>`:`<canvas data-top="${esc(e.join())}" aria-hidden="true"></canvas>`).join('')}<div><b>${esc(f.name)}</b><span class="note">${f.real?'其他玩家，':''}${f.eqs?'':TYPE[f.power.type]+'<br>'}勝率約 ${f.chance}%</span></div><button class="av-btn go" type="button" data-p="battle" data-i2="${i}">發射 +${f.point} 分</button></li>`).join('')}</ul>`:'<p style="margin-top:8px">今天打完了，明天會有新的對手。</p>'}
+  h+=`<section class="g-card"><h2>選對手，今天還有 ${t.left} 場</h2>${t.left?`<ul class="pl-foes" style="margin-top:10px">${t.foes.map((f,i)=>`<li${f.eqs?' class="t3"':''}>${(f.eqs||[f.eq]).map((e,n)=>f.eqs?`<figure><canvas data-top="${esc(e.join())}" aria-hidden="true"></canvas><figcaption>${n+1} ${TYPE[pow(e).type]}</figcaption></figure>`:`<canvas data-top="${esc(e.join())}" aria-hidden="true"></canvas>`).join('')}<div><b>${esc(f.name)}</b><span class="note">${f.real?'其他玩家，':''}${f.eqs?'':TYPE[f.power.type]+'<br>'}勝率約 ${f.chance}%</span></div><button class="av-btn go" type="button" data-p="battle" data-i2="${i}"${has('battle')?' disabled>存檔中…':`>發射 +${f.point} 分`}</button></li>`).join('')}</ul>`:'<p style="margin-top:8px">今天打完了，明天會有新的對手。</p>'}
 <details data-k="rule"><summary>對戰規則</summary><p class="note">${deck().length>1?'3 對 3：兩邊照順序，第 1 顆對第 1 顆、第 2 顆對第 2 顆。三顆都打完還沒分出勝負，就從第 1 顆再來一輪。':''}先拿 4 分的贏，贏了照按鈕上的分數加積分。旋轉 1 分，擊飛和爆裂 2 分，極限 3 分，和實體比賽一樣。攻擊剋持久，持久剋防禦，防禦剋攻擊。</p></details></section>`;
   return h;
 }
@@ -182,9 +188,11 @@ const look=()=>{try{const c=JSON.parse(localStorage.getItem('wanye:avatar')||'nu
 /* 發射 → 後端算勝負 → 演出來。畫面關掉也沒關係，結果已經記好 */
 const pick3=()=>data.top.deck?{deck:data.top.deck.map(e=>e.slice()),eq:data.top.eq.slice()}:{eq:data.top.eq.slice()};
 function duel(action,x,foe){
-  fight=null;const go=async power=>{const r=await send(action,{...x,power,...pick3()},()=>'',d=>{if(action==='boss')d.top.boss.done=true;else d.top.left--});if(r)fight=r;return r};
+  fight=null;const sd=action==='battle'&&data.top.sd,dk=deck().map(e=>e.slice()),f0=sd&&data.top.foes[x.foe];
+  const go=async power=>{const job=send(action,{...x,power,...pick3()},()=>'',d=>{if(action==='boss')d.top.boss.done=true;else d.top.left--}).then(r=>{if(r)fight=r;return r});
+    /* Boss 會送實體商品碎片，一定等後端 */if(!sd)return job;const q=fightNow(dk,foe.eqs,f0.level,power,rng(sd,x.foe)),win=q.a>=4;return{win,score:[q.a,q.b],rounds:q.rounds,deck:dk,point:win?f0.point:1,late:job}};
   if(still||!window.PX_BATTLE)return void go(50).then(r=>{if(r){paint();root.querySelector('.box[role=status]')?.scrollIntoView({block:'center'})}});
-  PX_BATTLE.open({me:{name:'你',eqs:deck().map(e=>e.slice()),names:deck().map(e=>(by0(e[0])||{}).name||''),look:look()},foe,fire:go,error:()=>msg,summary:r=>`<b>${r.win?'你贏了！':'這場輸了。'}</b> ${r.point?`積分 +${r.point}。`:''}${r.damage!==undefined?`對 Boss 累積 +${r.damage} 分。`:''}得到 ${esc(r.text)}。<small>${rounds(r)}</small>`});
+  PX_BATTLE.open({me:{name:'你',eqs:deck().map(e=>e.slice()),names:deck().map(e=>(by0(e[0])||{}).name||''),look:look()},foe,fire:go,error:()=>msg,summary:r=>`<b>${r.win?'你贏了！':'這場輸了。'}</b> ${r.point?`積分 +${r.point}。`:''}${r.damage!==undefined?`對 Boss 累積 +${r.damage} 分。`:''}${r.late?'獎勵存檔中…':`得到 ${esc(r.text)}。`}<small>${rounds(r)}</small>`});
 }
 
 /* ---- 卡片、展示櫃 ---- */

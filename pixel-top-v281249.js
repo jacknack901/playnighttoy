@@ -124,9 +124,8 @@ window.PX_PART=(id,c)=>paint(kPart(id),()=>part(id),c,[id]);
 /* 對戰前先把圖抓好 */
 window.PX_TOP_LOAD=eqs=>new Promise(ok=>{const ids=[...new Set(eqs.flatMap(e=>[...e]))],t=Date.now(),go=()=>!wait(ids)||Date.now()-t>1500?ok():setTimeout(go,60);go()});
 window.PX_PART_NOW=id=>part(id);
-/* 對戰畫面用：預先轉好 24 個角度。dark 是側面厚度用的暗色版 */
-window.PX_TOP_FRAMES=eq=>{const a=whole(eq),S=150,turn=(src,i,k)=>{const c=mk(S),g=c.getContext('2d');g.imageSmoothingQuality='high';g.translate(S/2,S/2);g.rotate(i/24*TAU);g.drawImage(src,-S/2,-S/2,S,S);if(k){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(14,18,32,.78)';g.fillRect(0,0,S,S)}return c};
-  const l=Array.from({length:24},(_,i)=>turn(a,i));l.dark=l.map((_,i)=>i%3?null:turn(a,i,1));return l};
+/* 對戰畫面用：一張正面、一張側面厚度用的暗色版。轉動在畫的時候才轉，不用先做幾百張圖（以前手機在這裡會頓住） */
+window.PX_TOP_FRAMES=eq=>{const a=whole(eq),S=192,cp=k=>{const c=mk(S),g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(a,0,0,S,S);if(k){g.globalCompositeOperation='source-atop';g.fillStyle='rgba(14,18,32,.78)';g.fillRect(0,0,S,S)}return c};return{img:cp(0),dark:cp(1)}};
 function put(s,c){c.width=s.W;c.height=s.H;const g=c.getContext('2d'),d=g.createImageData(s.W,s.H);d.data.set(s.data());g.putImageData(d,0,0)}
 /* 展示櫃的盒子：依類別換顏色和圖樣 */
 const LIGHT8=R(205,40,88);

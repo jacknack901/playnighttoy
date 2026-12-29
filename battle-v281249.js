@@ -62,13 +62,15 @@ function glow(a,l,al){g.save();g.lineCap='round';for(const[w,c]of[[13,`rgba(${S.
 /* 護罩：畫在陀螺後面，只蓋背面 */
 const glass=()=>{if(got(S.boss?'boss':'base'))return;g.save();g.lineWidth=1.4;g.strokeStyle='rgba(255,255,255,.6)';g.fillStyle='rgba(200,230,255,.1)';const l=[];for(let i=0;i<=20;i++){const a=(190+160*i/20)*DEG;l.push([Math.cos(a)*1.05,Math.sin(a)*1.05])}g.beginPath();l.forEach((p,i)=>{const q=PR(p[0],p[1],11);i?g.lineTo(...q):g.moveTo(...q)});l.slice().reverse().forEach(p=>g.lineTo(...PR(p[0]*.94,p[1]*.94,44)));g.closePath();g.fill();g.stroke();g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=4;for(const u of[-.62,-.5]){g.beginPath();g.moveTo(...PR(u,-.86,36));g.lineTo(...PR(u-.09,-.8,16));g.stroke()}g.restore()};
 
+/* 場上的陀螺直徑約是碗的 13%，跟實體的比例一樣（以前是 19%）。特寫、發射台不受影響 */
+const F=.7;
 function drawTop(fr,x,y,spin,o={}){
-  const s=(o.s||1)*1.3,i=((Math.floor(spin*1.5)%24)+24)%24,w=46*s,h=46*s*.62;
+  const s=(o.s||1)*1.3,an=spin*1.5/24*TAU,w=46*s,h=46*s*.62,put=(im,a,dy)=>{g.save();g.translate(0,dy);g.scale(1,.62);g.rotate(a);g.drawImage(im,-w/2,-w/2,w,w);g.restore()};
   if(!o.air){g.fillStyle='rgba(15,20,45,.36)';g.beginPath();g.ellipse(x+2,y+10*s,18*s,7.4*s,0,0,TAU);g.fill()}
   g.save();g.translate(x,y);if(o.tilt)g.rotate(o.tilt);if(o.a!==undefined)g.globalAlpha=o.a;
   g.imageSmoothingEnabled=true;const q=g.createLinearGradient(-5*s,0,5*s,0);q.addColorStop(0,'#1c2233');q.addColorStop(.4,'#aeb7c8');q.addColorStop(1,'#1c2233');g.fillStyle=q;g.beginPath();g.moveTo(-6*s,4*s);g.lineTo(6*s,4*s);g.lineTo(2*s,12.5*s);g.lineTo(-2*s,12.5*s);g.fill();
-  const dk=fr.dark[i-i%3];for(let k=4;k>0;k--)g.drawImage(dk,-w/2,-h/2+k*s,w,h);g.drawImage(fr[i],-w/2,-h/2,w,h);
-  /* 轉得快的時候疊上前兩格，看起來像真的在高速旋轉 */if(o.fast){const a0=g.globalAlpha;g.globalAlpha=a0*.5;g.drawImage(fr[(i+3)%24],-w/2,-h/2,w,h);g.globalAlpha=a0*.34;g.drawImage(fr[(i+7)%24],-w/2,-h/2,w,h);g.globalAlpha=a0}
+  for(const k of[4,2.6,1.3])put(fr.dark,an,k*s);put(fr.img,an,0);
+  /* 轉得快的時候疊上前兩格，看起來像真的在高速旋轉 */if(o.fast){const a0=g.globalAlpha;g.globalAlpha=a0*.5;put(fr.img,an+.79,0);g.globalAlpha=a0*.34;put(fr.img,an+1.83,0);g.globalAlpha=a0}
   if(o.fast){g.strokeStyle='rgba(255,255,255,.38)';g.lineWidth=1.1*s;for(let k=0;k<3;k++){g.beginPath();g.ellipse(0,0,w*.5,h*.5,0,spin*1.3+k*2.1,spin*1.3+k*2.1+.8);g.stroke()}}g.restore();
 }
 const snd=(n,v)=>window.SFX&&SFX(n,v),voice=n=>window.SFX&&SFX.voice?SFX.voice(n):false,AUR=['90,190,255','255,96,70'];
@@ -102,7 +104,7 @@ const scr=(x,y)=>{const z=cam.z,hw=W/2/z,hh=H/2/z;return[(x-clamp(cam.x,hw,W-hw)
 /* 斜體大字，後面墊一條斜切色帶 */
 function title(t,c,s=40,y=140,band){g.save();g.translate(CX,y);g.transform(1,-.09,-.16,1,0,0);if(band){g.fillStyle='rgba(12,16,40,.82)';g.fillRect(-W,-s*.92,W*2,s*1.34);g.fillStyle=band;g.fillRect(-W,-s*.92,W*2,3);g.fillRect(-W,s*.42-3,W*2,3)}g.font=`400 ${s}px "PN Pixel","PN Pixel Full","Noto Sans TC",sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=s*.3;g.strokeStyle='#101b38';g.strokeText(t,0,0);g.lineWidth=s*.13;g.strokeStyle='#fff';g.strokeText(t,0,0);g.fillStyle=c;g.fillText(t,0,0);g.restore()}
 /* 跑一段動畫；換場或跳過時立刻結束。S.freeze：定格幾毫秒，S.slow：慢動作倍率 */
-const anim=(ms,f)=>new Promise(done=>{const id=run;let u=0,l=performance.now();const go=t=>{if(id!==run)return done(false);let dt=Math.min(60,t-l);l=t;if(S.freeze>0){S.freeze-=dt*(S.fast?2.2:1);if(S.neg>0||S.shake>0||S.lines>0){}dt=0}u=Math.min(1,u+dt/ms*(S.fast?2.2:1)*(S.slow||1));frame();f(u,dt/16.7*(S.fast?2.2:1)*(S.slow||1));after();u<1?requestAnimationFrame(go):done(true)};requestAnimationFrame(go)});
+const anim=(ms,f)=>new Promise(done=>{const id=run;let u=0,l=performance.now();const go=t=>{if(id!==run)return done(false);let dt=Math.min(60,t-l);l=t;if(S.freeze>0){S.freeze-=dt*(S.fast?2.2:1);if(S.neg>0||S.shake>0||S.lines>0){}dt=0}u=Math.min(1,u+dt/ms*(S.fast?2.2:1)*(S.slow||1));try{frame();f(u,dt/16.7*(S.fast?2.2:1)*(S.slow||1));after()}catch(e){if(!anim.err){anim.err=1;console.error('陀螺畫面',e)}}u<1?requestAnimationFrame(go):done(true)};requestAnimationFrame(go)});
 const lerp=(a,b,u)=>a+(b-a)*u,ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,out=u=>1-Math.pow(1-u,3);
 
 /* ---- 物理：u、v 是碗裡的位置（-1～1） ---- */
@@ -115,13 +117,13 @@ function step(a,b,dt){
     const R=Math.hypot(p.u,p.v),E=edge(p.u,p.v);if(R>E&&E<.9){const c=p.u/R,s=p.v/R,vn=p.x*c+p.y*s;p.u=c*E;p.v=s*E;if(vn>0){p.x-=c*vn*1.8;p.y-=s*vn*1.8}}else if(R>E){const c=p.u/R,s=p.v/R,vt=-p.x*s+p.y*c,q=vt||w*.01;p.u=c*.97;p.v=s*.97;const sp=Math.min(.058,Math.abs(q)*1.35+.012)*Math.sign(q);p.x=-s*sp-c*.006;p.y=c*sp-s*.006;if(p.rail<=0)snd('spin',.6);p.rail=16;const z=XY(p);if(Math.random()<.7)sparks.push({x:z[0],y:z[1]+8,px:z[0],py:z[1],vx:-p.x*46+rnd(-1,1),vy:rnd(-2.4,-.4),t:rnd(6,13),c:S.boss?'#ff9db0':'#a8fff4'})}
     if(p.rail>0)p.rail-=dt;p.s+=p.sp*dt;if(p.jump>0)p.jump=Math.max(0,p.jump-.06*dt)}
   if(a.cool>0){a.cool-=dt;return false}
-  const A=XY(a),B=XY(b),dx=(B[0]-A[0]),dy=(B[1]-A[1])*1.6,d=Math.hypot(dx,dy);if(d>44)return false;
+  const A=XY(a),B=XY(b),dx=(B[0]-A[0]),dy=(B[1]-A[1])*1.6,d=Math.hypot(dx,dy);if(d>44*F)return false;
   const v=Math.hypot(a.x-b.x,a.y-b.y),n=[dx/(d||1),dy/(d||1)],q=rnd(.026,.036)+v*.25,t=rnd(-.014,.014);a.x=-n[0]*q-n[1]*t;a.y=-n[1]*q+n[0]*t;b.x=n[0]*q-n[1]*t;b.y=n[1]*q+n[0]*t;a.cool=rnd(9,17);
-  const m=[(A[0]+B[0])/2,(A[1]+B[1])/2-4],big=v>.05||Math.random()<.22;spark(m[0],m[1],big?20:10);boom(m[0],m[1],big?.8:.45);S.shake=big?5:2.4;S.freeze=big?70:26;if(big){S.lines=.5;S.lx=m[0];S.ly=m[1];a.jump=b.jump=.8;cam.z*=1.07}return true}
+  const m=[(A[0]+B[0])/2,(A[1]+B[1])/2-4],big=v>.05||Math.random()<.22;spark(m[0],m[1],big?20:10);boom(m[0],m[1],big?.8:.45);S.shake=big?5:2.4;S.freeze=big?70:26;if(big){S.lines=.5;S.lx=m[0];S.ly=m[1];a.jump=b.jump=.8;cam.z*=1.04}return true}
 function show(a,b,o={}){
-  for(const p of[a,b]){const q=XY(p),t=trail[p.k];t.push([q[0],q[1]]);if(t.length>13)t.shift();const hot=o.hot===p.k||o.hot===2||p.rail>0;g.lineCap='round';for(const[w,c]of hot?[[27,`rgba(${AUR[p.k]},.42)`],[17,`rgba(${AUR[p.k]},.8)`],[7,'rgba(255,255,255,.95)']]:[[13,`rgba(${AUR[p.k]},.3)`]])for(let i=1;i<t.length;i++){const k=i/t.length;g.strokeStyle=c;g.lineWidth=w*k;g.beginPath();g.moveTo(t[i-1][0],t[i-1][1]+4);g.lineTo(t[i][0],t[i][1]+4);g.stroke()}}
-  [a,b].sort((p,q)=>p.v-q.v).forEach(p=>{const q=XY(p),V=Math.hypot(p.x,p.y);drawTop(p.fr,q[0],q[1]-Math.sin(p.jump*Math.PI)*9,p.s,{fast:true,air:p.jump>.1,tilt:clamp(p.x*4,-.22,.22),s:.92+p.v*.1});void V})}
-const follow=(a,b,z)=>{const A=XY(a),B=XY(b),d=Math.hypot(A[0]-B[0],A[1]-B[1]);aim((A[0]+B[0])/2,(A[1]+B[1])/2-8,z||clamp(1.72-d/260,1.12,1.6),.075)};
+  for(const p of[a,b]){const q=XY(p),t=trail[p.k];t.push([q[0],q[1]]);if(t.length>13)t.shift();const hot=o.hot===p.k||o.hot===2||p.rail>0;g.lineCap='round';for(const[w,c]of hot?[[19,`rgba(${AUR[p.k]},.42)`],[12,`rgba(${AUR[p.k]},.8)`],[5,'rgba(255,255,255,.95)']]:[[9,`rgba(${AUR[p.k]},.3)`]])for(let i=1;i<t.length;i++){const k=i/t.length;g.strokeStyle=c;g.lineWidth=w*k;g.beginPath();g.moveTo(t[i-1][0],t[i-1][1]+4);g.lineTo(t[i][0],t[i][1]+4);g.stroke()}}
+  [a,b].sort((p,q)=>p.v-q.v).forEach(p=>{const q=XY(p),V=Math.hypot(p.x,p.y);drawTop(p.fr,q[0],q[1]-Math.sin(p.jump*Math.PI)*9,p.s,{fast:true,air:p.jump>.1,tilt:clamp(p.x*4,-.22,.22),s:(.92+p.v*.1)*F});void V})}
+const follow=(a,b,z)=>{const A=XY(a),B=XY(b),d=Math.hypot(A[0]-B[0],A[1]-B[1]);aim((A[0]+B[0])/2,(A[1]+B[1])/2-8,z||clamp(1.3-d/420,1,1.22),.075)};
 
 /* 倒數：3、2、1、GO SHOOT！兩邊的發射器一起拉緊。這段時間後端已經在算，玩家不用另外等 */
 async function countdown(a,b){
@@ -140,8 +142,8 @@ async function countdown(a,b){
 }
 /* 進場：從上方射進碗裡，落地就有速度 */
 async function enter(a,b){
-  const A=top0(a,0,-.55,.1),B=top0(b,1,.55,-.1);trail[0].length=trail[1].length=0;still0();cam.z=1.35;
-  if(!await anim(330,(u,dt)=>{aim(CX,CY,1.05,.12);const e=u*u;for(const[p,m]of[[A,-1],[B,1]]){p.s+=p.sp*1.5*dt;const q=XY(p);drawTop(p.fr,lerp(CX+m*200,q[0],u),lerp(-40,q[1],e),p.s,{s:lerp(2.2,.95,u),air:u<.9,fast:true,tilt:-m*.4*(1-u)})}}))return null;
+  const A=top0(a,0,-.55,.1),B=top0(b,1,.55,-.1);trail[0].length=trail[1].length=0;still0();cam.z=1.15;
+  if(!await anim(330,(u,dt)=>{aim(CX,CY,1,.12);const e=u*u;for(const[p,m]of[[A,-1],[B,1]]){p.s+=p.sp*1.5*dt;const q=XY(p);drawTop(p.fr,lerp(CX+m*200,q[0],u),lerp(-40,q[1],e),p.s,{s:lerp(1.7,.95*F,u),air:u<.9,fast:true,tilt:-m*.4*(1-u)})}}))return null;
   A.x=.02;A.y=.03;B.x=-.02;B.y=-.03;for(const p of[A,B]){const q=XY(p);boom(q[0],q[1]+6,.6,AUR[p.k]);spark(q[0],q[1]+6,8)}S.shake=5;return[A,B];
 }
 /* 等後端回覆時就是真的在打 */
@@ -159,11 +161,11 @@ async function round(r,a,b,start,full,name){
   let hits=0;const need=full?4:2;if(!await anim(full?1900:1000,(u,dt)=>{if(step(A,B,dt))hits++;follow(A,B);show(A,B)}))return false;if(hits<need&&!await anim(300,(u,dt)=>{step(A,B,dt);follow(A,B);show(A,B)}))return false;
   /* 齒軌加速：贏的那顆繞齒軌衝刺，另一顆被逼在中間 */
   call.textContent=(r.me?'你的陀螺':'對手')+'咬住齒軌，加速！';snd('spin');const f0=Math.atan2(win.v,win.u),L0=[lose.u,lose.v],R0=Math.hypot(win.u,win.v),turn=full?1.55:1;S.lines=0;
-  if(!await anim(full?620:420,(u,dt)=>{const f=f0+m*turn*TAU*u*(.45+.55*u),sf=Math.sin(f),R=lerp(R0,sf>.1?lerp(1.02,.84,clamp((sf-.1)/.45,0,1)):1.02,Math.min(1,u*4));win.u=Math.cos(f)*R;win.v=sf*R;glow(f,m*(.5+1.6*u),1);win.s+=win.sp*2*dt;lose.u=lerp(L0[0],.06*Math.sin(u*22),Math.min(1,u*2));lose.v=lerp(L0[1],.05,Math.min(1,u*2));lose.s+=lose.sp*dt;const q=XY(win);for(let i=0;i<2;i++)sparks.push({x:q[0],y:q[1]+9,px:q[0],py:q[1],vx:rnd(-3,3),vy:rnd(-3.4,-.6),t:rnd(8,16),c:i?'#fff':`rgb(${AUR[win.k]})`});aim(lerp(q[0],CX,.45),lerp(q[1],CY,.5),1.3,.12);show(A,B,{hot:win.k});if(u>.3)S.lines=.3,S.lx=CX,S.ly=CY}))return false;
+  if(!await anim(full?620:420,(u,dt)=>{const f=f0+m*turn*TAU*u*(.45+.55*u),sf=Math.sin(f),R=lerp(R0,sf>.1?lerp(1.02,.84,clamp((sf-.1)/.45,0,1)):1.02,Math.min(1,u*4));win.u=Math.cos(f)*R;win.v=sf*R;glow(f,m*(.5+1.6*u),1);win.s+=win.sp*2*dt;lose.u=lerp(L0[0],.06*Math.sin(u*22),Math.min(1,u*2));lose.v=lerp(L0[1],.05,Math.min(1,u*2));lose.s+=lose.sp*dt;const q=XY(win);for(let i=0;i<2;i++)sparks.push({x:q[0],y:q[1]+9,px:q[0],py:q[1],vx:rnd(-3,3),vy:rnd(-3.4,-.6),t:rnd(8,16),c:i?'#fff':`rgb(${AUR[win.k]})`});aim(lerp(q[0],CX,.45),lerp(q[1],CY,.5),1.14,.12);show(A,B,{hot:win.k});if(u>.3)S.lines=.3,S.lx=CX,S.ly=CY}))return false;
   if(full&&!await cutin(win.fr,r.me?S.meDoll:S.foeDoll,m,name))return false;
   /* 極限衝擊 */
   if(full)voice('vhit');call.textContent='極限衝擊！';const s0=[win.u,win.v],z=XY(lose);trail[win.k].length=0;
-  if(!await anim(full?170:200,(u,dt)=>{const e=u*u;win.u=lerp(s0[0],lose.u,e*.86);win.v=lerp(s0[1],lose.v,e*.86);win.s+=win.sp*3*dt;lose.s+=lose.sp*dt;aim(z[0],z[1],full?1.95:1.55,.3);show(A,B,{hot:win.k});S.lines=.7;S.lx=z[0];S.ly=z[1];S.lc=AUR[win.k]}))return false;
+  if(!await anim(full?170:200,(u,dt)=>{const e=u*u;win.u=lerp(s0[0],lose.u,e*.86);win.v=lerp(s0[1],lose.v,e*.86);win.s+=win.sp*3*dt;lose.s+=lose.sp*dt;aim(z[0],z[1],full?1.5:1.3,.3);show(A,B,{hot:win.k});S.lines=.7;S.lx=z[0];S.ly=z[1];S.lc=AUR[win.k]}))return false;
   S.lc='';spark(z[0],z[1]-6,full?70:40);boom(z[0],z[1],full?2.6:1.6);boom(z[0],z[1],full?1.6:1,AUR[win.k]);S.shake=full?13:8;S.lines=1;S.lx=z[0];S.ly=z[1];if(full){S.neg=11;S.nc=AUR[win.k];S.ntops=q=>{for(const[p,d]of[[lose,34],[win,-26]])drawTop(p.fr,q[0]+d*m,q[1]-d*.3,p.s,{s:1.9,air:true,tilt:d>0?.5*m:-.2*m})};S.freeze=230;snd('burst')}else S.freeze=80;S.flash=full?0:.6;
   if(full){S.big=['極限衝擊','#ffd04a',58,150,`rgb(${AUR[win.k]})`]}
   return finish(r,win,lose,m,full)}
@@ -175,10 +177,10 @@ async function finish(r,win,lose,m,full){
     if(u>.16&&!tt){tt=true;S.slow=1;S.big=[nm+' 分',r.me?'#ffd768':'#ff8f8f',34,64,r.me?'#ffd768':'#ff8f8f'];if(r.how==='極限')snd('perfect');else if(r.how!=='解體')snd(r.how==='停轉'?'stop':'out')}
     sw+=win.sp*1.2*dt;const back=out(Math.min(1,u*1.4)),W2=[lerp(wp[0],CX,back),lerp(wp[1],CY+4,back)];
     const L=()=>{
-      if(r.how==='極限'||r.how==='出場'){const e=Math.min(1,u*1.55),far=r.how==='極限',px=lerp(lp[0],goal[0],e),py=lerp(lp[1],goal[1],e)-Math.sin(Math.PI*e)*(far?92:56);aim(px,py,1.35,.12);sl+=lose.sp*2*dt;if(e<1&&u>.03)for(let i=0;i<2;i++)sparks.push({x:px,y:py,px,py,vx:rnd(-1,1),vy:rnd(-1,1),t:rnd(6,14),c:`rgb(${AUR[lose.k]})`});drawTop(lose.fr,px,py,sl,{s:lerp(1,far?.5:.62,e),air:e<1,a:e>=1?clamp(1-(u-.68)*5,0,1):1,tilt:e*m*(far?6.3:4)});if(e>=1&&!hit){hit=true;spark(goal[0],goal[1],34,far?'#ffd768':undefined);boom(goal[0],goal[1],far?1.7:1.1,far?'255,208,74':'255,255,255');S.shake=8}}
-      else if(bits){aim(lp[0],lp[1]-10,1.4,.1);if(!hit){hit=true;spark(lp[0],lp[1],50);boom(lp[0],lp[1],2,'255,155,61');S.shake=9}bits.forEach((p,i)=>{p.x+=p.vx*.8*dt;p.y+=p.vy*.8*dt;p.vy+=.2*dt;if(p.y>CY+40+i*5&&p.vy>0){p.vy*=-.42;p.vx*=.7;if(Math.abs(p.vy)<.7)p.vy=0}g.save();g.translate(p.x,p.y);g.rotate(u*9*(i%2?1:-1));g.drawImage(pics[i],-23,-23,46,46);g.restore()})}
-      else{aim(lp[0],lp[1],1.55,.1);const k=Math.max(0,1-u*1.5);sl+=k*lose.sp*dt;drawTop(lose.fr,lp[0]+Math.sin(u*30)*5*k,lp[1],sl,{tilt:u<.66?Math.sin(u*36)*.34*u*1.5:.46*m});if(u>.66&&!hit){hit=true;boom(lp[0],lp[1]+6,.6);S.shake=3}}};
-    if(lp[1]<W2[1])L();drawTop(win.fr,W2[0],W2[1],sw,{fast:true});if(lp[1]>=W2[1])L();
+      if(r.how==='極限'||r.how==='出場'){const e=Math.min(1,u*1.55),far=r.how==='極限',px=lerp(lp[0],goal[0],e),py=lerp(lp[1],goal[1],e)-Math.sin(Math.PI*e)*(far?92:56);aim(px,py,1.16,.12);sl+=lose.sp*2*dt;if(e<1&&u>.03)for(let i=0;i<2;i++)sparks.push({x:px,y:py,px,py,vx:rnd(-1,1),vy:rnd(-1,1),t:rnd(6,14),c:`rgb(${AUR[lose.k]})`});drawTop(lose.fr,px,py,sl,{s:lerp(1,far?.62:.74,e)*F,air:e<1,a:e>=1?clamp(1-(u-.68)*5,0,1):1,tilt:e*m*(far?6.3:4)});if(e>=1&&!hit){hit=true;spark(goal[0],goal[1],34,far?'#ffd768':undefined);boom(goal[0],goal[1],far?1.7:1.1,far?'255,208,74':'255,255,255');S.shake=8}}
+      else if(bits){aim(lp[0],lp[1]-10,1.25,.1);if(!hit){hit=true;spark(lp[0],lp[1],50);boom(lp[0],lp[1],2,'255,155,61');S.shake=9}bits.forEach((p,i)=>{p.x+=p.vx*.8*dt;p.y+=p.vy*.8*dt;p.vy+=.2*dt;if(p.y>CY+40+i*5&&p.vy>0){p.vy*=-.42;p.vx*=.7;if(Math.abs(p.vy)<.7)p.vy=0}g.save();g.translate(p.x,p.y);g.rotate(u*9*(i%2?1:-1));g.drawImage(pics[i],-17,-17,34,34);g.restore()})}
+      else{aim(lp[0],lp[1],1.3,.1);const k=Math.max(0,1-u*1.5);sl+=k*lose.sp*dt;drawTop(lose.fr,lp[0]+Math.sin(u*30)*5*k,lp[1],sl,{s:F,tilt:u<.66?Math.sin(u*36)*.34*u*1.5:.46*m});if(u>.66&&!hit){hit=true;boom(lp[0],lp[1]+6,.6);S.shake=3}}};
+    if(lp[1]<W2[1])L();drawTop(win.fr,W2[0],W2[1],sw,{s:F,fast:true});if(lp[1]>=W2[1])L();
   });S.slow=1;S.big=null;return ok}
 
 /* 發射台：力道條來回跑，按下去的位置就是力道 */
@@ -199,7 +201,7 @@ window.PX_BATTLE={
   /* o：me{name,eqs,names,look}、foe{name,eqs,boss}、fire(力道)→結果或 null */
   async open(o){
     const id=++run;art();const mq=o.me.eqs||[o.me.eq];o.me.eqs=mq;S={me:o.me,foe:o.foe,boss:!!o.foe.boss,shake:0,flash:0,big:null,cheer:0,fast:false,slow:1,freeze:0,neg:0,lines:0};sparks.length=rings.length=0;still0();if(window.SFX&&SFX.voices)SFX.voices(['v3','v2','v1','vgo','vhit','vwin']);T('me').textContent=o.me.name;T('foe').textContent=o.foe.name;call.textContent='';foot.innerHTML='';dlg.classList.toggle('boss',S.boss);if(!dlg.open)dlg.showModal();frame();after();
-    /* 圖沒抓到也先開始，最多等 0.4 秒 */await Promise.race([Promise.all([PX_TOP_LOAD([...mq,...o.foe.eqs]),...Object.values(IM).map(i=>i.decode().catch(()=>{}))]),new Promise(q=>setTimeout(q,700))]);if(id!==run)return;const as=mq.map(PX_TOP_FRAMES),a=as[0],bs=o.foe.eqs.map(PX_TOP_FRAMES);const real=!!got('base');S.meDoll=!real&&o.me.look?doll(o.me.look):null;S.foeDoll=real?null:doll(S.boss?BOSS:NPC);lineup(mq,o.foe.eqs);onNow(0,0);
+    /* 圖沒抓到也先開始，最多等 0.35 秒 */await Promise.race([Promise.all([PX_TOP_LOAD([...mq,...o.foe.eqs]),...Object.values(IM).map(i=>i.decode().catch(()=>{}))]),new Promise(q=>setTimeout(q,350))]);if(id!==run)return;const as=mq.map(PX_TOP_FRAMES),a=as[0],bs=o.foe.eqs.map(PX_TOP_FRAMES);const real=!!got('base');S.meDoll=!real&&o.me.look?doll(o.me.look):null;S.foeDoll=real?null:doll(S.boss?BOSS:NPC);lineup(mq,o.foe.eqs);onNow(0,0);
     T('me').textContent=o.me.name;T('foe').textContent=o.foe.name;T('score').textContent='0：0';dlg.classList.toggle('boss',S.boss);if(!dlg.open)dlg.showModal();
     const btn=(t,k,go)=>`<button type="button" class="av-btn${go?' go':''}" data-b="${k}">${t}</button>`;
     const ask=()=>new Promise(ok=>{let p=0;const t0=performance.now();call.textContent=S.boss?`${o.foe.name}：「讓我看看你組的陀螺。」`:'指針到綠色時按下去，力道最強。';foot.innerHTML=btn('先不打','quit')+btn('發射！','fire',1);foot.querySelector('[data-b=fire]').focus();
@@ -209,14 +211,15 @@ window.PX_BATTLE={
     for(let pw=null;!r;){
       if(pw===null)pw=await ask();if(id!==run)return;if(pw===null){run++;dlg.close();return}
       foot.innerHTML='';const word=pw>=95?'力道完美！':pw>=70?'力道很好！':'力道普通。';call.textContent=word+'準備…';snd(pw>=95?'perfect':'clack');const job=o.fire(pw);
-      let wait=true;job.then(()=>wait=false,()=>wait=false);foot.innerHTML='';if(!await countdown(a,bs[0])||id!==run)return;S.big=null;snd('launch');foot.innerHTML='';call.textContent=S.boss&&mq.length<2?`${o.foe.name}第 1 顆上場`:mq.length>1?'兩邊的第 1 顆進場':'兩顆陀螺進場';first=await warm(a,bs[0],()=>wait);
-      r=await job;if(id!==run)return;
+      let wait=true;job.then(()=>wait=false,()=>wait=false);foot.innerHTML='';
+      /* 網路慢：給離開的按鈕，不會困在這裡。結果後端照樣會記 */const slow=setTimeout(()=>{if(!wait||id!==run)return;call.textContent='網路比較慢，還在等結果。離開也沒關係，這一場會照樣記錄。';foot.innerHTML=btn('先離開','quit');foot.onclick=e=>{if(e.target.closest('[data-b=quit]')){run++;dlg.close()}}},6500);job.then(()=>clearTimeout(slow),()=>clearTimeout(slow));if(!await countdown(a,bs[0])||id!==run)return;S.big=null;snd('launch');foot.innerHTML='';call.textContent=S.boss&&mq.length<2?`${o.foe.name}第 1 顆上場`:mq.length>1?'兩邊的第 1 顆進場':'兩顆陀螺進場';first=await warm(a,bs[0],()=>wait);
+      r=await job;if(id!==run)return;foot.onclick=null;foot.innerHTML='';
       if(!r){call.textContent=o.error()||'沒有成功，請再試一次。';foot.innerHTML=btn('關閉','quit')+btn('再試一次','again',1);const k=await new Promise(ok=>{foot.onclick=e=>{const b=e.target.closest('[data-b]');if(b){foot.onclick=null;ok(b.dataset.b)}}});if(k==='quit'){run++;dlg.close();return}}
     }
     foot.innerHTML=btn('兩倍速','fast')+btn('看結果','skip');foot.onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;if(b.dataset.b==='fast'){S.fast=!S.fast;b.textContent=S.fast?'一倍速':'兩倍速'}else{run++;foot.onclick=null}};
     const s=[0,0];const id2=run;for(let i=0;i<r.rounds.length&&run===id2;i++){const x=r.rounds[i];const mi=x.mine||0;onNow(mi,x.foe||0);call.textContent=`第 ${i+1} 局`+(mq.length>1?`，你的第 ${mi+1} 顆${o.me.names&&o.me.names[mi]?'「'+o.me.names[mi]+'」':''}對第 ${x.foe+1} 顆`:S.boss?`，${o.foe.name}第 ${x.foe+1} 顆`:'');const last=i===r.rounds.length-1,nm=x.me?(o.me.names&&o.me.names[mi])||o.me.name:o.foe.name;if(!await round(x,as[mi],bs[x.foe],i?null:first,!i||last,nm))break;s[x.me?0:1]+=x.point;T('score').textContent=s.join('：')}
     if(!dlg.open)return;run++;still0();rings.length=0;S.slow=1;S.freeze=S.neg=S.lines=0;S.big=[r.win?'勝利！':'落敗',r.win?'#ffd768':'#c9d6f3',62,96,r.win?'#ffd768':'#7f92c4'];voice('vwin');S.cheer=r.win?1:2;S.shake=0;snd(r.win?'win':'lose');if(r.win)for(let i=0;i<4;i++)spark(rnd(60,300),rnd(60,130),16,['#ffd768','#5bd6ff','#ff8fb0','#8fe39a'][i]);
-    T('score').textContent=r.score.join('：');call.innerHTML=o.summary(r);foot.innerHTML=btn('完成','done',1);foot.querySelector('button').focus();foot.onclick=()=>dlg.close();const id3=run;(async()=>{while(dlg.open&&run===id3)await anim(1000,()=>{drawTop(r.win?as[(r.rounds[r.rounds.length-1]||{}).mine||0]:bs[(r.rounds[r.rounds.length-1]||{}).foe||0],CX,CY+14,performance.now()/22,{s:1.5,fast:true})})})();
+    T('score').textContent=r.score.join('：');call.innerHTML=o.summary(r);if(r.late){const k0=run;r.late.then(v=>{if(dlg.open&&run===k0)call.innerHTML=v?o.summary(v):`<b>這一場沒有存到。</b> ${esc(o.error()||'請檢查網路後再打一次。')}`})}foot.innerHTML=btn('完成','done',1);foot.querySelector('button').focus();foot.onclick=()=>dlg.close();const id3=run;(async()=>{while(dlg.open&&run===id3)await anim(1000,()=>{drawTop(r.win?as[(r.rounds[r.rounds.length-1]||{}).mine||0]:bs[(r.rounds[r.rounds.length-1]||{}).foe||0],CX,CY+14,performance.now()/22,{s:1.5,fast:true})})})();
   },
   busy:()=>dlg.open,art,
   /* v28.14.05 對戰場用：照正規賽一局一局打。排順序 → 倒數發射 → 對撞 → 計分，先拿 4 分。勝負由外面算好再演 */
