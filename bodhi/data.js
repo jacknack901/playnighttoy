@@ -34,7 +34,7 @@ const DEITIES=[
  {id:'xuannv',w:'e',name:'九天玄女',bless:'化解難關 指引方向',ent:'霓裳鳳舞',g:'#ffc8b8',sky:'#6a2440',snd:'choir',hi:'別怕風大，風會托著你飛。想問什麼呢？'},
  {id:'zhusheng',w:'e',name:'註生娘娘',bless:'求子順產 守護孩童',ent:'百花送子',g:'#ffd0dc',sky:'#7a2e4e',snd:'bell',hi:'乖孩子，每個生命都是一朵花，包括你。'},
  {id:'lvdumu',w:'e',name:'綠度母',bless:'即時救難 心想事成',ent:'綠蓮甘露',g:'#b0f4c8',sky:'#12503c',snd:'choir',hi:'我聽見了，馬上就來。你可以放心了。'},
- {id:'amaterasu',w:'e',name:'天照大神',bless:'光明新生 驅散陰霾',ent:'天岩戶開',g:'#ffe07a',sky:'#8a3a1c',snd:'gong',hi:'把心裡的門打開一點，光就會進去。'},
+ {id:'qianshou',w:'e',name:'千手觀音',bless:'有求必應 消災解難',ent:'千手千眼',g:'#ffe6a0',sky:'#5a2c4c',snd:'choir',hi:'我有一千隻手，總有一隻會接住你。慢慢說。'},
  {id:'jesus',w:'w',name:'耶穌',bless:'愛與寬恕 心靈平安',ent:'天開聖光',g:'#fff2c8',sky:'#6a5228',snd:'choir',hi:'你願意來，就已經很好了。把重擔放下吧。'},
  {id:'mary',w:'w',name:'聖母瑪利亞',bless:'母愛守護 家庭和睦',ent:'星冠玫瑰',g:'#bcd8ff',sky:'#28407a',snd:'choir',hi:'親愛的孩子，來我身邊歇一會兒。'},
  {id:'puxian',w:'e',name:'普賢菩薩',bless:'願望實踐 事事圓滿',ent:'白象踏蓮',g:'#c8fff0',sky:'#17504e',snd:'bell',hi:'有願就會有路。騎上白象，我陪你一步一步走。'},
@@ -45,6 +45,7 @@ const DEITIES=[
  {id:'qingshui',w:'e',name:'清水祖師',bless:'消災祈福 風調雨順',ent:'甘霖普降',g:'#bfe8ff',sky:'#1e3e5c',snd:'wave',hi:'下過雨，天就會清。心裡的塵，也會洗乾淨。'}];
 // 不再登場，只用來顯示舊收藏的名字
 const RETIRED=[
+ {id:'amaterasu',w:'e',name:'天照大神',bless:'光明新生 驅散陰霾',ent:'天岩戶開',g:'#ffe07a',sky:'#8a3a1c',snd:'gong',hi:'把心裡的門打開一點，光就會進去。'},
  {id:'michael',w:'w',name:'大天使米迦勒',bless:'勇氣守護 驅散恐懼',ent:'天翼俯衝',g:'#d8e8ff',sky:'#2c3c6e',snd:'boom',hi:'站在我的羽翼之後，你是安全的。'},
  {id:'athena',w:'w',name:'雅典娜',bless:'智慧決策 考試工作',ent:'聖盾展開',g:'#e8dcb0',sky:'#3c4a5e',snd:'pluck',hi:'好問題是智慧的開始。你準備好了嗎？'},
  {id:'zeus',w:'w',name:'宙斯',bless:'領導魄力 突破難關',ent:'萬鈞雷霆',g:'#fff29a',sky:'#2e2a58',snd:'thunder',hi:'雷聲是我的問候，別怕。說出你的疑問！'},

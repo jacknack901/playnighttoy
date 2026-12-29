@@ -1,4 +1,4 @@
-/* 頑夜 TOY｜頑夜廟 v28.14.32：打開店家提供的原版（bodhi/）：點香、敲木魚、轉法輪、擲筊、在籤扇上滑著選、再擲筊確認、解籤。
+/* 頑夜 TOY｜頑夜廟 v28.14.36：打開店家提供的原版（bodhi/）：點香、敲木魚、轉法輪、擲筊、在籤扇上滑著選、再擲筊確認、解籤。
  * 這裡只管入口、今天參拜幾次、參拜獎勵。純粹好玩：和抽賞機率、獎品完全沒有關係。 */
 (function(){
 'use strict';
@@ -11,14 +11,14 @@ const MAP={career:'career',wealth:'wealth',study:'study',wisdom:'study',love:'lo
 let A=null,dlg=null,last='',got='',sig='';
 function paint(){
   const s=A.t,n=Object.keys(s.asked||{}).length,k=s.days%7,on=n&&!k?7:k;
-  box.innerHTML=`<section class="bd-hero"><img src="./bodhi/cover.webp?v=281432a" alt="菩提樹下的香爐與法輪" width="1000" height="625"><div><h2>頑夜廟</h2><p>點香、敲木魚、轉法輪，請神明現身。擲到聖杯，再從籤扇裡滑出你的那一支。</p><button class="av-btn go" type="button" data-bd="go">${n?'再進廟問一件事':'進廟參拜'}</button></div></section>
+  box.innerHTML=`<section class="bd-hero"><img src="./bodhi/cover.webp?v=281436a" alt="菩提樹下的香爐與法輪" width="1000" height="625"><div><h2>頑夜廟</h2><p>點香、敲木魚、轉法輪，請神明現身。擲到聖杯，再從籤扇裡滑出你的那一支。</p><button class="av-btn go" type="button" data-bd="go">${n?'再進廟問一件事':'進廟參拜'}</button></div></section>
 ${last?`<section class="g-card" role="status"><h2>剛剛求到</h2><p><b>${esc(last)}</b></p>${got?`<p>參拜完成，得到${esc(got)}。</p>`:''}</section>`:''}
 <section class="g-card"><h2>參拜 ${s.days} 天${s.streak>1?`，連續 ${s.streak} 天`:''}</h2><div class="bd-days" role="img" aria-label="這一輪參拜了 ${on} 天，滿 7 天加送">${[1,2,3,4,5,6,7].map(i=>`<i class="${i<=on?'on':''}${i===7?' big':''}">${i}</i>`).join('')}</div><p class="note">每天第一次參拜送${esc(s.daily.map(r=>r.name).join('、'))}，每滿 7 天再送${esc(s.weekly.map(r=>r.name).join('、'))}。不用連續。${n?'今天的獎勵領到了。':''}</p></section>
 <section class="g-card"><h2>想試試手氣</h2><p class="note">籤詩純粹好玩，不會改變任何抽賞的機率。先訂好預算再抽。</p><div class="row" style="margin-top:10px"><a class="av-btn go" href="./online.html?mode=timed">去頑夜抽</a><a class="av-btn" href="./shop.html">逛商城</a></div><p class="note" style="margin-top:10px">籤詩不能當作投資、醫療或人生決定的依據。</p></section>`;
 }
 /* 原版整頁打開。第一次才載入，關掉再開會從剛才的地方繼續 */
 function open(){
-  if(!dlg){dlg=document.createElement('dialog');dlg.className='bd';dlg.setAttribute('aria-label','頑夜廟');dlg.innerHTML='<button type="button">回村子</button><iframe title="頑夜廟" src="./bodhi/index.html?v=281432a" allow="autoplay"></iframe>';document.body.append(dlg);
+  if(!dlg){dlg=document.createElement('dialog');dlg.className='bd';dlg.setAttribute('aria-label','頑夜廟');dlg.innerHTML='<button type="button">回村子</button><iframe title="頑夜廟" src="./bodhi/index.html?v=281436a" allow="autoplay"></iframe>';document.body.append(dlg);
     dlg.firstChild.onclick=()=>dlg.close();dlg.addEventListener('close',()=>{const m=window.BGM;if(m&&m.on)try{m.on()}catch(e){}dlg.remove();dlg=null;if(A)paint()})}
   dlg.showModal();dlg.querySelector('iframe').focus()}
 addEventListener('message',e=>{

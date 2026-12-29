@@ -199,3 +199,9 @@ Object.assign(ENT,{
  qingshui:{ms:6800,hit:0,pose:p=>({y:lerp(-150,0,io(seg(p,.36,.88))),a:io(seg(p,.36,.6))}),
   b:(c,p,t)=>{const k=io(seg(p,.36,.78));glow(c,0,-150,330,'#d8f2ff',seg(p,.1,.5)*.7);c.save();c.lineCap='butt';['#ff8a8a','#ffb870','#ffe58a','#9ae0a0','#8ac8ff','#b8a4f4'].forEach((h,i)=>{c.beginPath();c.arc(0,20,266-i*11,Math.PI,Math.PI*(1+k));c.strokeStyle=hexA(h,.72);c.lineWidth=11.5;c.stroke()});c.restore();for(let i=0;i<5;i++)at(c,(i-2)*112+Math.sin(t*.7+i)*8,-430+(i%2)*26,0,io(seg(p,0,.2))*1.35+.01,()=>puff(c,'#f4faff','#c8dcec','#90aac4'));for(let i=0;i<4;i++){const q=(p*2.2+i/4)%1;E(c,(i-1.5)*70,26,q*90,q*14,null,hexA('#e4f6ff',(1-q)*.85),2)}},
   f:(c,p,t,w)=>{if(p<.72)for(let i=0;i<3;i++)emit('drop',rnd(-w,w),-420,{vy:rnd(420,620),a:0,va:0,m:.95,s:.75,c:pick(['#e8f8ff','#a8dcff'])});else if(Math.random()<.3)emit('spark',rnd(-240,240),rnd(-300,20),{m:1.6,r:rnd(5,10),c:'#e8f8ff'})}}});
+
+// 千手千眼：一圈圈手掌如扇展開，再收進菩薩身後
+ENT.qianshou={ms:7000,hit:0,pose:p=>({y:lerp(-60,0,io(seg(p,.5,.9))),s:lerp(1.12,1,io(seg(p,.5,.9))),a:io(seg(p,.5,.72))}),
+ b:(c,p,t)=>{rays(c,0,-165,26,500,t*.06,'#ffe9b0',seg(p,.15,.5)*.85);glow(c,0,-165,330,'#ffd8a0',seg(p,.05,.4)*.8);const O=1-io(seg(p,.62,.84));if(O<=0)return;
+  [[18,232,.0],[14,172,.12],[10,112,.24]].forEach(([n,r,d],k)=>{for(let i=0;i<n;i++){const q=back(seg(p,.06+d+i/n*.16,.26+d+i/n*.16));if(q<=0)continue;const a=(i/n)*TAU+(k%2?-1:1)*(t*.1+(1-Math.min(1,q))*.9),R=r*q*(.72+.28*O);c.globalAlpha=Math.min(1,q)*O;at(c,Math.sin(a)*R,-165-Math.cos(a)*R,a,.95-.08*k,()=>spr(c,'p_palm',22))}});c.globalAlpha=1},
+ f:(c,p,t,w)=>{rain('petal',p,.4,w,{c:['#ffe28a','#fff6d8','#ffc8b0'],vy:rnd(70,130),m:6});if(Math.random()<.3)emit('spark',rnd(-220,220),rnd(-380,20),{m:1.7,r:rnd(5,11),c:'#ffe9a0'})}};

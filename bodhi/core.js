@@ -35,7 +35,7 @@ const pawSVG=(f,o='')=>`<svg viewBox="-34 -34 68 68" ${o} aria-hidden="true"><g 
 
 /* ── 3D 圖像:分頁圖集與延遲載入 ── */
 const SH={},PEND={},MISS=new Set();
-const load=n=>PEND[n]||(PEND[n]=new Promise((r,x)=>{const i=new Image();i.onload=()=>{SH[n]=i;r(i)};i.onerror=()=>{delete PEND[n];x(new Error('圖片載入失敗：'+n))};i.src='a/'+n+'.webp?v=1'}));
+const load=n=>PEND[n]||(PEND[n]=new Promise((r,x)=>{const i=new Image();i.onload=()=>{SH[n]=i;r(i)};i.onerror=()=>{delete PEND[n];x(new Error('圖片載入失敗：'+n))};i.src='a/'+n+'.webp?v=2'}));
 const need=(...n)=>Promise.all(n.map(k=>load(k)));
 // k=每單位模型的大小。原點對應模型 (0,0);clip=[y0,y1] 只畫模型高度範圍
 function spr(c,n,k=1,o){const s=SPR[n];if(!s)return false;const im=SH[s.s];if(!im){MISS.add(s.s);load(s.s).catch(()=>{});return false}const q=k/s.p;let y=s.y,h=s.h,oy=s.oy;if(o&&o.top!==undefined){const cut=Math.max(0,Math.min(h-2,s.oy-o.top*s.p));y+=cut;h-=cut;oy-=cut}c.drawImage(im,s.x,y,s.w,h,-s.ox*q,-oy*q,s.w*q,h*q);return true}
@@ -68,22 +68,41 @@ const mir=(c,fn)=>{c.save();c.scale(-1,1);fn(c);c.restore()};
 const palmL=c=>spr(c,'uhL',1),palmR=c=>spr(c,'uhR',1);
 /* 神明 */
 const DK=23.5;
-const drawDeity=(c,id,t,o={})=>{const f=(o.give||0)>.3?`d_${id}_g`:(o.fan||0)>.5?`d_${id}_f`:'d_'+id,br=Math.sin((t||0)*1.5);at(c,0,28,0,[1-br*.004,1+br*.007],()=>spr(c,f,DK))};
+// 新版神明(使用者繪製):平時用原圖;遞籤時換成移開一隻手的身體,再疊上掌心朝上的手臂,繞肩膀伸出
+const armAt=(id,k,t)=>{const A=DARM[id],g=A[0]<0?-1:1,e=1-(1-k)*(1-k);return{x:A[0],y:A[1],r:g*(1-e)*.55+Math.sin((t||0)*1.7)*.018*k,s:.7+.3*e}};
+const palmAt=(id,k,t)=>{if(STILL[id])return[0,-38];const A=DARM[id],q=armAt(id,k,t),dx=(A[2]-A[0])*q.s,dy=(A[3]-A[1])*q.s,c=Math.cos(q.r),n=Math.sin(q.r);return[A[0]+dx*c-dy*n,A[1]+dx*n+dy*c+28]};
+// 耶穌與聖母維持原姿勢,不伸手;卡片從胸前的光裡出現
+const STILL={jesus:1,mary:1};
+const drawDeity=(c,id,t,o={})=>{const br=Math.sin((t||0)*1.5),N=DARM[id],k=clamp(o.fan||0);at(c,0,28,0,[1-br*.004,1+br*.007],()=>{
+ if(STILL[id])return spr(c,'d_'+id,DK);
+ if(!N)return spr(c,(o.give||0)>.3?`d_${id}_g`:(o.fan||0)>.5?`d_${id}_f`:'d_'+id,DK);
+ if(k<=0||!SH['d_'+id+'_g'])return spr(c,'d_'+id,DK);
+ spr(c,`d_${id}_b`,DK);const a0=c.globalAlpha;if(k<.45){c.globalAlpha=a0*(1-k/.45);spr(c,'d_'+id,DK)}
+ const q=armAt(id,k,t);c.globalAlpha=a0*clamp((k-.12)/.3);c.save();c.translate(q.x,q.y);c.rotate(q.r);c.scale(q.s,q.s);c.translate(-q.x,-q.y);spr(c,`d_${id}_a`,DK);c.restore();c.globalAlpha=a0})};
+// 神明需要的圖檔
+const deitySheets=id=>STILL[id]?id==='jesus'?['d_jesus','b_dove']:['d_'+id]:DARM[id]?['d_'+id,'d_'+id+'_g']:['d_'+id,'d_'+id+'_f'];
 const fanPivot=()=>108;
 /* 鳥:原點=身體中心 */
-const BK=24,BY={goose:2.14,pigeon:1.89,egret:2.9,nightjar:1.64,shoebill:2.99,eagle:1.89},BH={goose:[1.7,6.15,1.5],pigeon:[1.7,4.25,1.1],egret:[1.7,6.45,1.9],nightjar:[1.7,3.65,1.2],shoebill:[1.45,5.55,1.9],eagle:[1.6,4.65,1.2]},BD={};
+const BK=27,BY={goose:2.14,pigeon:1.89,egret:2.9,nightjar:1.64,shoebill:2.99,eagle:1.89},BH={goose:[1.7,6.15,1.5],pigeon:[1.7,4.25,1.1],egret:[1.7,6.45,1.9],nightjar:[1.7,3.65,1.2],shoebill:[1.45,5.55,1.9],eagle:[1.6,4.65,1.2]},BD={};
 Object.assign(BY,META.by);Object.assign(BH,META.bh);const TIPS=META.tips;
 for(const k in BY)BD[k]={ll:0,body:[40,BY[k]*BK],neck:[[(BH[k][0]+BH[k][2]-1)*BK,-(BH[k][1]-BY[k])*BK]]};
 function drawBird(c,id,o={}){const t=o.t||0,k=id==='pigeonW'?'pigeon':id,i=o.fly?1+((Math.floor(t*1.55*8)%8)+8)%8:0;at(c,0,BY[k]*BK,0,1,()=>{if(!o.fly)E(c,4,2,46,7,'rgba(50,16,16,.28)');spr(c,(id==='pigeonW'?'w_':'b_'+k+'_')+i,BK);if(o.carry){const h=BH[k],x=(h[0]+h[2])*BK,y=-(h[1]-(o.fly?.42:.1))*BK;at(c,x-11,y,.2+Math.sin(t*4)*.12,.42,()=>o.carry(c))}})}
 const drawFeather=(c,id)=>at(c,0,6,0,1,()=>spr(c,'f_'+id,22));
 /* 貓:原點=腳底 */
 const CK=27;
-const drawCat=(c,id,t=0,o={})=>{E(c,0,2,56,8,'rgba(40,14,12,.28)');at(c,0,0,(o.tilt||0)*.6,[1,1+Math.sin(t*2)*.008],()=>spr(c,`c_${id}_${o.happy?1:(t%4.2)>4.02?2:0}`,CK))};
+// 姿勢對應的圖：正坐、舉手、背對、趴著、側躺、打滾
+const POSE={sit:[0,1,2],raise:[14,15],back:[16,17],loaf:[18,19],side:[20],roll:[20,21,22]};
+const drawCat=(c,id,t=0,o={})=>{const p=o.pose||'sit',P0=POSE[p],w=p==='sit'||p==='raise'?56:p==='roll'||p==='side'?92:66;let n=P0[0],r=(o.tilt||0)*.6,x=0,y=0,sq=1+Math.sin(t*2)*.008;
+ if(p==='sit')n=o.happy?1:(t%4.2)>4.02?2:0;else if(p==='raise'){n=P0[(t*2.6|0)%2];r=Math.sin(t*2.6)*.02}else if(p==='back'){n=P0[(t*.8|0)%2]}else if(p==='loaf'){n=(t%5)<1.6?18:19;sq=1+Math.sin(t*1.5)*.018}else if(p==='side')sq=1+Math.sin(t*1.6)*.016;
+ else{const k=t%5.2;if(k<.9||k>4.6)n=20;else{const a=Math.sin((k-.9)*4.2);n=a>0?22:21;r=a*.1;x=a*9;y=-Math.abs(Math.cos((k-.9)*4.2))*3}}
+ E(c,x+(p==='sit'||p==='raise'?0:4),2,w,p==='roll'||p==='side'?10:8,'rgba(40,14,12,.26)');at(c,x,y,r,[1,sq],()=>spr(c,`c_${id}_${n}`,CK))};
+// 某姿勢左右各佔多寬，用來保證不超出畫面
+const catSpan=(id,p='sit')=>{let l=60,r=60,b=4;(POSE[p]||[]).forEach(n=>{const s=SPR[`c_${id}_${n}`];if(s){l=Math.max(l,s.ox/s.p*CK);r=Math.max(r,(s.w-s.ox)/s.p*CK);b=Math.max(b,(s.h-s.oy)/s.p*CK)}});const m=p==='roll'?12:2;return[l+m,r+m,b+(p==='roll'?9:1)]};
 const drawCatWalk=(c,id,ph,t,o={})=>{E(c,0,2,60,8,'rgba(40,14,12,.28)');const n=o.still?11+(o.lift>.75?2:o.lift>.25?1:0):3+((Math.round(ph/TAU*8)%8)+8)%8;spr(c,`c_${id}_${n}`,CK)};
 /* 塔羅牌面 */
 const TBG=['#8fd0e8,#d8f0e4','#f6a04a,#d8483a','#5a6cc0,#2c3a7c','#ffc4d0,#f08aa4','#f4a860,#c85a38','#c4a4e8,#7e5cb0','#ffd8d0,#f59aa0','#8cc4f0,#4a7cc0','#ffe08a,#f2a83a','#7c8cc0,#3a4470','#9ad4f4,#5a92d0','#f0b0b8,#b04a60','#a8e0d0,#58a898','#9a8ab0,#54466c','#c4ecf4,#78bcd8','#7a4450,#38202c','#7a78b0,#38365c','#6c94dc,#2c4a94','#5470b0,#22335e','#ffe89a,#ffb04a','#c4e4fc,#78aee0','#9ce0d8,#4a9c98'];
-const BBG=['#cfe6fb,#f7efdc','#ffd9a0,#ff9f7a','#ffe3e6,#ff9fb0','#bcd8f6,#5f8ac8','#fff0b0,#ffb84e','#f0e0c8,#c8a078','#d8f2c8,#8cc88a','#e8f6cc,#a4d488','#e4ecff,#a8b8ee','#ffe4b8,#e8a066','#8f9ce0,#3f4888','#ffe0d0,#9ab4e8'];
-const blessArt=i=>`<div class="ta" style="background:linear-gradient(${BBG[i]})"><i class="bi" style="background-position:${(i%4)*33.3333}% ${(i/4|0)*50}%"></i></div>`;
+const BBG=['#cfe6fb,#f7efdc','#ffd9a0,#ff9f7a','#ffe3e6,#ff9fb0','#bcd8f6,#5f8ac8','#fff0b0,#ffb84e','#f0e0c8,#c8a078','#d8f2c8,#8cc88a','#e8f6cc,#a4d488','#e4ecff,#a8b8ee','#ffe4b8,#e8a066','#8f9ce0,#3f4888','#ffe0d0,#9ab4e8','#ffe8ec,#f8b8c8','#d8e8ff,#90b4ec','#fff0c0,#f0b060','#e6f0ff,#b4c8f0','#e4e0ff,#a8a0e8','#e0f8ff,#98d4ec','#fff0d8,#ffc8a0','#e8f4e0,#a8d0b0','#d8f0ff,#8cc4f0','#fff4d8,#ffc0d8','#fff0c8,#f0c070','#e4f6d8,#a8d890','#ffecd8,#f0b8a0','#e8fae8,#b0dcc0','#eef4ff,#b0c0e8','#f0e4ff,#c8a8ec','#dcf4f4,#90ccd8','#d8f2ff,#7cc0e8','#fff0d0,#ffcf90','#eaf6ff,#a8d0f4','#fff0e0,#f0b890','#f0ecff,#b8b0f0','#d8f4ff,#a0d0ff','#dcdcff,#8c8ce0'];
+const blessArt=i=>`<div class="ta" style="background:linear-gradient(${BBG[i]})"><i class="bi" style="background-position:${(i%6)*20}% ${(i/6|0)*20}%"></i></div>`;
 const tarotArt=i=>`<div class="ta" style="background:linear-gradient(${TBG[i]})"><i style="background-position:${(i%6)*20}% ${(i/6|0)*33.3333}%"></i></div>`;
 
 /* ── 背景:黃昏寺院與菩提樹 ── */
