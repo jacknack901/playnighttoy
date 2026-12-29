@@ -188,5 +188,5 @@ async function duel(r,L){
 
 window.PAGE_PVP=a=>{A=a;SOC.init(a);let root=null,on=false;const paint=()=>{if(!root||!on||room)return;const y=scrollY;root.innerHTML=html(SOC.d);SOC.pics(root);kinds(root);if(Math.abs(scrollY-y)>2)scrollTo(0,y)};addEventListener('wanye:social',paint);
   document.addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b||!on||!root||!root.contains(b)||b.disabled)return;const k=b.dataset.pv;if(k==='seek')seek(b.dataset.k);else if(k==='bot')bot(b.dataset.k);else if(k==='friend')friend(b.dataset.id);else if(k==='season'){A.snd('rare');SOC.gain('season',{},d=>{d.pv.sgot=d.pv.last.s}).then(r=>r&&A.say('賽季獎勵：'+VX.told(A,r.huntDone)+'。'))}});
-  return{seek,bot,reward,rpc,friend,invited,fin2,watch:WATCH,busy:()=>!!room,show(el,v){root=el;const f=v&&!on;on=v;if(v){SOC.load(f);paint()}}}};
+  return{link:LINK,seek,bot,reward,rpc,friend,invited,fin2,watch:WATCH,busy:()=>!!room,show(el,v){root=el;const f=v&&!on;on=v;if(v){SOC.load(f);paint()}}}};
 })();

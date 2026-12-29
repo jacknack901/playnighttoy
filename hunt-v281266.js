@@ -3,6 +3,7 @@
 (function(){
 'use strict';
 const css=document.createElement('style');css.textContent=`
+.hn-world{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hn-world button{display:grid;gap:3px;min-height:86px;padding:12px;border:0;border-radius:18px;background:#e4ebfa;color:#1d2b4f;text-align:left;font:400 20px/1.25 var(--pix);cursor:pointer}.hn-world small{font:400 14px/1.45 "Noto Sans TC",sans-serif}.hn-world .w{background:linear-gradient(120deg,#26367a,#7a3f9e);color:#fff}
 .hn{display:grid;gap:18px;--r0:#8d9ab8;--r1:#3fa877;--r2:#4a80ea;--r3:#9a58dc;--r4:#e8981c;--r5:#e0475c}.hn [hidden]{display:none!important}.hn canvas{image-rendering:auto}
 .hn-view{position:relative;height:236px;overflow:hidden;background:#cdf1fb;box-shadow:0 0 0 3px var(--ink)}.hn-view>canvas{display:block;position:absolute;left:0;top:0}
 .hn-top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:8px;padding:8px;pointer-events:none}.hn-top>span{padding:4px 10px;background:rgba(16,27,56,.88);color:#fff;font:400 16px/1.35 var(--pix)}.hn-top>span:last-child{text-align:right;max-width:64%}
@@ -119,7 +120,7 @@ function html(){
   if(!d)return err?`<div class="av-msg"><span>${esc(err)}</span><button class="av-btn go" type="button" data-hn="retry">重新讀取</button></div>`:(window.G_LOAD?G_LOAD('正在走到野外'):'讀取中…');
   if(!d.on)return '<p class="av-lead">打怪目前沒有開放。</p>';
   const m=mins(),nx=d.next,tr=d.rules.trait[nx.trait],q=d.quick,z=R.zone(nx.st),bs=!!busy||!!fight;
-  return `<div class="g-two"><div class="g-col">
+  return `${env&&env.wd?`<div class="hn-world"><button type="button" class="w" data-world>進入遊戲世界<small>自己走、跳、閃，和好友組隊打首領</small></button><button type="button" data-hn="easy">普通玩法<small>在這一頁掛機收成、一鍵闖關</small></button></div>`:''}<div class="g-two"><div class="g-col">
 <div class="hn-view" id="hnView"><canvas id="hnCv" role="img" aria-label="你的角色正在打怪"></canvas><div class="hn-top"><span id="hnZone">${esc(z.name)}</span><span id="hnMob"></span></div><div class="hn-bars" id="hnBars" hidden><div><p>你</p><i><u id="hnHp"></u></i></div><div><p id="hnFoe"></p><i><u id="hnMhp"></u></i></div></div></div><div class="hn-skip" id="hnSkip" hidden><button type="button" data-hn="speed">${speed} 倍</button><button type="button" data-hn="skip">跳過</button></div>
 <section class="g-card"><div class="hn-go"><button class="av-btn go" type="button" data-hn="fight"${off(bs)}>${busy==='fight'?'走過去…':`闖第 ${nx.st} 關`}<small>${nx.boss?'Boss，首勝有大獎':esc(R.mobName(nx.st))}</small></button><button class="av-btn" type="button" data-hn="quick"${off(bs||!q.free&&(!q.pay||!q.left))}>加速 ${q.hours} 小時<small>${q.free?'免費 1 次':q.pay&&q.left?`${q.cost} 點，剩 ${q.left} 次`:'明天再來'}</small></button><label class="hn-auto"><input type="checkbox" id="hnAuto"${auto?' checked':''}>打贏就自動往下打，直到輸為止</label><label class="hn-auto"><input type="checkbox" id="hnSkipOn"${skipOn?' checked':''}>跳過戰鬥動畫，直接看結果</label></div>
 ${d.rec?vsHtml():''}<p class="note">${esc(tr[0])}怪：${esc(tr[1])}。輸了不會損失東西。</p></section>
@@ -346,7 +347,7 @@ function flushUp(){clearTimeout(upT);const l=ups;ups={};return Promise.all(Objec
 const swapEq=list=>{d.eq=list;paint();call('skills',{list}).then(r=>r&&paint())};
 async function click(b){
   const a=b.dataset.hn,id=b.dataset.id;
-  if(a==='retry')return void load();
+  if(a==='retry')return void load();if(a==='easy'){const e=$('hnView');if(e)e.scrollIntoView({behavior:still?'auto':'smooth',block:'center'});return}
   if(a==='tab'){tab=id;if(id==='rank')rank=null;return paint()}
   if(a==='dex'){dz=+id;return paint()}
   if(a==='speed'){speed=speed===1?2:speed===2?4:1;b.textContent=speed+' 倍';return}

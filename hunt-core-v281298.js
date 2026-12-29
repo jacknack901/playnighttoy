@@ -427,7 +427,7 @@ function hnAct_V281298_(ss, memberId, s, c, a, p, rnd, res, points) {
     if (Number(p.st) !== first) throw new Error('關卡剛更新過，請再按一次。');
     s.fl = now; res.fights = []; res.shard = 0;
     for (let i = 0; i < n && s.st < HN_TOP_V281266; i++) {
-      const f = hnFight_V281266_(s, s.st + 1, hnFightRnd_V281270_(s)); s.fc = (s.fc || 0) + 1; vxBuff_V281298_(s);
+      const f = hnFight_V281266_(s, s.st + 1, hnFightRnd_V281270_(s)); if (s.so && s.so.wf === s.st + 1) { f.win = true; delete s.so.wf; } s.fc = (s.fc || 0) + 1; vxBuff_V281298_(s);
       res.fights.push(f);
       if (!f.win) break;
       s.st++;
