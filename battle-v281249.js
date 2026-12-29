@@ -14,7 +14,7 @@ document.body.append(dlg);
 const cv=dlg.querySelector('canvas'),g=cv.getContext('2d'),call=dlg.querySelector('.bt-call'),foot=dlg.querySelector('.bt-foot'),T=k=>dlg.querySelector(`[data-t="${k}"]`);
 let run=0,S=null;
 /* v28.14.32 場地和發射器是自己建 3D 模型再打光算出來的圖（assets/arena）。圖還沒到就先用下面手繪的場地，不會空等 */
-const IM={};const art=()=>{for(const k of['base','boss','body','cord'])if(!IM[k]){const i=IM[k]=new Image();i.src=`./assets/arena/${k}.webp?v=281432a`}},got=k=>IM[k]&&IM[k].complete&&IM[k].naturalWidth?IM[k]:null;
+const IM={};const art=()=>{for(const k of['base','boss','body','cord'])if(!IM[k]){const i=IM[k]=new Image();i.src=`./assets/arena/${k}.webp?v=281432c`}},got=k=>IM[k]&&IM[k].complete&&IM[k].naturalWidth?IM[k]:null;
 /* 兩邊的三顆：亮著的在場上，暗的打完了 */
 const lineup=(m,f)=>{const e=dlg.querySelector('.bt-line'),h=l=>l.map(q=>`<canvas data-top="${esc(q.join())}" aria-hidden="true"></canvas>`).join('');e.innerHTML=`<div class="a">${h(m)}</div><i>VS</i><div class="b">${h(f)}</div>`;e.querySelectorAll('canvas').forEach(c=>window.PX_TOP&&PX_TOP(c.dataset.top.split(','),c))},onNow=(i,j)=>dlg.querySelectorAll('.bt-line div').forEach((d,k)=>[...d.children].forEach((c,n)=>c.className=n===(k?j:i)?'on':''));
 
