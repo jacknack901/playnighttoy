@@ -1,0 +1,17 @@
+{
+ "id": "./avatar.html",
+ "name": "頑夜村",
+ "short_name": "頑夜村",
+ "description": "頑夜 TOY 的小鎮：打怪、釣魚、抽賞、逛商城。",
+ "start_url": "./avatar.html",
+ "scope": "./",
+ "display": "standalone",
+ "display_override": ["fullscreen", "standalone"],
+ "orientation": "any",
+ "background_color": "#0d1430",
+ "theme_color": "#1d2b4f",
+ "icons": [
+  { "src": "./assets/app-icon-192.png", "sizes": "192x192", "type": "image/png" },
+  { "src": "./assets/app-icon-512.png", "sizes": "512x512", "type": "image/png" }
+ ]
+}

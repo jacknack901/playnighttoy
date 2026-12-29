@@ -408,3 +408,8 @@
 改玩平面|Classic view|シンプル表示へ
 上一頁|Back|戻る
 正在打開…|Opening…|開いています…
+藏起網址列|Hide the address bar|アドレスバーを隠す
+全螢幕|Full screen|全画面
+往下滑，選「加入主畫面」，再按「加入」。|Scroll down, choose Add to Home Screen, then Add.|下へスクロールし「ホーム画面に追加」を選んで「追加」。
+回到手機桌面，從「頑夜村」圖示打開，就沒有網址列了。|Open it from the new icon on your home screen. No address bar.|ホーム画面のアイコンから開くと、アドレスバーは出ません。
+從桌面打開要重新登入一次，角色和金幣都在。|You sign in once more there. Your character and gold are kept.|そこで一度ログインし直してください。キャラとゴールドはそのままです。
