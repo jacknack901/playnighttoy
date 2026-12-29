@@ -243,3 +243,5 @@
 實體背包：抽到的真獎品和出貨|Real prizes and shipping|実物賞品と発送
 物品分類|Item types|アイテムの種類
 對戰場地|Battle field|対戦の場所
+全部限量 # 包|Limited to # bags|限定#袋
+每包內容物價值均超過售價，還能獲得抽獎機會|Every bag is worth more than its price and includes draws|中身は価格以上、抽選付き

@@ -72,3 +72,6 @@ body .av .g-menu .shop{background:linear-gradient(#ee5063,#a01f3c)}body .av .g-m
 body .av .g-menu [aria-selected=true],body .av .g-menu [data-tab=top][aria-selected=true]{background:linear-gradient(#ffe07a,#ffc02e)!important;color:var(--ink)!important}
 body .av .g-menu canvas{flex:none;width:34px;height:34px;object-fit:contain}
 body .av .g-menu :is(.g-n,.tc-n.g-n){position:absolute;right:-4px;top:-5px;display:inline-grid;place-items:center;min-width:22px;height:22px;margin:0;padding:0 5px;border-radius:11px!important;background:#d9363e;color:#fff;font:400 13px/1 var(--pix);-webkit-text-stroke:0;box-shadow:0 0 0 2px var(--ink)}}
+
+body .av .g-menu a[hidden]{display:none!important}
+body .av .g-lang{position:absolute;left:10px;top:132px;z-index:6;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:13px;background:rgba(20,32,66,.88);color:#fff;box-shadow:0 0 0 2px #fff;cursor:pointer}@media(min-width:700px){body .av .g-lang{top:66px}}
