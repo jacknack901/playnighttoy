@@ -4,7 +4,7 @@
  * 加 data-i18n-off 的區塊不翻（客人自己打的字、人名）。 */
 (function(){
 'use strict';
-const KEY='wanye:lang',NAMES={'zh-TW':'繁體中文',en:'English',ja:'日本語','zh-CN':'简体中文'},V='281452a',D=document,W=window;
+const KEY='wanye:lang',NAMES={'zh-TW':'繁體中文',en:'English',ja:'日本語','zh-CN':'简体中文'},V='281453a',D=document,W=window;
 let lang='zh-TW';try{const q=new URLSearchParams(location.search).get('lang');if(q&&NAMES[q])localStorage.setItem(KEY,q);const s=localStorage.getItem(KEY);if(NAMES[s])lang=s}catch(e){}
 const set=l=>{if(!NAMES[l])return;try{localStorage.setItem(KEY,l)}catch(e){}const u=new URL(location.href);u.searchParams.delete('lang');if(u.href===location.href)location.reload();else location.replace(u.href)};
 W.I18N={lang,names:NAMES,set,t:s=>s,ready:Promise.resolve()};

@@ -432,6 +432,8 @@
 合體技|Team attack|合体技
 全力一擊|Full power|全力の一撃
 ← → 走|← → Move|← → 移動
+空白 跳（再按一次往前衝）|Space: jump (again to dash)|スペース：ジャンプ（もう一度で前へ）
+↑ 爬繩、對話|↑ Climb, talk|↑ 登る・話す
 空白 跳|Space: jump|スペース：ジャンプ
 ↓＋空白 往下|↓+Space: drop|↓＋スペース：降りる
 Z 攻擊|Z: attack|Z：攻撃

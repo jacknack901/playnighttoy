@@ -219,3 +219,16 @@
 熄掉的燈|The Dark Lantern|消えた灯
 一般怪|Normal|普通の敵
 沒有特別的能力|No special ability|特別な能力はありません
+迴旋斬|Whirl Slash|旋風斬り
+劍雨|Sword Rain|剣の雨
+十字影斬|Shadow Cross|十字影斬り
+暗影亂舞|Shadow Storm|影の乱舞
+貫穿光箭|Piercing Light|貫く光の矢
+箭雨|Arrow Rain|矢の雨
+烈焰爆發|Flame Burst|炎の爆発
+冰晶綻放|Ice Bloom|氷晶の花
+聖光柱|Holy Pillar|聖なる光柱
+流星雨|Meteor Shower|流星群
+連環轟炸|Barrage|連続砲撃
+# 連擊|# combo|#コンボ
+寶箱！補血 +#，合體氣集滿了|Chest! +# heal, team gauge full|宝箱！回復 +#、合体ゲージ満タン
