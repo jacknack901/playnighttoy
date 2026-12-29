@@ -44,7 +44,7 @@ async function flush(){
   sending=false;if(next)flush();
 }
 window.RT={
-  get ok(){return ok},get:id=>ok?map[id]:null,
+  get ok(){return ok},/* 遊戲世界每張地圖的頻道用同一個網址和今天的房間碼 */cfg:()=>last,get:id=>ok?map[id]:null,
   start(c,id,fn){cb=fn;if(!c||!c.u||!c.r)return this.stop();last=c;if(cfg&&cfg.u===c.u&&cfg.r===c.r&&me===id)return;if(cfg)this.stop(true);cfg=c;me=id;sent='';open()},
   resume(){if(!cfg&&last&&me){cfg=last;sent='';open()}},
   room,

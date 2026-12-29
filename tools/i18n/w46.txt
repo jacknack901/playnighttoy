@@ -1,0 +1,55 @@
+進入遊戲世界|Enter the game world|ゲームワールドへ
+自己走、組隊打怪、開寶箱|Explore, team up, open chests|歩いて、仲間と戦い、宝箱を開ける
+開始玩|Play|プレイ
+取貨方式|Delivery|受取方法
+到店自取|Store pickup|店舗受取
+超商取貨|Convenience store pickup|コンビニ受取
+宅配|Home delivery|宅配
+免運費|Free|送料無料
+運費|Shipping|送料
+今日優惠|Today's deals|本日のセール
+店內一番賞|In-store Ichiban Kuji|店頭一番くじ
+寶箱|Chests|宝箱
+寶箱和活動|Chests and events|宝箱とイベント
+寶箱活動|Chests and events|宝箱とイベント
+卡包盲盒|Packs and boxes|パックとボックス
+節日|Holiday|イベント
+折扣|Discounts|割引
+木寶箱|Wooden chest|木の宝箱
+銀寶箱|Silver chest|銀の宝箱
+夜光寶箱|Glow chest|夜光の宝箱
+打怪就會掉|Dropped by monsters|モンスターが落とす
+再開 # 個內必出史詩以上|Epic or better within # more|あと#個以内にエピック以上確定
+開 # 個|Open #|#個開ける
+連開 # 個|Open # at once|#個まとめて開ける
+怎麼拿到|How to get them|入手方法
+機率|Odds|確率
+普通|Common|ノーマル
+稀有|Rare|レア
+史詩|Epic|エピック
+傳說|Legendary|レジェンド
+金色|Gold|ゴールド
+寶箱只能玩出來，不能用錢買|Chests are earned by playing. They are not sold.|宝箱はプレイで入手します。販売はしていません。
+補充包|Booster pack|ブースターパック
+開卡包|Open packs|パックを開ける
+村莊盲盒|Village blind box|村のブラインドボックス
+開盲盒|Open boxes|ボックスを開ける
+去抽賞|Go draw|くじを引く
+領今天的禮物|Claim today's gift|今日のプレゼントを受け取る
+明天再來|Come back tomorrow|また明日
+我的折扣券|My coupons|マイクーポン
+點一下，全部翻開|Tap to reveal all|タップで全部めくる
+都收好了|All collected|すべて受け取りました
+收下|Collect|受け取る
+在線玩家|Players online|オンラインのプレイヤー
+在線玩家　# 人|Players online: #|オンラインのプレイヤー　#人
+看在線玩家（# 人）|See who's online (#)|オンラインのプレイヤーを見る（#人）
+就在這裡|Right here|ここにいます
+在頑夜村|In the village|村にいます
+去找他|Go find them|会いに行く
+一起打|Fight together|一緒に戦う
+加好友|Add friend|フレンド追加
+刪除看過的 # 封|Delete # read|既読#通を削除
+刪除這封|Delete this|この手紙を削除
+看過的信 # 天後自動刪除。還沒領禮物的信不會刪|Read mail is deleted after # days. Mail with unclaimed gifts is kept.|既読の手紙は#日後に自動削除されます。未受取のプレゼントがある手紙は残ります。
+元旦|New Year|お正月
