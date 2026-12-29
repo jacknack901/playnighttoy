@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://playnighttoy.dpdns.org/sitemap.xml

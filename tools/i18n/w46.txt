@@ -59,3 +59,5 @@
 請填取貨的超商門市|Enter the pickup store|受取店舗を入力してください
 運費等寄出時收一次，現在不用付。多抽幾次、幾件一起寄，也只收一次|Shipping is charged once when we ship. Nothing to pay now, even with several draws or items.|送料は発送時に1回だけ。今は不要です。何回引いても、まとめて発送なら1回分です。
 運費等寄出時收一次，現在不用付。幾件一起寄，也只收一次|Shipping is charged once when we ship. Nothing to pay now.|送料は発送時に1回だけ。今は不要です。
+頑夜TOY：西門町的一番賞和玩具店|PlayNight TOY: Ichiban Kuji and toys in Ximending|頑夜TOY：西門町の一番くじとおもちゃの店
+我的賞櫃|My prizes|マイ賞品棚
