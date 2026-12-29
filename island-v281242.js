@@ -116,7 +116,7 @@ const wall=(x,y)=>tall()&&SPOT2.find(s=>Math.abs(x-s.x)<44&&y>s.y-44&&y<s.y+1);
 function walk(dx,dy){const x=Math.max(20,Math.min(W-20,me.x+dx)),y=Math.max(TOP+8,Math.min(LOWB,me.y+dy));if(!wall(x,y)||wall(me.x,me.y)){me.x=x;me.y=y}else if(!wall(x,me.y))me.x=x;else if(!wall(me.x,y))me.y=y}
 let joy=null,beat=true,subT=0;
 function tick(){
-  if(document.hidden||document.body.classList.contains('g-pond')||document.body.classList.contains('g-panel'))return;
+  if(document.hidden||document.body.classList.contains('g-xm')||document.body.classList.contains('g-pond')||document.body.classList.contains('g-panel'))return;
   if(tall()){FAST=.4;beat=++subT%3===0}else{FAST=1;beat=true;if(++subT%3)return}
   if(beat){t++;if(bubble&&bubble<999)bubble--}
   if(joy&&me&&!solo){const k=2.6;me.tx=null;me.then=null;walk(joy[0]*k,joy[1]*k);if(Math.abs(joy[0])>.15)me.dir=joy[0]>0?1:-1;me.go=true}else if(me)me.go=false;
