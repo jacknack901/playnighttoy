@@ -4,7 +4,7 @@
  * 加 data-i18n-off 的區塊不翻（客人自己打的字、人名）。 */
 (function(){
 'use strict';
-const KEY='wanye:lang',NAMES={'zh-TW':'繁體中文',en:'English',ja:'日本語','zh-CN':'简体中文'},V='281461a',D=document,W=window;
+const KEY='wanye:lang',NAMES={'zh-TW':'繁體中文',en:'English',ja:'日本語','zh-CN':'简体中文'},V='281470a',D=document,W=window;
 let lang='zh-TW',auto=false,own=false;try{const q=new URLSearchParams(location.search).get('lang');if(q&&NAMES[q])localStorage.setItem(KEY,q);const s=localStorage.getItem(KEY);if(NAMES[s]){lang=s;own=true}else auto=guess()}catch(e){}
 /* 沒選過語言：照手機或電腦的語言。搜尋引擎一律給繁體中文，才不會影響店家的中文搜尋結果 */
 function guess(){if(/bot|crawl|spider|slurp|facebookexternalhit|line-poker|preview|lighthouse/i.test(navigator.userAgent))return false;for(const x of navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'zh-TW']){const l=x.toLowerCase();if(/^zh/.test(l)){if(/hans|cn|sg|my/.test(l))lang='zh-CN';break}if(/^(yue|nan)/.test(l))break;if(/^ja/.test(l)){lang='ja';break}lang='en';break}return lang!=='zh-TW'}

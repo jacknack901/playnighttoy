@@ -3,6 +3,8 @@
  * 順序：上次記住的設定 → 每小時的靜態檔 → 後端即時設定。讀不到就維持頁面原本的內容。 */
 (function(){
 'use strict';
+/* 在遊戲世界的視窗裡打開：只留內容，頁首、頁尾、浮動按鈕都收起來；付款一定用整個頁面 */
+const INW=window.name==='wdwin'&&window.top!==window;if(INW){document.documentElement.classList.add('in-wd');const s=document.createElement('style');s.textContent='.in-wd :is(.site-header,.bottom-nav,footer,.footer,.pn-japan,.pn-new,.pn-lang-n,.pn-lang,.floating-line,.line-float,.line-fab,.daily-kuji-overlay,.pn-scenery){display:none!important}.in-wd body{padding-top:0!important;padding-bottom:24px!important}';document.head.append(s)}
 const W=window,D=document,KEY='wanye:site',$$=(s,r=D)=>[...r.querySelectorAll(s)],$=(s,r=D)=>r.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const LINKS={link_line:'https://lin.ee/sUCSbJV',link_group:'https://line.me/ti/g2/AcLKEZlvjMfXEL_43jlYJ_G9ky8VpanhSR4q8g',link_ig:'https://www.instagram.com/playnighttoy',link_ig2:'https://www.instagram.com/jacknack901',link_yt:'https://www.youtube.com/@NightStore901'};
@@ -172,7 +174,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 W.PN_DIRECT={on:()=>set.direct_cart===true,url:()=>/^https:\/\//.test(set.direct_myship_url||'')?set.direct_myship_url:''};
 W.LPAY={
   on:()=>set.linepay===true,
-  go(d,back){if(!d||!d.url||!/^https:\/\/[\w.-]+\.line\.me\//.test(d.url))return false;try{sessionStorage.setItem('wanye:payBack',back||'')}catch(e){}location.href=d.url;return true},
+  go(d,back){if(!d||!d.url||!/^https:\/\/[\w.-]+\.line\.me\//.test(d.url))return false;try{sessionStorage.setItem('wanye:payBack',back||'')}catch(e){}(INW?window.top:window).location.href=d.url;return true},
   async start(kind,ref,token,device,back){const d=await WANYE_RPC.write('linePayV281299',[{action:'start',kind,ref},token,device],80000);if(!W.LPAY.go(d,back))location.href='./pay.html?o='+encodeURIComponent(d.id);return d}
 };
 function popup(){

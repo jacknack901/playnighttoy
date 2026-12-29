@@ -340,5 +340,7 @@ window.addEventListener('wanye:play',e=>{
   if(view==='top'&&window.PX_BATTLE&&PX_BATTLE.art)PX_BATTLE.art();
   paint();loadNews();if(view==='shelf'&&!shelf&&!soon)loadShelf();if(!data&&!loading&&!soon)load();
 });
+/* 遊戲世界的碼頭用 */
+window.PLAY_API={ready:()=>!!(data&&data.fish&&data.fish.rod),load(){const tk=token();if(openBy!==tk){openBy=tk;base=null;try{const c=JSON.parse(localStorage.getItem(KEEP)||'null'),day=new Date(Date.now()+288e5).toISOString().slice(0,10);if(c&&c.token===tk&&c.d&&c.d.day===day)base=c.d}catch(x){}build()}if(!loading)load()},rod:()=>({fish:()=>data&&data.fish,send:(ix,list)=>send('rod',{ix,list},()=>'',null,String(ix)),still})};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on&&data&&!ops.length&&!(reveal&&!reveal.open)&&!(window.PX_BATTLE&&PX_BATTLE.busy())){const d=new Date(Date.now()+288e5),now=d.toISOString().slice(0,10);if(now!==data.day||data.guess&&data.guess.today&&d.getUTCHours()>=data.guess.hour)load()}});
 })();

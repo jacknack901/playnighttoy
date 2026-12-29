@@ -349,3 +349,62 @@
 冰霜新星|Frost Nova|フロストノヴァ
 要去哪裡都是走過去的；按一個地方，會幫你指路。|You walk everywhere. Tap a place for directions.|移動はすべて徒歩です。場所を押すと道案内します。
 回到地圖上，就會開始指路。|Directions start once you are back on the map.|マップに戻ると道案内が始まります。
+抽賞|Draw|くじ
+選單|Menu|メニュー
+合體|Team|合体
+月光碼頭|Moonlight Pier|月光の桟橋
+頑夜農場|Night Farm|頑夜農場
+後山採礦場|Hillside Quarry|裏山の採掘場
+頑夜百貨|Night Department Store|頑夜百貨店
+抽賞屋|Kuji House|くじ屋
+道具屋|Item Shop|道具屋
+任務屋|Quest House|クエスト屋
+遊樂館|Arcade|ゲームセンター
+我的小屋|My Cabin|マイハウス
+安全的地方|Safe area|安全な場所
+對話|Talk|話す
+接任務|New quest|任務を受ける
+交任務|Turn in|任務を報告
+接受任務|Accept|引き受ける
+領取獎勵|Claim reward|報酬を受け取る
+領取中…|Claiming…|受け取り中…
+幫我指路|Show me the way|道案内
+指路|Directions|道案内
+去找他接|Go to them|会いに行く
+去找他領獎|Claim from them|報告しに行く
+接受|Accept|受ける
+今天的委託|Today's jobs|今日の依頼
+完成了|Done|完了
+可領|Ready|受取可
+拉！|Pull!|引け！
+按住收線|Hold to reel|押して巻く
+等浮標沉下去|Wait for the bobber|ウキを待つ
+看浮標，別急著拉。|Watch the bobber.|ウキをよく見て。
+變紅就放開，不然線會斷。|Let go when it turns red.|赤くなったら離して。
+敲礦石|Mine|採掘
+看到發亮的礦石，靠近按攻擊就能敲。|Walk up to glowing ore and attack.|光る鉱石に近づいて攻撃で採掘。
+澆水|Water|水やり
+照顧|Tend|世話
+紅藥水|Red Potion|赤ポーション
+大瓶藥水|Big Potion|大ポーション
+力氣藥水|Power Potion|力のポーション
+跑鞋藥水|Speed Potion|俊足ポーション
+石皮藥水|Stone Potion|石肌ポーション
+守護娃娃|Guardian Doll|守り人形
+回復 #% 生命|Restores #% HP|HPを#%回復
+生命全滿|Restores all HP|HP全回復
+# 秒內傷害提高 #%|+#% damage for # s|#秒間ダメージ+#%
+# 秒內跑得更快、跳得更高|Faster and higher jumps for # s|#秒間、移動とジャンプ強化
+# 秒內受到的傷害減少 #%|-#% damage taken for # s|#秒間、被ダメージ-#%
+倒下時自動站起來，用掉 # 個|Revives you once when you fall|倒れたとき自動で復活（#個消費）
+買 # 個|Buy #|#個買う
+買道具|Buy items|道具を買う
+今天想怎麼玩？|How do you want to play today?|今日はどう遊ぶ？
+自己走、自己打。釣魚、挖礦、商城、抽賞都在裡面|Walk and fight yourself. Fishing, mining, shop and kuji are all inside|自分で歩いて戦う。釣り、採掘、ショップ、くじも全部この中
+平面玩法|Classic view|シンプル表示
+點一點就好，掛機也會變強|Just tap. You grow even while idle|タップだけ。放置でも強くなる
+下次直接進去|Go straight in next time|次回から直接入る
+角色、金幣、寵物兩邊共用，隨時可以換。|Character, gold and pets are shared. Switch any time.|キャラ、ゴールド、ペットは共通。いつでも切替できます。
+改玩平面|Classic view|シンプル表示へ
+上一頁|Back|戻る
+正在打開…|Opening…|開いています…

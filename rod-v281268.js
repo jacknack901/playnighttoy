@@ -10,7 +10,7 @@ body .av .fs-top>h2:first-child{margin:0;padding:14px 18px 0}body .av .rd-c h2{m
 @media(max-width:700px){.rd{left:10px;bottom:10px;width:min(210px,calc(100% - 182px))}.rd button{min-height:58px;font-size:20px;padding:0 8px 6px}.rd p{font-size:15px}}`;
 document.head.append(css);
 const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])),snd=(n,v)=>window.SFX&&SFX(n,v),RN=['普通','少見','稀有','傳說'];
-let o=null,hud=null,box=null,st='idle',at=0,hold=false,ten=0,far=1,used=0,got=[],fish=null,wait=0,win=0,msg='',tmr=0,pend=[],line=Promise.resolve(),bob=null,pullA=0,serverIx=-1,push=0;
+let tkOn=0,wd=false,o=null,hud=null,box=null,st='idle',at=0,hold=false,ten=0,far=1,used=0,got=[],fish=null,wait=0,win=0,msg='',tmr=0,pend=[],line=Promise.resolve(),bob=null,pullA=0,serverIx=-1,push=0;
 const F=()=>o&&o.fish(),R=()=>F()&&F().rod,left=()=>R()?Math.max(0,R().left-used):0,now=()=>performance.now();
 /* 送出：釣完停一下才一起送，不打斷下一竿 */
 function flush(){clearTimeout(tmr);if(!pend.length||!R())return line;const list=pend.splice(0),ix=R().ix;line=line.then(async()=>{const r=await o.send(R().ix,list);used=Math.max(0,used-list.length);if(!r){msg='剛剛的魚沒有存到，請再試一次。'}card();ui()});void ix;return line}
@@ -25,7 +25,7 @@ function end(ok){
   if(ok){got.unshift(f);got=got.slice(0,12);msg=`釣到${f.name}，${f.cm} 公分！貝殼 +${f.shell}`;snd('fish'+f.rare);if(window.POND)POND.got({id:f.id,rare:f.rare});if(f.rare>=2&&window.G_BIG)G_BIG(f)}
   go('done');setTimeout(()=>{if(st==='done'){go('idle');if(left()<1||pend.length>=5)flush();else later()}},ok?900:600);card()}
 function tick(){
-  if(!hud||hud.hidden)return;const t=now()-at;
+  if(!wd&&(!hud||hud.hidden))return;const t=now()-at;
   if(st==='fly'&&t>420){snd('splash',.5);go('wait')}
   else if(st==='wait'&&t>wait){snd('bell',.7);if(navigator.vibrate)try{navigator.vibrate(80)}catch(e){}go('bite')}
   else if(st==='bite'&&t>win){msg='魚跑掉了，下次快一點。';snd('lose',.6);end(false)}
@@ -35,7 +35,7 @@ function tick(){
     ten=Math.max(0,ten);far=Math.min(1,far);pullA=tug;
     if(ten>=1){msg='線斷了！紅色時要放開。';snd('burst',.6);end(false)}else if(far<=0)end(true);else bars()}
 }
-function bars(){const a=hud.querySelector('.ten'),b=hud.querySelector('.far u');if(!a)return;a.className='ten'+(ten>.8?' bad':ten>.6?' warn':'');a.firstChild.style.width=Math.min(100,ten*100)+'%';b.style.width=(1-far)*100+'%'}
+function bars(){if(!hud)return;const a=hud.querySelector('.ten'),b=hud.querySelector('.far u');if(!a)return;a.className='ten'+(ten>.8?' bad':ten>.6?' warn':'');a.firstChild.style.width=Math.min(100,ten*100)+'%';b.style.width=(1-far)*100+'%'}
 function ui(){
   if(!hud)return;const r=R();if(!r){hud.hidden=true;return}
   const T={idle:left()?'甩竿':'今天釣完了',fly:'拋出去了…',wait:'等浮標沉下去',bite:'拉！',reel:'按住收線',done:'…'}[st],tip=msg||{idle:left()?`魚餌 ${left()} / ${r.max}`:'明天會有新的魚餌',wait:'看浮標，別急著拉',bite:'快！',reel:'紅色時放開'}[st]||'';
@@ -60,7 +60,8 @@ function build(){
   hud.addEventListener('pointerdown',e=>{if(!e.target.closest('button')||e.target.disabled)return;e.preventDefault();try{e.target.setPointerCapture(e.pointerId)}catch(x){}press()});
   const up=()=>{hold=false};hud.addEventListener('pointerup',up);hud.addEventListener('pointercancel',up);hud.addEventListener('contextmenu',e=>e.preventDefault());
   hud.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&e.target.closest('button')){e.preventDefault();if(!e.repeat)press()}});hud.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')up()});
-  setInterval(tick,50);setInterval(()=>{const on=!!(window.POND&&POND.on())&&!!R();if(hud.hidden===on){hud.hidden=!on;if(on)ui();else{if(/fly|wait|bite|reel/.test(st)){msg='';end(false);st='idle'}flush()}}},300);
+  if(!tkOn)setInterval(tick,50);tkOn=1;setInterval(()=>{const on=!!(window.POND&&POND.on())&&!!R();if(hud.hidden===on){hud.hidden=!on;if(on)ui();else{if(/fly|wait|bite|reel/.test(st)){msg='';end(false);st='idle'}flush()}}},300);
   if(window.POND)POND.rod=paintRod;addEventListener('pagehide',flush)}
-window.ROD={mount(el,opt){if(!el)return;o=opt;box=el;build();if(R()&&R().ix!==serverIx){serverIx=R().ix}card();if(st==='idle')ui()},state:()=>({st,left:left(),ten,far,used,pend:pend.length})};
+/* 遊戲世界用自己的畫面釣魚，規則和存檔用這裡同一套 */
+window.ROD={world(v,opt){if(v&&opt)o=opt;if(!v&&wd){if(/fly|wait|bite|reel/.test(st)){msg='';end(false);st='idle'}flush()}wd=v;if(v&&!tkOn){tkOn=1;if(!hud)setInterval(tick,50)}},press,release(){hold=false},now:()=>({st,at,left:left(),max:R()?R().max:0,ready:!!R(),ten,far,msg,fish,got}),mount(el,opt){if(!el)return;o=opt;box=el;build();if(R()&&R().ix!==serverIx){serverIx=R().ix}card();if(st==='idle')ui()},state:()=>({st,left:left(),ten,far,used,pend:pend.length})};
 })();
