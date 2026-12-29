@@ -18,6 +18,15 @@
 - 盲盒頁「券還沒用掉之前可以找店家退款」這句要不要刪。
 
 ## 完成
+### 看廣告領獎接上 GameMonetize（2026-12-29，帳號 A，只有前台）
+- `config.js` 新增 `WANWAN_GAMEMONETIZE_ID`（目前空白）。填了 Game ID 才會啟用。播放順序：GameMonetize → Google → 店家自己的廣告。
+- `social-v281300.js` 的 `gmAd()`：玩家按「開始看」才載入 `api.gamemonetize.com/sdk.js`，`autoAd:false` 關掉它自己跳的廣告。只有 `rewarded===true` 才算看完；中途跳過沒有獎，也不扣次數。
+- 領獎資格改成先拿好，按下「看廣告」就直接播，因為官方規定獎勵廣告要由玩家點擊觸發。
+- `privacy.html` 補上 GameMonetize。
+- 模擬環境測過：沒填 ID、看完、跳過、被擋廣告程式擋住，加上原本 Google 的四種情況。真的 GameMonetize 廣告沒有測到，因為還沒有 Game ID。
+- 下一步：店家給 Game ID，填進 `config.js`，用真手機測一次。
+- 還沒確認：GameMonetize 是否接受不是上傳到它目錄的遊戲（頑夜村在自己網站上執行）。
+
 ### 陀螺對戰：縮小到真實比例、按發射就開打（2026-12-29，帳號 A，後台 28.14.38）
 - 場上陀螺直徑從碗的 19% 改成約 13%（`battle-v281249.js` 的 `F`），鏡頭也不再推太近。特寫和發射台照舊。
 - 以前要等後端算完勝負才開打，還會重試好幾次又沒有離開鈕，所以看起來像卡死。現在一般對手由手機先算，後端用同一個種子 `top.sd` 再算一次才記錄。前台 `fightNow`／`rng` 和後端 `dpFight`／`dpRng` 要一起改。

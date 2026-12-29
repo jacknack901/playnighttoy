@@ -56,7 +56,7 @@ self.addEventListener('fetch',event=>{
   })());
 });
 /* v28.14.27 新套組通知：推播本身不帶內容，收到後自己去問最新的套組 */
-self.window=self;try{importScripts('./config.js?v=281405e')}catch(e){}
+self.window=self;try{importScripts('./config.js?v=281439a')}catch(e){}
 self.addEventListener('push',event=>{
   event.waitUntil((async()=>{
     let list=[];
