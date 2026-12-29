@@ -66,6 +66,8 @@
   }
   var works = table(WORKS), makers = table(MAKERS);
   window.WLS_FACETS = {
+    /* 全部作品的名稱，後台選單用 */
+    all: function () { return works.map(function (w) { return w.name; }); },
     /* 跟主站同一條規則：寶可夢中心的商品自成一類，不混在周邊或卡牌裡 */
     category: function (id, cat, tags, name) { return cat === '寶可夢中心' || /^SHOP-PC-/i.test(id) || CENTER.test(tags) ? '寶可夢中心' : shopCategory(name, cat, tags); },
     sort: shopCategory,

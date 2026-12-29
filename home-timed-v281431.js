@@ -10,7 +10,7 @@ function card(s,i){
 }
 function paint(d){
   const now=Date.now(),all=(d&&d.sets||[]).filter(s=>(s.status==='open'||s.status==='開放')&&(!s.start||s.start<=now)&&(!s.drawAt||s.drawAt>now)&&s.total-n(s)>0).sort((a,b)=>(b.mode!=='free')-(a.mode!=='free')||(b.start||0)-(a.start||0)),l=all.slice(0,8);
-  const W=window.WLS_FACETS,c={};if(W)all.forEach(s=>W.works(String(s.name||''),'').slice(0,2).forEach(k=>c[k]=(c[k]||0)+1));const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,12);
+  const W=window.WLS_FACETS,c={};if(W)all.forEach(s=>(s.ip?s.ip==='*'?[]:[s.ip]:W.works(String(s.name||''),'').slice(0,2)).forEach(k=>c[k]=(c[k]||0)+1));const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,12);
   const h=l.length?`<div class="ht-h"><h2>頑夜抽</h2><p>自己選籤，馬上開獎。結果開賣前就排好，全程可以驗證。</p><a href="./online.html?mode=timed">看全部 ${all.length} 套</a></div>${ks.length>1?`<nav class="ht-ip" aria-label="照作品看">${ks.map(k=>`<a href="./online.html?mode=timed&ip=${encodeURIComponent(k)}">${esc(k)}<span>${c[k]}</span></a>`).join('')}</nav>`:''}<div class="ht-l">${l.map(card).join('')}</div>`:'';
   if(h===sig)return;sig=h;box.innerHTML=h;box.hidden=!l.length;
 }

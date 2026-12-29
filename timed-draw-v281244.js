@@ -167,7 +167,7 @@ function pickBar(s){
 const on=()=>data.sets.filter(s=>phase(s)!=='done'||!s.now&&now()-s.drawAt<6e5);
 const see0=()=>kind==='all'?on():on().filter(s=>paid(s)===(kind==='paid'));
 /* 作品分類：先看套組名稱，認不出來再看獎品名稱（只有一個作品時才採用）。規則和商城、一番賞共用 vendor/facets.js */
-const ipMemo=new Map(),ipOf=s=>{const w=window.WLS_FACETS;if(!w)return [];const k=s.id+s.name;if(ipMemo.has(k))return ipMemo.get(k);let l=w.works(String(s.name||''),'').slice(0,2);if(!l.length){const p=w.works((s.prizes||[]).map(x=>x.name).join(' '),'');if(p.length===1)l=p}ipMemo.set(k,l);return l};
+const ipMemo=new Map(),ipOf=s=>{if(s.ip)return s.ip==='*'?[]:[s.ip];const w=window.WLS_FACETS;if(!w)return [];const k=s.id+s.name;if(ipMemo.has(k))return ipMemo.get(k);let l=w.works(String(s.name||''),'').slice(0,2);if(!l.length){const p=w.works((s.prizes||[]).map(x=>x.name).join(' '),'');if(p.length===1)l=p}ipMemo.set(k,l);return l};
 const inIp=s=>!ip||(ip==='*'?!ipOf(s).length:ipOf(s).includes(ip)),see=()=>see0().filter(inIp);
 function ipBar(){
   const l=see0(),n={};let other=0;l.forEach(s=>{const w=ipOf(s);w.forEach(k=>n[k]=(n[k]||0)+1);if(!w.length)other++});const ks=Object.keys(n).sort((a,b)=>n[b]-n[a]);if(ip&&(ip==='*'?!other:!n[ip]))ip='';if(!ks.length)return '';
