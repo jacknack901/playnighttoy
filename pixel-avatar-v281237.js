@@ -72,7 +72,7 @@ function HDSprite(w0,h0,opt){
     if(hi&&!flat&&m>K*3){const a=g.createRadialGradient(b.x0+b.w*.34,b.y0+b.h*.24,0,b.x0+b.w*.34,b.y0+b.h*.24,m*.52);a.addColorStop(0,cssc(r[4],.95));a.addColorStop(.55,cssc(r[4],.5));a.addColorStop(1,cssc(r[4],0));g.fillStyle=a;g.fillRect(b.x0,b.y0,b.w,b.h);
       if(m>K*6){g.save();g.translate(b.x0+b.w*.31,b.y0+b.h*.19);g.rotate(-.5);g.fillStyle=`rgba(255,255,255,${hi>1?.85:.62})`;g.beginPath();g.ellipse(0,0,m*(hi>1?.13:.095),m*(hi>1?.06:.042),0,0,7);g.fill();if(m>K*12){g.beginPath();g.ellipse(-m*.15,m*.075,m*.03,m*.022,0,0,7);g.fill()}g.restore()}}
     if(n&&!flat&&m>K*5){g.save();g.lineWidth=K*1.5;g.strokeStyle=cssc(tone5(r,3.9),.42);g.translate(-K*.95,-K*.95);g.beginPath();const q=new Path2D();q.rect(b.x0+b.w*.55,b.y0+b.h*.5,b.w,b.h);g.clip(q);g.stroke(b.p);g.restore()}};
-  const S={W,H,k:K,hd:1,tint(d){if(hs!==(d||0)){hs=d||0;TN.clear()}return S},xform(f){xf=f||(p=>p);return S},
+  const S={W,H,k:K,hd:1,tn,tint(d){if(hs!==(d||0)){hs=d||0;TN.clear()}return S},xform(f){xf=f||(p=>p);return S},
     part(pts,r,o={}){r=tn(r);const b=path(pts),n=o.sh===undefined?2:o.sh,hi=o.hi===undefined?1:o.hi;if(!(b.w>0&&b.h>0))return S;if(n&&!o.flat&&Math.min(b.w,b.h)>K*3){C.save();C.globalCompositeOperation='source-atop';C.shadowColor='rgba(46,16,62,.42)';C.shadowBlur=K*2.2;C.shadowOffsetY=K*1.15;C.fillStyle=cssc(r[2]);C.fill(b.p);C.restore()}C.save();C.clip(b.p);shade(C,b,r,n,hi,o.flat);C.restore();I.save();I.globalCompositeOperation='destination-out';I.fill(b.p);I.restore();
       if(o.line!==0){I.lineWidth=OL*2*(Math.min(b.w,b.h)<K*5?.72:1);I.lineJoin='round';I.strokeStyle=cssc(tone5(r,.34));I.stroke(b.p)}last={b,n,hi,flat:o.flat,tag:o.tag||''};if(o.tag)(tags[o.tag]=tags[o.tag]||[]).push(last);return S},
     paint(pts,r,tag){r=tn(r);const b=path(pts),l=tag?tags[tag]||[]:[last];l.forEach(z=>{if(!z)return;C.save();C.globalCompositeOperation='source-atop';C.clip(b.p);if(tag)C.clip(z.b.p);shade(C,z.b,r,z.n?Math.min(z.n,1):0,z.hi?1:0,z.flat);C.restore()});return S},
@@ -138,7 +138,10 @@ function doll(d,fr=0,hk=0){
   HS(g=>{g.globalCompositeOperation='destination-out';g.fill(P);g.globalCompositeOperation='source-over';const q=g.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,cs(r,.6,o.out===2?1:0));q.addColorStop(o.out?.2:.38,cs(r,.6,o.out?1:.55));q.addColorStop(.7,cs(r,.4));q.addColorStop(1,cs(r,.3));g.strokeStyle=q;g.lineWidth=.52;g.stroke(new Path2D(L));g.stroke(new Path2D(R2))},1)};
  /* 髮絲：很細的線，讓大片頭髮有層次 */
  const hairs=(l,t=1.9,w=.34)=>HS(g=>{g.lineWidth=w;g.strokeStyle=cs(hr,t,.8);l.forEach(p=>g.stroke(new Path2D(p)))},1);
+ /* v28.14.49 衣服和道具畫在 wear-v281449.js；沒載入就用下面舊的畫法 */
+ const WR=typeof window!=='undefined'&&window.PN_WEAR,UT={css:cssc,tone:tone5,ramp,skinRamp,skin,hr,ey,A,B,W,GOLD,STEEL,LEATHER,RED,INK:ramp(245,26,15),girl,step,b,fr,hand:d.outfit===7||d.outfit===11?A:d.outfit===15||d.outfit===1?STEEL:d.outfit===22?W:d.outfit===23?ramp(250,30,26):skin};
  S.tint(d.vb);
+ if(WR)WR.back(S,d,UT);else{
  if(d.back===1)part([[18,34],[30,34],[36,42],[38,49],[30,50],[18,50],[10,49],[12,42]],B,{sh:2});
  if(d.back===2)both(X=>{part([[X(28),38],[X(34),31],[X(42),29],[X(44),35],[X(38),40]],B,{});part([[X(29),40],[X(37),40],[X(40),45],[X(35),48],[X(30),44]],A,{})});
  if(d.back===3){part([[16,33],[32,33],[36,38],[35,46],[13,46],[12,38]],ramp(28,50,52),{});part([[17,31],[31,31],[34,35],[31,37],[17,37],[14,35]],B,{})}
@@ -157,6 +160,7 @@ function doll(d,fr=0,hk=0){
  if(d.back===16){S.line([[4,24],[44,24]],LEATHER,2);S.line([[4,25],[44,25]],LEATHER,3);both(X=>{const y=fr===1?1:0;S.line([[X(42),25],[X(42),29+y]],GOLD,4);part([[X(38),30+y],[X(46),30+y],[X(49),36+y],[X(46),42+y],[X(38),42+y],[X(35),36+y]],RED,{sh:2,hi:2});S.line([[X(39),30+y],[X(45),30+y]],GOLD,4);S.line([[X(39),42+y],[X(45),42+y]],GOLD,3);S.stamp(Math.min(X(41),X(43)),34+y,['g.g','.g.','g.g'],{g:[GOLD,5]});S.line([[X(42),43+y],[X(42),48+y]],GOLD,4)})}
  if(d.back===17)both(X=>{const v=ramp(120,44,42);S.line([[X(28),40],[X(35),28]],v,3);S.line([[X(35),28],[X(45),20]],v,3);S.line([[X(33),32],[X(44),36]],v,3);[[38,24],[45,26],[40,33],[33,24],[45,38]].forEach(p=>part([[X(p[0]),p[1]-4],[X(p[0]+4),p[1]],[X(p[0]),p[1]+3],[X(p[0]-3),p[1]]],v,{sh:1}));[[45,19],[36,20],[46,33]].forEach((p,i)=>{ov(X(p[0]),p[1],3.4,3.4,i%2?W:ramp(338,80,82),{sh:1});S.dot(X(p[0])|0,p[1],GOLD,5)})});
  if(d.back===18){S.line([[30,40],[45,34]],STEEL,2);S.line([[45,30],[45,40]],STEEL,2);S.part([[37,-2.6],[53,-2.6],[53,33],[37,33]],ramp(232,40,20),{sh:1});const c=fr===1?ramp(330,96,70):ramp(320,90,62),L=ramp(186,96,70),Y=ramp(50,98,66);[[[39,-.8],[51,-.8]],[[39,31],[51,31]],[[39,-.8],[39,31]],[[51,-.8],[51,31]]].forEach(q=>S.line(q,c,5));S.stamp(43,1,['yyy.','y..y','yyy.','y...','y...'],{y:[L,5]});S.stamp(43,8,['y..y','yy.y','y.yy','y..y','y..y'],{y:[Y,5]});S.stamp(42,17,['..y..','.yyy.','yyyyy','.yyy.','.y.y.'],{y:[c,5]});S.line([[42,26],[48,26]],L,5);S.line([[45,24],[48,26]],L,5);S.line([[45,28],[48,26]],L,5)}
+ }
  S.tint(0);
  // 後髮
  S.xform(head);const H=d.hair;
@@ -168,7 +172,9 @@ function doll(d,fr=0,hk=0){
   if(H===4){shp(new Path2D('M29 10C34 1.6 45 2 48.6 10.6C51.4 18 49.6 27.6 44 36C43.8 32.6 43.4 31 42.6 29.6C42 32 41 33.6 39.4 35C39.6 26 38.6 19 33 14Z'),lin(33,6,46,34,[[0,cs(hr,3.2)],[.5,cs(hr,3)],[1,cs(hr,1.7)]]),out);hairs(['M36 9Q45 12 44 32','M36 11Q41.6 16 41 31'],1.6,.42);HS(g=>{g.strokeStyle=cs(hr,4.8,.6);g.lineWidth=1.5;g.stroke(new Path2D('M40 6.4Q45.6 9 46.6 16'))})}
   if(H===8||H===0||H===9||H===1||H===6)shp(new Path2D('M10.4 18C8.8 25 9 30.4 11.4 34.4Q13 34 13.8 32.6Q14.6 35.4 17 36.2Q18.6 35.2 19 33.6Q21 36.6 24 36.8Q27 36.6 29 33.6Q29.4 35.2 31 36.2Q33.4 35.4 34.2 32.6Q35 34 36.6 34.4C39 30.4 39.2 25 37.6 18Z'),dark,out)}
  // 腳
- S.xform(foot);const NIN=ramp(236,24,32),PUM=ramp(26,88,58),GRN=ramp(128,46,44);const shoe=O===14?NIN:O===15?STEEL:O===19?GRN:O===1?STEEL:O===5?W:O===7||O===11?A:O===12?ramp(48,94,60):ramp(24,48,46),leg=O===14?NIN:O===15?W:O===16?ramp(230,22,34):O===17?LEATHER:O===1?STEEL:O===0||O===3||O===9?B:O===7||O===11?A:skin;
+ const NIN=ramp(236,24,32),PUM=ramp(26,88,58),GRN=ramp(128,46,44),PINK=ramp(344,76,80),CREAM=ramp(42,60,93),SEA=ramp(178,58,58),NIGHT=ramp(250,34,26),FIRE=ramp(16,88,58);
+ if(WR)WR.outfit(S,d,UT);else{
+ S.xform(foot);const shoe=O===14?NIN:O===15?STEEL:O===19?GRN:O===1?STEEL:O===5?W:O===7||O===11?A:O===12?ramp(48,94,60):ramp(24,48,46),leg=O===14?NIN:O===15?W:O===16?ramp(230,22,34):O===17?LEATHER:O===1?STEEL:O===0||O===3||O===9?B:O===7||O===11?A:skin;
  for(const [x,u] of[[20,Math.max(0,step)],[28,Math.max(0,-step)]]){const y=u*2.4,f=u*1.4;S.part([[x-2.7,37],[x+2.7,37],[x+2.4-f*.3,49-y],[x-2.4-f*.3,49-y]],leg,{sh:1,hi:0});
    /* 靴筒 */if(leg===skin)S.part([[x-3,45.4-y],[x+3,45.4-y],[x+2.8,50-y],[x-2.8,50-y]],shoe===W?W:O===7||O===11?A:W,{sh:1,hi:0});
    ov(x-.3-f*.4,(O===7?50:50.2)-y,O===7?4.3:4.2,2.9,shoe,{sh:1});S.soft([[x-3.4-f*.4,52-y],[x+2.8-f*.4,52-y]],'rgba(30,12,30,.5)',1.1);S.soft([[x-2.4-f*.4,49.3-y],[x-.6-f*.4,48.7-y]],'rgba(255,255,255,.6)',.8);}
@@ -196,7 +202,6 @@ function doll(d,fr=0,hk=0){
  if(O===18){part([[17,39],[31,39],[36,49.6],[24,51],[12,49.6]],RED,{sh:2,tag:'r'});[18,22,26,30].forEach(x=>S.line([[x,42],[x+(x-24)*.34,49]],RED,2,'r'));part([[19,33],[29,33],[32,40],[16,40]],W,{sh:1});S.line([[20,33],[24,39]],RED,4);S.line([[28,33],[24,39]],RED,4);part([[16,38.6],[32,38.6],[32,41.4],[16,41.4]],RED,{sh:0});S.stamp(22,39,['g..g','.gg.'],{g:[GOLD,4]})}
  if(O===19){part([[18,34],[30,34],[36,40],[35,47],[29,50],[19,50],[13,47],[12,40]],PUM,{sh:3,hi:2,tag:'p'});[17,24,31].forEach(x=>S.line([[x+(24-x)*.3,35],[x,41],[x+(24-x)*.2,48]],PUM,2,'p'));S.stamp(18,41,['k.......k','kk.....kk','.........','k.k.k.k.k','.k.k.k.k.'],{k:[INK,1]});part([[15,33],[19,31.6],[24,33],[29,31.6],[33,33],[31,37],[27,35.6],[24,38],[21,35.6],[17,37]],GRN,{sh:1})}
  /* v28.12.99：8 套週限定和店員服 */
- const PINK=ramp(344,76,80),CREAM=ramp(42,60,93),SEA=ramp(178,58,58),NIGHT=ramp(250,34,26),FIRE=ramp(16,88,58);
  if(O===20){part([[18,39],[30,39],[34,46],[37,52],[24,49.5],[11,52],[14,46]],SEA,{sh:3,tag:'r'});for(let j=0;j<3;j++)for(let i=0;i<6;i++)S.stamp(14+i*4+(j%2)*2,42+j*3,['s.s','.s.'],{s:[SEA,j%2?5:2]});part([[19,33],[29,33],[30,40],[18,40]],skin,{sh:0,hi:0});both(X=>{part([[X(24),39],[X(25),34],[X(29),33.4],[X(31),37],[X(28.6),40]],PINK,{sh:1});S.line([[X(27),39],[X(27.6),35]],W,3)});S.stamp(23,38,['pp','pp'],{p:[W,5]})}
  if(O===21){part([[19,33],[29,33],[31,40],[17,40]],PINK,{sh:1});part([[17,39],[31,39],[37,49],[24,51.6],[11,49]],CREAM,{sh:2,tag:'r'});S.paint([[0,46.4],[60,46.4],[60,56],[0,56]],PINK,'r');[13,18,23,28,33].forEach(x=>S.stamp(x,45,['ww','ww'],{w:[W,5]}));[[17,41],[24,42],[30,41]].forEach(p=>S.stamp(p[0]-1,p[1],['rrr','rrr','.r.'],{r:[RED,4]}));part([[19,33],[24,36],[29,33],[30,36],[24,38.6],[18,36]],W,{sh:0})}
  if(O===22){part([[18,33],[30,33],[32,41],[33,47.6],[25,48],[24,45.6,1],[23,48],[15,47.6],[16,41]],A,{sh:1});part([[21,33],[27,33],[26,44],[22,44]],W,{sh:0,hi:0});both(X=>{part([[X(24),34],[X(29),33],[X(31),36],[X(27),37]],B,{sh:1});S.line([[X(29.4),37],[X(30.4),46]],GOLD,4);S.stamp(X(33)-1,33,['g.g','.g.','g.g'],{g:[GOLD,5]})});S.stamp(22,36,['.g.','ggg','g.g'],{g:[GOLD,5]});[[18,44],[28,43],[19,39],[29,40]].forEach(p=>S.dot(p[0],p[1],W,5))}
@@ -213,6 +218,7 @@ function doll(d,fr=0,hk=0){
  both(X=>ov(X(O===3?35.4:O===20||O===27?33.4:34.2),O===6||O===2?45:43.6,2.2,2.2,O===7||O===11?A:O===15?STEEL:O===23?NIGHT:skin,{sh:0,hi:0}));
  if(O===20||O===27)both(X=>S.line([[X(30),36],[X(33),42]],skin,3));
  if(O===1)both(X=>ov(X(32),36,3.4,3,STEEL,{sh:1}));
+ }
  // 頭
  S.xform(head);
  both(X=>{const x=X(37.2),s=X(1)===1?1:-1;shp(new Path2D(`M${x-s*.8} 23.4C${x+s*2.4} 22 ${x+s*3.4} 25.4 ${x+s*1.8} 28C${x+s*.9} 29.6 ${x-s*.6} 29.4 ${x-s*1} 28.4Z`),cs(skin,3),cs(skin,.5));HS(g=>{g.strokeStyle=cs(skin,1.2);g.lineWidth=.45;g.stroke(new Path2D(`M${x+s*.4} 24.8Q${x+s*1.9} 25 ${x+s*.9} 27.4`))},1)});
@@ -255,6 +261,7 @@ function doll(d,fr=0,hk=0){
  S.xform(body);
  const Y=O===6||O===2?1:0;
  S.tint(d.vd);
+ if(WR)WR.hold(S,d,UT);else{
  if(d.hand===1){S.part([[8.4,34],[10.4,34],[10.4,51],[8.4,51]],LEATHER,{sh:0});S.part([0,1,2,3,4,5,6,7,8,9].map(i=>{const a=i*.6283-1.5708,q=i%2?2.4:5.2;return[9.4+Math.cos(a)*q,31+Math.sin(a)*q]}),GOLD,{sh:1,line:1})}
  if(d.hand===2){S.part([[1,29],[4,28],[13,41],[10.4,43]],ramp(32,56,66),{sh:1});part([[8,43],[14,38.6],[15.4,40.6],[9.4,45]],ramp(24,48,42),{sh:0,hi:0})}
  if(d.hand===3){ov(12.4,42+Y,4.6,4.4,ramp(34,76,72),{sh:1,tag:'o'});S.paint([[5,36],[20,36],[20,43+Y],[16,44+Y],[12,43+Y],[8,45+Y],[5,43+Y]],ramp(340,82,82),'o');S.stamp(11,41+Y,['kk','kk'],{k:[LEATHER,1]});[[9,40],[14,39],[10,38]].forEach(p=>S.stamp(p[0],p[1]+Y,['y'],{y:[GOLD,5]}))}
@@ -280,6 +287,8 @@ function doll(d,fr=0,hk=0){
  S.tint(0);
  if([8,12,13,14,15,16,17,18,20].includes(d.hand))ov(12,43.6+Y,2.2,2.2,O===7||O===11?A:O===15?STEEL:skin,{sh:0,hi:0});
  if(d.hand===1||d.hand===2)S.part(oval(12,43.6+(O===6||O===2?1:0),2.2,2.2),O===7?A:skin,{sh:0,hi:0});
+ }
+ S.tint(0);
  S.xform(head);
  // 種族特徵
  if(Q===1)both(X=>part([[X(35.6),24],[X(45),19.6,1],[X(40),28],[X(36),29]],skin,{sh:0,hi:0}));
@@ -291,6 +300,7 @@ function doll(d,fr=0,hk=0){
  if(Q===7)both(X=>part([[X(36),22],[X(45),16,1],[X(43),22],[X(46),26,1],[X(42),28],[X(43),33,1],[X(36),30]],TEAL,{sh:0}));
  // 帽飾
  const h=d.hat;/* 高帽子往下壓一點，才不會被畫布切掉 */S.xform(p=>head([p[0],p[1]<0?p[1]*.58:p[1]]));S.tint(d.vh);
+ if(WR)WR.hat(S,d,UT);else{
  if(h===1){part([[12,13],[17,3],[27,-5],[38,-3],[42,3],[35,3],[36,13]],A,{});part([[3,15],[14,11],[34,11],[45,15],[36,19],[12,19]],A,{sh:1});S.line([[14,11],[33,11]],B,3);S.line([[14,12],[33,12]],B,3);S.stamp(22,9,['.g.','ggg','ggg','.g.'],{g:[GOLD,4]})}
  if(h===2){part([[13,13],[16,3],[31,2],[36,12]],B,{});part([[4,15],[15,11],[34,11],[44,14],[35,18],[13,18]],B,{sh:1});S.line([[14,11],[33,11]],W,4);part([[32,11],[36,1],[43,-3],[43,5],[37,12]],RED,{sh:1})}
  if(h===3)both(X=>{part([[X(28),9],[X(37),0,1],[X(39),13]],hr,{sh:1});part([[X(31.6),8],[X(36),4,1],[X(37),10]],skinRamp(346,86,82),{sh:0,line:0})});
@@ -321,6 +331,7 @@ function doll(d,fr=0,hk=0){
  if(h===28){const y=ramp(6,82,54);part([[5,20],[7,7],[15,-2],[24,-5],[33,-2],[41,7],[43,20],[36,14],[24,11],[12,14]],y,{sh:2,hi:2});both(X=>{ov(X(37),3,5,4.6,W,{sh:1});ov(X(37),3,2.6,2.4,ramp(344,70,80),{sh:0,line:0});ov(X(30.6),4.4,4,4,W,{sh:0,hi:2});S.stamp(Math.min(X(30),X(31)),3,['kk','kk'],{k:[INK,0]});S.line([[X(34),0],[X(28),-1]],GOLD,4)});ov(24,-6,3.4,3.4,GOLD,{sh:1,hi:3});part([[9,16],[14,12],[24,10],[34,12],[39,16],[34,19],[29,15.6],[24,18],[19,15.6],[14,19]],W,{sh:1});ov(24,8,2.8,2,GOLD,{sh:0})}
  if(h===29){const q=ramp(338,78,82);for(let i=0;i<7;i++){const a=Math.PI*(1.02+i*.16);part([[24+Math.cos(a)*7,9+Math.sin(a)*5],[24+Math.cos(a-.2)*18,11+Math.sin(a-.2)*15],[24+Math.cos(a)*21,11+Math.sin(a)*18],[24+Math.cos(a+.2)*18,11+Math.sin(a+.2)*15]],i%2?ramp(338,82,90):q,{sh:1,hi:2})}part([[10,15],[13,8],[24,3],[35,8],[38,15],[24,11.6]],GOLD,{sh:2,hi:2});[[17,9],[23,7],[29,9]].forEach(p=>S.stamp(p[0],p[1],['d'],{d:[GOLD,1]}));S.line([[24,3],[26,-4]],ramp(120,46,44),3)}
  if(h===30){const q=ramp(228,44,34);part([[9,14],[10,5],[17,-1],[31,-1],[38,5],[39,14],[24,11]],q,{sh:2,hi:2});part([[8,14],[24,10.6],[40,14],[43,18],[24,15.4],[5,18]],q,{sh:1});S.part([[18,1],[30,1],[30,9],[18,9]],GOLD,{sh:0});S.stamp(20,3,['kk..k..k','k.k.kk.k','kk..k.kk','k...k..k'],{k:[INK,1]})}
+ }
  return S}
 
 /* ---------------- 寵物：圓滾滾正面坐姿 ---------------- */
