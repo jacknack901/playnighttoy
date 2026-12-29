@@ -436,3 +436,11 @@
 開始冒險|Start the adventure|冒険を始める
 教學完成，這樣玩就對了|Tutorial complete. Here is how it works|チュートリアル完了。遊び方はこれだけ
 帶我去|Take me there|案内して
+無盡塔|Endless Tower|無限の塔
+公會首領|Guild Boss|ギルドボス
+套裝|Outfit sets|セット衣装
+開始爬|Start climbing|登り始める
+看排行榜|Rankings|ランキングを見る
+再爬一次|Climb again|もう一度登る
+上場|Fight|戦う
+每週|Weekly|毎週

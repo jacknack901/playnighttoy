@@ -25,7 +25,7 @@ function walk(s,x,y,near=8){const W=w(),h=s.me;W.ax=W.ay=0;const c=s.nv||(s.nv={
   if(/hop|leap/.test(e.k))face((c.l[e.to].a+c.l[e.to].b)/2-h.x);K.press('jump');return false}
 /* ======================== 自動打怪 ======================== */
 const alive=m=>m.hp>0&&!m.gone&&!(m.born>.1);
-function fight(s){const W=w(),h=s.me,far=N().far(h.s),rg=far?190:66;W.ax=W.ay=0;if(h.down>0)return;
+function fight(s){const W=w(),h=s.me,far=N().far(h.s),rg=far?190:66;W.ax=W.ay=0;if(h.down>0)return;if(K.MO.dodge(s,walk))return;
   const z=s.zones.find(z=>z.v&&z.t<.8&&Math.abs(h.x-z.x)<z.w/2+12&&h.y>-z.h);if(z&&!h.rope){const d=h.x<z.x&&z.x-z.w/2>30||z.x+z.w/2>s.w-30?-1:1;W.ax=d;if(z.t<.4&&!(s.cd.dash>0)&&h.on){h.f=d;K.press('dash')}return}
   if(h.hp<h.mx*.45&&!(s.cd.pot>0)&&W.pot+EX.has('red')>0)K.press('pot');else if(h.hp<h.mx*.3&&EX.has('big')>0&&!(s.cd.pot>0))K.press('big');
   if((W.team||0)>=100&&s.mobs.some(m=>alive(m)&&(m.boss||m.big)))K.press('team');
@@ -33,7 +33,7 @@ function fight(s){const W=w(),h=s.me,far=N().far(h.s),rg=far?190:66;W.ax=W.ay=0;
   if(s.cart&&Math.abs(s.cart.x-h.x)>115)return void walk(s,s.cart.x+20,0);
   if(s.ev&&s.ev.l.length){const c=s.ev.l.filter(b=>!b.got&&!b.no&&b.f<150).sort((a,b)=>Math.abs(a.x-h.x)+Math.abs(a.y+h.y)*1.5-Math.abs(b.x-h.x)-Math.abs(b.y+h.y)*1.5)[0];if(c){if(walk(s,c.x,s.ev.k==='hunt'?c.y-24:c.y,4)===null)c.no=1;return}}
   let l=s.mobs.filter(alive);if(s.cart)l=l.filter(m=>Math.abs(m.x-s.cart.x)<330);if(!l.length){if(s.lamp)walk(s,s.lamp.x+40,0,30);else if(s.m==='field'&&s.bl)walk(s,cl(h.x,60,s.w-60),0,40);return}
-  const hy=-h.y,sc=m=>Math.abs((s.lamp?s.lamp.x:h.x)-m.x)+Math.abs(-(m.base||0)-hy)*2.6-(m.gold?500:0)-(m===s.tg?60:0)+(m.bad||0);l.sort((a,b)=>sc(a)-sc(b));const m=s.tg=l[0],dx=m.x-h.x,dy=Math.abs(m.y-h.y);
+  const hy=-h.y,sc=m=>Math.abs((s.lamp?s.lamp.x:h.x)-m.x)+Math.abs(-(m.base||0)-hy)*2.6-(m.gold?500:0)-(m.cry?900:0)-(m===s.tg?60:0)+(m.bad||0);l.sort((a,b)=>sc(a)-sc(b));const m=s.tg=l[0],dx=m.x-h.x,dy=Math.abs(m.y-h.y);
   if(dy<48&&Math.abs(dx)<rg&&!h.rope){if(!(h.lock>0))h.f=dx<0?-1:1;const n=l.filter(q=>Math.abs(q.x-h.x)<150&&Math.abs(q.y-h.y)<70).length;if(!(s.cd.s2>0)&&(n>2||m.boss||m.big))K.press('s2');else if(!(s.cd.s1>0)&&(n>1||m.boss||m.big||m.hp>h.atk))K.press('s1');else if(!(s.cd.atk>0))K.press('atk');s.bt=0;return}
   s.bt=(s.bt||0)+1/60;if(s.bt>7){m.bad=(m.bad||0)+900;s.bt=0}
   if(walk(s,cl(m.x-Math.sign(dx)*rg*.6,20,s.w-20),-(m.base||0),12)===null)m.bad=(m.bad||0)+900}
@@ -146,5 +146,5 @@ const CSS=`.wd-auto{position:absolute;right:calc(max(8px,var(--sr)) + 236px);bot
 .wd-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:0;padding:0;list-style:none;counter-reset:h}.wd-how li{padding:9px 12px 10px;border-radius:11px;background:#fff;font-size:14.5px;line-height:1.55}.wd-how b{display:block;font:400 17px/1.4 var(--pix);color:#c4611a}
 @media(prefers-reduced-motion:reduce){.wd-auto.on::after,.tut-hot{animation:none!important}.tut-hot{box-shadow:0 0 0 6px #ffd23c!important}}`;
 const dom=()=>`<style>${CSS}</style><button type="button" class="wd-auto" data-w="auto" hidden>自動</button><p class="wd-go" role="status" hidden><span></span><button type="button" data-w="astop">停</button></p><p class="wd-ev" role="status" hidden></p><div class="wd-tut" role="status" hidden><p></p><button type="button" data-w="tskip">跳過</button></div>`;
-return{bind(e){EX=e},scene,near,dom,pre,tick:tutStep,step:evStep,draw:evDraw,arrow,press(k){if(k==='tskip'){tutEnd();say('想再看，到「選單」的「怎麼玩」。');return true}return press(k)},quest,goMap,help,stop,killed(m,s){s.kt=(s.kt||0)+1;void m},reset(){go=null;af=false;tut=null;first=1;man=0},on:()=>!!go||af,_:()=>({go,af,tut,walk,path,fight,evStart,surf,set(a){af=a},quest,tutSet,STEP})}}
+return{bind(e){EX=e},scene,near,dom,pre,tick:tutStep,step:evStep,draw:evDraw,arrow,press(k){if(k==='tskip'){tutEnd();say('想再看，到「選單」的「怎麼玩」。');return true}return press(k)},quest,goMap,help,stop,killed(m,s){s.kt=(s.kt||0)+1;void m},reset(){go=null;af=false;tut=null;first=1;man=0},on:()=>!!go||af,farm(k){af=true;goMap(k)},_:()=>({go,af,tut,walk,path,fight,evStart,surf,set(a){af=a},quest,tutSet,STEP})}}
 })();
