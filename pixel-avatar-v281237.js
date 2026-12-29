@@ -116,6 +116,7 @@ function dollDNA(seed){const r=rng(seed*7+11),pick=a=>Math.floor(r()*a.length),P
  return{gender:r()<.5?0:1,race:pick(PARTS.race),hair:pick(PARTS.hair),hairC:pick(HAIRC),skin:r()<.8?pick([0,1]):pick(SKIN),eye:pick(EYEC),face:Math.floor(r()*4),outfit:pick(PARTS.outfit),cloth:pick(CLOTHC),cloth2:pick(CLOTHC),hat:P(PARTS.hat,.3),back:P(PARTS.back,.45),hand:P(PARTS.hand,.3)}}
 const FLOWER=['.p.','pyp','.p.'];
 function doll(d,fr=0,hk=0){
+ /* fr 加 10：不畫手臂和手上的小東西，遊戲世界會自己畫會動的手臂 */const noarm=fr>=10;if(noarm)fr-=10;
  const S=Sprite(60,62,hk),b=fr===1?1:0,skin=skinRamp(...SKIN[d.skin].slice(1)),hr=ramp(...HAIRC[d.hairC].slice(1)),A=ramp(...CLOTHC[d.cloth].slice(1)),c2=d.cloth2===d.cloth?(d.cloth2+3)%CLOTHC.length:d.cloth2,B=ramp(...CLOTHC[c2].slice(1)),ey=ramp(...EYEC[d.eye].slice(1)),bl=skinRamp(4,88,80);
  const part=(p,r,o)=>S.part(spline(p),r,o),ov=(x,y,a,c,r,o)=>S.part(oval(x,y,a,c),r,o),both=f=>{f(x=>x);f(x=>48-x)};
  /* v28.13.00 比例：頭縮小、身體變窄往上移、露出兩條腿。原本的零件座標照舊，由這裡換算。fr 3、4 是走路 */
@@ -139,7 +140,7 @@ function doll(d,fr=0,hk=0){
  /* 髮絲：很細的線，讓大片頭髮有層次 */
  const hairs=(l,t=1.9,w=.34)=>HS(g=>{g.lineWidth=w;g.strokeStyle=cs(hr,t,.8);l.forEach(p=>g.stroke(new Path2D(p)))},1);
  /* v28.14.49 衣服和道具畫在 wear-v281449.js；沒載入就用下面舊的畫法 */
- const WR=typeof window!=='undefined'&&window.PN_WEAR,UT={css:cssc,tone:tone5,ramp,skinRamp,skin,hr,ey,A,B,W,GOLD,STEEL,LEATHER,RED,INK:ramp(245,26,15),girl,step,b,fr,hand:d.outfit===7||d.outfit===11?A:d.outfit===15||d.outfit===1?STEEL:d.outfit===22?W:d.outfit===23?ramp(250,30,26):skin};
+ const WR=typeof window!=='undefined'&&window.PN_WEAR,UT={css:cssc,tone:tone5,ramp,skinRamp,skin,hr,ey,A,B,W,GOLD,STEEL,LEATHER,RED,INK:ramp(245,26,15),girl,step,b,fr,noarm,hand:d.outfit===7||d.outfit===11?A:d.outfit===15||d.outfit===1?STEEL:d.outfit===22?W:d.outfit===23?ramp(250,30,26):skin};
  S.tint(d.vb);
  if(WR)WR.back(S,d,UT);else{
  if(d.back===1)part([[18,34],[30,34],[36,42],[38,49],[30,50],[18,50],[10,49],[12,42]],B,{sh:2});
@@ -261,7 +262,7 @@ function doll(d,fr=0,hk=0){
  S.xform(body);
  const Y=O===6||O===2?1:0;
  S.tint(d.vd);
- if(WR)WR.hold(S,d,UT);else{
+ if(noarm);else if(WR)WR.hold(S,d,UT);else{
  if(d.hand===1){S.part([[8.4,34],[10.4,34],[10.4,51],[8.4,51]],LEATHER,{sh:0});S.part([0,1,2,3,4,5,6,7,8,9].map(i=>{const a=i*.6283-1.5708,q=i%2?2.4:5.2;return[9.4+Math.cos(a)*q,31+Math.sin(a)*q]}),GOLD,{sh:1,line:1})}
  if(d.hand===2){S.part([[1,29],[4,28],[13,41],[10.4,43]],ramp(32,56,66),{sh:1});part([[8,43],[14,38.6],[15.4,40.6],[9.4,45]],ramp(24,48,42),{sh:0,hi:0})}
  if(d.hand===3){ov(12.4,42+Y,4.6,4.4,ramp(34,76,72),{sh:1,tag:'o'});S.paint([[5,36],[20,36],[20,43+Y],[16,44+Y],[12,43+Y],[8,45+Y],[5,43+Y]],ramp(340,82,82),'o');S.stamp(11,41+Y,['kk','kk'],{k:[LEATHER,1]});[[9,40],[14,39],[10,38]].forEach(p=>S.stamp(p[0],p[1]+Y,['y'],{y:[GOLD,5]}))}
@@ -332,7 +333,7 @@ function doll(d,fr=0,hk=0){
  if(h===29){const q=ramp(338,78,82);for(let i=0;i<7;i++){const a=Math.PI*(1.02+i*.16);part([[24+Math.cos(a)*7,9+Math.sin(a)*5],[24+Math.cos(a-.2)*18,11+Math.sin(a-.2)*15],[24+Math.cos(a)*21,11+Math.sin(a)*18],[24+Math.cos(a+.2)*18,11+Math.sin(a+.2)*15]],i%2?ramp(338,82,90):q,{sh:1,hi:2})}part([[10,15],[13,8],[24,3],[35,8],[38,15],[24,11.6]],GOLD,{sh:2,hi:2});[[17,9],[23,7],[29,9]].forEach(p=>S.stamp(p[0],p[1],['d'],{d:[GOLD,1]}));S.line([[24,3],[26,-4]],ramp(120,46,44),3)}
  if(h===30){const q=ramp(228,44,34);part([[9,14],[10,5],[17,-1],[31,-1],[38,5],[39,14],[24,11]],q,{sh:2,hi:2});part([[8,14],[24,10.6],[40,14],[43,18],[24,15.4],[5,18]],q,{sh:1});S.part([[18,1],[30,1],[30,9],[18,9]],GOLD,{sh:0});S.stamp(20,3,['kk..k..k','k.k.kk.k','kk..k.kk','k...k..k'],{k:[INK,1]})}
  }
- return S}
+ S.arms=UT.arms;return S}
 
 /* ---------------- 寵物：圓滾滾正面坐姿 ---------------- */
 const KIND=names('kind');

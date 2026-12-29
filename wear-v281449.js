@@ -71,6 +71,7 @@ function outfit(S,d,U){const {skin,A,B,ramp,W,GOLD,STEEL,LEATHER,RED,INK,girl,st
  28(){tee(W);if(girl)k.f(SKIRT,NAVY);else k.f(SHORT,NAVY);k.f('M20 37L28 37C28.6 39.6 30.6 41 31.6 43L33 48.8C29 50.8 19 50.8 15 48.8L16.4 43C17.4 41 19.4 39.6 20 37Z',NAVY).L('M20.4 37.2L19.6 33.4',NAVY,2.4,1.1).l('M15.4 47.4Q24 49.8 32.6 47.4',GOLD,3.6,.7).pn(20.6,40.8,3.4,GOLD);k.f('M26.4 34.8L29.4 34.8L29.4 37L26.4 37Z',RED,{sh:.4,w:.36}).f('M19 32.8C21 35 23 35.6 24 37C25 35.6 27 35 29 32.8C30 34 29.6 35.6 27.4 37L24 36.4L20.6 37C18.4 35.6 18 34 19 32.8Z',W,{sh:.4,w:.45});sl=W;cuff=NAVY}};
  (Z[O]||Z[8])();
  /* 手臂和手 */const wy=arm===WIDE?46:44;
+ if(U.noarm){const q=(r,t)=>U.css(U.tone(S.tn(r),t));U.arms={a:q(sl||skin,3.1),ln:q(sl||skin,.4),hi:q(sl||skin,4.3),h:q(hand,3.2),hl:q(hand,.4),k:q(skin,3.1),kl:q(skin,.4),wide:arm===WIDE,puff:arm===PUFF||!sl};return}
  if(sl){if(arm===PUFF){k.F(SLIM,skin,{sh:.8}).F(PUFF,sl).L('M28.6 37.8Q31.4 39.2 34 37.6',sl,1.2,.6)}else{k.F(el(arm===WIDE?35:34.2,wy,2.1),hand,{sh:.8}).F(arm,sl,{sh:1.1}).L('M29.8 36.4Q31.4 38.6 32.2 41.4',sl,1.5,.38);if(cuff)k.L(arm===WIDE?'M31.4 45.4Q35 46.6 38.2 44.2':'M31.8 42.6Q34 42.8 35.6 40.9',cuff,cuff===W?4.8:3.3,1.1)}}else k.F(SLIM,skin,{sh:.8});
  if(arm===PUFF||!sl)k.F(el(34,44,2),hand,{sh:.8});if(O===3)k.L('M32 41.8L34.4 40.8',LEATHER,2,1.6);if(O===7||O===11)k.L('M33.4 44.8L33.2 45.8M34.6 44.8L34.8 45.8',A,.9,.4)}
 /* ======== 帽子 ======== */

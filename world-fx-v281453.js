@@ -4,7 +4,7 @@
 'use strict';
 const PI=Math.PI,cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,lp=(a,b,u)=>a+(b-a)*u,out=u=>1-Math.pow(1-cl(u),3),io=u=>{u=cl(u);return u*u*(3-2*u)};
 /* ---- 光點：先畫好一張，之後只貼圖，手機才不會慢 ---- */
-const GL=new Map(),glow=c=>{let k=GL.get(c);if(!k){k=document.createElement('canvas');k.width=k.height=64;const g=k.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'#fff');q.addColorStop(.22,c);q.addColorStop(.55,c+'66');q.addColorStop(1,c+'00');g.fillStyle=q;g.fillRect(0,0,64,64);if(GL.size>40)GL.clear();GL.set(c,k)}return k};
+const GL=new Map(),glow=c=>{if(c.length===4)c='#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];let k=GL.get(c);if(!k){k=document.createElement('canvas');k.width=k.height=64;const g=k.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'#fff');q.addColorStop(.22,c);q.addColorStop(.55,c+'66');q.addColorStop(1,c+'00');g.fillStyle=q;g.fillRect(0,0,64,64);if(GL.size>40)GL.clear();GL.set(c,k)}return k};
 const dot=(g,c,x,y,r,a=1)=>{if(r<=0||a<=0)return;g.globalAlpha=Math.min(1,a);g.drawImage(glow(c),x-r,y-r,r*2,r*2)};
 const hex=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#ffd04a';
 /* 一道月牙：f 是方向，a0→a1 掃過去，u 0→1 */
@@ -14,7 +14,7 @@ const star=(g,x,y,r,n,rot,k=.36)=>{g.beginPath();for(let i=0;i<n*2;i++){const a=
 /* 魔法陣：貼在地上，會轉 */
 function circle(g,x,y,r,t,c,a){g.save();g.translate(x,y);g.scale(1,.3);g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=3;for(const k of[1,.8]){g.beginPath();g.arc(0,0,r*k,0,7);g.stroke()}g.rotate(t*1.6);g.lineWidth=2.4;for(let j=0;j<2;j++){g.beginPath();for(let i=0;i<4;i++){const q=i*PI*2/3+j*PI/3;g.lineTo(Math.cos(q)*r*.8,Math.sin(q)*r*.8)}g.stroke()}g.fillStyle='#fff';for(let i=0;i<8;i++){const q=i*PI/4;g.fillRect(Math.cos(q)*r*.9-2,Math.sin(q)*r*.9-2,4,4)}g.restore()}
 /* 光柱 */
-function pillar(g,x,y,w,h,u,c){const k=out(u*3)*(1-Math.pow(cl(u),4)),W=w*k;if(W<=.5)return;const q=g.createLinearGradient(x-W,0,x+W,0);q.addColorStop(0,c+'00');q.addColorStop(.3,c);q.addColorStop(.5,'#ffffff');q.addColorStop(.7,c);q.addColorStop(1,c+'00');g.globalAlpha=.92*(1-Math.pow(cl(u),3));g.fillStyle=q;g.fillRect(x-W,y-h,W*2,h);g.save();g.translate(x,y);g.scale(1,.28);dot(g,c,0,0,w*2.2*k,.9);g.restore()}
+function pillar(g,x,y,w,h,u,c,al=1){const k=out(u*3)*(1-Math.pow(cl(u),4)),W=w*k;if(W<=.5)return;const q=g.createLinearGradient(x-W,0,x+W,0);q.addColorStop(0,c+'00');q.addColorStop(.3,c);q.addColorStop(.5,'#ffffff');q.addColorStop(.7,c);q.addColorStop(1,c+'00');g.globalAlpha=.92*al*(1-Math.pow(cl(u),3));g.fillStyle=q;g.fillRect(x-W,y-h,W*2,h);g.save();g.translate(x,y);g.scale(1,.28);dot(g,c,0,0,w*2.2*k,.9*al);g.restore()}
 /* 爆炸：亮光、火球、環、火星 */
 function boom(g,f,x,y,r,u,c,c2='#ffd98a'){if(u<0||u>1)return;const e=out(u);dot(g,c2,x,y,r*(.7+e*.9),(1-u)*1.1);dot(g,c,x,y,r*(.5+e*1.3),(1-u)*.9);g.globalAlpha=(1-u);g.strokeStyle='#fff';g.lineWidth=3.2*(1-u)+.4;g.beginPath();g.ellipse(x,y,r*e*1.25,r*e*1.05,0,0,7);g.stroke();for(let i=0;i<10;i++){const a=i*.63+f.sd,d=r*(.4+e*(1.1+(i%3)*.3));dot(g,i%2?c2:c,x+Math.cos(a)*d,y+Math.sin(a)*d*.8+u*u*16,(1-u)*5.4,1)}}
 function sword(g,x,y,k,c){g.save();g.translate(x,y);g.scale(k,k);const q=g.createLinearGradient(-6,0,6,0);q.addColorStop(0,'#fff');q.addColorStop(.5,c);q.addColorStop(1,'#fff');g.fillStyle=q;g.beginPath();g.moveTo(0,0);g.lineTo(-6,-12);g.lineTo(-5,-54);g.lineTo(5,-54);g.lineTo(6,-12);g.fill();g.fillStyle='#ffe48a';g.fillRect(-12,-58,24,5);g.fillRect(-2.4,-70,4.8,13);g.fillStyle='#ffffff';g.fillRect(-.7,-52,1.4,46);g.restore()}
@@ -85,5 +85,5 @@ function hero(g,u,t){
 const act=(u,t,slot)=>{const q=TIME[slot]||TIME.atk;u.at={t,d:q.dur,m:u.s.m,s:slot==='s2'||slot==='s1'};return q};
 /* 傷害數字：一位一位往上疊，會心比較大 */
 function num(g,p){const u=p.a/.9,k=p.a<.09?lp(1.75,1,p.a/.09):1,s=(p.big?15:11.5)*k,y=p.y-out(u)*20,a=u>.65?(1-u)/.35:1;g.save();g.globalAlpha=cl(a);g.font=`400 ${s.toFixed(1)}px "PN Pixel","PN Pixel Full","Noto Sans TC",sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=s*.34;g.strokeStyle=p.dk||'#5a1408';g.strokeText(p.t,p.x,y);g.lineWidth=s*.16;g.strokeStyle='#fff';g.strokeText(p.t,p.x,y);const q=g.createLinearGradient(0,y-s*.8,0,y);q.addColorStop(0,p.c0||'#fff3a0');q.addColorStop(1,p.c1||'#ff8a1e');g.fillStyle=q;g.fillText(p.t,p.x,y);g.restore()}
-window.WD_FX={warm:c=>glow(hex(c)),make,draw,skill,hero,act,num,dot,TIME,K};
+window.WD_FX={warm:c=>glow(hex(c)),make,draw,skill,hero,act,num,dot,TIME,K,Z:{cl,lp,out,io,glow,dot,cres,star,circle,pillar,boom,sword,arrow,slash,dark}};
 })();

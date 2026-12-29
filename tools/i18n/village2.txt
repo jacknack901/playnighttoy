@@ -251,3 +251,101 @@
 和夥伴一起完成遠征|Team expedition|仲間と遠征
 看布告欄上的商品|View a board item|掲示板の商品を見る
 玩過遠征|Try expeditions|いろいろな遠征
+地圖|Map|マップ
+草坡小徑|Grassy Path|草の小道
+大樹之間|Among the Trees|大樹の間
+蘑菇村|Mushroom Village|キノコ村
+蘑菇林道|Mushroom Trail|キノコ林道
+孢子高台|Spore Heights|胞子の高台
+礦坑一層|Mine Level 1|鉱山一層
+水晶深井|Crystal Shaft|水晶の竪穴
+沼澤木棧道|Swamp Boardwalk|沼の木道
+紫霧樹梢|Purple Mist Treetops|紫霧の梢
+雪落小鎮|Snowfall Town|雪の町
+無聲雪原|Silent Snowfield|静寂の雪原
+冰瀑之頂|Icefall Peak|氷瀑の頂
+熔岩棧道|Lava Walkway|溶岩の桟道
+火山口|Crater|火口
+糖果街道|Candy Road|キャンディ街道
+布丁階梯|Pudding Steps|プリンの階段
+星港|Star Harbor|星の港
+遺跡大廳|Ruins Hall|遺跡の広間
+星空階梯|Starlit Stairs|星空の階段
+雲上跳台|Sky Steps|雲の上の足場
+青草坡首領|Grassy Hill boss|草原のボス
+蘑菇森林首領|Mushroom Forest boss|キノコの森のボス
+水晶礦坑首領|Crystal Mine boss|水晶鉱山のボス
+紫霧沼澤首領|Purple Swamp boss|紫霧の沼のボス
+雪落平原首領|Snow Plain boss|雪原のボス
+火山腳下首領|Volcano boss|火山のボス
+糖果荒地首領|Candy Wasteland boss|キャンディ荒野のボス
+星空遺跡首領|Starry Ruins boss|星空遺跡のボス
+城鎮|Town|町
+第 # 關的怪|Stage # monsters|ステージ#の敵
+第 # 到 # 關的怪|Stages # to # monsters|ステージ#〜#の敵
+第 # 關開放|Opens at stage #|ステージ#で開放
+打到第 # 關，這扇門就會打開。|This gate opens at stage #.|ステージ#まで進むと、この門が開きます。
+打倒 15 隻就有一次獎勵，打完還可以繼續。|Beat 15 for a reward, then keep going.|15体倒すごとに報酬。続けて遊べます。
+打倒 # 隻，就有一次獎勵。|Beat # for a reward.|#体倒すと報酬。
+世界地圖|World map|ワールドマップ
+（這裡）|(here)|（ここ）
+任務完成！|Quest complete!|任務完了！
+正在領獎勵…|Collecting reward…|報酬を受け取り中…
+獎勵沒有存到，請檢查網路。|The reward was not saved. Check your connection.|報酬が保存できませんでした。通信を確認してください。
+獎勵存檔中…可以先走進傳送門。|Saving your reward… You can enter a portal now.|報酬を保存中…先に門へ入っても大丈夫です。
+繼續打，下一個 15 隻已經開始。|Keep going. The next 15 have started.|続けてどうぞ。次の15体が始まりました。
+打倒 # 隻，任務完成！|Beat #. Quest complete!|#体撃破。任務完了！
+打倒 # 隻，花了 # 秒。|Beat # in # seconds.|#体を#秒で撃破。
+# 秒後自動回去|Returning in # s|#秒後に戻ります
+在城鎮醒來了。沒有損失，休息一下再出發。|You woke up in town. Nothing was lost.|町で目が覚めました。何も失っていません。
+泡好了。生命補滿，合體氣也集滿了。|All warmed up. HP and team gauge are full.|温まりました。HPと合体ゲージが満タンです。
+菇婆婆|Granny Shroom|キノコばあさん
+站牌|Signpost|案内板
+看地圖|Open map|地図を見る
+採集隊|Gatherers|採集隊
+遠征隊|Expedition team|遠征隊
+出發遠征|Go on an expedition|遠征に出る
+溫泉|Hot spring|温泉
+泡一下|Take a dip|入る
+登山口|Trailhead|登山口
+船長|Captain|船長
+萊姆分店|Lime's branch|ライム支店
+星港碼頭|Star Harbor pier|星港の埠頭
+聊天紀錄|Chat log|チャット履歴
+還沒有人說話。|No one has spoken yet.|まだ誰も話していません。
+說句話，大家都看得到|Say something. Everyone can see it.|ひとこと。みんなに見えます。
+我知道了|Got it|わかりました
+檢舉|Report|通報
+已經檢舉，店家會處理。|Reported. The shop will handle it.|通報しました。お店が対応します。
+聊天前先約好：|Before you chat:|チャットの約束：
+不留電話、地址、LINE 和其他帳號，不約私下交易，好好說話。大家只看得到你的人物名稱；內容保留 30 天，讓店家處理檢舉。|No phone numbers, addresses or accounts. No private deals. Be kind. Others only see your character name. Messages are kept 30 days so the shop can handle reports.|電話、住所、LINEなどのアカウントは書かないでください。個人取引も禁止です。見えるのはキャラ名だけ。内容は通報対応のため30日保存します。
+強力斬|Power Slash|強力斬り
+盾擊|Shield Bash|シールドバッシュ
+龍槍突刺|Dragon Lance|竜槍突き
+狂怒|Rage|狂怒
+崩山連斬|Mountain Breaker|崩山連斬
+魔力彈|Magic Orb|魔力弾
+烈焰風暴|Fire Storm|烈火の嵐
+隕石術|Meteor|メテオ
+聖癒|Holy Heal|聖なる癒し
+聖光審判|Holy Judgment|聖光の審判
+二連矢|Twin Arrows|二連矢
+捕獸陷阱|Beast Trap|トラバサミ
+狙擊|Snipe|狙撃
+疾風箭|Gale Arrows|疾風の矢
+背刺|Backstab|背後刺し
+毒刃|Poison Blade|毒の刃
+瞬獄殺|Shadow Kill|瞬獄殺
+偷襲|Sneak Attack|不意打ち
+千刃|Thousand Blades|千刃
+金幣彈|Coin Shot|コイン弾
+熔鎚|Molten Hammer|溶けた鉄槌
+機甲砲擊|Mech Cannon|機甲砲撃
+強酸瓶|Acid Flask|強酸瓶
+生命煉成|Life Alchemy|生命錬成
+天罰|Divine Bolt|天罰
+金幣風暴|Coin Storm|コインの嵐
+鍊金大爆炸|Alchemy Blast|錬金大爆発
+冰霜新星|Frost Nova|フロストノヴァ
+要去哪裡都是走過去的；按一個地方，會幫你指路。|You walk everywhere. Tap a place for directions.|移動はすべて徒歩です。場所を押すと道案内します。
+回到地圖上，就會開始指路。|Directions start once you are back on the map.|マップに戻ると道案内が始まります。
