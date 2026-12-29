@@ -5,7 +5,7 @@
 'use strict';
 const N=window.PX;if(!N)return;
 const R=(h,s,l)=>N.ramp(h,s,l),W=R(205,20,94),K=R(230,24,20),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const tex=s=>{const c=document.createElement('canvas');c.width=s.W;c.height=s.H;c.k=s.k||1;c.getContext('2d').putImageData(new ImageData(s.data(),s.W,s.H),0,0);return c};
+const tex=s=>{const c=document.createElement('canvas');c.width=s.W;c.height=s.H;c.k=s.k||1;s.canvas?c.getContext('2d').drawImage(s.canvas(),0,0):c.getContext('2d').putImageData(new ImageData(s.data(),s.W,s.H),0,0);return c};
 /* 一般魚：身體長、身體高、尾巴、主色、肚子色、花紋 */
 const BODY={
   f01:[14,5,6,[190,36,62],[200,24,92],'line'],f02:[13,8,7,[44,34,54],[48,40,84],'scale'],f03:[14,9,7,[215,16,48],[212,14,78],'bar'],f04:[13,4.5,6,[212,58,56],[205,24,94],'dots'],f05:[11,7,6,[20,92,58],[24,94,66],'clown'],f06:[14,6,7,[168,34,48],[196,22,92],'line'],

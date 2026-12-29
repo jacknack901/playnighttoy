@@ -2,7 +2,7 @@
  * 先改畫面、背景存檔；作物、寶石、逆轉幣的圖都用程式即時畫，全部原創。打開這些頁面時才下載。 */
 (function(){
 'use strict';
-const N=window.PX,{Sprite,ramp,oval,spline}=N,tex=s=>{const c=document.createElement('canvas');c.width=s.W;c.height=s.H;c.k=s.k||1;c.getContext('2d').putImageData(new ImageData(s.data(),s.W,s.H),0,0);return c},memo=new Map(),keep=(k,f)=>{let v=memo.get(k);if(!v){v=f();memo.set(k,v)}return v};
+const N=window.PX,{Sprite,ramp,oval,spline}=N,tex=s=>{const c=document.createElement('canvas');c.width=s.W;c.height=s.H;c.k=s.k||1;s.canvas?c.getContext('2d').drawImage(s.canvas(),0,0):c.getContext('2d').putImageData(new ImageData(s.data(),s.W,s.H),0,0);return c},memo=new Map(),keep=(k,f)=>{let v=memo.get(k);if(!v){v=f();memo.set(k,v)}return v};
 const G=ramp(112,50,48),G2=ramp(96,56,56),DK=ramp(128,46,34),BR=ramp(26,46,42),W=ramp(40,30,96),GOLD=ramp(43,88,58),RED=ramp(4,78,56),INK=ramp(240,30,16),WHT=ramp(215,22,95);
 /* ---- 作物 ---- 顏色, 種類 */
 const CROP=[[350,30,95,'root'],[44,78,58,'grain'],[6,82,56,'bush'],[46,92,60,'tall'],[352,84,58,'low'],[4,86,50,'bush'],[26,90,56,'ground'],[226,60,56,'bush'],[278,48,42,'bush'],[118,54,42,'ground'],[276,50,50,'vine'],[45,94,58,'sun'],[42,84,54,'pine'],[10,84,76,'tree'],[50,96,66,'star'],[46,94,58,'gold'],[24,92,58,'root'],[36,46,58,'root'],[98,48,70,'ground'],[24,54,62,'root'],[52,94,62,'tree'],[352,82,48,'tree'],[14,60,34,'bush'],[338,72,80,'low'],[332,80,60,'vine'],[38,92,62,'tree'],[34,94,56,'tree'],[20,90,56,'tree'],[354,82,52,'bush']];

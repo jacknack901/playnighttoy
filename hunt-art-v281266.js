@@ -4,7 +4,7 @@
 'use strict';
 const N=window.PX,{Sprite,ramp,oval,spline}=N;
 const rng=a=>()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296};
-const tex=s=>{const c=document.createElement('canvas');c.width=s.W;c.height=s.H;c.k=s.k||1;c.getContext('2d').putImageData(new ImageData(s.data(),s.W,s.H),0,0);return c};
+const tex=s=>{const c=document.createElement('canvas');c.width=s.W;c.height=s.H;c.k=s.k||1;s.canvas?c.getContext('2d').drawImage(s.canvas(),0,0):c.getContext('2d').putImageData(new ImageData(s.data(),s.W,s.H),0,0);return c};
 const INK=ramp(240,30,20),WH=ramp(215,22,94),RED=ramp(355,70,56),GOLD=ramp(43,86,58),STEEL=ramp(215,16,70),WOOD=ramp(26,46,42),BONE=ramp(44,34,84);
 const memo=new Map(),keep=(k,f)=>{let v=memo.get(k);if(!v){v=f();if(memo.size>260)memo.delete(memo.keys().next().value);memo.set(k,v)}return v};
 

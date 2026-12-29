@@ -160,6 +160,9 @@ function fuku(){
   $$('[data-fuku-buy]',s).forEach(a=>{if(buy)a.href=buy;a.classList.toggle('is-off',!!over);a.toggleAttribute('aria-disabled',!!over);a.tabIndex=over?-1:0;if(!a.__t)a.__t=a.innerHTML;const h=over||a.__t;if(a.innerHTML!==h)a.innerHTML=h});
 }
 /* v28.12.99 LINE Pay 線上付款：店家在後台開啟才會出現。按下後離開網站去 LINE Pay，付完回到 pay.html */
+/* v28.14.29 現貨：店家可以開關官網直接結帳，也可以放一個共用的賣貨便連結 */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-open-cart]');if(!b||document.body.dataset.page==='shop')return;e.preventDefault();e.stopImmediatePropagation();location.href='./shop.html?cart=1'},true);
+W.PN_DIRECT={on:()=>set.direct_cart===true,url:()=>/^https:\/\//.test(set.direct_myship_url||'')?set.direct_myship_url:''};
 W.LPAY={
   on:()=>set.linepay===true,
   go(d,back){if(!d||!d.url||!/^https:\/\/[\w.-]+\.line\.me\//.test(d.url))return false;try{sessionStorage.setItem('wanye:payBack',back||'')}catch(e){}location.href=d.url;return true},

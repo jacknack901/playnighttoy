@@ -237,8 +237,13 @@ def card(p, eager):
     stock = not r and re.search('現貨|直購', text(p, 'type', 'tags'))
     short = f'{rm.group(1)}/{int(rm.group(2)):02d}' if rm else e(r) or ('現貨' if stock else '待公布')
     pill = '新品預購' if p.get('isNew') else p.get('type') or shown_category(p) or '商品'
+    if re.search('現貨|直購', str(p.get('type') or '')):
+        pill = '現貨'
     ask = '問價' in str(p.get('tags') or '') or not float(p.get('price') or 0) > 0  # same rule as ask-v281299.js
     buy = f'<button class="card-cart-btn" type="button" data-cart="{pid}">加入購物車</button>'
+    ship = str(p.get('buyUrl') or '')
+    if ship.startswith('https://') and re.search('現貨|直購', str(p.get('type') or '')):
+        buy += f'<a class="card-cart-btn buy-ship" href="{e(ship)}" target="_blank" rel="noopener noreferrer">賣貨便下單</a>'
     if ask:
         msg = f"你好，我想問這個商品的價格：\n{p['name']}\n商品編號：{p['id']}"
         buy = f'<a class="card-cart-btn ask-btn" href="https://line.me/R/oaMessage/%40716hgtgt/?{quote(msg)}" target="_blank" rel="noopener noreferrer" data-ask="{e(msg)}">LINE 問價</a>'

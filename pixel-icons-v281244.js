@@ -77,6 +77,6 @@ window.PX_THUMB=(id,c)=>{
     else if(slot==='acc')s=N.pet(N.petLookDNA({kind:'pet.cat',acc:id,c:0,c2:1,mark:0,eye:0,rare:0}),2);
     else s=N.doll(N.lookDNA({gender:0,race:'race.human',hair:'hair.ahoge',outfit:'outfit.tee',hat:'hat.none',back:'back.none',hand:'hand.none',hairC:3,skin:0,eye:1,face:0,cloth:2,cloth2:3,[slot]:id}),0);
   }
-  c.width=s.W;c.height=s.H;c.getContext('2d').putImageData(new ImageData(s.data(),s.W,s.H),0,0);
+  c.width=s.W;c.height=s.H;s.canvas?c.getContext('2d').drawImage(s.canvas(),0,0):c.getContext('2d').putImageData(new ImageData(s.data(),s.W,s.H),0,0);
 };
 })();

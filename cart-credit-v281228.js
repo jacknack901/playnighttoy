@@ -24,7 +24,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 function paint(){
   const shell=$('#cartCheckout .cart-checkout-shell'),plan=shell&&$('.cart-plan',shell);if(!plan)return;
   const c=credit(),sum=total(),was=$('#cartCreditPick')?.checked;let box=$('.cart-credit',shell),html='',ok=false;
-  if(!token()||expired===token())html='<b>銀牌會員開始可以先不付款</b><small><a href="./member.html">登入會員</a>，看你的預購額度。</small>';
+  if(window.CART_HAS_DIRECT&&CART_HAS_DIRECT())html='';   // 購物車有現貨就要先付款，不出現「先不付款」
+  else if(!token()||expired===token())html='<b>銀牌會員開始可以先不付款</b><small><a href="./member.html">登入會員</a>，看你的預購額度。</small>';
   else if(!c)html=live===false?'':'<small>正在確認你的預購額度…</small>';
   else if(!(c.limit>0))html=`<b>這筆需要先付訂金或全額</b><small>銀牌開始有預購額度，可以先不付款。你現在是${esc(c.tier)}。</small>`;
   else if(sum>c.remaining)html=`<b>超過預購額度，請先付訂金或全額</b><small>這次 ${money(sum)}，額度還剩 ${money(c.remaining)}（${esc(c.tier)}共 ${money(c.limit)}）。</small>`;
@@ -38,7 +39,7 @@ function paint(){
 function use(on){
   const shell=$('#cartCheckout .cart-checkout-shell');if(!shell)return;
   shell.classList.toggle('cart-use-credit',on);$('.cart-credit',shell)?.classList.toggle('on',on);
-  const b=$('[data-cart-submit]',shell);if(b&&!busy)b.textContent=on?'確認預購，到貨再付款':'我已匯款，確認送出訂單';
+  const b=$('[data-cart-submit]',shell);if(b&&!busy){if(on)b.textContent='確認預購，到貨再付款';else if(window.CART_HOW)CART_HOW();else b.textContent='我已匯款，確認送出訂單'}
 }
 async function refresh(){
   const t=token();if(!t||!window.WANYE_RPC)return;

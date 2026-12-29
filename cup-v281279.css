@@ -1,5 +1,5 @@
 /* 陀螺比賽頁 v28.12.79 */
-@font-face{font-family:"PN Pixel";src:url(./assets/fonts/pixel-cup-281279.woff2) format("woff2");font-display:swap;unicode-range:U+4E58,U+558A,U+68C4,U+6BBF,U+72AF,U+7E3E,U+905E}
+@font-face{font-family:"PN Pixel";src:url(./assets/fonts/round-cup-281429.woff2) format("woff2");font-display:swap;unicode-range:U+4E58,U+5448,U+558A,U+5B69,U+5FF5,U+62CD,U+62F1,U+62F7,U+64E6,U+653F,U+6649,U+66C6,U+68C4,U+6B78,U+6BBF,U+6DE1,U+6DFA,U+72AF,U+788C,U+7B56,U+7D14,U+7E3E,U+8DE8,U+905E,U+9707}
 #cu{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:18px 0 110px;color:var(--k)}#cu h2{margin:0;font:400 23px/1.4 var(--px)}#cu h3{margin:20px 0 8px;font:400 19px/1.4 var(--px)}#cu h4{margin:14px 0 6px;font-size:16px}#cu ul,#cu ol{margin:0;padding:0;list-style:none}#cu .nm{overflow-wrap:anywhere}#cu a{color:#1f4fb0}#cu .jp-btn{color:var(--k)}
 .cu-back{min-height:44px;margin:-8px 0 4px;padding:0;border:0;background:none;color:#1f4fb0;font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.cu-st{font:400 19px/1.4 var(--px)}.cu-st.live{color:#a3262f}.cu-note{white-space:pre-line}.cu-hint{font-size:15px;color:#46567f}.cu-meter{margin:10px 0}.cu-meter b{font-size:24px}.cu-meter span{display:block;height:14px;background:#cfdaf2}.cu-meter i{display:block;height:100%;background:var(--gd);box-shadow:inset 0 -4px 0 var(--gd2)}
 #cuJoin{margin-top:14px}#cuJoin label{display:block;font-weight:700}#cuJoin input{display:block;width:100%;min-height:50px;box-sizing:border-box;margin-top:6px;padding:0 12px;border:3px solid var(--k);border-radius:0;background:#fff;color:var(--k);font-size:18px}.cu-you{padding:10px 14px;background:#fff3c9;box-shadow:inset 0 0 0 3px var(--gd);line-height:1.6}.cu-wait{padding:22px 0;font-size:18px}
@@ -40,3 +40,7 @@ html.cu-tv:not(#_#_#_) body main>.container,html.cu-tv:not(#_#_#_) body main>.co
 #cu .cu-brief{margin:18px 0 0;padding:14px 16px;background:#fff;box-shadow:inset 0 0 0 3px var(--k)}#cu .cu-brief h2{margin:0 0 6px}.cu-brief ol{margin:0 0 14px;padding:0;list-style:none;font-size:16px;line-height:1.65}.cu-brief li{padding:6px 0}.cu-brief li b{display:block;color:#a3262f}
 /* v28.14.20 每種人數的賽制 */
 #cu .cu-tier{margin:6px 0;padding:0;list-style:none}#cu .cu-tier li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;padding:8px 10px;border-top:1px solid #cfdaf2}#cu .cu-tier li b{color:var(--k)}#cu .cu-tier li.on{background:#fff3c4}.cu-tier em{display:block;font-style:normal;font-weight:700;color:#7a4b00}.cu-brief p{margin:6px 0!important}#cu .cu-brief.chg{box-shadow:inset 0 0 0 3px #a3262f}
+
+/* 28.14.29 圓角 */
+.cu-tabs button{border-radius:14px;padding:0 14px;box-shadow:inset 0 0 0 2px var(--ln)}.cu-lv{border-radius:999px}
+#cu .cu-ck{border-radius:16px;box-shadow:inset 0 0 0 2px var(--gd,#ffd04a)}#cu input:not([type=checkbox]):not([type=radio]){border-radius:12px;border-width:2px}

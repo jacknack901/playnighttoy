@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 const N=window.PX,W=940,H=140,TOP=84,LOW=132,DOLL=[30,60],PET=[26,44],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const tex=s=>{const c=document.createElement('canvas');c.width=s.W;c.height=s.H;c.k=s.k||1;c.getContext('2d').putImageData(new ImageData(s.data(),s.W,s.H),0,0);return c};
+const tex=s=>{const c=document.createElement('canvas');c.width=s.W;c.height=s.H;c.k=s.k||1;if(s.canvas)c.getContext('2d').drawImage(s.canvas(),0,0);else c.getContext('2d').putImageData(new ImageData(s.data(),s.W,s.H),0,0);return c};
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const bg=document.createElement('canvas');bg.width=W;bg.height=H;
 const f=(g,c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
@@ -57,15 +57,15 @@ const FR=[0,1,2],dolls=l=>{const d=N.lookDNA(l);return [0,1,2,3,4].map(i=>tex(N.
 const actor=o=>({x:250,y:112,tx:null,ty:null,wait:rnd(5,40),dir:1,speed:1.6,pet:null,ps:1,px:0,py:0,pdir:1,blink:Math.floor(rnd(0,30)),emo:0,...o});
 const bubs=new Set(),tags=new Map();let myName='';
 /* 腳下的人物名稱：用網頁文字，跟著人走 */
-function nameTags(all,k){const on=new Set(all);tags.forEach((e,a)=>{if(!on.has(a)||solo){e.remove();tags.delete(a)}});if(solo)return;all.forEach(a=>{const n=a===me?myName:a.name;if(!n)return;let e=tags.get(a);if(!e){e=document.createElement('span');e.className='g-tag'+(a===me?' mine':'');cv.parentNode.append(e);tags.set(a,e)}if(e.textContent!==n)e.textContent=n;const x=(Math.round(a.x)-cam)*k;e.hidden=x<-60||x>view*k+60;e.style.transform=`translate(${x}px,${Math.min((Math.round(a.y)+3)*k+cv.offsetTop,cv.parentNode.clientHeight-23)}px) translateX(-50%)`;e.style.zIndex=1})}
+function nameTags(all,k){const on=new Set(all);tags.forEach((e,a)=>{if(!on.has(a)||solo){e.remove();tags.delete(a)}});if(solo)return;all.forEach(a=>{const n=a===me?myName:a.name;if(!n)return;let e=tags.get(a);if(!e){e=document.createElement('span');e.className='g-tag'+(a===me?' mine':'');cv.parentNode.append(e);tags.set(a,e)}if(e.textContent!==n)e.textContent=n;const x=(a.x-cam)*k;e.hidden=x<-60||x>view*k+60;e.style.transform=`translate(${x}px,${Math.min((a.y+3)*k+cv.offsetTop,cv.parentNode.clientHeight-23)}px) translateX(-50%)`;e.style.zIndex=1})}
 /* 村長：守在路燈旁邊。手機在廣場左上角，電腦在農場和陀螺場中間 */
 let npc=null;const npcAt=()=>{if(npc){npc.x=tall()?404:262;npc.y=tall()?268:99}};
-let cv,g,view=214,cam=0,t=0,me=null,crew=new Map(),solo=false,bubble=0,signs=[],onGo=()=>{};
-const camTo=()=>Math.max(0,Math.min(W-view,Math.round((me?me.x:300)-view/2)));
+let Q=Z,cv,g,view=214,cam=0,t=0,me=null,crew=new Map(),solo=false,bubble=0,signs=[],onGo=()=>{};
+const snap=v=>Math.round(v*Q)/Q,camTo=()=>Math.max(0,Math.min(W-view,snap((me?me.x:300)-view/2)));
 function size(){
   const w=cv.parentNode.clientWidth||390,box=cv.parentNode.clientHeight,T=document.body.classList.contains('g-home'),old=HB,ys=T?[...crew.values(),...(me?[me]:[])].map(a=>[a,toN(a.y)]):[];let s=Math.max(w>1700?3:2,Math.ceil(w/W));if(T){s=Math.max(2,Math.ceil(box/MAXH*2)/2,w/W);HB=Math.min(MAXH,Math.ceil(box/s));LOWB=HB-14;bigMap()}else if(tall()){const l=[...crew.values(),...(me?[me]:[])].map(a=>[a,toN(a.y)]);HB=H;LOWB=LOW;l.forEach(([a,y])=>{a.y=y;a.py=y+2;a.tx=null})}
   if(T&&HB!==old)ys.forEach(([a,y])=>{a.y=toL(y);a.py=a.y+2;a.tx=null});
-  cv.parentNode.style.setProperty('--s',s);view=Math.min(W,Math.ceil(w/s));cv.width=view*Z;cv.height=HB*Z;cv.style.width=view*s+'px';cv.style.height=HB*s+'px';cv.dataset.s=s;cam=camTo();draw();
+  cv.parentNode.style.setProperty('--s',s);view=Math.min(W,Math.ceil(w/s));Q=Math.max(Z,Math.min(6,s*Math.min((navigator.hardwareConcurrency||8)<=4?1.6:2.5,window.devicePixelRatio||1)));cv.width=Math.round(view*Q);cv.height=Math.round(HB*Q);cv.style.width=view*s+'px';cv.style.height=HB*s+'px';cv.dataset.s=s;cam=camTo();draw();
 }
 function step(a){
   if(a.tx!==null){const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy),v=a.speed*FAST;if(d<=v){a.x=a.tx;a.y=a.ty;a.tx=null;a.wait=rnd(12,60);if(a.then){const k=a.then;a.then=null;k()}}else{a.x+=dx/d*v;a.y+=dy/d*v;if(Math.abs(dx)>1)a.dir=dx>0?1:-1}}
@@ -73,12 +73,12 @@ function step(a){
   if(a.pet){const gx=a.x-a.dir*30,gy=a.y+2,dx=gx-a.px,dy=gy-a.py,d=Math.hypot(dx,dy);a.pm=d>4;if(d>4){const v=Math.min(d,a.speed*FAST*(d>40?1.7:1.05));a.px+=dx/d*v;a.py+=dy/d*v;if(Math.abs(dx)>1)a.pdir=dx>0?1:-1}}
   if(a.emo&&beat)a.emo--;
 }
-const shadow=(x,y,w)=>X.shadow(g,Math.round(x)-cam,Math.round(y)+.5,w,w*.3,.26);
-function sprite(img,an,x,y,dir,hop){x=Math.round(x)-cam;y=Math.round(y)-hop;if(dir<0){g.save();g.translate(x,0);g.scale(-1,1);di(g,img,-an[0],y-an[1]);g.restore()}else di(g,img,x-an[0],y-an[1])}
+const shadow=(x,y,w)=>X.shadow(g,snap(x)-cam,snap(y)+.5,w,w*.3,.26);
+function sprite(img,an,x,y,dir,hop){x=snap(x)-cam;y=snap(y)-hop;if(dir<0){g.save();g.translate(x,0);g.scale(-1,1);di(g,img,-an[0],y-an[1]);g.restore()}else di(g,img,x-an[0],y-an[1])}
 /* 打招呼的對話泡泡 */
 function balloon(a){PN_EMO.draw(g,Math.round(a.x)-cam+6,Math.round(a.y)-90+(a.say>76?a.say-76:0),a.word)}
 function draw(){
-  if(!g)return;g.setTransform(Z,0,0,Z,0,0);if(done)di(g,tall()?big:bg,-cam,0);else{X.sky(g,view,76);g.fillStyle='#86d168';g.fillRect(0,70,view,HB)}
+  if(!g)return;g.setTransform(Q,0,0,Q,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';if(done)di(g,tall()?big:bg,-cam,0);else{X.sky(g,view,76);g.fillStyle='#86d168';g.fillRect(0,70,view,HB)}
   // 工坊煙囪冒煙
   for(let i=0;i<3;i++){const p=(t/2+i*9)%27,x=830-46+69-cam+Math.round(Math.sin(p/4)*2);g.fillStyle='rgba(255,255,255,'+(.8-p/36)+')';g.fillRect(x-1,Math.round(20-p*.7),3+Math.floor(p/9),3+Math.floor(p/9))}
   const all=(solo?[]:[...crew.values()]).concat(me?[me]:[]),q=[];
@@ -118,7 +118,7 @@ function tick(){
   if(beat){t++;if(bubble&&bubble<999)bubble--}
   if(joy&&me&&!solo){const k=2.6;me.tx=null;me.then=null;walk(joy[0]*k,joy[1]*k);if(Math.abs(joy[0])>.15)me.dir=joy[0]>0?1:-1;me.go=true}else if(me)me.go=false;
   if(me)step(me);if(!solo)crew.forEach(step)
-  const c=camTo();cam=Math.abs(c-cam)<2?c:cam+Math.round((c-cam)/6)||c;draw();
+  const c=camTo();cam=Math.abs(c-cam)<.6?c:snap(cam+(c-cam)/5);draw();
 }
 /* 圖集讀好才畫底圖，之前先放天空和草地 */
 X.ready(()=>{paintBg();done=true;if(cv)size()});

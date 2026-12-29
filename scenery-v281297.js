@@ -8,7 +8,7 @@ const ATLAS=window.SCN_ATLAS||{};let sheet=null,over=!window.SCN_ATLAS;const wai
 if(!over){const im=new Image();im.onload=()=>{sheet=im;fin()};im.onerror=fin;im.src='./assets/scenery-281298.webp'}
 const cut=k=>{const a=sheet&&ATLAS[k];if(!a)return null;const c=document.createElement('canvas');c.width=a[2];c.height=a[3];c.k=K;c.getContext('2d').drawImage(sheet,a[0],a[1],a[2],a[3],0,0,a[2],a[3]);return c};
 const keep=(k,f)=>{let v=memo.get(k);if(!v){v=cut(k)||f();memo.set(k,v)}return v};
-const tex=s=>{const c=document.createElement('canvas');c.width=s.W;c.height=s.H;c.k=s.k||1;c.getContext('2d').putImageData(new ImageData(s.data(),s.W,s.H),0,0);return c};
+const tex=s=>{const c=document.createElement('canvas');c.width=s.W;c.height=s.H;c.k=s.k||1;s.canvas?c.getContext('2d').drawImage(s.canvas(),0,0):c.getContext('2d').putImageData(new ImageData(s.data(),s.W,s.H),0,0);return c};
 const W=im=>im.width/(im.k||1),H=im=>im.height/(im.k||1),di=(g,im,x,y,z=1)=>g.drawImage(im,x,y,W(im)*z,H(im)*z);
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w*K;c.height=h*K;c.k=K;const g=c.getContext('2d',{willReadFrequently:false});g.scale(K,K);return[c,g]};
 const el=(g,f,x,y,a,b)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()},grad=(g,y0,y1,l)=>{const q=g.createLinearGradient(0,y0,0,y1);l.forEach(([p,c])=>q.addColorStop(p,c));return q};
