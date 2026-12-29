@@ -4,7 +4,7 @@
  * 加 data-i18n-off 的區塊不翻（客人自己打的字、人名）。 */
 (function(){
 'use strict';
-const KEY='wanye:lang',NAMES={'zh-TW':'繁體中文',en:'English',ja:'日本語','zh-CN':'简体中文'},V='281457a',D=document,W=window;
+const KEY='wanye:lang',NAMES={'zh-TW':'繁體中文',en:'English',ja:'日本語','zh-CN':'简体中文'},V='281460a',D=document,W=window;
 let lang='zh-TW',auto=false;try{const q=new URLSearchParams(location.search).get('lang');if(q&&NAMES[q])localStorage.setItem(KEY,q);const s=localStorage.getItem(KEY);if(NAMES[s])lang=s;else auto=guess()}catch(e){}
 /* 沒選過語言：照手機或電腦的語言。搜尋引擎一律給繁體中文，才不會影響店家的中文搜尋結果 */
 function guess(){if(/bot|crawl|spider|slurp|facebookexternalhit|line-poker|preview|lighthouse/i.test(navigator.userAgent))return false;for(const x of navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'zh-TW']){const l=x.toLowerCase();if(/^zh/.test(l)){if(/hans|cn|sg|my/.test(l))lang='zh-CN';break}if(/^(yue|nan)/.test(l))break;if(/^ja/.test(l)){lang='ja';break}lang='en';break}return lang!=='zh-TW'}
@@ -25,6 +25,8 @@ if(lang==='zh-TW')return;
 
 /* ---- 翻譯 ---- */
 D.documentElement.lang=lang;
+/* 中文版 Chrome 看到英文頁會自動再翻回中文，和這支互相打架，版面會亂。告訴瀏覽器不要再翻 */
+D.documentElement.setAttribute('translate','no');D.documentElement.classList.add('notranslate');{const m=D.createElement('meta');m.name='google';m.content='notranslate';D.head.append(m)}
 {const s=D.createElement('style');s.textContent='html:is([lang=en],[lang=ja]) .site-header .brand .name{display:none!important}@media(min-width:1025px) and (max-width:1680px){html:is([lang=en],[lang=ja]) .site-header .nav{gap:2px!important;min-width:0!important}html:is([lang=en],[lang=ja]) .site-header .nav a{padding-inline:7px!important;font-size:13px!important;letter-spacing:0!important;white-space:nowrap}html:is([lang=en],[lang=ja]) .site-header .nav a:not(.tc-open)>:is(svg,.ui-icon){display:none!important}html:is([lang=en],[lang=ja]) .site-header .brand>*:not(img):not(.logo):not(:first-child){display:none!important}html:is([lang=en],[lang=ja]) .site-header .store-btn{padding-inline:10px!important;font-size:13px!important;min-width:0!important}html:is([lang=en],[lang=ja]) .site-header .head-actions{gap:6px!important}}html:is([lang=en],[lang=ja]) :is(.av-btn,.bt){overflow-wrap:break-word}html[lang=en] #gDock button{font-size:12px!important;letter-spacing:-.02em}html:is([lang=en],[lang=ja]) .bottom-nav a{min-width:0!important;padding-inline:1px!important;font-size:11px!important;line-height:1.1!important;letter-spacing:-.02em;white-space:normal!important;text-align:center}html:is([lang=en],[lang=ja]) .shop-tile{min-width:0}html:is([lang=en],[lang=ja]) .shop-tile b{display:block;max-width:76px;margin-inline:auto;white-space:normal!important;font-size:12px!important;line-height:1.15!important;overflow-wrap:anywhere}html:is([lang=en],[lang=ja]) .g-side button{font-size:11px!important;line-height:1.05!important}.wd-b button{font-size:13px!important}.wd-b [data-w=atk]{font-size:17px!important}';D.head.append(s)}
 const CJK=/[\u3400-\u9fff]/,cn=lang==='zh-CN';let dict=null,map=null;const memo=new Map(),NUM=/\d[\d,]*(?:\.\d+)?/g;
 const fix=s=>{let w=/^(.{2,6})(也想看的|說)$/.exec(s);if(w&&dict[w[1]]!==undefined){const n=dict[w[1]];return w[2]==='說'?JP?n+'の話':n+' says':JP?n+'も気になる':'Picks from '+n}let m=/^([\d.,]+) ?萬$/.exec(s);if(m)return JP?m[1]+'万':Math.round(parseFloat(m[1].replace(/,/g,''))*10)+'k';m=/^村民([0-9A-Z]{4})(.*)$/.exec(s);return m&&!CJK.test(m[2])?(JP?'村人':'Villager ')+m[1]+m[2]:null};
@@ -40,7 +42,9 @@ function tr(s){if(!s||!CJK.test(s))return s;let v=memo.get(s);if(v!==undefined)r
 let ai=null,aq=new Map(),at=0;const AI=W.Translator&&!cn&&typeof W.Translator.create==='function';
 async function boot(){if(!AI||ai)return;try{const o={sourceLanguage:'zh-Hant',targetLanguage:lang},v=await W.Translator.availability(o);if(v==='unavailable')return;if(v!=='available'&&!(navigator.userActivation&&navigator.userActivation.isActive)){D.addEventListener('click',boot,{once:true,capture:true});return}ai=await W.Translator.create(o);pump()}catch(e){ai=null}}
 function later(n,s){if(!AI||s.length>400)return;let l=aq.get(s);if(!l)aq.set(s,l=[]);if(l.length<40)l.push(n);if(ai&&!at)at=setTimeout(pump,60)}
-async function pump(){at=0;if(!ai||pump.on)return;pump.on=true;try{while(aq.size){const[s,l]=aq.entries().next().value;aq.delete(s);let v='';try{v=await ai.translate(s.trim())}catch(e){continue}if(!v)continue;const a=/^(\s*)[\s\S]*?(\s*)$/.exec(s),t=a[1]+v+a[2];memo.set(s,t);l.forEach(n=>{if(n.data===s){done.set(n,t);n.data=t;later2(n)}})}}finally{pump.on=false}}
+/* 翻好的句子比原文長時，卡片和按鈕裡只留原本的行數，滑鼠移上去看全文 */
+function put(n,t){const p=n.parentElement;done.set(n,t);if(!p||!p.closest('a,button,article,li,[class*=card]')){n.data=t;return later2(n)}const h=p.offsetHeight;n.data=t;later2(n);if(h&&p.offsetHeight>h+3&&p.childElementCount===0&&getComputedStyle(p).display!=='inline'){const lh=parseFloat(getComputedStyle(p).lineHeight)||parseFloat(getComputedStyle(p).fontSize)*1.4;p.style.cssText+=`;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;-webkit-line-clamp:${Math.max(1,Math.round(h/lh))}`;if(!p.title)p.title=t}}
+async function pump(){at=0;if(!ai||pump.on)return;pump.on=true;try{while(aq.size){const[s,l]=aq.entries().next().value;aq.delete(s);let v='';try{v=await ai.translate(s.trim())}catch(e){continue}if(!v)continue;const a=/^(\s*)[\s\S]*?(\s*)$/.exec(s),t=a[1]+v+a[2];memo.set(s,t);l.forEach(n=>{if(n.data===s)put(n,t)})}}finally{pump.on=false}}
 const ATT=['placeholder','title','aria-label','alt','aria-roledescription'],SKIP=/^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/,done=new WeakMap();
 /* 外文比中文長：按鈕、分頁、標籤放不下時，先允許換行，再一點一點縮小字，不會撐破版面 */
 const CTL='button,a,[role=tab],summary,label,.av-btn,th,li>b,li>small',fits=new Set();let ft=0;

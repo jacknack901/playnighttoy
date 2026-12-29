@@ -475,3 +475,10 @@ NT$ #／抽|NT$ # / draw|NT$ #／回
 載入中|Loading|読み込み中
 資料還在讀取，請稍等|Still loading, please wait|読み込み中です。少しお待ちください
 逾時，請再試一次|Timed out, please try again|時間切れです。もう一度お試しください
+新套組上線|New set|新セット登場
+會員寄賣|Consignment|委託販売
+把收藏寄到店裡，我們幫你賣|Send us your collection and we sell it for you|コレクションを預けて、お店が販売します
+逛會員的收藏，也能拿來賣|Browse members' collections, or sell yours|会員のコレクションを見る・売る
+去看看|Take a look|見てみる
+共 # 套|# sets in total|全#セット
+登入就能開始玩|Sign in to start playing|ログインして始める
