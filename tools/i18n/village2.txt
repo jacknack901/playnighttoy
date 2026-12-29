@@ -1,0 +1,221 @@
+開放購買|On sale|販売中
+正在同步真正快結單商品…|Loading items closing soon…|締切間近の商品を読み込み中…
+結果開賣前就排好，全程可以驗證|Results are set before sale and can be verified|結果は販売前に確定し、検証できます
+自己選籤，馬上開獎|Pick your ticket, instant result|番号を選んですぐ結果
+看全部 # 套|See all # sets|全#セットを見る
+剩 # 張|# left|残り#枚
+# 幣／抽|# coins / draw|#コイン／回
+# 張抽獎券／抽|# tickets / draw|チケット#枚／回
+馬上抽|Draw now|今すぐ引く
+免費抽|Free draw|無料で引く
+選籤|Pick|選ぶ
+一番賞配率載入中...|Loading kuji odds...|一番くじを読み込み中...
+正在同步集單與店內最新配率...|Syncing groups and store odds...|最新の状況を同期中...
+讀取你的籤…|Loading your tickets…|くじを読み込み中…
+恢復會員中…|Restoring session…|ログイン復元中…
+正在恢復會員登入|Restoring your sign-in|ログインを復元しています
+正在背景同步最新會員資料|Syncing your account|会員情報を同期中
+正在讀取你的積分…|Loading your points…|ポイントを読み込み中…
+比賽結果|Results|大会結果
+已結束|Ended|終了
+再玩一次頑夜手氣賞|Play Lucky Draw again|もう一度ラッキー賞
+再抽手氣賞|Draw again|もう一度引く
+再試一次手氣|Try your luck again|もう一度運試し
+手氣|Luck|運試し
+我的點數，看用途|My points, see uses|ポイントの使い道
+夜銀金幣，看用途|Gold, see uses|ゴールドの使い道
+抽獎券碎片，看用途|Ticket shards, see uses|チケットのかけらの使い道
+抽獎券，看用途|Tickets, see uses|チケットの使い道
+你的角色、寵物和其他村民在村裡走動，點地面可以移動|Your character, pet and other villagers walk here. Tap the ground to move|キャラ・ペット・村人が歩いています。地面をタップで移動
+音效：大聲，按一下切換|Sound: loud, tap to change|効果音：大。タップで切替
+背景音樂：開，按一下關閉|Music: on, tap to turn off|BGM：オン。タップでオフ
+背景音樂：關，按一下打開|Music: off, tap to turn on|BGM：オフ。タップでオン
+好喜歡|Love it|大好き
+集滿碎片，到店裡領取|Collect shards and claim in store|かけらを集めてお店で受け取り
+今天有 # 個免費盲盒|# free blind box today|今日の無料ボックス #個
+碎片 # / #|Shards # / #|かけら # / #
+再 # 個就能合成抽獎券|# more to make a ticket|あと#個でチケットに
+完成一次，拿抽獎券|Finish once for tickets|1回達成でチケット
+追蹤小夜 IG|Follow Xiaoye on Instagram|小夜の Instagram をフォロー
+追蹤頑夜 IG|Follow PLAYNIGHT on Instagram|頑夜の Instagram をフォロー
+追蹤後截圖，要看得到「追蹤中」|Screenshot showing "Following"|「フォロー中」が見えるスクショ
+訂閱小夜 YouTube|Subscribe on YouTube|YouTube を登録
+訂閱後截圖，要看得到「已訂閱」|Screenshot showing "Subscribed"|「登録済み」が見えるスクショ
+加入 LINE 社群|Join LINE community|LINE コミュニティに参加
+加入後截圖，要看得到你在社群的名稱|Screenshot showing your name in the group|グループ内の名前が見えるスクショ
+選好角色，並在 # 個不同的日子回來簽到、餵食或洗澡|Choose a character and come back on # days|キャラを決めて#日間遊びに来る
+回村裡玩 # / # 天|Days played # / #|来村 # / #日
+邀請好友，每位送你抽獎券 # 張|Invite friends: # tickets each|友達招待：1人につき#枚
+邀請好友，兩邊都有抽獎券|Invite friends, both get tickets|友達招待で2人ともチケット
+好友用你的連結註冊、選好角色，並在 # 個不同的日子回來玩，系統就會自動發給你，好友也能拿 # 張|A friend joins with your link, picks a character and plays on # days. You both get tickets (friend: #)|友達がリンクから登録し#日遊ぶと自動配布。友達にも#枚
+每個月最多拿 # 次邀請獎勵，這個月 # 次|Up to # invite rewards a month, # so far|招待報酬は月#回まで。今月#回
+用 LINE 分享|Share on LINE|LINE で共有
+還沒有好友用你的連結註冊|No one has joined with your link yet|まだ登録した友達はいません
+邀請加入 LINE 社群，每位送你抽獎券 # 張|Invite to LINE community: # tickets each|LINE コミュニティ招待：#枚
+把社群連結和你的邀請碼給好友|Send friends the group link and your code|リンクと招待コードを友達に送る
+每天幫寵物洗一次澡|Bathe your pet once a day|毎日1回お風呂に入れる
+已簽到 # / # 天|Checked in # / # days|サインイン # / #日
+已餵 # / # 天|Fed # / # days|えさ # / #日
+已洗澡 # / # 天|Bathed # / # days|お風呂 # / #日
+在店裡消費，忘了報會員|Forgot to give your member number in store|会計で会員番号を伝え忘れた
+# 小時內輸入店員給你的 # 碼代碼，就能補上點數和任務進度|Enter the #2-digit code from staff within #1 hours|#1時間以内に店員の#2桁コードを入力
+同一個人只能用一個會員參加|One account per person|1人1アカウントのみ
+運氣真好|Lucky you|ラッキー
+剛收過|Just collected|受取直後
+# 個消費獎勵可以領|# purchase rewards ready|購入報酬 #件
+# 個活動獎勵可以領|# event rewards ready|イベント報酬 #件
+預購 今天結單|Pre-order closes today|予約 本日締切
+大賞還有 # 個|# top prizes left|上位賞 残り#個
+取一個人物名稱|Choose a character name|キャラ名を決める
+村裡的人都會看到這個名稱，看不到你的姓名|Everyone sees this name, not your real name|村ではこの名前が表示されます（本名は非表示）
+只能免費取一次，請想好再決定|Free only once, so choose carefully|無料は1回だけ。よく考えて決めてください
+#～# 個中文字，或 #～# 個英文數字|#–# Chinese or #–# English characters|漢字#～#字、または英数字#～#字
+不要用本名或電話|Don't use your real name or phone|本名や電話番号は使わない
+先不要|Not now|今はしない
+下一步|Next|次へ
+戰力 #|Power #|戦力 #
+戰力由攻擊、生命、防禦、暴擊和技能算出來|Power comes from attack, HP, defense, crit and skills|戦力は攻撃・HP・防御・会心・スキルで決まります
+越高，能打的關卡越後面，掛機的金幣和裝備也越好|Higher power, further stages and better idle loot|高いほど先の面に進め、放置報酬も良くなります
+初心者，能力點剩 #|Novice, # stat points left|初心者、能力ポイント残り#
+等級到了，可以一轉|Ready for your first class|転職できます
+# / # 件，平均普通|# / #, mostly common|# / #個、平均ノーマル
+稀有度越高、等級越高，數值越大|Rarer and higher level means stronger|レア度とレベルが高いほど強い
+平均 +#，上限 +#|Average +#, max +#|平均 +#、上限 +#
+花金幣和鐵屑，每 +# 讓那個部位多 #%|Gold and scrap: every +# adds #% to that slot|ゴールドと鉄くずで +#ごとに#%アップ
+換裝備不會消失|Kept when you change gear|装備を替えても消えません
+可以強化|Can enhance|強化できます
+還沒有湊成|No set yet|まだそろっていません
+史詩以上的裝備才有套裝|Sets need epic gear or better|セットはエピック以上
+穿 # 件和 # 件同套，各多一個效果|Bonuses at # and # pieces|#個と#個で効果追加
+看套裝效果|See set bonuses|セット効果を見る
+學會 # / # 個|Learned # / #|習得 # / #
+第 # 關以後掉技能書|Skill books drop after stage #|第#面以降スキル本が出ます
+重複的書拿來升級，每級效果 +#%|Spare books upgrade skills, +#% per level|重複した本で強化、1段階 +#%
+還沒有寵物|No pet yet|ペットがいません
+有寵物 +#%，養大 +#%|Pet +#%, grown +#%|ペット +#%、成長後 +#%
+每天餵食 # 天就會長大|Grows after # days of feeding|#日えさをあげると成長
+掛機收入 +#%|Idle income +#%|放置収入 +#%
+在店裡消費越多，會員等級越高，掛機的金幣和經驗越多|Shop more, higher member level, more idle loot|買い物で会員ランクが上がり放置報酬も増加
+想快一點變強|Want to grow faster|早く強くなりたい
+店裡消費就送裝備箱，補給站也有固定內容的禮包，看得到買到什麼|Purchases give gear boxes. Supply packs have fixed contents|買い物で装備箱。補給所のパックは中身が固定です
+正在打開冒險手冊|Opening the adventure book|冒険手帳を開いています
+正在打開每日中心|Opening the daily center|デイリーを開いています
+正在打開對戰場|Opening the arena|対戦場を開いています
+正在走到魚池|Walking to the pond|池へ向かっています
+正在看店裡進了什麼|Checking new stock|入荷を確認中
+正在走進遊戲世界…|Entering the Game World…|ゲームワールドへ移動中…
+第一次打開會久一點，請稍等|The first time takes a little longer|初回は少し時間がかかります
+打過野外第 # 關|Clear hunt stage #|野外 第#面をクリア
+農場收成 # 塊|Harvest # plots|#区画を収穫
+礦坑挖到第 # 層|Reach mine floor #|鉱山 #階に到達
+累積釣到 # 條魚|Catch # fish in total|魚を累計#匹釣る
+到商城收藏 # 件喜歡的商品|Save # item you like in the shop|ショップで#件お気に入り登録
+到商城收藏 # 件商品|Save # items in the shop|ショップで#件お気に入り登録
+到頑夜廟求籤 # 天|Pray at the temple on # days|頑夜廟で#日おみくじ
+陀螺贏 # 場|Win # top battles|コマで#勝
+在西門町完成 # 個任務|Finish # tasks in Ximending|西門町で#件達成
+收集 # 種卡片|Collect # kinds of cards|カードを#種集める
+養 # 隻寵物|Have # pet|ペットを#匹飼う
+對戰贏 # 場|Win # battles|対戦で#勝
+逆轉幣打過第 # 關|Clear Flip Coin stage #|リバースコイン 第#面をクリア
+農場升到 # 級|Farm level #|農場をLv.#に
+角色升到 # 級|Reach level #|Lv.#になる
+完成農場訂單 # 張|Finish # farm orders|農場の注文を#件達成
+收集逆轉幣 # 種|Collect # Flip Coins|リバースコインを#種集める
+寶石升到 # 級|Gem level #|宝石をLv.#に
+累積簽到 # 天|Check in # days|累計#日サインイン
+每日選單|Daily menu|デイリーメニュー
+簽到與活躍|Check-in and activity|サインインと活躍度
+回饋月卡|Monthly card|月間カード
+每日簽到，累積 # 天|Daily check-in, # days|毎日サインイン 累計#日
+不用連續，簽滿 # 天一輪|No streak needed, # days per round|連続でなくてOK。#日で1周
+第 #、#、#、# 天是大獎|Big prizes on days #, #, #, #|#・#・#・#日目は大報酬
+看 # 天全部獎勵|See all # days|#日分の報酬を見る
+齒輪 # 個|# gears|歯車 #個
+草莓蛋糕 # 個|# strawberry cakes|いちごケーキ #個
+體力飲料 # 個|# energy drinks|体力ドリンク #個
+魔法藥水 # 個|# magic potions|魔法の薬 #個
+彩布 # 個|# cloth|カラー布 #個
+鐵屑包 # 個|# scrap packs|鉄くず袋 #個
+技能書包 # 個|# skill book packs|スキル本袋 #個
+今日活躍度 # / #|Today's activity # / #|今日の活躍度 # / #
+本週活躍度 #|Weekly activity #|今週の活躍度 #
+活躍度 # 的寶箱|Chest at activity #|活躍度#の宝箱
+活躍度 +#|Activity +#|活躍度 +#
+收成掛機寶物|Collect idle loot|放置報酬を受け取る
+打怪闖關 # 次|Fight # stages|#回挑戦
+挖礦 # 下|Mine # times|#回採掘
+澆水、除草、除蟲 # 次|Tend crops # times|畑の世話 #回
+交 # 張農場訂單|Deliver # farm orders|注文を#件納品
+逆轉幣對戰 # 場|# Flip Coin duels|リバースコイン対戦 #回
+合成 # 次|Craft # times|合成 #回
+陀螺對戰 # 場|# top battles|コマ対戦 #回
+釣魚或撒網|Fish or net|釣りか網
+到頑夜廟求籤|Pray at the temple|頑夜廟でおみくじ
+青銅|Bronze|ブロンズ
+本月 # 勝 # 敗|This month: #W #L|今月 #勝#敗
+你的角色上場，猜對方的招|Your character fights. Guess their move|キャラが戦う。相手の技を読もう
+打 BOT|Play BOT|BOTと対戦
+# 對 # 正規賽，先拿 # 分|# on #, first to # points|#対#、先に#点
+# 對 #，輪流彈幣|# on #, take turns flicking|#対#、交互に弾く
+加好友之後就能邀他對戰|Add friends to invite them|フレンドになると対戦に誘えます
+最近的對戰|Recent battles|最近の対戦
+還沒有對戰紀錄|No battles yet|対戦記録はありません
+魚池 # 人|Pond: # people|池 #人
+釣魚選單|Fishing menu|釣りメニュー
+貝殼商店|Shell shop|貝がらショップ
+目標魚，今天比較容易遇到|Target fish, easier to find today|今日のねらい目の魚
+釣到 # 條魚|Catch # fish|#匹釣る
+貝殼 # 個|# shells|貝がら #個
+釣到 # 條目標魚|Catch # target fish|ねらい目の魚を#匹
+釣到大魚指數 # 以上的魚|Catch a fish scoring #+|大物指数#以上を釣る
+三項都完成|All three done|3つすべて達成
+送抽獎券碎片 # 個|# ticket shards|チケットのかけら #個
+按「甩竿」，浮標沉下去馬上按「拉！」，再按住收線|Tap Cast. When the float sinks tap Pull, then hold to reel|「投げる」→浮きが沈んだらすぐ「引く」→長押しで巻く
+拉力變紅就放開，不然線會斷|Let go when red or the line snaps|赤くなったら離さないと糸が切れます
+每天 # 份魚餌，還有 # 份|# bait a day, # left|えさは1日#個、残り#個
+越稀有的魚越會掙扎|Rarer fish fight harder|レアな魚ほど暴れます
+掛網|Set net|網をしかける
+還沒撒網|No net set|まだ網を投げていません
+撒網後 # 小時，回來收魚|Come back in # hours|#時間後に回収
+可以收網|Net is ready|網を回収できます
+有 # 張可以刮|# to scratch|#枚削れます
+有 # 件可以做|# to craft|#個作れます
+魚餌 # / #|Bait # / #|えさ # / #
+線的拉力|Line tension|糸の張り
+紅色會斷|Red snaps|赤は切れる
+拉近了|Closer|近づいた
+頑夜|Night|頑夜
+新品天天上|New items daily|毎日新着
+看剩下什麼賞|See what's left|残りの賞を見る
+購物袋|Shopping bag|買い物袋
+店員帽|Clerk cap|店員帽
+店員服|Clerk uniform|店員服
+霓虹招牌|Neon sign|ネオン看板
+狐狸店長|Fox manager|キツネ店長
+店面小窩|Shop room|お店ルーム
+消費 #|Spend NT$ #|NT$ #購入
+結帳翻牌|Checkout card flip|会計カードめくり
+當天每筆滿 NT$ #，翻 # 張|#2 card per NT$ #1 order that day|当日NT$ #1ごとに#2枚めくる
+翻牌|Flip|めくる
+揪團來店|Come with friends|友達と来店
+揪團|Group|グループ
+和朋友一起打卡，兩人都有獎|Check in with a friend, both win|友達と来店で2人とも報酬
+分類集章|Category stamps|カテゴリスタンプ
+同月買 #、#、# 種分類，送裝備箱|Buy from #, #, # categories in a month for gear boxes|同じ月に#・#・#カテゴリ購入で装備箱
+黃金種子 # 顆、幣膠囊 # 顆、肥料 # 包|# golden seed, # capsules, # fertilizer|黄金の種#、カプセル#、肥料#
+每月累積消費|Monthly spending|月間購入額
+裝備箱、技能書，滿額直接領|Gear boxes and skill books at each goal|達成で装備箱・スキル本
+# 點折 NT$ #，村裡挖礦也能換點數|# pt = NT$ # off. Mining earns points too|#ポイントでNT$ #引き。採掘でも交換可
+換點數|Get points|ポイントに交換
+暗號換新的了|New code today|合言葉が新しくなりました
+遊戲畫面|Game screen|ゲーム画面
+過了會往前推進|clear it to advance|クリアで先へ進みます
+新的一關|new stage|新しい面
+練功|training|練習
+萊姆也想看的|Lime's wish list|ライムも気になる
+沒有名字的箱子|The Box With No Name|名前のない箱
+空的紙箱|An Empty Box|空の箱
+熄掉的燈|The Dark Lantern|消えた灯
+一般怪|Normal|普通の敵
+沒有特別的能力|No special ability|特別な能力はありません

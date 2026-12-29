@@ -1,0 +1,566 @@
+讚|Nice|いいね
+戰力|Power|戦力
+點數|Points|ポイント
+金幣|Gold|ゴールド
+碎片|Shards|かけら
+音樂|Music|音楽
+音樂關|Music off|音楽オフ
+大聲|Loud|大
+愛心|Heart|ハート
+大笑|Laugh|笑う
+哈囉|Hello|やあ
+驚訝|Wow|びっくり
+帥氣|Cool|かっこいい
+大哭|Cry|泣く
+冒汗|Sweat|あせる
+生氣|Angry|怒る
+疑問|Hmm?|はてな
+想睡|Sleepy|ねむい
+唱歌|Sing|歌う
+熱血|Fired up|熱血
+發財|Lucky|大もうけ
+送禮|Gift|プレゼント
+慶祝|Celebrate|お祝い
+送花|Flowers|花束
+晚安|Good night|おやすみ
+聊天|Chat|チャット
+每日|Daily|毎日
+活動|Events|イベント
+主線|Main story|メイン
+任務|Quests|クエスト
+信箱|Mail|メール
+對戰|Battle|対戦
+新手|Beginner|初心者
+進入|Enter|入る
+農場|Farm|農場
+釣魚|Fishing|釣り
+野外|Wilds|野外
+礦坑|Mine|鉱山
+每天|Every day|毎日
+冒險|Adventure|冒険
+打怪|Hunt|討伐
+挖礦|Mining|採掘
+夥伴|Friends|仲間
+好友|Friends|フレンド
+公會|Guild|ギルド
+生活|Life|生活
+卡片|Cards|カード
+養成|Grow|育成
+寵物|Pets|ペット
+衣櫃|Wardrobe|衣装
+背包|Bag|バッグ
+錢包|Wallet|財布
+男生|Boy|男の子
+女生|Girl|女の子
+簽到|Check in|サインイン
+恭喜|Congrats|おめでとう
+送出|Send|送信
+初心者|Novice|初心者
+經驗值|EXP|経験値
+經驗|EXP|経験値
+抽獎券|Ticket|チケット
+打招呼|Say hi|あいさつ
+補給站|Supply shop|補給所
+看廣告|Watch ad|広告を見る
+看廣告領獎|Ad rewards|広告でもらう
+大魚池|Big pond|大きな池
+雜貨店|General store|雑貨店
+逆轉幣|Flip Coins|リバースコイン
+回收站|Recycler|リサイクル
+抽獎機|Prize machine|抽選機
+陀螺場|Top arena|コマ場
+頑夜廟|Night Temple|頑夜廟
+盲盒店|Blind box shop|ブラインドボックス店
+寵物屋|Pet house|ペットハウス
+卡片屋|Card house|カードハウス
+任務板|Quest board|クエスト掲示板
+商店街|Shopping street|商店街
+換商品|Get items|商品と交換
+刮刮樂|Scratch card|スクラッチ
+猜商品|Guess the item|商品あてクイズ
+卡牌館|Card hall|カード館
+西門町|Ximending|西門町
+排行榜|Rankings|ランキング
+對戰場|Battle arena|対戦場
+展示櫃|Showcase|ショーケース
+鐵匠鋪|Blacksmith|鍛冶屋
+進行中|In progress|進行中
+去餵食|Feed|えさをあげる
+去洗澡|Bathe|お風呂
+說句話|Say something|ひとこと
+再想想|Not yet|考え直す
+儲存中|Saving|保存中
+等級 #|Level #|レベル #
+歡迎回來|Welcome back|おかえりなさい
+遊戲世界|Game World|ゲームワールド
+掛機寶物|Idle loot|放置報酬
+合成工坊|Workshop|工房
+萊姆店長|Lime the manager|店長ライム
+掛機打怪|Idle hunting|放置討伐
+陀螺對戰|Top battle|コマ対戦
+店裡好康|Store perks|お店の特典
+預購商城|Pre-order shop|予約ショップ
+今日賞況|Today's kuji|本日のくじ状況
+季票回饋|Season pass|シーズンパス
+點數造型|Point outfits|ポイント衣装
+每日簽到|Daily check-in|毎日サインイン
+冒險手冊|Adventure book|冒険手帳
+角色資訊|Character|キャラ情報
+角色性別|Character gender|キャラの性別
+我完成了|Done|完了しました
+打開頻道|Open channel|チャンネルを開く
+打開社群|Open group|グループを開く
+每天一次|Once a day|1日1回
+補登消費|Add a purchase|購入を登録
+選擇部位|Choose a part|部位を選ぶ
+最近紀錄|Recent|最近の記録
+村裡聊天|Village chat|村のチャット
+關閉聊天|Close chat|チャットを閉じる
+常用功能|Shortcuts|よく使う機能
+看角色資訊|View character|キャラ情報を見る
+經驗 #%|EXP #%|経験値 #%
+選一個表情|Pick an emote|スタンプを選ぶ
+登入或註冊|Sign in or sign up|ログイン・登録
+每日刮刮樂|Daily scratch|毎日スクラッチ
+換真的商品|Get real items|本物の商品と交換
+頑夜村功能|Village menu|頑夜村メニュー
+打開 IG|Open Instagram|Instagram を開く
+註冊頑夜村|Join Night Village|頑夜村に登録
+每日餵寵物|Feed pet daily|毎日ペットにえさ
+幫寵物洗澡|Bathe pet|ペットをお風呂に
+一起打陀螺|Play tops together|一緒にコマ対戦
+今天還沒簽到|Not checked in today|今日はまだサインインしていません
+達成後自動發|Sent automatically|達成後に自動配布
+複製邀請連結|Copy invite link|招待リンクをコピー
+複製邀請文字|Copy invite text|招待文をコピー
+聊天前先約好|Chat rules|チャットの約束
+不約私下交易|No private deals|個人間取引は禁止
+好好說話，不罵人|Be kind. No insults|やさしい言葉で話しましょう
+不留電話、地址、LINE 和其他帳號|No phone, address, LINE or other accounts|電話・住所・LINE などは書かない
+我知道了，開始聊天|Got it, start chatting|わかりました
+養寵物、換造型|Pets and outfits|ペットと着せ替え
+關閉，回到村子|Close and return|閉じて村に戻る
+抽獎券 # 張|# tickets|チケット #枚
+每天來簽到一次|Check in once a day|毎日1回サインイン
+每天餵寵物一次|Feed your pet once a day|毎日1回えさをあげる
+這裡還沒有東西|Nothing here yet|まだ何もありません
+還沒取人物名稱|No name yet|名前がまだありません
+# 個獎勵可以領|# rewards ready|報酬 #件
+# 塊作物成熟了|# crops ready|作物が#区画育ちました
+每天可以簽到一次|Check in once a day|1日1回サインインできます
+到「頑夜抽」選籤|Pick a ticket in Night Draw|頑夜くじで番号を選ぶ
+確定選這個角色嗎|Choose this character?|このキャラにしますか
+搖桿，拖曳移動角色|Joystick, drag to move|スティック。ドラッグで移動
+掛機的寶物可以收了|Idle loot is ready|放置報酬を受け取れます
+每個帳號只能選一次|You can choose only once|1アカウント1回だけ選べます
+確定，就用這個角色|Yes, use this character|このキャラにする
+選定後會綁定你的帳號，不能再更改|This is tied to your account and can't be changed|決定後は変更できません
+選定後，性別、種族、髮型、顏色、表情和第一套衣服都不能再改|Gender, race, hair, colors, face and first outfit can't be changed later|性別・種族・髪型・色・表情・最初の服は後で変更できません
+之後得到的新服裝還是可以換上|You can still wear outfits you get later|後で手に入れた服は着替えられます
+選一個角色，孵一顆免費寵物蛋|Choose a character and hatch a free pet egg|キャラを選んで無料の卵をかえそう
+完成任務就會放進背包|Rewards go to your bag|クエスト報酬はバッグに入ります
+說句話，最多 # 字|Say something, up to # characters|ひとこと（#文字まで）
+離線也會變強，打 Boss 拿裝備|Grow stronger offline, beat bosses for gear|放置で強くなり、ボスから装備を入手
+自己組零件，挑戰 Boss|Build your top, beat the boss|パーツを組んでボスに挑戦
+每天免費一張，拿材料和零件|One free card daily for materials and parts|毎日1枚無料。素材とパーツが当たる
+大家圍著池塘撒網，點岸邊可以換位置|Everyone nets fish around the pond. Tap the shore to move|みんなで池に網を投げます。岸をタップで移動
+任務、換裝和寵物都要先登入會員|Sign in for quests, outfits and pets|クエスト・着せ替え・ペットはログインが必要です
+這個功能正在更新，請晚點再來|This is being updated. Please come back later|ただいま更新中です。後でお試しください
+大家會看到你的人物名稱，看不到姓名|Others see your character name, not your real name|他の人にはキャラ名だけが見えます
+內容會保留 # 天，讓店家處理檢舉|Messages are kept # days for reports|内容は通報対応のため#日保存します
+線上 # 人|# online|オンライン #人
+還沒取名，現在顯示 村民|No name yet|名前は未設定
+燈爺爺|Grandpa Lantern|ランプじいさん
+阿禾|He|アーホー
+石叔|Uncle Stone|石おじさん
+銀老闆|Boss Silver|銀の旦那
+紅姐|Sister Red|紅姉さん
+黑傘小姐|Miss Black Umbrella|黒い傘の人
+裝備|Gear|装備
+你|You|あなた
+攻擊|Attack|攻撃
+防禦|Defense|防御
+吸血|Lifesteal|吸血
+生命|HP|HP
+暴擊率|Crit rate|会心率
+暴擊傷害|Crit damage|会心ダメージ
+閃避率|Dodge|回避率
+技能傷害|Skill damage|スキルダメージ
+圖鑑|Index|図鑑
+跳過|Skip|スキップ
+建議|Suggested|推奨
+收成|Collect|収穫
+變強|Power up|強化
+職業|Class|職業
+技能|Skill|スキル
+道具|Items|道具
+排行|Rank|順位
+# 倍|x#|#倍
+打不贏|Too hard|勝てない
+穩贏|Easy win|楽勝
+有機會|Fair fight|いい勝負
+很危險|Risky|危険
+野外打怪|Hunting|野外討伐
+普通玩法|Classic mode|通常モード
+你的戰力|Your power|あなたの戦力
+打怪選單|Hunt menu|討伐メニュー
+# 件裝備|# gear|装備 #個
+進入遊戲世界|Enter Game World|ゲームワールドへ
+自己走、跳、閃，和好友組隊打首領|Run, jump and dodge. Team up for bosses|走る・跳ぶ・よける。仲間とボスに挑戦
+在這一頁掛機收成、一鍵闖關|Idle and one-tap stages on this page|このページで放置とワンタップ攻略
+闖第 # 關|Fight stage #|第#面に挑戦
+第 # 關|Stage #|第#面
+第 # 關 Boss|Stage # Boss|第#面 ボス
+免費 # 次|# free|無料 #回
+# 本技能書|# skill books|スキル本 #冊
+加速 # 小時|Skip # hours|#時間スキップ
+初心者 # 級|Novice Lv.#|初心者 Lv.#
+你的角色正在打怪|Your character is hunting|キャラが討伐中
+輸了不會損失東西|You lose nothing if you fail|負けても失うものはありません
+經驗 # / #|EXP # / #|経験値 # / #
+打贏就自動往下打，直到輸為止|Keep going until I lose|負けるまで自動で続ける
+跳過戰鬥動畫，直接看結果|Skip battle animation|戦闘を省略して結果を見る
+已經掛機 # 分鐘，最多累積 # 小時|Idle for # min, up to # hours|放置 #分（最大#時間）
+會員等級越高，掛機金幣和經驗越多|Higher member level, more idle gold and EXP|会員ランクが高いほど放置報酬が増えます
+養一隻寵物，攻擊和生命 +#%，長大後 +#%|A pet gives +#% attack and HP, +#% when grown|ペットで攻撃とHP +#%、成長後 +#%
+普通|Common|ノーマル
+精良|Fine|良品
+稀有|Rare|レア
+史詩|Epic|エピック
+傳說|Legendary|レジェンド
+神話|Mythic|神話
+領取|Claim|受け取る
+可以領|Ready|受取可
+可以領獎|Reward ready|報酬あり
+已領取|Claimed|受取済み
+套裝|Set|セット
+技能書|Skill book|スキル本
+怎麼玩|How to play|遊び方
+規則和機率|Rules and rates|ルールと確率
+攻擊 +#%|Attack +#%|攻撃 +#%
+防禦 +#%|Defense +#%|防御 +#%
+生命 +#%|HP +#%|HP +#%
+金幣 +#%|Gold +#%|ゴールド +#%
+暴擊率 +#%|Crit +#%|会心率 +#%
+成就|Achievements|実績
+花點數|Using points|ポイント使用
+# 金幣|# gold|#ゴールド
+# 顆幣膠囊|# coin capsules|コインカプセル #個
+# 包肥料|# fertilizer|肥料 #袋
+# 顆黃金種子|# golden seeds|黄金の種 #個
+# 顆公會石|# guild stones|ギルド石 #個
+# 級|Lv.#|Lv.#
+# 個|#|#個
+# 種|# kinds|#種
+# 次|# times|#回
+# 天|# days|#日
+# 分|# pts|#点
+# 元|NT$ #|#元
+打卡|Check in|チェックイン
+導航到店|Directions|お店への道順
+來店 # 天|# store visits|来店 #日
+劇情|Story|ストーリー
+稱號|Titles|称号
+到店裡|In store|お店で
+看配率|See odds|残数を見る
+剛上架|Just added|新着
+看進度|Progress|進み具合
+找我們|Find us|アクセス
+還沒到|Not yet|まだ
+逛商城|Shop|ショップを見る
+商店捷徑|Shop shortcuts|ショップ近道
+來店打卡|Store check-in|来店チェックイン
+點數折抵|Pay with points|ポイント利用
+看全部預購|See all pre-orders|予約商品をすべて見る
+# 件快結單|# closing soon|まもなく締切 #件
+# 套開抽中|# sets open|#セット受付中
+快要結單的預購|Pre-orders closing soon|まもなく締切の予約
+大賞還在的一番賞|Kuji with top prizes left|上位賞が残っている一番くじ
+來店裡才拿得到|Only in store|お店限定
+線上選籤，馬上開|Pick online, open now|オンラインで選んですぐ開封
+每滿 NT$ #|Every NT$ #|NT$ #ごとに
+消費越多，村裡越強|Shop more, grow stronger|買い物するほど村で強くなる
+一抽 NT$ #，大賞 # 個|NT$ # per draw, # top prizes|1回 NT$ #、上位賞 #個
+輸入店裡今天的暗號，不用消費也有獎|Enter today's store code. No purchase needed|お店の今日の合言葉を入力。買い物なしでもOK
+結帳時記得報手機號碼，才會累積到你的帳號|Give your phone number at checkout to earn|会計時に携帯番号をお伝えください
+想轉帳付款、代訂、問庫存，都可以洽詢官方 LINE|For transfers, orders or stock, ask on LINE|振込・取り寄せ・在庫は公式LINEへ
+空|Empty|空
+前往|Go|行く
+強化|Enhance|強化
+頭盔|Helmet|兜
+衣甲|Armor|鎧
+手套|Gloves|手袋
+鞋子|Shoes|靴
+飾品|Accessory|アクセサリー
+武器|Weapon|武器
+關卡|Stage|面
+總評分|Total score|総合スコア
+礦石收藏|Ore collection|鉱石図鑑
+最高關卡|Best stage|最高到達面
+還沒達成|Not yet|未達成
+逆轉幣對戰|Flip Coin duel|リバースコイン対戦
+農場 # 級|Farm Lv.#|農場 Lv.#
+無|None|なし
+領|Claim|受取
+重看|Replay|もう一度
+戴上|Wear|つける
+拿下來|Take off|外す
+開始|Start|開始
+開放|Open|開放
+升級|Upgrade|強化
+轉職|Change class|転職
+劍士|Swordsman|剣士
+法師|Mage|魔法使い
+弓箭手|Archer|弓使い
+盜賊|Thief|盗賊
+商人|Merchant|商人
+名次|Rank|順位
+玩家|Player|プレイヤー
+鐵屑|Scrap|鉄くず
+種子|Seeds|種
+訂單|Orders|注文
+倉庫|Storage|倉庫
+鄰居|Neighbors|ご近所
+土地|Land|土地
+玉米|Corn|トウモロコシ
+小麥|Wheat|小麦
+番茄|Tomato|トマト
+草莓|Strawberry|イチゴ
+南瓜|Pumpkin|カボチャ
+西瓜|Watermelon|スイカ
+寶石|Gems|宝石
+鑲嵌|Socket|はめ込み
+融合|Fuse|融合
+獎勵|Rewards|報酬
+甩竿|Cast|投げる
+撒網|Net|網を投げる
+寶箱|Chest|宝箱
+釣竿|Rod|釣り竿
+禮包|Packs|パック
+來店|Visit|来店
+去買|Buy|買う
+戰績|Record|戦績
+卡冊|Album|アルバム
+餵寵物|Feed pet|えさやり
+選故事|Choose story|ストーリーを選ぶ
+聽他說|Listen|話を聞く
+上一章|Previous chapter|前の章
+下一章|Next chapter|次の章
+去轉職|Change class|転職する
+看裝備|See gear|装備を見る
+看技能|See skills|スキルを見る
+看寵物|See pets|ペットを見る
+使用中|In use|使用中
+去打怪|Go hunting|討伐へ
+補體力|Refill energy|体力回復
+去商城|Go to shop|ショップへ
+幸運幣|Lucky Coin|ラッキーコイン
+開膠囊|Open capsules|カプセルを開ける
+決鬥卡|Duel cards|決闘カード
+怪獸卡|Monster cards|モンスターカード
+骰獸|Dice beasts|ダイス獣
+找好友|Find friends|フレンドを探す
+找真人|Find a player|対戦相手を探す
+換零件|Change parts|パーツ交換
+大魚賽|Big fish contest|大物大会
+看機率|See rates|確率を見る
+去選籤|Pick a ticket|番号を選ぶ
+新手禮|Starter gift|初心者ギフト
+# 款|# types|#種類
+每日中心|Daily center|デイリー
+簽到領獎|Check-in reward|サインイン報酬
+店長委託|Manager's requests|店長の依頼
+現在 #|Now #|現在 #
+每天都來|Every day|毎日来る
+會員等級|Member level|会員ランク
+去補給站|Supply shop|補給所へ
+確定加點|Confirm|決定
+推薦配點|Auto assign|おまかせ
+全部職業|All classes|全職業
+出招順序|Skill order|技の順番
+還沒完成|Not finished|未完了
+去兌換所|Go to exchange|交換所へ
+全部收成|Harvest all|すべて収穫
+全部澆水|Water all|すべて水やり
+除草除蟲|Weed and clean|草取り・虫取り
+今天高價|High price today|今日の高値
+接受挑戰|Accept|受けて立つ
+開始對戰|Start battle|対戦開始
+到商城找|Find in shop|ショップで探す
+到店逛逛|Visit store|お店に行く
+補充包券|Pack ticket|パック券
+角色對戰|Character duel|キャラ対戦
+跟好友打|Play a friend|フレンドと対戦
+去加好友|Add friends|フレンド追加
+加入公會|Join a guild|ギルドに入る
+對戰規則|Battle rules|対戦ルール
+陀螺圖鑑|Top index|コマ図鑑
+今日目標|Today's goals|今日の目標
+甩竿釣魚|Go fishing|釣りをする
+進廟參拜|Enter temple|お参りする
+去頑夜抽|Go to Night Draw|頑夜くじへ
+換真商品|Get real items|本物と交換
+還差 #|# to go|あと#
+活動代碼|Event code|イベントコード
+買一番賞|Buy Ichiban Kuji|一番くじを買う
+門市資訊|Store info|店舗情報
+材料不足|Not enough materials|素材不足
+體力飲料|Energy drink|体力ドリンク
+經驗藥水|EXP potion|経験値の薬
+折 # 元券|NT$ # coupon|#元割引券
+抽獎券碎片 # 個|# ticket shards|チケットのかけら #個
+普通抽獎券 # 個|# regular tickets|通常チケット #枚
+盲盒券 # 個|# box tickets|ボックス券 #枚
+盲盒券 # 張|# box tickets|ボックス券 #枚
+史詩裝備箱 # 個|# epic gear boxes|エピック装備箱 #個
+傳說裝備箱 # 個|# legendary gear boxes|レジェンド装備箱 #個
+星砂 # 個|# star sand|星の砂 #個
+關閉公告|Close notice|お知らせを閉じる
+返回|Back|戻る
+離開|Leave|出る
+繼續玩|Keep playing|続ける
+回村子|Back to village|村に戻る
+回頑夜街|Back to Night Street|頑夜街に戻る
+表情|Emote|スタンプ
+說一句|Say something|ひとこと
+跳|Jump|ジャンプ
+閃|Dodge|回避
+大招|Ultimate|必殺
+補血|Heal|回復
+補 #|Heal #|回復 #
+合體技！|Team attack!|合体技！
+合體技|Team attack|合体技
+全力一擊|Full power|全力の一撃
+← → 走|← → Move|← → 移動
+空白 跳|Space: jump|スペース：ジャンプ
+↓＋空白 往下|↓+Space: drop|↓＋スペース：降りる
+Z 攻擊|Z: attack|Z：攻撃
+X 技能|X: skill|X：スキル
+C 大招|C: ultimate|C：必殺
+Shift 閃|Shift: dodge|Shift：回避
+V 補血|V: heal|V：回復
+F 合體|F: team|F：合体
+↑ 對話|↑ Talk|↑ 話す
+聽故事|Hear a story|話を聞く
+今天的任務|Today's quests|今日のクエスト
+布告欄|Notice board|掲示板
+看新品|See new items|新商品を見る
+找夥伴|Find partners|仲間を探す
+打烊後的頑夜店|The Shop After Hours|閉店後の頑夜店
+推開門|Open the door|扉を開ける
+野外入口|To the wilds|野外への入口
+出發|Go|出発
+頑夜街布告欄|Night Street notice board|頑夜街の掲示板
+每個小時更新|Updated every hour|1時間ごとに更新
+點進去看介紹、直接預購|Tap to see details and pre-order|タップで詳細・予約
+逛全部商品|See all items|すべての商品を見る
+萊姆店長的任務|Lime's quests|店長ライムのクエスト
+打倒 # 隻怪|Defeat # monsters|モンスターを#体倒す
+和夥伴一起完成 # 次遠征|Finish # expedition with a partner|仲間と遠征を#回達成
+看 # 件布告欄上的商品|View # item on the board|掲示板の商品を#件見る
+玩過 # 種不同的遠征|Try # different expeditions|違う遠征を#種遊ぶ
+到店輸入今天的來店暗號|Enter today's code in store|お店で今日の合言葉を入力
+今天領過了|Claimed today|本日受取済み
+去看|View|見る
+輸入暗號|Enter code|合言葉を入力
+輸入來店暗號|Enter store code|来店の合言葉を入力
+看現貨和預購|See stock and pre-orders|在庫と予約を見る
+最多帶 # 位|Up to # partners|最大#人まで
+帶上|Bring|連れて行く
+同行中|In party|同行中
+一起操作|Play live|一緒に操作
+村裡的人，隨時都在|Villager, always ready|村の人。いつでもOK
+在線上|Online|オンライン
+雙人任務|Duo quests|ふたりクエスト
+兩個人各自玩，進度加在一起，完成後兩個人都有獎|Play separately, share progress, both get rewards|別々に遊んでも進み具合は合算。達成で2人とも報酬
+一起遠征 # 次|# expeditions together|一緒に遠征 #回
+一起打倒 # 隻世界首領|Beat # world bosses together|一緒に世界ボスを#体
+兩個人的農場收成 # 塊|Harvest # plots together|2人で#区画収穫
+兩個人都到店打卡 # 次|Both check in at the store|2人とも来店チェックイン
+找人|Invite|誘う
+找他|Ask|誘う
+要去哪裡|Where to?|どこへ行く
+最新|Latest|最新
+清空野外|Clear the Wilds|野外を一掃
+星光碎片|Star Shards|星のかけら
+守住燈|Guard the Lantern|灯を守れ
+護送箱子|Escort the Cart|荷物を護送
+世界首領|World Boss|世界ボス
+把這一帶的怪全部打倒，最後會有一隻大的|Defeat every monster here. A big one comes last|周辺の敵をすべて倒そう。最後に大物が出ます
+撿齊 # 片星光|Collect # star shards|星のかけらを#個集めよう
+有些在高的地方，要跳上去|Some are up high. Jump for them|高い場所はジャンプで
+怪會從兩邊過來|Monsters come from both sides|敵は両側から来ます
+撐過 # 秒，別讓燈熄掉|Hold for # seconds. Don't let the lantern go out|#秒間、灯を守り切ろう
+陪萊姆的貨車走到終點|Walk Lime's cart to the end|ライムの荷車をゴールまで
+你在旁邊它才會動|It only moves when you are near|近くにいると進みます
+紅色範圍是牠要打的地方，先閃開再還手|Red areas get hit. Dodge first, then strike|赤い範囲は攻撃の合図。よけてから反撃
+只有客人才進得來|Customers only|お客さま限定
+獎勵最好，每天第一次再加倍|Best rewards, more on your first run each day|報酬は最高。毎日1回目はさらにお得
+夥伴：自己一個人|Partners: none|仲間：なし
+打倒 # / #|Defeated # / #|撃破 # / #
+打倒 #/#|Defeated #/#|撃破 #/#
+星光 # / #|Shards # / #|かけら # / #
+剩 # 秒|# s left|残り#秒
+靠近貨車，打開前面的路|Stay near the cart and clear the path|荷車に近づいて道を開けよう
+離終點 # 步|# steps to go|ゴールまで#歩
+打倒最後一隻|Defeat the last one|最後の1体を倒せ
+大的來了|Here comes a big one|大物が来た
+牠叫同伴來了|It called for backup|仲間を呼んだ
+過關|Clear|クリア
+倒下了…|Down...|倒れた…
+這次沒有成功|Not this time|今回は失敗
+打倒 # 隻，花了 # 秒|# defeated in # seconds|#体撃破、#秒
+今天還有 # 次大獎|# big rewards left today|今日の大報酬はあと#回
+今天的大獎領完了，還是可以繼續玩|No more big rewards today, but you can keep playing|今日の大報酬は終了。引き続き遊べます
+撿到一張傳單|You found a flyer|チラシを拾った
+再來一場|Play again|もう1回
+再試一次|Try again|もう一度
+下一關|Next stage|次の面
+新套組|New set|新セット
+特價|Sale|セール
+快結單 #/#|Closes #/#|締切 #/#
+一番賞 剩 # 抽|Kuji: # draws left|一番くじ 残り#回
+離開遊戲世界|Leave the Game World?|ゲームワールドを出ますか
+離開這一場|Leave this run?|この回をやめますか
+進度都存好了|Your progress is saved|進行状況は保存済みです
+現在離開，這一場不會有獎勵|Leave now and you get no reward|今出ると報酬はありません
+跟我來|Follow me|ついてきて
+等一下|Wait|待って
+小心|Look out|気をつけて
+謝謝|Thanks|ありがとう
+好厲害|Awesome|すごい
+門開著，請進|The door is open. Come in|開いています。どうぞ
+門鎖著|The door is locked|鍵がかかっています
+進去|Go in|入る
+隱藏稱號 # / #|Hidden titles # / #|隠し称号 # / #
+隱藏稱號 #|Hidden titles #|隠し称号 #
+稱號 # / #|Titles # / #|称号 # / #
+沒有寫條件，只有一句提示|No conditions, only a hint|条件は秘密。ヒントだけ
+做了特別的事就會跳出來|Do something special to find one|特別なことをすると見つかります
+發現隱藏稱號|Hidden title found|隠し称号を発見
+現在戴上|Wear now|今つける
+先收著|Later|あとで
+戴上稱號，會顯示在你的名字、名片和排行榜|Your title shows on your name, card and rankings|称号は名前・名刺・ランキングに表示されます
+完成，領獎勵|Done, claim reward|完了・報酬を受け取る
+去逛商城|Go to shop|ショップへ
+去西門町|Go to Ximending|西門町へ
+全部 # / #|Total # / #|全体 # / #
+第 # 章|Chapter #|第#章
+完成前一段就會出現|Finish the previous part first|前の話を終えると表示されます
+萊姆今天推薦|Lime's picks today|ライムの今日のおすすめ
+看現貨|See stock|在庫を見る
+去西門町玩|Play in Ximending|西門町で遊ぶ
+萊姆的 LINE 貼圖|Lime LINE stickers|ライムのLINEスタンプ
+先走了|See you|またね
+早安|Good morning|おはよう
+青草坡|Grassy Hill|草の丘
+蘑菇森林|Mushroom Forest|キノコの森
+水晶礦坑|Crystal Mine|水晶の鉱山
+紫霧沼澤|Purple Mist Swamp|紫霧の沼
+雪落平原|Snowfall Plain|雪原
+火山腳下|Volcano Foot|火山のふもと
+糖果荒地|Candy Wastes|お菓子の荒野
+星空遺跡|Starry Ruins|星空の遺跡
+雪夜季|Snowy Night Season|雪夜シーズン
+今天有來店裡嗎|Visited the store today?|今日はお店に来ましたか
+布告欄貼了新的海報|New posters on the board|掲示板に新しいポスター
