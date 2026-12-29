@@ -1,4 +1,4 @@
-/* 又夜商行｜合作服務頁的費用試算 v28.14.46。價格改了，這裡和 partner.html 的文字要一起改 */
+/* 又夜整合行銷公司｜合作服務頁的費用試算 v28.14.46。價格改了，這裡和 partner.html 的文字要一起改 */
 (function(){
 'use strict';
 const $=i=>document.getElementById(i),n=v=>'NT$'+v.toLocaleString('zh-TW'),LINE='https://lin.ee/sUCSbJV';
