@@ -309,7 +309,7 @@ function kujiCorrectMajorRemainingV281207(x){
   return Math.max(0,Number(x?.majorRemaining??x?.topPrizeRemaining??x?.major??x?.aRemaining??0));
 }
 function kujiPublicCardV281127(raw){
-  const x=kujiApplySettingV281207(raw),mode=String(x.publicMode||'normal'),id=String(x.id||''),name=x.name||x.title||'一番賞',img=imageMarkup(x,520),badges=kujiFrontBadgesV281207(x),promoNote=kujiPromoNoteV281207(x);
+  const x=kujiApplySettingV281207(raw),mode=String(x.publicMode||'normal'),id=String(x.id||''),name=x.name||x.title||'一番賞',img=imageMarkup(x,520),badges=(kujiNewV281430(x)?'<span class="ki-new">新上架</span>':'')+kujiFrontBadgesV281207(x),promoNote=kujiPromoNoteV281207(x);
   const prizeRemain=kujiPrizeRemainingTotalV281207(x),prizeMajor=kujiPrizeMajorRemainingV281207(x),remainRaw=prizeRemain!==null?prizeRemain:(x.remainingDraws??x.remaining??x.remainingCount??x.left??x.totalRemaining),totalRaw=x.totalDraws??x.total??x.totalCount??x.initialCount,majorRaw=prizeMajor!==null?prizeMajor:(x.majorRemaining??x.topPrizeRemaining??x.major??x.aRemaining);
   const remain=Number(remainRaw),total=Number(totalRaw),major=Number(majorRaw),hasRemain=remainRaw!==undefined&&remainRaw!==null&&Number.isFinite(remain),hasTotal=totalRaw!==undefined&&totalRaw!==null&&Number.isFinite(total),hasMajor=majorRaw!==undefined&&majorRaw!==null&&Number.isFinite(major);
   const soldRaw=hasTotal&&hasRemain?Math.max(0,total-remain):(x.soldDraws??null),sold=Number(soldRaw),hasSold=soldRaw!==undefined&&soldRaw!==null&&Number.isFinite(sold),pct=hasTotal&&total>0&&hasSold?Math.max(0,Math.min(100,sold/total*100)):0;
@@ -585,23 +585,47 @@ function onlineOnlyIdsV281270(){
   }
   return ONLINE_ONLY_V281270;
 }
+/* v28.14.30 作品分類：照品名自動認，後台有指定就用後台的。新套排最前面，順序由後台決定 */
+let KI_V281430={ip:'',q:''};
+function kujiIpV281430(x){if(x.ip)return [String(x.ip)];const w=window.WLS_FACETS;if(!w)return [];return w.works(String(x.name||x.title||''),'').slice(0,2)}
+function kujiNewV281430(x){const t=Date.parse(String(x.createdAt||'').replace(/\//g,'-').slice(0,10)+'T00:00:00+08:00');return t>0&&Date.now()-t<8*864e5}
+function kujiIpBarV281430(all){
+  const bar=$('#kujiIpBar');if(!bar)return all;
+  const n={};let other=0;all.forEach(x=>{const w=kujiIpV281430(x);w.forEach(k=>n[k]=(n[k]||0)+1);if(!w.length)other++});
+  const ks=Object.keys(n);if(!ks.length){bar.hidden=true;return all}
+  if(KI_V281430.ip&&KI_V281430.ip!=='*'&&!n[KI_V281430.ip])KI_V281430.ip='';
+  const order=ks.map((k,i)=>[k,n[k],i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]),fresh=all.filter(kujiNewV281430).length;
+  const b=(k,t,c)=>`<button type="button" data-ki="${esc(k)}" aria-pressed="${KI_V281430.ip===k}">${esc(t)}<span>${c}</span></button>`,html=b('','全部',all.length)+(fresh?b('+new','新上架',fresh):'')+order.map(o=>b(o[0],o[0],o[1])).join('')+(other?b('*','其他',other):'');
+  if(!bar.firstChild){bar.innerHTML='<input type="search" id="kujiFind" placeholder="搜尋作品或套組名稱" aria-label="搜尋作品或套組名稱"><div class="ki-list" role="group" aria-label="照作品看"></div>';
+    bar.addEventListener('click',e=>{const t=e.target.closest('[data-ki]');if(!t)return;KI_V281430.ip=t.dataset.ki;kujiRenderFilteredV281207()});
+    bar.firstChild.addEventListener('input',e=>{KI_V281430.q=e.target.value.trim().toLowerCase().replace(/^海賊$/,'海賊王');kujiRenderFilteredV281207()})}
+  const l=bar.lastChild;if(l.__html!==html){const at=l.scrollLeft;l.innerHTML=l.__html=html;l.scrollLeft=at}bar.hidden=false;
+  const {ip,q}=KI_V281430,qw=q&&window.WLS_FACETS?window.WLS_FACETS.works(q,''):[];return all.filter(x=>(!ip||(ip==='+new'?kujiNewV281430(x):ip==='*'?!kujiIpV281430(x).length:kujiIpV281430(x).includes(ip)))&&(!q||(String(x.name||x.title||'')+' '+kujiIpV281430(x).join(' ')).toLowerCase().includes(q)||kujiIpV281430(x).some(w=>qw.includes(w))));
+}
 function kujiRenderFilteredV281207(){
   const online=onlineOnlyIdsV281270();
-  const all=KUJI_PUBLIC_ITEMS_V281127.map(kujiApplySettingV281207).filter(x=>kujiIsGroupV281207(x)||!online.has(String(x.id||x.kujiId||''))),grid=$('#kujiRateGrid');
+  let all=KUJI_PUBLIC_ITEMS_V281127.map(kujiApplySettingV281207).filter(x=>kujiIsGroupV281207(x)||!online.has(String(x.id||x.kujiId||'')));const grid=$('#kujiRateGrid');
+  if(all.some(x=>x.rank!=null))all=all.map((x,i)=>[x,x.rank==null?-1:Number(x.rank),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]);
+  all=kujiIpBarV281430(all);const cut=!!(KI_V281430.ip||KI_V281430.q);
   const redpacket=all.filter(kujiIsRedPacketV281207);
   const rest=all.filter(x=>!kujiIsRedPacketV281207(x));
   const group=rest.filter(kujiIsGroupV281207);
   const store=rest.filter(x=>!kujiIsGroupV281207(x));
-  const official=store.filter(x=>kujiSiteCategoryV281207(x)==='official');
-  const custom=store.filter(x=>kujiSiteCategoryV281207(x)==='custom');
+  let official=store.filter(x=>kujiSiteCategoryV281207(x)==='official');
+  let custom=store.filter(x=>kujiSiteCategoryV281207(x)==='custom');
   $('#kujiGroupCount')&&($('#kujiGroupCount').textContent=group.length);
   $('#kujiOfficialCount')&&($('#kujiOfficialCount').textContent=official.length);
   $('#kujiCustomCount')&&($('#kujiCustomCount').textContent=custom.length);
+  // 新開的套（8 天內、還有抽數）獨立放在最上面，不管是官方還是自製
+  const fresh=cut?[]:store.filter(x=>kujiNewV281430(x)&&!x.closed&&kujiCorrectRemainingV281207(x)>0).slice(0,12);
+  if(fresh.length){official=official.filter(x=>!fresh.includes(x));custom=custom.filter(x=>!fresh.includes(x))}
   if(grid)grid.innerHTML=
+    (fresh.length?kujiOverviewSectionV281207('fresh','新上架','NEW','最近開的套組。',fresh,''):'')+
     (redpacket.length?kujiOverviewSectionV281207('redpacket','紅包一番賞','RED ENVELOPE KUJI','紅包活動專區，不公開單抽金額，只顯示即時配率與紅包總數。',redpacket,''):'')+
-    kujiOverviewSectionV281207('group','集單抽','GROUP KUJI','目前開放跟單的套組，直接查看價格、名額與集單進度。',group,'目前沒有公開中的集單抽')+
-    kujiOverviewSectionV281207('official','官方套','OFFICIAL ICHIBAN KUJI','官方一番賞配率，直接查看剩餘抽數、已抽數與大賞狀況。',official,'目前沒有公開中的官方套')+
-    kujiOverviewSectionV281207('custom','自製套','PLAY NIGHT CUSTOM KUJI','自製套／工作室套配率，與官方套分開顯示。',custom,'目前沒有公開中的自製套');
+    (cut&&!group.length?'':kujiOverviewSectionV281207('group','集單抽','GROUP KUJI','目前開放跟單的套組，直接查看價格、名額與集單進度。',group,'目前沒有公開中的集單抽'))+
+    ((cut||fresh.length)&&!official.length?'':kujiOverviewSectionV281207('official','官方套','OFFICIAL ICHIBAN KUJI','官方一番賞配率，直接查看剩餘抽數、已抽數與大賞狀況。',official,'目前沒有公開中的官方套'))+
+    ((cut||fresh.length)&&!custom.length?'':kujiOverviewSectionV281207('custom','自製套','PLAY NIGHT CUSTOM KUJI','自製套／工作室套配率，與官方套分開顯示。',custom,'目前沒有公開中的自製套'));
+  if(grid&&cut&&!all.length)grid.innerHTML='<div class="empty-box">沒有符合的套組。</div>';
 }
 function bindKujiPublicV281127(){
   if(document.body.dataset.kujiBind281127==='1')return;document.body.dataset.kujiBind281127='1';
@@ -661,6 +685,7 @@ function kujiMergePublicDataV281207(full,lite){
       if(v.publicCode&&!base.publicCode)base.publicCode=v.publicCode;
       if(v.publicMode)base.publicMode=v.publicMode;
       if(v.siteCategory)base.siteCategory=v.siteCategory;
+      if(v.rank!=null)base.rank=v.rank;if(v.createdAt)base.createdAt=v.createdAt;if(v.ip)base.ip=v.ip;
       if(v.price!=null&&!base.price)base.price=v.price;
       byId.set(id,base);
     }else{

@@ -68,3 +68,11 @@
 .jp-btn{border-radius:14px;padding:0 18px;box-shadow:0 0 0 2px var(--k),inset 0 -3px 0 var(--ln)}
 .jp-btn.go{box-shadow:0 0 0 2px var(--k),inset 0 -3px 0 var(--gd2)}
 .jp-box p+.jp-btn,.jp-box p+a.jp-btn{margin-top:14px}
+
+/* 28.14.30 一番賞照作品看 */
+.ki-bar{display:grid;gap:10px;margin:14px 0 18px}.ki-bar[hidden]{display:none}#kujiFind{width:100%;min-height:48px;box-sizing:border-box;padding:0 16px;border:2px solid var(--ln);border-radius:14px;background:#fff;color:var(--k);font-size:16px}
+.ki-list{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;overscroll-behavior-x:contain}.ki-list::-webkit-scrollbar{display:none}@media(min-width:900px){.ki-list{flex-wrap:wrap;overflow:visible}}
+.ki-list button{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:#fff;color:var(--k);box-shadow:inset 0 0 0 2px var(--ln);font:400 16px/1.2 var(--px);cursor:pointer}.ki-list span{min-width:22px;padding:2px 6px;border-radius:11px;background:#e8eefb;font:700 13px/1.4 system-ui,sans-serif;text-align:center}
+.ki-list [aria-pressed=true]{background:var(--k);color:var(--gd);box-shadow:none}.ki-list [aria-pressed=true] span{background:var(--gd);color:var(--k)}
+.ki-new{display:inline-block;padding:3px 10px;margin-right:4px;border-radius:9px;background:#e0344a;color:#fff;font:700 13px/1.4 system-ui,sans-serif}
+.kuji-overview-block.fresh .kuji-overview-head{background:linear-gradient(100deg,#e0344a,#f58a3c)}.kuji-overview-block.fresh :is(h3,.kuji-section-icon){color:#fff}

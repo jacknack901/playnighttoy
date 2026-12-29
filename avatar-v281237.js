@@ -144,7 +144,7 @@ function paint(){
   const hasBag=!!(m&&data.bag);
   if(tab==='box'&&m&&done&&!data.box||/^(hunt|mine|purse)$/.test(tab)&&m&&done&&!data.hunt)tab='task';if(tab==='shop'&&ready&&!shopOn()||tab==='bag'&&m&&!hasBag||/^(craft|trade|season)$/.test(tab)&&m&&!data.craft)tab='task';
   $('avPoints').textContent=m?num(data.points):'';$('gCoins').hidden=!done;if(done&&data.bag){$('gShard').textContent=num(have('shard'));$('gTicket').textContent=num(have('ticket'))}$('gName').textContent=done?(activePet()?'和'+activePet().name+'一起逛村子':'歡迎回來'):mk?'先選定你的角色':inn?'讀取中…':'登入就能開始玩';
-  {const n=done&&data.nick,b=$('gNick');b.hidden=!n;$('gName').hidden=!!n;if(n){b.children[0].textContent=n.show;b.children[1].textContent=n.nick?'改名':'取名字';b.children[1].hidden=!!n.nick&&!n.tickets&&!n.sell;b.setAttribute('aria-label',(n.nick?'人物名稱 ':'還沒取名，現在顯示 ')+n.show)}ISLAND.name(n?n.show:'');if(window.POND)POND.name(n?n.show:'')}
+  {const n=done&&data.nick,b=$('gNick');b.hidden=!n;$('gName').hidden=!!n;if(n){b.children[0].textContent=n.show;b.children[1].textContent=n.nick?'改名':'取名字';b.children[1].className=n.nick?'pen':'';b.children[1].hidden=!!n.nick&&!n.tickets&&!n.sell;b.setAttribute('aria-label',(n.nick?'人物名稱 ':'還沒取名，現在顯示 ')+n.show)}ISLAND.name(n?n.show:'');if(window.POND)POND.name(n?n.show:'')}
   $('avLogin').hidden=$('gIntro').hidden=inn;$('avLoginText').textContent=expired?'登入已過期，請重新登入。':'任務、換裝和寵物都要先登入會員。';$('avLoginLink').href='./member.html?next='+HASH[tab];if(expired&&!inn&&!asked){asked=true;WANYE_LOGIN.open('登入已過期，請重新登入。登入後會回到這一頁。')}
   {const w=$('avWait');w.hidden=!inn||!!m||noServer;if(!w.hidden&&!w.firstElementChild&&window.G_LOAD)w.innerHTML=G_LOAD('正在走進頑夜村')}$('avSoon').hidden=!(inn&&noServer&&tab!=='task'&&!PLAYTAB.test(tab));
   $('avMake').hidden=!mk;const nav=done||inn&&noServer;$('avTabs').hidden=$('gDock').hidden=!nav;$('gShell').classList.toggle('solo',!nav);$('gWin').hidden=!(nav||mk);$('gTitle').textContent=mk?'選定你的角色':TITLE[tab];zone(done);if(window.G_NAV)G_NAV();
@@ -508,8 +508,8 @@ function lobby(done){
   const B=document.body.classList,m=done&&phone(),home=m&&tab==='home',pond=m&&tab==='fish',key=m+'|'+home+'|'+pond;
   B.toggle('g-m',m);B.toggle('g-home',home);B.toggle('g-panel',m&&!home&&!pond);$('gLob').hidden=!home;
   if(key!==wasHome){wasHome=key;if(home)scrollTo(0,0);if(!m||home)ISLAND.fit()}
-  const p=HN.power(),e=$('gPow');e.hidden=!p;if(p){const j=(HN.core.data()||{}).job;e.firstChild.textContent=(j?j.name:'戰力')+' ';e.querySelector('b').textContent=HN.core.n(p)}const h=HN.core.data(),g=document.querySelector('.g-gd');g.hidden=!(h&&h.on);if(h&&h.on)$('gGold').textContent=HN.core.n(h.gold);lootTick();
-  {const L=$('gLv'),X=$('gXp'),T=$('gTi'),on=!!(done&&h&&h.on);L.hidden=X.hidden=!on;if(on){L.textContent='Lv.'+h.lv;X.firstElementChild.style.width=Math.min(100,h.xp/h.need*100)+'%';const y=h.sy,t=y&&y.titles.find(q=>q[0]===y.t);T.hidden=!t;if(t){T.textContent=t[1];T.className='ti r'+t[4]}}else T.hidden=true}
+  const p=HN.power(),e=$('gPow');e.hidden=!p;if(p){const j=(HN.core.data()||{}).job;$('gJob').textContent=j?j.name:'';$('gJob').hidden=!j;e.querySelector('b').textContent=HN.core.n(p)}const h=HN.core.data(),g=document.querySelector('.g-gd');g.hidden=!(h&&h.on);if(h&&h.on)$('gGold').textContent=HN.core.n(h.gold);lootTick();
+  {const L=$('gLv'),X=$('gXp'),T=$('gTi'),on=!!(done&&h&&h.on);L.hidden=X.hidden=!on;if(on){L.textContent=h.lv;L.setAttribute('aria-label','等級 '+h.lv);{const q=Math.min(100,Math.floor(h.xp/h.need*100));X.firstElementChild.style.width=q+'%';$('gXpN').textContent='經驗 '+q+'%'}const y=h.sy,t=y&&y.titles.find(q=>q[0]===y.t);T.hidden=!t;if(t){T.textContent=t[1];T.className='ti r'+t[4]}}else T.hidden=true}
   if(done&&data.hunt)HN.core.load();if(done)ST.load();
 }
 /* 掛機寶物：主畫面就看得到、直接收 */
