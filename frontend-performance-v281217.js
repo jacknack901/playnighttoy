@@ -16,13 +16,13 @@ var routeAssets={
   ],
   'online.html':[
     ['./ui-v281114.css?v=281269a','style'],['./online-ui-v281263.css?v=281432b','style'],['./online-ui-v281263.js?v=281263a','script'],
-    ['./app-v281108.js?v=281431a','script'],['./online-group-v281213.js?v=281431a','script']
+    ['./app-v281108.js?v=281481a','script'],['./online-group-v281213.js?v=281481a','script']
   ],
   'activities.html':[
     ['./ui-v281114.css?v=281269a','style'],['./app-v281029.js?v=281429b','script']
   ],
   'kuji.html':[
-    ['./ui-v281114.css?v=281269a','style'],['./app-v281207-kujisyncfix.js?v=281479d','script']
+    ['./ui-v281114.css?v=281269a','style'],['./app-v281207-kujisyncfix.js?v=281481a','script']
   ]
 };
 

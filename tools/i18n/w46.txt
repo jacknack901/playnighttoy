@@ -53,3 +53,9 @@
 刪除這封|Delete this|この手紙を削除
 看過的信 # 天後自動刪除。還沒領禮物的信不會刪|Read mail is deleted after # days. Mail with unclaimed gifts is kept.|既読の手紙は#日後に自動削除されます。未受取のプレゼントがある手紙は残ります。
 元旦|New Year|お正月
+收件地址|Delivery address|お届け先住所
+取貨門市|Pickup store|受取店舗
+請填完整的收件地址|Enter the full address|住所をすべて入力してください
+請填取貨的超商門市|Enter the pickup store|受取店舗を入力してください
+運費等寄出時收一次，現在不用付。多抽幾次、幾件一起寄，也只收一次|Shipping is charged once when we ship. Nothing to pay now, even with several draws or items.|送料は発送時に1回だけ。今は不要です。何回引いても、まとめて発送なら1回分です。
+運費等寄出時收一次，現在不用付。幾件一起寄，也只收一次|Shipping is charged once when we ship. Nothing to pay now.|送料は発送時に1回だけ。今は不要です。

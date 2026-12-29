@@ -63,7 +63,7 @@ function body(){
     return `<h3>店家目前沒有在線上</h3><p class="set">${esc(x.name||x.title)}</p><p>可以先通知店家你想抽。店家上線後會用 LINE 跟你聯絡，現在不用付款。</p>${e}<button class="go" type="button" data-lx="wish"${off}>${busy?'通知中…':'通知店家，我想抽'}</button><button class="no" type="button" data-lx="close">關閉</button>`;
   }
   return `${intro}<div class="step"><button type="button" data-lx="less" aria-label="少一抽">−</button><b>${n} 抽</b><button type="button" data-lx="more" aria-label="多一抽">+</button><span class="sum">${nt(price(x))}</span></div>
-<div class="way">${(pub.ship?['到店取貨','超商取貨','宅配']:['到店取貨','寄送']).map(w=>`<button type="button" data-way="${w}" aria-pressed="${ship===w}">${w}${pub.ship&&w!=='到店取貨'?`<br>運費 ${nt(w==='宅配'?pub.ship.home:pub.ship.cvs)}`:''}</button>`).join('')}</div>${pub.ship&&ship!=='到店取貨'?'<p>運費等寄出的時候再收，不用現在付。</p>':''}${ship!=='到店取貨'?`<label>收件人、電話、地址或超商門市<textarea id="lvAddr" rows="2" maxlength="200">${esc(addr)}</textarea></label>`:''}
+${PN_SHIP.html({id:'lvS',when:'運費等寄出的時候再收，不用現在付。'})}
 ${pub.note?`<p>${esc(pub.note)}</p>`:''}<p>${pub.wait?`現在有 ${pub.wait} 位在前面，呼叫後要排隊。`:''}店家抽到什麼就是什麼，開抽後不能退換。</p>${e}<button class="go" type="button" data-lx="call"${off}>${busy?'呼叫中…':'呼叫店家'}</button>`;
 }
 function paint(force){
@@ -95,19 +95,19 @@ function show(id){openId=id||'';msg='';sure=false;if(openId){n=1;if(!pub||Date.n
 D.addEventListener('click',e=>{
   const o=e.target.closest('[data-live-draw]');if(o){e.preventDefault();return show(o.dataset.liveDraw)}
   if(e.target.closest('.lv-bar'))return show('');
-  if(!dlg.contains(e.target))return;const w=e.target.closest('[data-way]');if(w){ship=w.dataset.way;return paint(true)}
+  if(!dlg.contains(e.target))return;
   const b=e.target.closest('[data-lx]');if(!b||b.disabled)return;const a=b.dataset.lx;msg='';
   if(a==='close')return dlg.close();
   if(a==='less'||a==='more'){const x=find(openId);n=Math.max(1,Math.min(room(x),n+(a==='more'?1:-1)));return paint(true)}
   if(a==='sure'){sure=true;return paint(true)}
   if(a==='wish')return void ask({action:'wish',id:openId});
-  if(a==='call'){const x=find(openId);if(ship!=='到店取貨'&&addr.trim().length<6){msg='請填寄送資料：收件人、電話、地址或超商門市。';return paint(true)}return void ask({action:'call',id:openId,n,sum:price(x),ship,addr})}
+  if(a==='call'){const x=find(openId);const sh=PN_SHIP.read(dlg);if(!sh)return;ship=sh.way==='到店自取'?'到店取貨':pub.ship?sh.way:'寄送';addr=sh.to?(sh.way==='宅配'?'宅配地址：':'取貨門市：')+sh.to:'';return void ask({action:'call',id:openId,n,sum:price(x),ship,addr})}
   if(a==='cancel'){if(confirm('要取消這次線上抽嗎？如果已經匯款，請不要取消，改填後五碼。'))ask({action:'cancel',id:mine.id});return}
   if(a==='line'){busy=true;paint(true);window.LPAY.__w=window.LPAY.__w||0;WANYE_RPC.write('linePayV281299',[{action:'start',kind:'LV',ref:mine.id},token(),device()],80000).then(d=>{if(!LPAY.go(d,'kuji.html'))location.href='./pay.html?o='+encodeURIComponent(d.id)}).catch(x=>{busy=false;msg=(x.message||'LINE Pay 沒有打開。')+' 還沒有扣款。';paint(true)});return}
   if(a==='coin'){busy=true;paint(true);PN_WALLET.pay('LV',mine.id,mine.sum,'kuji.html').then(d=>{busy=false;if(d)ask();else paint(true)}).catch(x=>{busy=false;msg=x.message||'沒有付成功。';paint(true)});return}
   if(a==='pay'){if(!/^\d{5}$/.test(five)){msg='請填 5 個數字。';return paint(true)}return void ask({action:'pay',id:mine.id,last5:five})}
 });
-dlg.addEventListener('input',e=>{if(e.target.id==='lvAddr')addr=e.target.value;if(e.target.id==='lvFive')five=e.target.value=e.target.value.replace(/\D/g,'')});
+dlg.addEventListener('input',e=>{if(e.target.id==='lvFive')five=e.target.value=e.target.value.replace(/\D/g,'')});
 dlg.addEventListener('close',()=>{openId='';sig='';if(title){D.title=title;title=''}paint()});
 D.addEventListener('visibilitychange',()=>{if(!D.hidden){if(title&&!active()){D.title=title;title=''}if(Date.now()-askAt>3000&&(follow()||get(FLAG)))ask()}});
 new MutationObserver(marks).observe(grid,{childList:true,subtree:true});const modal=()=>$('#productModal');
