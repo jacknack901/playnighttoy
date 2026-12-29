@@ -1,0 +1,81 @@
+/* 遊戲世界裡打開的網頁（商城、頑夜抽、一番賞、會員、代購、寄賣）。只在 html.in-wd 生效，平常逛官網完全不受影響。
+ * 原則：拿掉網站的橫幅和大留白，商品變成道具格，按鈕、分頁、標題和遊戲視窗同一套。只改外觀，不藏價格、截止日和說明。 */
+html.in-wd:not(#_#_#_#_){--gn:#1d2b4f;--gb:#33498a;--gp:"PN Pixel","Noto Sans TC",sans-serif;scrollbar-width:thin;scrollbar-color:#8ea0c8 transparent}
+html.in-wd:not(#_#_#_#_),html.in-wd:not(#_#_#_#_) body{background:#e3eafa!important}
+html.in-wd:not(#_#_#_#_) body::before,html.in-wd:not(#_#_#_#_) body::after,html.in-wd:not(#_#_#_#_) .customer-service-fab{display:none!important;background:none!important}
+html.in-wd:not(#_#_#_#_) main::before,html.in-wd:not(#_#_#_#_) main::after,html.in-wd:not(#_#_#_#_) main>.container::before,html.in-wd:not(#_#_#_#_) main>.container::after{display:none!important}
+html.in-wd:not(#_#_#_#_) main{padding:0!important;margin:0!important;background:none!important}
+html.in-wd:not(#_#_#_#_) main>.container{width:100%!important;max-width:none!important;margin:0!important;padding:10px 12px 20px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html.in-wd:not(#_#_#_#_) main .section{padding:0!important;margin:0!important}
+/* 標題、按鈕 */
+html.in-wd:not(#_#_#_#_) main :is(h1,h2,h3){font-family:var(--gp)!important;font-weight:400!important}
+html.in-wd:not(#_#_#_#_) main :is(h1,h2){font-size:20px!important;line-height:1.3!important;margin-top:0!important}
+html.in-wd:not(#_#_#_#_) :is(.btn,.draw-cta,.td-btn,.card-cart-btn,.shop-filter-btn,.fx-more,.primary-btn){border:0!important;border-radius:10px!important;background:linear-gradient(#5f7ec2,#33498a)!important;color:#fff!important;font-family:var(--gp)!important;font-weight:400!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.22),0 0 0 1.5px var(--gn)!important;text-shadow:0 1px 1px rgba(0,0,0,.45)}
+html.in-wd:not(#_#_#_#_) :is(.btn,.draw-cta,.td-btn,.card-cart-btn):active{filter:brightness(1.15);transform:translateY(1px)}
+html.in-wd:not(#_#_#_#_) :is(.btn.primary,.btn:not(.soft):not(.ghost),.draw-cta,.card-cart-btn){background:linear-gradient(#ffb35a,#e0541c)!important}
+html.in-wd:not(#_#_#_#_) :is(.btn,.draw-cta,.td-btn,.card-cart-btn):disabled{background:#a9b4cd!important;text-shadow:none}
+html.in-wd:not(#_#_#_#_) main :is(input[type=search],input[type=text],input:not([type]),select){border:0!important;border-radius:9px!important;background-color:#fff!important;box-shadow:inset 0 2px 3px rgba(29,43,79,.25),0 0 0 1.5px #8ea0c8!important}
+/* 商城分類：一排小格，左右滑 */
+html.in-wd:not(#_#_#_#_) .shop-layout{margin-top:9px!important}
+html.in-wd:not(#_#_#_#_) .shop-tiles{display:flex!important;gap:7px!important;margin:0 -12px 10px!important;padding:3px 12px 6px!important;overflow-x:auto;scrollbar-width:none}
+html.in-wd:not(#_#_#_#_) .shop-tile{display:grid!important;flex:none;grid-template:auto auto/38px auto;column-gap:7px;align-items:center;width:auto!important;min-height:46px;padding:3px 12px 3px 4px!important;border:0!important;border-radius:10px!important;background:linear-gradient(#f9fbff,#cfdaf3)!important;box-shadow:inset 0 1.5px 0 #fff,inset 0 -3px 0 rgba(51,73,138,.2),0 0 0 1.5px var(--gb)!important;text-align:left!important}
+html.in-wd:not(#_#_#_#_) .shop-tile.on{background:linear-gradient(#ffe58c,#f7b21b)!important;box-shadow:inset 0 1.5px 0 #fff8d8,inset 0 -3px 0 rgba(160,90,0,.25),0 0 0 2px var(--gn)!important}
+html.in-wd:not(#_#_#_#_) .shop-tile-img{grid-row:1/3;width:38px!important;height:38px!important;aspect-ratio:1!important;margin:0!important;border:0!important;border-radius:7px!important;outline:0!important;box-shadow:none!important}
+html.in-wd:not(#_#_#_#_) .shop-tile b{align-self:end;margin:0!important;font:400 14px/1.2 var(--gp)!important;white-space:nowrap}
+html.in-wd:not(#_#_#_#_) .shop-tile small{align-self:start;margin:0!important;font-size:11px!important;line-height:1.2!important;text-align:left!important}
+html.in-wd:not(#_#_#_#_) .shop-dates{margin:0 0 10px!important}html.in-wd:not(#_#_#_#_) .shop-bar{margin:0 0 8px!important;padding:0!important;background:#e3eafa!important}
+html.in-wd:not(#_#_#_#_) .shop-day{border:0!important;border-radius:9px!important;box-shadow:0 0 0 1.5px var(--gb)!important}
+/* 商品＝道具格 */
+html.in-wd:not(#_#_#_#_) .product-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(148px,1fr))!important;gap:10px!important}
+html.in-wd:not(#_#_#_#_) :is(.product-card,.draw-card){display:flex!important;flex-direction:column;min-width:0;height:auto!important;contain-intrinsic-size:auto 280px!important;border:0!important;border-radius:11px!important;overflow:hidden;background:linear-gradient(#fff,#eef3ff)!important;box-shadow:inset 0 0 0 2px #fff,0 0 0 2px var(--gb),0 3px 0 2px rgba(29,43,79,.28)!important}
+html.in-wd:not(#_#_#_#_) .product-open{flex:1;height:auto!important;padding:0!important}
+html.in-wd:not(#_#_#_#_) .product-media{margin:6px 6px 0!important;border:0!important;border-radius:8px!important;overflow:hidden;box-shadow:inset 0 0 0 1.5px #b9c7e8}
+html.in-wd:not(#_#_#_#_) .product-body{padding:7px 9px 5px!important}
+html.in-wd:not(#_#_#_#_) .product-name{font-size:13.5px!important;line-height:1.4!important;min-height:0!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.in-wd:not(#_#_#_#_) .product-meta{font-size:11.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.in-wd:not(#_#_#_#_) :is(.product-card .price,.kf-price){font-family:var(--gp)!important;font-weight:400!important}
+html.in-wd:not(#_#_#_#_) .product-card .price{font-size:18px!important}
+html.in-wd:not(#_#_#_#_) .product-card-actions{padding:3px 8px 9px!important}html.in-wd:not(#_#_#_#_) .product-card-actions :is(button,a){min-height:40px!important;font-size:14px!important}
+/* 頑夜抽、會員、代購、寄賣 */
+html.in-wd:not(#_#_#_#_) :is(.ok-tabs,.member-tabs){gap:4px!important;padding:4px!important;border:0!important;border-radius:12px!important;background:var(--gn)!important}
+html.in-wd:not(#_#_#_#_) .ok-tab{display:flex!important;align-items:center;justify-content:center;gap:6px;min-height:44px!important;height:44px!important;padding:0 6px!important;border-radius:9px!important}html.in-wd:not(#_#_#_#_) .ok-tab svg{width:20px!important;height:20px!important;margin:0!important}html.in-wd:not(#_#_#_#_) .ok-tab b{font-size:15px!important}
+html.in-wd:not(#_#_#_#_) .ok-live{min-height:32px!important;margin:0!important}
+html.in-wd:not(#_#_#_#_) .ok-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important;gap:11px!important}
+html.in-wd:not(#_#_#_#_) main>.container>.section>a,html.in-wd:not(#_#_#_#_) :is(.mc-card,.member-side,.member-summary .box,.member-sync-bar,.pn-push,.kuji-overview-block,.jp-card,.cs-card){border:0!important;border-radius:11px!important;box-shadow:inset 0 0 0 2px #fff,0 0 0 2px var(--gb)!important}
+html.in-wd:not(#_#_#_#_) .member-tabs{display:grid!important;grid-template-columns:repeat(3,1fr)}html.in-wd:not(#_#_#_#_) .member-tabs button{min-height:44px!important;font-family:var(--gp)!important;font-weight:400!important;text-align:center!important}
+/* 一番賞 */
+html.in-wd:not(#_#_#_#_) .kuji-overview-nav{position:static!important;margin:6px 0 9px!important;border:0!important;border-radius:11px!important;overflow:hidden;box-shadow:0 0 0 2px var(--gb)!important}html.in-wd:not(#_#_#_#_) .kuji-overview-nav button{min-height:46px!important;padding:4px!important;font-family:var(--gp)!important}
+html.in-wd:not(#_#_#_#_) .kuji-overview-block{padding-bottom:12px!important}html.in-wd:not(#_#_#_#_) .kuji-overview-head{min-height:0!important}
+html.in-wd:not(#_#_#_#_) .kuji-overview-grid{grid-template-columns:repeat(auto-fill,minmax(196px,1fr))!important;gap:11px!important;padding:0 10px!important}
+html.in-wd:not(#_#_#_#_) .draw-card-media{margin:6px 6px 0!important;border-radius:8px!important}
+html.in-wd:not(#_#_#_#_) .draw-card h3{font-size:15px!important;line-height:1.4!important}
+html.in-wd:not(#_#_#_#_) .draw-card .draw-cta{margin-top:auto!important}
+html.in-wd:not(#_#_#_#_) .shop-bar{top:0!important;z-index:5}
+html.in-wd:not(#_#_#_#_) .ok-tab :is(svg,b){align-self:center!important}
+html.in-wd:not(#_#_#_#_) .kuji-public-section .section-head{margin:0 0 8px!important;min-height:0!important}
+html.in-wd:not(#_#_#_#_) #kujiIpBar{margin:0 0 10px!important}
+html.in-wd:not(#_#_#_#_) .kuji-overview-grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))!important}
+html.in-wd:not(#_#_#_#_) .kuji-overview-head{padding:6px 10px!important}
+/* 詳細頁：橫的畫面左邊放圖、右邊放字和按鈕，一進來就看得到價錢 */
+html.in-wd:not(#_#_#_#_) .product-modal{width:calc(100% - 14px)!important;max-height:calc(100dvh - 12px)!important;border-radius:13px!important;background:#f3f7ff!important;box-shadow:inset 0 0 0 2px #fff,0 0 0 3px var(--gn),0 10px 30px rgba(0,0,0,.45)!important;overscroll-behavior:contain}
+html.in-wd:not(#_#_#_#_) .product-modal-shell{display:grid!important;grid-template-columns:minmax(150px,34%) minmax(0,1fr)!important;gap:14px!important;padding:12px!important;align-items:start}
+html.in-wd:not(#_#_#_#_) .product-modal-info{justify-content:flex-start!important;padding:2px 46px 4px 0!important}
+html.in-wd:not(#_#_#_#_) .product-modal-info h2{margin:5px 0 6px!important;font:400 17px/1.45 var(--gp)!important}
+html.in-wd:not(#_#_#_#_) .product-modal-price{font-size:25px!important}
+html.in-wd:not(#_#_#_#_) .product-modal-actions{margin-top:10px!important;gap:8px!important}
+html.in-wd:not(#_#_#_#_) .product-modal-main{border-radius:10px!important}
+html.in-wd:not(#_#_#_#_) .product-modal-close{border-radius:10px!important;background:linear-gradient(#ff8a7a,#d83a3a)!important}
+html.in-wd:not(#_#_#_#_) .modal-cart-btn{background:linear-gradient(#ffb35a,#e0541c)!important}
+html.in-wd:not(#_#_#_#_) .product-modal-gallery{grid-column:1!important;grid-row:1!important;width:auto!important}
+html.in-wd:not(#_#_#_#_) .product-modal-info{grid-column:2!important;grid-row:1!important;min-width:0}
+html.in-wd:not(#_#_#_#_) .product-modal-main{width:100%!important;max-width:none!important;box-sizing:border-box}
+html.in-wd:not(#_#_#_#_) .product-modal-actions{position:sticky;bottom:-1px;padding:7px 0 9px!important;background:#f3f7ff;z-index:2}
+html.in-wd:not(#_#_#_#_) .cart-drawer{background:#e3eafa!important}
+html.in-wd:not(#_#_#_#_) .drawer-head{min-height:0!important;padding:5px 8px 5px 13px!important}html.in-wd:not(#_#_#_#_) .drawer-head :is(h2,h3,b){font-size:18px!important;margin:0!important}
+html.in-wd:not(#_#_#_#_) .drawer-total{padding:5px 13px!important}
+html.in-wd:not(#_#_#_#_) .cart-drawer-actions{padding:3px 10px 8px!important}
+html.in-wd:not(#_#_#_#_) .product-modal-info :is(.product-modal-type,h2){order:-2}
+html.in-wd:not(#_#_#_#_) .product-modal-price{order:-1;margin:0 0 6px!important}
+html.in-wd:not(#_#_#_#_) .product-modal-actions{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)!important}
+html.in-wd:not(#_#_#_#_) .product-modal-actions>*{min-width:0;margin:0!important}
+@media(min-width:900px){html.in-wd:not(#_#_#_#_) main>.container{padding:14px 18px 26px!important}html.in-wd:not(#_#_#_#_) .product-grid{grid-template-columns:repeat(auto-fill,minmax(176px,1fr))!important}html.in-wd:not(#_#_#_#_) .kuji-overview-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))!important}}

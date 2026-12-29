@@ -4,7 +4,7 @@
 (function(){
 'use strict';
 /* 在遊戲世界的視窗裡打開：只留內容，頁首、頁尾、浮動按鈕都收起來；付款一定用整個頁面 */
-const INW=window.name==='wdwin'&&window.top!==window;if(INW){document.documentElement.classList.add('in-wd');const s=document.createElement('style');s.textContent='.in-wd :is(.site-header,.bottom-nav,footer,.footer,.pn-japan,.pn-new,.pn-lang-n,.pn-lang,.floating-line,.line-float,.line-fab,.daily-kuji-overlay,.pn-scenery){display:none!important}.in-wd body{padding-top:0!important;padding-bottom:24px!important}';document.head.append(s)}
+const INW=window.name==='wdwin'&&window.top!==window;if(INW){document.documentElement.classList.add('in-wd');const s=document.createElement('style');s.textContent='.in-wd :is(.site-header,.bottom-nav,footer,.footer,.pn-japan,.pn-new,.pn-lang-n,.pn-lang,.floating-line,.line-float,.line-fab,.daily-kuji-overlay,.pn-scenery){display:none!important}.in-wd body{padding-top:0!important;padding-bottom:24px!important}';const l=document.createElement('link');l.rel='stylesheet';l.href='./world-page-v281474.css?v=281474a';document.head.append(s,l)}
 const W=window,D=document,KEY='wanye:site',$$=(s,r=D)=>[...r.querySelectorAll(s)],$=(s,r=D)=>r.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const LINKS={link_line:'https://lin.ee/sUCSbJV',link_group:'https://line.me/ti/g2/AcLKEZlvjMfXEL_43jlYJ_G9ky8VpanhSR4q8g',link_ig:'https://www.instagram.com/playnighttoy',link_ig2:'https://www.instagram.com/jacknack901',link_yt:'https://www.youtube.com/@NightStore901'};
