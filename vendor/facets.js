@@ -65,7 +65,23 @@
     return list.map(function (s) { var a = s.split('|'); return { name: a[0], keys: a.map(function (k) { return k.toLowerCase(); }) }; });
   }
   var works = table(WORKS), makers = table(MAKERS);
+  /* 作品標籤列：超過 6 個就多一顆「更多」，按了展開成清單；選好自動收起來，選到的排到最前面看得到 */
+  var OPEN = {}, FRONT = {};
+  function bar(id, list, label) {
+    var more = (list.match(/<button/g) || []).length > 7;
+    if (more && FRONT[id] && !OPEN[id]) { var a = list.split('</button>'), k = a.findIndex(function (x) { return x.indexOf('aria-pressed="true"') > 0; }); if (k > 1) a.splice(1, 0, a.splice(k, 1)[0]); list = a.join('</button>'); }
+    return '<div class="fx-row' + (more && OPEN[id] ? ' open' : '') + '" data-fx="' + id + '"><div class="ki-list" role="group" aria-label="' + label + '">' + list + '</div>' + (more ? '<button type="button" class="fx-more" aria-expanded="' + !!OPEN[id] + '"><b>' + (OPEN[id] ? '收起' : '更多') + '</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>' : '') + '</div>';
+  }
+  document.addEventListener('click', function (e) {   // 先於各頁自己的處理
+    var t = e.target.closest && e.target.closest('.fx-row .ki-list button'); if (t) { var w = t.closest('.fx-row'); FRONT[w.dataset.fx] = !!OPEN[w.dataset.fx]; OPEN[w.dataset.fx] = false; }
+  }, true);
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.fx-more'); if (!b) return;
+    var r = b.parentElement, on = OPEN[r.dataset.fx] = !OPEN[r.dataset.fx];
+    r.classList.toggle('open', on); b.setAttribute('aria-expanded', on); b.firstChild.textContent = on ? '收起' : '更多';
+  });
   window.WLS_FACETS = {
+    bar: bar,
     /* 全部作品的名稱，後台選單用 */
     all: function () { return works.map(function (w) { return w.name; }); },
     /* 跟主站同一條規則：寶可夢中心的商品自成一類，不混在周邊或卡牌裡 */

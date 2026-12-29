@@ -597,10 +597,10 @@ function kujiIpBarV281430(all){
   if(KI_V281430.ip&&KI_V281430.ip!=='*'&&!n[KI_V281430.ip])KI_V281430.ip='';
   const order=ks.map((k,i)=>[k,n[k],i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]),fresh=all.filter(kujiNewV281430).length;
   const b=(k,t,c)=>`<button type="button" data-ki="${esc(k)}" aria-pressed="${KI_V281430.ip===k}">${esc(t)}<span>${c}</span></button>`,html=b('','全部',all.length)+(fresh?b('+new','新上架',fresh):'')+order.map(o=>b(o[0],o[0],o[1])).join('')+(other?b('*','其他',other):'');
-  if(!bar.firstChild){bar.innerHTML='<input type="search" id="kujiFind" placeholder="搜尋作品或套組名稱" aria-label="搜尋作品或套組名稱"><div class="ki-list" role="group" aria-label="照作品看"></div>';
+  if(!bar.firstChild){bar.innerHTML='<input type="search" id="kujiFind" placeholder="搜尋作品或套組名稱" aria-label="搜尋作品或套組名稱"><div id="kujiIpRow"></div>';
     bar.addEventListener('click',e=>{const t=e.target.closest('[data-ki]');if(!t)return;KI_V281430.ip=t.dataset.ki;kujiRenderFilteredV281207()});
     bar.firstChild.addEventListener('input',e=>{KI_V281430.q=e.target.value.trim().toLowerCase().replace(/^海賊$/,'海賊王');kujiRenderFilteredV281207()})}
-  const l=bar.lastChild;if(l.__html!==html){const at=l.scrollLeft;l.innerHTML=l.__html=html;l.scrollLeft=at}bar.hidden=false;
+  const l=bar.lastChild;if(l.__html!==html){const o=l.querySelector('.ki-list'),at=l.querySelector('.open')?0:o?.scrollLeft||0;l.__html=html;l.innerHTML=window.WLS_FACETS.bar('kuji',html,'照作品看');l.querySelector('.ki-list').scrollLeft=at}bar.hidden=false;
   const {ip,q}=KI_V281430,qw=q&&window.WLS_FACETS?window.WLS_FACETS.works(q,''):[];return all.filter(x=>(!ip||(ip==='+new'?kujiNewV281430(x):ip==='*'?!kujiIpV281430(x).length:kujiIpV281430(x).includes(ip)))&&(!q||(String(x.name||x.title||'')+' '+kujiIpV281430(x).join(' ')).toLowerCase().includes(q)||kujiIpV281430(x).some(w=>qw.includes(w))));
 }
 function kujiRenderFilteredV281207(){
