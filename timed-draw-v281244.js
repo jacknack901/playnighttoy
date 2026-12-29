@@ -20,7 +20,7 @@ const coins=()=>mine&&mine.coin||0,oldN=(s,n)=>Math.min(n,Math.floor((mine&&mine
  dealTxt=s=>{const d=s.deal;if(!d||!s.each)return '';const l=[],f=d.f?d.f[0]-s.taken.length:0;if(f>0)l.push(`<li class="f"><b>前 ${num(d.f[0])} 張每抽 ${num(d.f[1])} 幣</b><span>還剩 ${num(f)} 張優惠</span></li>`);d.m.forEach(x=>l.push(`<li><b>${num(x[0])} 抽 ${num(x[1])} 幣</b><span>省 ${num(x[0]*s.each-x[1])} 幣</span></li>`));return l.length?`<ul class="td-deal">${l.join('')}</ul>`:''},
  lackN=(s,n)=>V7()?Math.max(0,coinN(s,n)-coins()):Math.max(0,n*s.price-(mine&&mine.gold||0)),
  haveTxt=()=>`${num(coins())} 頑夜幣${mine&&mine.gold?`和 ${num(mine.gold)} 張舊的抽獎券`:''}`;
-let kind='all';try{kind=sessionStorage.getItem('wanye:tdKind')||'all'}catch(e){}
+let kind='all',ip='';try{kind=sessionStorage.getItem('wanye:tdKind')||'all';ip=new URLSearchParams(location.search).get('ip')||sessionStorage.getItem('wanye:tdIp')||''}catch(e){}
 const phase=s=>s.status==='done'?'done':s.start>now()?'soon':s.drawAt>now()?'open':'drawing';
 const cost=(s,n)=>s.mode==='free'?'免費':s.mode==='cash'?`NT$ ${num(s.price*n)}`:s.mode==='gold'&&V7()?s.each?`${num(dealSum(s,n))} 頑夜幣`:'頑夜幣':s.mode==='gold'&&gp()?`NT$ ${num(s.price*n*gp())}`:`${num(s.price*n)} 張${s.mode==='gold'?'金色':'普通'}抽獎券`;
 const ckRow=(t,w,at)=>`<span class="ck"><i>${t}</i><span><small>${w}</small><b data-left="${at}">${left(at-now())}</b></span></span>`;
@@ -165,7 +165,13 @@ function pickBar(s){
 }
 /* 結束的即時套組馬上下架；定時開獎的留 10 分鐘看結果 */
 const on=()=>data.sets.filter(s=>phase(s)!=='done'||!s.now&&now()-s.drawAt<6e5);
-const see=()=>kind==='all'?on():on().filter(s=>paid(s)===(kind==='paid'));
+const see0=()=>kind==='all'?on():on().filter(s=>paid(s)===(kind==='paid'));
+/* 作品分類：先看套組名稱，認不出來再看獎品名稱（只有一個作品時才採用）。規則和商城、一番賞共用 vendor/facets.js */
+const ipMemo=new Map(),ipOf=s=>{const w=window.WLS_FACETS;if(!w)return [];const k=s.id+s.name;if(ipMemo.has(k))return ipMemo.get(k);let l=w.works(String(s.name||''),'').slice(0,2);if(!l.length){const p=w.works((s.prizes||[]).map(x=>x.name).join(' '),'');if(p.length===1)l=p}ipMemo.set(k,l);return l};
+const inIp=s=>!ip||(ip==='*'?!ipOf(s).length:ipOf(s).includes(ip)),see=()=>see0().filter(inIp);
+function ipBar(){
+  const l=see0(),n={};let other=0;l.forEach(s=>{const w=ipOf(s);w.forEach(k=>n[k]=(n[k]||0)+1);if(!w.length)other++});const ks=Object.keys(n).sort((a,b)=>n[b]-n[a]);if(ip&&(ip==='*'?!other:!n[ip]))ip='';if(!ks.length)return '';
+  const b=(k,t,c)=>`<button type="button" data-ip="${esc(k)}" aria-pressed="${ip===k}">${esc(t)}<span>${c}</span></button>`;return `<div class="ki-list td-ip" role="group" aria-label="照作品看">${b('','全部作品',l.length)}${ks.map(k=>b(k,k,n[k])).join('')}${other?b('*','其他',other):''}</div>`}
 const OWNI={c:'<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#c97a08"/><circle cx="20" cy="19" r="17" fill="#ffc52e"/><circle cx="20" cy="19" r="12.5" fill="none" stroke="#c97a08" stroke-width="1.6"/><path d="M24.6 24.8a8 8 0 1 1-4.4-13 6.6 6.6 0 0 0 4.4 13z" fill="#8a4a00"/></svg>',t:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 11h32v6a3.4 3.4 0 0 0 0 6.6V30H4v-6.400a3.4 3.4 0 0 0 0-6.6z" fill="#5b8def"/><path d="M14 13v15" stroke="#fff" stroke-width="1.8" stroke-dasharray="2.4 2.4"/><path d="M25 14.500l1.700 3.500 3.900.5-2.800 2.700.7 3.900-3.500-1.900-3.500 1.900.7-3.900-2.800-2.700 3.900-.5z" fill="#fff"/></svg>'};
 /* 我的頑夜幣和抽獎券：左右兩格，各自一個動作 */
 function ownHtml(){
@@ -177,7 +183,7 @@ function paint(){
   const note=msg?`<p class="td-msg${bad?' bad':''}" role="${bad?'alert':'status'}">${esc(msg)}</p>`:'';
   if(!data)box.innerHTML=err?`<p class="td-msg bad" role="alert">${esc(err)}</p><button class="td-btn" type="button" data-reload>重新讀取</button>`:'<p role="status">讀取中…</p>';
   else if(s)box.innerHTML=note+detail(s);
-  else box.innerHTML=`<div class="td-top"><div><h2>頑夜抽</h2><p>自己選籤。有的選了就開，有的時間到一起開。</p></div>${authed()?ownHtml():'<a class="td-btn go" href="./member.html?next=timed">登入看我的籤</a>'}</div>${note}${window.PN_PUSH?PN_PUSH.html():''}${kind==='paid'?'':on().filter(x=>x.root&&phase(x)==='open').slice(0,3).map(x=>dayBox(x,true)).join('')}${kinds()}<div class="ok-grid" data-n="${see().length>2?'many':see().length}">${see().map(card).join('')||`<p class="ok-empty">${on().length?`目前沒有${kind==='free'?'免費':'付費'}的套組，看看另一類。`:'目前沒有開放的套組。新的一套上架後會出現在這裡。'}</p>`}</div>${myPicks('')}`;
+  else{const ib=ipBar(),at=box.querySelector('.td-ip')?.scrollLeft||0;box.innerHTML=`<div class="td-top"><div><h2>頑夜抽</h2><p>自己選籤。有的選了就開，有的時間到一起開。</p></div>${authed()?ownHtml():'<a class="td-btn go" href="./member.html?next=timed">登入看我的籤</a>'}</div>${note}${window.PN_PUSH?PN_PUSH.html():''}${kind==='paid'?'':on().filter(x=>x.root&&phase(x)==='open'&&inIp(x)).slice(0,3).map(x=>dayBox(x,true)).join('')}${kinds()}${ib}<div class="ok-grid" data-n="${see().length>2?'many':see().length}">${see().map(card).join('')||`<p class="ok-empty">${on().length?`目前沒有${kind==='free'?'免費':'付費'}的套組，看看另一類。`:'目前沒有開放的套組。新的一套上架後會出現在這裡。'}</p>`}</div>${myPicks('')}`;const q=box.querySelector('.td-ip');if(q)q.scrollLeft=at}
   bar.innerHTML=s?pickBar(s):'';box.classList.toggle('picking',!!bar.firstElementChild);
   box.querySelectorAll('details').forEach((d,i)=>{d.open=!!open[i]});if(typed){const f=box.querySelector(`[data-pay="${CSS.escape(typedId)}"] input`);if(f)f.value=typed}
   if(no){const b=box.querySelector(`[data-no="${no}"]`);if(b)b.focus({preventScroll:true})}
@@ -256,6 +262,7 @@ function go(id){if(Q&&Q.pos&&Q.setId!==id&&!confirm('離開這一頁，會放棄
 [root(),bar].forEach(el=>el.addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let b;
   if(q('[data-setup]')){try{sessionStorage.setItem('wanye:backDraw',location.pathname+location.search)}catch(x){}return}
+  if(b=q('[data-ip]')){ip=b.dataset.ip;try{sessionStorage.setItem('wanye:tdIp',ip)}catch(x){}return paint()}
   if(b=q('[data-kind]')){kind=b.dataset.kind;try{sessionStorage.setItem('wanye:tdKind',kind)}catch(x){}return paint()}
   if(b=q('[data-buy]')){if(!authed()){location.href='./member.html?next=timed';return}if(!b.dataset.buy&&V7()&&window.PN_WALLET)return PN_WALLET.open(0);return buyOpen(b.dataset.buy,+b.dataset.n||0)}
   if(b=q('[data-day]')){const x=data.sets.find(z=>z.id===b.dataset.day);if(x)dayDraw(x);return}
