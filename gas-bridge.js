@@ -107,7 +107,15 @@
   if(overdue())expire(true);
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&overdue())expire()});
   window.addEventListener('storage',function(e){if(e.key===TK&&e.oldValue&&!e.newValue)try{window.dispatchEvent(new Event('wanye:expired'))}catch(_){}});
+  // v28.14.48: two parts of a page asking the member the same question at the same moment share one
+  // trip. Only plain reads; anything that changes data is always sent on its own.
+  var SHARE=/^(get(?!VillageLive)|memberPortalRefresh)/,going={};
   function write(action,args,timeout,viaForm){
+    if(!SHARE.test(String(action||'')))return write1(action,args,timeout,viaForm);
+    var k=keyOf(action,args);if(going[k])return going[k];
+    var p=going[k]=write1(action,args,timeout,viaForm),off=function(){if(going[k]===p)delete going[k]};p.then(off,off);return p;
+  }
+  function write1(action,args,timeout,viaForm){
     var t=Array.isArray(args)&&args[0],mine=!!t&&t===tokenNow(),p=send(action,args,timeout,viaForm);
     if(!mine)return p;
     return p.then(function(d){if(tokenNow()===t&&!/^(getVillageLive|sendVillageChat|memberPortalLogout)/.test(action))try{localStorage.setItem(SEEN,String(Date.now()))}catch(e){}return d},
@@ -195,7 +203,7 @@
   // The backend refuses getPublicV281107OnlineRealtime over GET, always, after ~4s. Build
   // the same answer from the two lists it does serve instead of waiting for that refusal.
   function fetchLive(action,args,timeout){
-    if(action==='getPublicV281107OnlineRealtime')return Promise.all([get('getPublicOnlineKujiListV27180',[],timeout),get('getPublicJapanOnlineProxyListV27276',[],timeout)])
+    if(action==='getPublicV281107OnlineRealtime')return Promise.all([read('getPublicOnlineKujiListV27180',[],timeout),read('getPublicJapanOnlineProxyListV27276',[],timeout)])
       .then(function(r){return {ok:true,regular:r[0]&&r[0].items||[],japan:r[1]&&r[1].items||[]}});
     return get(action,args,timeout);
   }

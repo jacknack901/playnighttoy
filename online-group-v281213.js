@@ -151,7 +151,7 @@ function openGroup(id){
   const target=Number(active.groupTargetQty||active.total||0);$('#groupCover').innerHTML=OK.media({url:active.imageUrl,back:active.imageFallbackUrl,alt:active.name,eager:true},900);$('#groupFormMeta').innerHTML=money(active.price)+' <small>／抽</small>';$('#groupNums').innerHTML='<div><dt>已集</dt><dd>'+Number(active.groupReservedQty||0)+'</dd></div><div><dt>目標</dt><dd>'+target+'</dd></div><div><dt>還差</dt><dd>'+state.remain+'</dd></div>';$('#groupState').textContent=state.key==='open'?'集滿 '+target+' 抽就開團。'+(active.groupCloseDate?'截止 '+active.groupCloseDate+'。':''):state.label+(state.key==='opened'?'，下面看每個號碼的結果。':'，等店家開獎。');
   ['groupName','groupPhone','groupLine','groupLast5','groupNote'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=''});
   $$('.ok-qty').forEach(b=>b.classList.toggle('active',Number(b.dataset.qty)===1));
-  $('#groupDeliver').innerHTML=PN_SHIP.html({when:'運費等寄出時收一次，現在不用付。多抽幾次、幾件一起寄，也只收一次。'});
+  
   $('#groupQtyCustom').value='1';$('#groupMsg').textContent='';$('#groupMsg').className='ok-msg';
   renderPrizes();renderNumberBoard();updateSummary();hydrateGroupDetail();
   const order=$('#groupOrderFields'),submit=$('#groupFoot'),qtyArea=$('#groupQtyArea'),go=$('#groupSubmit');if(go){go.disabled=false;go.textContent='送出集單'}
@@ -196,13 +196,12 @@ async function submitGroup(){
   if(!/^09\d{8}$/.test(phone)){msg.textContent='手機請輸入 09 開頭 10 碼。';msg.className='ok-msg bad';return}
   if(!lineId){msg.textContent='請輸入 LINE ID。';msg.className='ok-msg bad';return}
   if(last5&&!/^\d{5}$/.test(last5)){msg.textContent='匯款後五碼請輸入 5 位數字。';msg.className='ok-msg bad';return}
-  const ship=PN_SHIP.read($('#groupDeliver'));if(!ship){msg.textContent='請填取貨門市或地址。';msg.className='ok-msg bad';return}
   btn.disabled=true;btn.textContent='送出中…';msg.textContent='正在鎖定號碼並建立集單紀錄…';msg.className='ok-msg';
   const requestId='WEBGROUP-'+Date.now()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
   const numberNote='選號：'+picked.join(',');
   try{
-    const r=await rpcWrite('submitKujiGroupOrderV28124',[active.id,{name,phone,lineId,qty,selectedNumbers:picked,numbers:picked,bankLast5:last5,deliveryMethod:ship.text,note:[note,numberNote].filter(Boolean).join('｜'),requestId}]);
-    msg.innerHTML='集單已送出，編號 <b>'+esc(r.id||'')+'</b><br>選號 <b>'+picked.join('、')+'</b>｜應付 '+money(r.expectedAmount||Number(active.price||0)*qty);
+    const r=await rpcWrite('submitKujiGroupOrderV28124',[active.id,{name,phone,lineId,qty,selectedNumbers:picked,numbers:picked,bankLast5:last5,deliveryMethod:'抽完在賞櫃選',note:[note,numberNote].filter(Boolean).join('｜'),requestId}]);
+    msg.innerHTML='集單已送出，編號 <b>'+esc(r.id||'')+'</b><br>選號 <b>'+picked.join('、')+'</b>｜應付 '+money(r.expectedAmount||Number(active.price||0)*qty)+'<br>抽完後，用同一支手機和 LINE ID 登入會員，到「我的賞櫃」選自取、超取或宅配。';
     msg.className='ok-msg ok';btn.textContent='已送出';if(!last5&&window.PN_WALLET)PN_WALLET.after(msg,'KG',r.id,Number(r.expectedAmount||Number(active.price||0)*qty),'online.html?mode=group');
     setTimeout(async()=>{await loadGroups(true);active=groups.find(x=>String(x.id)===String(active?.id))||active;renderNumberBoard()},180);
   }catch(e){
