@@ -108,7 +108,7 @@ W.PN_PUSH={html(){
   if(PU.st)return;PU.st=a;PU.msg='';PU.bad=false;paintPush();
   try{
     const ask=a==='on'?await Notification.requestPermission():'';if(a==='on'&&ask!=='granted')throw new Error(ask==='denied'?'你選了不允許。要收通知，請到瀏覽器設定打開。':'還沒有允許通知，請再按一次並選「允許」。');
-    await navigator.serviceWorker.register('./sw-v281217.js?v=281439a');const reg=await limit(navigator.serviceWorker.ready,15000,'通知沒有準備好，請重新整理再試。');let sub=await reg.pushManager.getSubscription();
+    await navigator.serviceWorker.register('./sw-v281217.js?v=281440a');const reg=await limit(navigator.serviceWorker.ready,15000,'通知沒有準備好，請重新整理再試。');let sub=await reg.pushManager.getSubscription();
     if(a==='on'){const k=keyOf(text('push_key'));if(sub&&sub.options.applicationServerKey&&btoa(String.fromCharCode(...new Uint8Array(sub.options.applicationServerKey)))!==btoa(String.fromCharCode(...k))){await sub.unsubscribe();sub=null}
       sub=sub||await limit(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k}),20000,'瀏覽器沒有回應，請再試一次。');
       const g=n=>localStorage.getItem(n)||'',r=await WANYE_RPC.write('newsPushV281427',[{action:'on',url:sub.endpoint},g('wanye:memberToken'),g('wanye:deviceId')],45000);localStorage.setItem(PKEY,'1');PU.msg=r.code>=200&&r.code<300?'開好了。等一下會收到一則測試通知。':'開好了，但是測試通知沒有送成功（代碼 '+(r.code||'無回應')+'）。沒收到通知的話，請加官方 LINE。'}

@@ -18,6 +18,12 @@
 - 盲盒頁「券還沒用掉之前可以找店家退款」這句要不要刪。
 
 ## 完成
+### 取消 GameMonetize（2026-12-29，帳號 A，只有前台）
+- 店家決定不用。`config.js` 的 `WANWAN_GAMEMONETIZE_ID`、`social-v281300.js` 的 `gmAd()`、`privacy.html` 的說明都拿掉。播放順序回到 Google → 店家自己的廣告。
+- 保留「先拿領獎資格，按下去直接播」，Google 獎勵廣告也用得到。
+- `ads.txt` 沒動：那一行是店家自己的 Google AdSense 編號。
+- 模擬環境測過 Google 四種情況和店家自己的廣告。真手機沒有測到。
+
 ### 看廣告領獎接上 GameMonetize（2026-12-29，帳號 A，只有前台）
 - `config.js` 新增 `WANWAN_GAMEMONETIZE_ID`（目前空白）。填了 Game ID 才會啟用。播放順序：GameMonetize → Google → 店家自己的廣告。
 - `social-v281300.js` 的 `gmAd()`：玩家按「開始看」才載入 `api.gamemonetize.com/sdk.js`，`autoAd:false` 關掉它自己跳的廣告。只有 `rewarded===true` 才算看完；中途跳過沒有獎，也不扣次數。
