@@ -269,7 +269,7 @@ function kujiOverviewSectionV281207(key,title,kicker,desc,items,empty){
   const poolHtml=pool?`<div class="kuji-redpacket-pool">
     <div class="kuji-redpacket-pool-title"><span>🧧 ${esc(redSiteV281260('redpacket_title','共用紅包池'))}</span><small>活動紅包數量</small></div>
     <div class="kuji-redpacket-pool-pending-text"><strong>${redCountV281260()}</strong><span>${esc(redSiteV281260('redpacket_note','目前紅包數量'))}</span></div>
-    <button class="draw-cta kf-live red-live" type="button" data-live-draw="RED" hidden>線上抽紅包</button>
+    <button class="draw-cta kf-live red-live" type="button" data-live-draw="RED">線上抽紅包　NT$ 1,500／抽</button>
   </div>`:'';
   return `<section id="kuji-section-${key}" class="kuji-overview-block ${key}">
     <div class="kuji-overview-head"><div class="kuji-section-title"><span class="kuji-section-icon"><svg class="ui-icon" aria-hidden="true"><use href="./assets/ui-icons.svg#${icon}"></use></svg></span><h3>${esc(title)}</h3></div><span class="kuji-section-count">${items.length}</span></div>
@@ -326,12 +326,12 @@ function kujiPublicCardV281127(raw){
     <div class="kuji-info-grid" data-n="${o.cells.length}">${o.cells.join('')}</div>
     <div class="kf-bar">${o.pct===undefined?'':`<div class="draw-progress"><i style="width:${o.pct}%"></i></div>`}</div>
     <div class="kf-note">${o.notes.join('')}</div>
-    ${o.live?`<div class="kf-act"><button class="draw-cta" type="button" ${o.btn}</button><button class="draw-cta kf-live" type="button" data-live-draw="${esc(id)}" hidden>線上抽</button></div>`:`<button class="draw-cta ${o.btnCls||''}" type="button" ${o.btn}</button>`}
+    ${o.live?`<div class="kf-act"><button class="draw-cta" type="button" ${o.btn}</button><button class="draw-cta kf-live" type="button" data-live-draw="${esc(id)}" hidden>線上抽</button></div>`:o.red?`<div class="kf-act"><button class="draw-cta ${o.btnCls||''}" type="button" ${o.btn}</button><button class="draw-cta kf-live" type="button" data-live-draw="RED">線上抽紅包</button></div>`:`<button class="draw-cta ${o.btnCls||''}" type="button" ${o.btn}</button>`}
   </article>`;
   /* v28.14.46 今日優惠：店內抽才有，集單和紅包沒有 */const dl=mode==='normal'&&!x.closed&&!kujiIsRedPacketV281207(x)&&window.PN_DEAL&&PN_DEAL.has('k',id)?PN_DEAL.price('k',id,Number(x.price)):0,price=x.price?`<div class="draw-price">${dl?`<span class="dl-k"><del>${money(x.price)}</del> ${money(dl)} <small>/ 抽</small> <em>今日 ${PN_DEAL.rate()}</em></span>`:`${money(x.price)} <small>/ 抽</small>`}</div>`:'';
   if(kujiIsRedPacketV281207(x)){
     const liveMajorRate=hasRemain&&remain>0&&hasMajor?(major/remain*100):majorRate;
-    return card({cls:' kuji-redpacket-card',cat:'redpacket',tag:x.closed?'活動已結束':'紅包活動',tagCls:'redpacket '+(x.closed?'closed':''),
+    return card({red:!x.closed,cls:' kuji-redpacket-card',cat:'redpacket',tag:x.closed?'活動已結束':'紅包活動',tagCls:'redpacket '+(x.closed?'closed':''),
       cells:[cell('大賞剩餘',hasMajor?major:'—','個'),cell('目前大賞率',Number(liveMajorRate||0).toFixed(2)+'%','')],
       notes:[pill(lastText,x.lastPrizeExists&&!x.lastPrizeGiven?'last':'')],btnCls:'redpacket',btn:`data-kuji-rate-open="${esc(id)}">查看獎項配率`});
   }
@@ -346,7 +346,7 @@ function kujiPublicCardV281127(raw){
     cells:[cell('剩餘',hasRemain?remain:'—','抽'),cell('總抽數',hasTotal?total:'—','抽'),cell('已抽',hasSold?sold:'—','抽'),cell('大賞剩餘',hasMajor?major:'—','個')],
     notes:[pill(normalLastText)].concat(promos.map(p=>pill(Number(p.qty||0)+' 抽 '+money(p.totalPrice)))),btn:`data-kuji-rate-open="${esc(id)}">查看獎項配率`});
 }
-window.WANYE_KUJI_FIND=id=>findPublicKujiV281127(id);
+window.WANYE_KUJI_FIND=id=>findPublicKujiV281127(id);window.WANYE_KUJI_RED=()=>KUJI_PUBLIC_ITEMS_V281127.filter(x=>!x.closed&&kujiIsRedPacketV281207(x));
 {let k='';window.addEventListener('wanye:deals',()=>{const n=JSON.stringify([PN_DEAL.data&&PN_DEAL.data.on,PN_DEAL.data&&PN_DEAL.data.k]);if(n===k)return;k=n;document.querySelectorAll('.kuji-fix').forEach(c=>{const b=c.querySelector('[data-kuji-rate-open]'),x=b&&findPublicKujiV281127(b.dataset.kujiRateOpen),e=c.querySelector('.kf-price');if(!x||!e)return;const t=document.createElement('div');t.innerHTML=kujiPublicCardV281127(x);const q=t.querySelector('.kf-price');if(q&&q.innerHTML!==e.innerHTML)e.innerHTML=q.innerHTML})})}
 function findPublicKujiV281127(id){return KUJI_PUBLIC_ITEMS_V281127.find(x=>String(x.id||'')===String(id||''))||null}
 function openKujiGroupV281127(id){
@@ -467,7 +467,7 @@ function renderKujiRateDetailV281207(modal,x,d){
           ${lastText?`<span class="${!lastGiven&&(redpacket||lastExists)?'last':''}">${esc(lastText)}</span>`:''}
         </div>
         ${!redpacket&&promo.length?`<div class="kuji-rate-promo"><b>多抽優惠</b><span>${promo.map(p=>Number(p.qty||0)+'抽 '+money(p.totalPrice)).join('　')}</span></div>`:''}
-        <button class="draw-cta kf-live" type="button" data-live-draw="${esc(!redpacket&&!merged.closed&&merged.price&&remaining>0?merged.id||'':'')}" hidden>線上抽</button>
+        <button class="draw-cta kf-live" type="button" data-live-draw="${esc(redpacket?merged.closed?'':'RED':!merged.closed&&merged.price&&remaining>0?merged.id||'':'')}"${redpacket&&!merged.closed?'':' hidden'}>${redpacket?'線上抽紅包':'線上抽'}</button>
       </div>
     </div>
     ${kujiPrizeGalleryV281207(prizes,lastGiven)}
