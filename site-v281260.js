@@ -53,8 +53,14 @@ function topIcon(j){
   if(a.getAttribute('href')!==href)a.setAttribute('href',href);b.hidden=!tag;if(b.textContent!==tag)b.textContent=tag;a.classList.toggle('on',!!tag);const l='陀螺比賽'+(tag?'，'+tag:'');a.setAttribute('aria-label',l);a.title=l;
 }
 /* 陀螺比賽：進行中看誰打誰，報名中去報名 */
+/* 首頁：有開賽才跳出來。比賽中，或開打前一天內；同一場同一個狀態只跳一次 */
+function cupPop(j){
+  if(D.body.dataset.page!=='home'||!j||!j.id||$('.pn-cpop'))return;const left=(j.start||0)-Date.now();if(!j.live&&!(left>0&&left<864e5))return;const k=j.id+(j.live?':live':':soon');try{if(localStorage.getItem('wanye:cupPop')===k)return}catch(e){}
+  const go=()=>{if(D.querySelector('dialog[open],.daily-kuji-overlay')){setTimeout(go,1500);return}if($('.pn-cpop'))return;const d=new Date((j.start||0)+288e5),e=D.createElement('dialog');e.className='pn-cpop';e.setAttribute('aria-label','陀螺比賽');
+    e.innerHTML=`<div class="art">${TOPSVG}<b>${j.live?'比賽中':'快開打了'}</b></div><h3>${esc(j.name)}</h3><p>${j.live?'現在正在比，馬上看誰打誰。':`${d.getUTCMonth()+1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')} 開始，還可以報名。`}</p><div class="go"><a href="./cup.html?id=${encodeURIComponent(j.id)}">${j.live?'看現場比分':'我要報名'}</a><button type="button">先不要</button></div>`;
+    D.body.append(e);e.addEventListener('click',x=>{if(x.target===e||x.target.closest('button'))e.close()});e.addEventListener('close',()=>e.remove());try{localStorage.setItem('wanye:cupPop',k)}catch(x){}e.showModal()};setTimeout(go,1200)}
 function cup(){
-  let j=null;try{j=JSON.parse(set.cup_live||'null')}catch(e){}topIcon(j);const n=news();
+  let j=null;try{j=JSON.parse(set.cup_live||'null')}catch(e){}topIcon(j);cupPop(j);const n=news();
   if(!(j&&j.live)&&n&&n.at>seenNews()&&D.body.dataset.page!=='cup')j={news:n,id:1};
   const old=$('.pn-cup');if(!j||!j.id||D.body.dataset.page==='cup'){old?.remove();return}
   const d=new Date((j.start||0)+288e5),html=j.news?`<a href="./cup.html"><b>陀螺比賽公告</b><span>${esc(j.news.t)}</span><i>看比賽</i></a>`:`<a href="./cup.html?id=${encodeURIComponent(j.id)}"><b>${j.live?'陀螺比賽進行中':(esc(j.lv||'')||'陀螺比賽')+'報名中'}</b><span>${esc(j.name)}${j.live?'':`，${d.getUTCMonth()+1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`}</span><i>${j.live?'看誰打誰':'我要報名'}</i></a>`,head=$('.pn-japan:not(.pn-new)')||$('.pn-new')||$('.site-header');
@@ -199,7 +205,7 @@ async function ask(){
 if(old)old.live=old.at;
 ask();
 /* 錢包、付款欄位：每一頁都有 */
-if(!/^(cup-poster|cup-champ)$/.test(D.body.dataset.page||'')){const w=D.createElement('script');w.src='./wallet-v281431.js?v=281431a';w.async=true;D.head.append(w)}
+if(!/^(cup-poster|cup-champ)$/.test(D.body.dataset.page||'')){const w=D.createElement('script');w.src='./wallet-v281431.js?v=281432b';w.async=true;D.head.append(w)}
 D.addEventListener('visibilitychange',()=>{if(!D.hidden)ask()});setInterval(ask,180000);
 // 後來才長出來的連結（彈窗、購物車）也要用新網址
 D.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(a)for(const k in LINKS){const to=url(set[k]);if(to&&a.getAttribute('href').startsWith(LINKS[k])&&a.getAttribute('href')!==to){a.setAttribute('href',to);a.dataset.siteLink=k}}},true);

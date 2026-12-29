@@ -183,3 +183,10 @@ body[data-page=online] #productModal.product-modal:has(>.ok-sheet){inset:8px!imp
 @media(max-width:560px){.td-own2>div{grid-template-columns:36px minmax(0,1fr);padding:12px}.td-own2 svg{width:36px;height:36px}.td .td-own2 .td-btn{grid-column:1/-1;width:100%}}
 .td-many{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:14px 0}.td-many>b{flex:1 0 100%}.td-many>span:last-child{font-weight:700;font-size:18px}
 .dr-rnd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}.dr-tip{color:#4a5a86}.td-lucky .pn-step{vertical-align:middle}
+
+.ok-tab b{letter-spacing:0}@media(max-width:700px){.ok-tab b{font-size:15px!important;white-space:nowrap}}@media(max-width:374px){.ok-tab b{font-size:13.5px!important}}
+/* 倒數：上面說怎麼開，下面說還剩多久 */
+.ck{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;overflow:hidden;border-radius:12px;background:#eaf0fc;color:#1d2b4f}.ck>i{display:grid;place-items:center;padding:8px 12px;background:#0f7a55;color:#fff;font-style:normal;font-weight:700;font-size:14px;line-height:1.25;text-align:center}.ck>span{display:grid;gap:1px;padding:7px 12px}.ck small{font-size:13px;line-height:1.3;color:#4a5a86}.ok-clock .ck b,.td .td-clock .ck b{color:#a3480a;font-size:16px;line-height:1.25;white-space:nowrap}
+.td .td-clock:has(.ck){padding:0;background:none}.td .td-clock .ck b{font-size:19px}
+@media(max-width:700px){.td-head .ck{grid-template-columns:1fr}.td-head .ck>i{padding:5px 10px}.ok-grid[data-n=many] .ck{grid-template-columns:1fr}.ok-grid[data-n=many] .ck>i{padding:4px 8px;font-size:13px}.ok-grid[data-n=many] .ck>span{padding:6px 8px;text-align:center}.ok-grid[data-n=many] .ck b{font-size:15px!important}}
+.td-buy>div:last-child>h2:first-child{padding:0 44px}

@@ -15,6 +15,7 @@ D.head.insertAdjacentHTML('beforeend',`<style>
 @media(max-width:560px){.site-header .brand:has(~.head-actions .pn-coin) .sub{display:none}.pn-coin{margin-right:4px;padding:0 8px 0 5px;font-size:15px}.pn-coin i{display:none}.site-header:has(.pn-top) .brand .name{display:none!important}}@media(max-width:430px){.site-header:has(.pn-coin) .brand .name{display:none!important}}
 .pw{box-sizing:border-box;width:min(500px,100vw);max-width:none;max-height:calc(100dvh - 20px);margin:auto;padding:0;border:0;border-radius:24px;background:#f3f6fd;color:#1d2b4f;box-shadow:0 24px 70px rgba(10,18,48,.5);font:16px/1.6 system-ui,"Noto Sans TC",sans-serif;overflow:auto;overscroll-behavior:contain}.pw::backdrop{background:rgba(10,16,38,.6)}.pw *{box-sizing:border-box}.pw :is(h2,h3,p,ul){margin:0}.pw :is(button,input){font:inherit;color:inherit}
 .pw-top{position:relative;padding:20px 20px 22px;background:linear-gradient(120deg,#ffd95e,#f7a823);color:#4c2800}.pw-top h2{font-size:17px;color:inherit}.pw-top b{display:flex;align-items:center;gap:8px;margin-top:2px;font-size:36px;line-height:1.2}.pw-top b svg{width:36px;height:36px}.pw-top small{font-size:15px}.pw-x{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.55);font-size:22px!important;line-height:1;cursor:pointer}
+.pn-xw{position:sticky;top:0;z-index:9;height:0;text-align:right}.pn-x{position:relative;display:inline-grid;place-items:center;width:48px;height:48px;margin:10px 10px 0 0;padding:0;border:0;border-radius:50%;background:#1d2b4f!important;color:#fff!important;font:700 26px/1 system-ui!important;box-shadow:0 2px 8px rgba(10,18,48,.35)!important;cursor:pointer;touch-action:manipulation}.pn-x::after{content:"";position:absolute;inset:-10px}
 .pw-in{display:grid;gap:16px;padding:18px 20px 22px}.pw h3{font-size:17px;color:#1d2b4f}
 .pw-am{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pw-am button{min-height:60px;border:2px solid #cfdaf0;border-radius:14px;background:#fff;font-weight:700;font-size:19px;cursor:pointer}.pw-am button small{display:block;font-size:14px;font-weight:400;color:#56658a}.pw-am [aria-pressed=true]{border-color:#e39213;background:#fff6dd}
 .pw-own{display:flex;align-items:center;gap:10px}.pw-own input{flex:1;min-width:0;height:50px;padding:0 14px;border:2px solid #cfdaf0;border-radius:12px;background:#fff;font-size:18px}
@@ -36,7 +37,8 @@ input.pn-five::placeholder{color:transparent!important}input.pn-five:focus{outli
 #cartPayHow{display:grid!important;grid-template-columns:1fr!important;gap:8px}#cartPayHow[hidden]{display:none!important}#cartPayHow label{display:grid!important;grid-template-columns:44px minmax(0,1fr) 24px;align-items:center;gap:12px;min-height:66px;margin:0;padding:10px 14px;border:2px solid #cfdaf0;border-radius:16px;background:#fff;cursor:pointer}#cartPayHow label:has(:checked){border-color:#1d2b4f;background:#f2f6ff}#cartPayHow label:has(:disabled){opacity:.6}#cartPayHow input{order:3;width:22px;height:22px;margin:0;accent-color:#1d2b4f}#cartPayHow label::before{content:"匯款";display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#eaf0fc;color:#1d2b4f;font:800 14px/1.100 system-ui}#cartPayHow label:has([value=line])::before{content:"LINE\\A Pay";white-space:pre;text-align:center;background:#06c755;color:#fff;font-size:13px}#cartPayHow label:has([value=coin])::before{content:"幣";background:#ffd95e;color:#7a4200;font-size:20px}
 .cart-pay-summary{border-radius:16px!important;background:#1d2b4f!important;color:#fff!important;padding:14px 18px!important}.cart-pay-summary :is(span,strong){color:#fff!important}.cart-pay-summary strong{font-size:28px!important}
 </style>`);
-const dlg=D.createElement('dialog');dlg.className='pw';dlg.setAttribute('aria-label','頑夜幣儲值');D.body.append(dlg);
+const dlg=D.createElement('dialog');dlg.className='pw';dlg.setAttribute('aria-label','頑夜幣儲值');dlg.innerHTML='<div class="pn-xw"><button type="button" class="pn-x" data-pw="x" aria-label="關閉視窗">×</button></div><div class="pw-bd"></div>';D.body.append(dlg);
+/* 關閉鈕獨立一格，內容重畫時不會被換掉，任何時候都按得到 */const bd=dlg.lastChild;
 const ST={待付款:'等你付款',待確認:'店家確認中',已付款待發券:'已付款，處理中',已發券:'已入帳',已取消:'已取消',已退款:'已退款'};
 
 function chip(){
@@ -52,11 +54,11 @@ function refresh(full){
   return asking=rpc('linePayV281299',[{action:'wallet',full:!!full},t,dev()],40000).then(d=>{if(t!==tk()||!d||d.coin===undefined)return null;S={coin:d.coin,on:!!d.on,line:!!d.line};if(d.gold)G=d.gold;keep();chip();W.dispatchEvent(new CustomEvent('wanye:coin',{detail:S}));if(dlg.open)paint();return d}).catch(e=>{if(/登入|裝置/.test(fail(e))){S.coin=null;chip()}return null}).finally(()=>{asking=null});
 }
 const how=o=>o.how==='LINE Pay';
-function waiting(t){clearInterval(clock);t0=Date.now();dlg.innerHTML=`<div class="pw-wait"><i aria-hidden="true"></i><h3>${t}</h3><p role="status">已經收到，不用再按一次。</p></div>`;clock=setInterval(()=>{const p=$('.pw-wait p',dlg);if(!p)return clearInterval(clock);const s=Math.floor((Date.now()-t0)/1000);if(s>=6)p.textContent=`已經等 ${s} 秒，還在處理。付款頁打開之前不會扣款。`},1000)}
+function waiting(t){clearInterval(clock);t0=Date.now();bd.innerHTML=`<div class="pw-wait"><i aria-hidden="true"></i><h3>${t}</h3><p role="status">已經收到，不用再按一次。想先離開可以按右上角的 ×。</p></div>`;clock=setInterval(()=>{const p=$('.pw-wait p',dlg);if(!p)return clearInterval(clock);const s=Math.floor((Date.now()-t0)/1000);if(s>=6)p.textContent=`已經等 ${s} 秒，還在處理。付款頁打開之前不會扣款。`},1000)}
 function paint(){
   if(!dlg.open||busy==='go')return;const d=busy?' disabled':'',left=G&&G.cap?Math.max(0,G.cap-(G.used||0)):-1,over=left>=0&&n>left,typed=[...dlg.querySelectorAll('[data-pwf]')].map(f=>[f.dataset.pwf,f.l5.value]),act=D.activeElement,own=act&&act.name==='own';
   const od=G?G.orders.filter((o,i)=>o.status==='待付款'||o.status==='待確認'||i<4):[],bank=G&&G.orders.some(o=>o.status==='待付款'&&!how(o));
-  dlg.innerHTML=`<div class="pw-top"><h2>我的頑夜幣</h2><b>${COIN}${S.coin===null?'…':num(S.coin)}</b><small>1 頑夜幣＝NT$ 1，沒有使用期限</small><button type="button" class="pw-x" data-pw="x" aria-label="關閉">×</button></div><div class="pw-in">
+  bd.innerHTML=`<div class="pw-top"><h2>我的頑夜幣</h2><b>${COIN}${S.coin===null?'…':num(S.coin)}</b><small>1 頑夜幣＝NT$ 1，沒有使用期限</small></div><div class="pw-in">
   ${msg?`<p class="pw-m${bad?' bad':''}" role="${bad?'alert':'status'}">${esc(msg)}</p>`:''}${need?`<p><b>這次要 ${num(need)} 幣，還差 ${num(Math.max(0,need-(S.coin||0)))} 幣。</b>儲值後會帶你回去付款。</p>`:''}
   ${!tk()?'<p>登入會員就能儲值和使用頑夜幣。</p><a class="pw-b" style="display:grid;place-items:center;text-decoration:none" href="./member.html">登入會員</a>':!S.on?'<p>目前沒有開放儲值。手上的頑夜幣照常可以使用。</p>':`<h3>要儲值多少</h3><div class="pw-am">${[...new Set([need?Math.max(1,need-(S.coin||0)):0,100,300,500,1000,3000,5000].filter(Boolean))].slice(0,6).map(k=>`<button type="button" data-n="${k}" aria-pressed="${n===k}"${d}>${num(k)} 幣<small>NT$ ${num(k)}</small></button>`).join('')}</div><label class="pw-own">自己填<input name="own" type="number" inputmode="numeric" min="1" max="20000" value="${n}" aria-label="儲值金額"></label>
   ${over?`<p class="pw-m bad">每人每月最多儲值 NT$ ${num(G.cap)}，這個月還可以儲值 NT$ ${num(left)}。</p>`:''}
@@ -67,9 +69,9 @@ function paint(){
 }
 function open(want,ret){need=Math.max(0,Math.ceil(Number(want)||0));back=ret||location.pathname.split('/').pop()+location.search+location.hash;msg='';bad=false;busy='';if(need)n=Math.max(1,need-(S.coin||0));if(!dlg.open)dlg.showModal();paint();refresh(true)}
 async function call(p){busy=p.action;msg='';paint();try{const r=await rpc('storeGoldV281405',[tk(),dev(),p]);if(r.gold)G=r.gold;return r}catch(e){msg=fail(e);bad=true;return null}finally{busy='';paint()}}
-async function lp(id){busy='go';waiting('正在打開 LINE Pay');try{const d=await rpc('linePayV281299',[{action:'start',kind:'GT',ref:id},tk(),dev()],80000);if(!W.LPAY.go(d,back))location.href='./pay.html?o='+encodeURIComponent(d.id)}catch(e){clearInterval(clock);busy='';msg=fail(e)+' 還沒有扣款，可以再按一次。';bad=true;refresh(true);paint()}}
+async function lp(id){busy='go';waiting('正在打開 LINE Pay');try{const d=await rpc('linePayV281299',[{action:'start',kind:'GT',ref:id},tk(),dev()],80000);if(!dlg.open)return;if(!W.LPAY.go(d,back))location.href='./pay.html?o='+encodeURIComponent(d.id)}catch(e){clearInterval(clock);busy='';msg=fail(e)+' 還沒有扣款，可以再按一次。';bad=true;refresh(true);paint()}}
 dlg.addEventListener('click',async e=>{
-  if(e.target===dlg&&!busy)return dlg.close();const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(e.target===dlg)return dlg.close();const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.dataset.n){n=+b.dataset.n;rq='';msg='';return paint()}const a=b.dataset.pw,w=b.dataset.pay;
   if(a==='x')return dlg.close();if(a==='lp')return lp(b.dataset.id);
   if(a==='cancel'){if(!b.dataset.s){b.dataset.s=1;b.textContent='確定取消？';return}if(await call({action:'cancel',id:b.dataset.id})){msg='取消了。';bad=false;paint()}return}
@@ -77,11 +79,11 @@ dlg.addEventListener('click',async e=>{
     if(!(n>=1&&n<=20000)){msg='一次可以儲值 1 到 20,000。';bad=true;return paint()}
     rq=rq||'NC-'+Date.now()+'-'+Math.random().toString(36).slice(2);const line=w==='line',p={action:'buy',unit:'coin',qty:n,amount:n,pay:line?'line':'bank',adult:true,set:'',go:line,requestId:rq};
     if(!line){const r=await call(p);if(r){rq='';msg='訂單建立好了。請照下面的帳號匯款，再填後五碼。';bad=false;paint();$('.pw-bank',dlg)?.scrollIntoView({block:'center'})}return}
-    busy='go';waiting('正在打開 LINE Pay');try{const r=await rpc('storeGoldV281405',[tk(),dev(),p],80000);rq='';if(r.pay&&W.LPAY.go(r.pay,back))return;if(r.id&&!r.payErr)return lp(r.id);throw Error(r.payErr||'LINE Pay 沒有打開。')}catch(x){clearInterval(clock);busy='';msg=fail(x)+' 還沒有扣款。';bad=true;refresh(true);paint()}}
+    busy='go';waiting('正在打開 LINE Pay');try{const r=await rpc('storeGoldV281405',[tk(),dev(),p],80000);rq='';if(!dlg.open)return;if(r.pay&&W.LPAY.go(r.pay,back))return;if(r.id&&!r.payErr)return lp(r.id);throw Error(r.payErr||'LINE Pay 沒有打開。')}catch(x){clearInterval(clock);busy='';msg=fail(x)+' 還沒有扣款。';bad=true;refresh(true);paint()}}
 });
 dlg.addEventListener('change',e=>{if(e.target.name==='ad'){adult=e.target.checked;if(adult&&/勾選/.test(msg)){msg='';paint()}}if(e.target.name==='own'){n=Math.max(1,Math.min(20000,Math.floor(+e.target.value)||1));rq='';paint()}});
 dlg.addEventListener('submit',async e=>{e.preventDefault();const f=e.target.closest('[data-pwf]'),v=f.l5.value.trim();if(!/^\d{5}$/.test(v)){msg='後五碼要 5 個數字。';bad=true;return paint()}if(await call({action:'paid',id:f.dataset.pwf,last5:v})){msg='收到了。店家確認後就會入帳。';bad=false;paint()}});
-dlg.addEventListener('cancel',e=>{if(busy==='go')e.preventDefault()});dlg.addEventListener('close',()=>clearInterval(clock));
+dlg.addEventListener('close',()=>{clearInterval(clock);busy=''});
 
 /* 訂單用頑夜幣付。成功回傳結果；幣不夠就打開儲值窗口，回傳 null */
 async function pay(kind,ref,amount,ret){
