@@ -328,7 +328,7 @@ function kujiPublicCardV281127(raw){
     <div class="kf-note">${o.notes.join('')}</div>
     ${o.live?`<div class="kf-act"><button class="draw-cta" type="button" ${o.btn}</button><button class="draw-cta kf-live" type="button" data-live-draw="${esc(id)}" hidden>線上抽</button></div>`:`<button class="draw-cta ${o.btnCls||''}" type="button" ${o.btn}</button>`}
   </article>`;
-  const price=x.price?`<div class="draw-price">${money(x.price)} <small>/ 抽</small></div>`:'';
+  /* v28.14.46 今日優惠：店內抽才有，集單和紅包沒有 */const dl=mode==='normal'&&!x.closed&&!kujiIsRedPacketV281207(x)&&window.PN_DEAL&&PN_DEAL.has('k',id)?PN_DEAL.price('k',id,Number(x.price)):0,price=x.price?`<div class="draw-price">${dl?`<span class="dl-k"><del>${money(x.price)}</del> ${money(dl)} <small>/ 抽</small> <em>今日 ${PN_DEAL.rate()}</em></span>`:`${money(x.price)} <small>/ 抽</small>`}</div>`:'';
   if(kujiIsRedPacketV281207(x)){
     const liveMajorRate=hasRemain&&remain>0&&hasMajor?(major/remain*100):majorRate;
     return card({cls:' kuji-redpacket-card',cat:'redpacket',tag:x.closed?'活動已結束':'紅包活動',tagCls:'redpacket '+(x.closed?'closed':''),
@@ -347,6 +347,7 @@ function kujiPublicCardV281127(raw){
     notes:[pill(normalLastText)].concat(promos.map(p=>pill(Number(p.qty||0)+' 抽 '+money(p.totalPrice)))),btn:`data-kuji-rate-open="${esc(id)}">查看獎項配率`});
 }
 window.WANYE_KUJI_FIND=id=>findPublicKujiV281127(id);
+{let k='';window.addEventListener('wanye:deals',()=>{const n=JSON.stringify([PN_DEAL.data&&PN_DEAL.data.on,PN_DEAL.data&&PN_DEAL.data.k]);if(n===k)return;k=n;document.querySelectorAll('.kuji-fix').forEach(c=>{const b=c.querySelector('[data-kuji-rate-open]'),x=b&&findPublicKujiV281127(b.dataset.kujiRateOpen),e=c.querySelector('.kf-price');if(!x||!e)return;const t=document.createElement('div');t.innerHTML=kujiPublicCardV281127(x);const q=t.querySelector('.kf-price');if(q&&q.innerHTML!==e.innerHTML)e.innerHTML=q.innerHTML})})}
 function findPublicKujiV281127(id){return KUJI_PUBLIC_ITEMS_V281127.find(x=>String(x.id||'')===String(id||''))||null}
 function openKujiGroupV281127(id){
   const x=findPublicKujiV281127(id);if(!x)return toast('集單資料尚未載入');addGlobalUi();const modal=$('#productModal'),contact=readJson('wanye:memberContact',{})||{},target=Number(x.groupTargetQty||x.total||0),reserved=Number(x.groupReservedQty||0),remain=Math.max(0,target-reserved),price=Number(x.price||0);
@@ -622,7 +623,7 @@ function kujiRenderFilteredV281207(){
   if(fresh.length){official=official.filter(x=>!fresh.includes(x));custom=custom.filter(x=>!fresh.includes(x))}
   if(grid)grid.innerHTML=
     (fresh.length?kujiOverviewSectionV281207('fresh','新上架','NEW','最近開的套組。',fresh,''):'')+
-    (redpacket.length?kujiOverviewSectionV281207('redpacket','紅包一番賞','RED ENVELOPE KUJI','紅包活動專區，不公開單抽金額，只顯示即時配率與紅包總數。',redpacket,''):'')+
+    (redpacket.length?kujiOverviewSectionV281207('redpacket','紅包一番賞','RED ENVELOPE KUJI','所有紅包套組共用一個紅包池，抽到哪一套當場揭曉。',redpacket,''):'')+
     (cut&&!group.length?'':kujiOverviewSectionV281207('group','集單抽','GROUP KUJI','目前開放跟單的套組，直接查看價格、名額與集單進度。',group,'目前沒有公開中的集單抽'))+
     ((cut||fresh.length)&&!official.length?'':kujiOverviewSectionV281207('official','官方套','OFFICIAL ICHIBAN KUJI','官方一番賞配率，直接查看剩餘抽數、已抽數與大賞狀況。',official,'目前沒有公開中的官方套'))+
     ((cut||fresh.length)&&!custom.length?'':kujiOverviewSectionV281207('custom','自製套','PLAY NIGHT CUSTOM KUJI','自製套／工作室套配率，與官方套分開顯示。',custom,'目前沒有公開中的自製套'));

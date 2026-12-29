@@ -7,7 +7,7 @@ const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},put=(k
 const token=()=>get('wanye:memberToken'),device=()=>get('wanye:deviceId'),DEAD=/登入(已)?(失效|過期)|重新登入|裝置/,FLAG='wanye:live',READY='wanye:liveReady',DONE=['已完成','已取消','已婉拒','已逾時','已退款'],p2=n=>String(n).padStart(2,'0');
 let lineOn=false,pub=null,mine=null,sure=false,wished={},skew=0,busy=false,msg='',bad=false,openId='',n=1,ship='到店取貨',addr='',five='',pubAt=0,askAt=0,sig='',title='',dead='',asked=0;
 const authed=()=>!!token()&&token()!==dead,now=()=>Date.now()+skew,left=t=>{const s=Math.max(0,Math.ceil((t-now())/1000));return Math.floor(s/60)+' 分 '+p2(s%60)+' 秒'};
-const find=id=>id==='RED'?(pub&&pub.pool)||null:window.WANYE_KUJI_FIND&&window.WANYE_KUJI_FIND(id);
+/* 今日優惠的套組，線上抽也是同樣的價格 */const cut=x=>{if(!x||!window.PN_DEAL||!PN_DEAL.has('k',x.id))return x;const n=PN_DEAL.price('k',x.id,Number(x.price));return n<x.price?{...x,price:n}:x},find=id=>id==='RED'?(pub&&pub.pool)||null:cut(window.WANYE_KUJI_FIND&&window.WANYE_KUJI_FIND(id));
 const active=()=>!!mine&&!DONE.includes(mine.st),follow=()=>active()||!!(mine&&mine.owes),can=id=>!!pub&&pub.on&&pub.until>now()&&pub.ids.includes(id),seeBtn=id=>id==='RED'?!!(pub&&pub.ready&&pub.pool):!!id&&(pub?pub.ready&&!(pub.off||[]).includes(id):get(READY)==='1');
 D.head.insertAdjacentHTML('beforeend',`<style>
 .kf-act{align-self:end;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;margin-bottom:14px!important;margin-top:10px!important}#kujiRateGrid .kuji-fix .kf-act .draw-cta{margin:0!important;width:100%!important;padding-left:4px!important;padding-right:4px!important;white-space:nowrap}.kf-act:has(>[data-live-draw][hidden]){grid-template-columns:1fr}
@@ -63,7 +63,7 @@ function body(){
     return `<h3>店家目前沒有在線上</h3><p class="set">${esc(x.name||x.title)}</p><p>可以先通知店家你想抽。店家上線後會用 LINE 跟你聯絡，現在不用付款。</p>${e}<button class="go" type="button" data-lx="wish"${off}>${busy?'通知中…':'通知店家，我想抽'}</button><button class="no" type="button" data-lx="close">關閉</button>`;
   }
   return `${intro}<div class="step"><button type="button" data-lx="less" aria-label="少一抽">−</button><b>${n} 抽</b><button type="button" data-lx="more" aria-label="多一抽">+</button><span class="sum">${nt(price(x))}</span></div>
-<div class="way">${['到店取貨','寄送'].map(w=>`<button type="button" data-way="${w}" aria-pressed="${ship===w}">${w}</button>`).join('')}</div>${ship==='寄送'?`<label>收件人、電話、地址或超商門市<textarea id="lvAddr" rows="2" maxlength="200">${esc(addr)}</textarea></label>`:''}
+<div class="way">${(pub.ship?['到店取貨','超商取貨','宅配']:['到店取貨','寄送']).map(w=>`<button type="button" data-way="${w}" aria-pressed="${ship===w}">${w}${pub.ship&&w!=='到店取貨'?`<br>運費 ${nt(w==='宅配'?pub.ship.home:pub.ship.cvs)}`:''}</button>`).join('')}</div>${pub.ship&&ship!=='到店取貨'?'<p>運費等寄出的時候再收，不用現在付。</p>':''}${ship!=='到店取貨'?`<label>收件人、電話、地址或超商門市<textarea id="lvAddr" rows="2" maxlength="200">${esc(addr)}</textarea></label>`:''}
 ${pub.note?`<p>${esc(pub.note)}</p>`:''}<p>${pub.wait?`現在有 ${pub.wait} 位在前面，呼叫後要排隊。`:''}店家抽到什麼就是什麼，開抽後不能退換。</p>${e}<button class="go" type="button" data-lx="call"${off}>${busy?'呼叫中…':'呼叫店家'}</button>`;
 }
 function paint(force){
@@ -73,7 +73,7 @@ function paint(force){
   marks();
 }
 function marks(){
-  D.querySelectorAll('[data-live-draw]').forEach(b=>{const h=!seeBtn(b.dataset.liveDraw);if(b.hidden!==h)b.hidden=h});
+  D.querySelectorAll('[data-live-draw]').forEach(b=>{const h=!seeBtn(b.dataset.liveDraw);if(b.hidden!==h)b.hidden=h;if(b.dataset.liveDraw==='RED'&&pub&&pub.pool){const q=`線上抽紅包　${nt(pub.pool.price)}／抽`;if(b.textContent!==q)b.textContent=q}});
   let o=$('.lv-note');if(!pub||!pub.ready){o&&o.remove();return}
   if(!o){o=D.createElement('div');o.className='lv-note';grid.before(o)}
   const on=pub.on&&pub.until>now(),t=`<i aria-hidden="true"></i><b>${on?'店家在線上，現在可以線上抽':'線上抽：店家目前不在線上'}</b><span>${on?(pub.wait?`前面有 ${pub.wait} 位。`:'')+'選一套按「線上抽」，跟店家視訊看現場抽。':'按「線上抽」可以先通知店家你想抽。'}</span>`;
@@ -101,7 +101,7 @@ D.addEventListener('click',e=>{
   if(a==='less'||a==='more'){const x=find(openId);n=Math.max(1,Math.min(room(x),n+(a==='more'?1:-1)));return paint(true)}
   if(a==='sure'){sure=true;return paint(true)}
   if(a==='wish')return void ask({action:'wish',id:openId});
-  if(a==='call'){const x=find(openId);if(ship==='寄送'&&addr.trim().length<6){msg='請填寄送資料：收件人、電話、地址或超商門市。';return paint(true)}return void ask({action:'call',id:openId,n,sum:price(x),ship,addr})}
+  if(a==='call'){const x=find(openId);if(ship!=='到店取貨'&&addr.trim().length<6){msg='請填寄送資料：收件人、電話、地址或超商門市。';return paint(true)}return void ask({action:'call',id:openId,n,sum:price(x),ship,addr})}
   if(a==='cancel'){if(confirm('要取消這次線上抽嗎？如果已經匯款，請不要取消，改填後五碼。'))ask({action:'cancel',id:mine.id});return}
   if(a==='line'){busy=true;paint(true);window.LPAY.__w=window.LPAY.__w||0;WANYE_RPC.write('linePayV281299',[{action:'start',kind:'LV',ref:mine.id},token(),device()],80000).then(d=>{if(!LPAY.go(d,'kuji.html'))location.href='./pay.html?o='+encodeURIComponent(d.id)}).catch(x=>{busy=false;msg=(x.message||'LINE Pay 沒有打開。')+' 還沒有扣款。';paint(true)});return}
   if(a==='coin'){busy=true;paint(true);PN_WALLET.pay('LV',mine.id,mine.sum,'kuji.html').then(d=>{busy=false;if(d)ask();else paint(true)}).catch(x=>{busy=false;msg=x.message||'沒有付成功。';paint(true)});return}

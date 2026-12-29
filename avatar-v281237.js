@@ -613,7 +613,11 @@ document.addEventListener('click',e=>{
   if(b=q('[data-item]')){const it=BY[b.dataset.item];if(/^(kind|acc|room)$/.test(it.slot)){if(own(it.id))return say(it.slot!=='kind'?'已經有了，可以在「我的寵物」換上。':'你已經有這種寵物了。');return openBuy(it.id)}look={...look,[it.slot]:it.id};wearSoon();paint();$('avGrid').querySelector(`[data-item="${it.id}"]`)?.focus();return}
   if(q('#avRandom')){const rd=n=>Math.floor(Math.random()*n),n={gender:look.gender,hat:'hat.none',back:'back.none',hand:'hand.none'};['race','hair','outfit'].forEach(k=>{const l=mine(k);n[k]=l[rd(l.length)].id});look=orderLook({...n,hairC:rd(10),skin:rd(10)<8?rd(2):rd(4),eye:rd(5),face:rd(4),cloth:rd(10),cloth2:rd(10)});hand98=true;clearTimeout(wearT);wearT=0;paint();return}
   if(q('[data-final]')){const d=$('avFinalPic');tex(doll(look),d);$('avFinalText').textContent=[N.GENDER[look.gender],BY[look.race].name,BY[look.hair].name,BY[look.outfit].name].join('、');$('avFinalErr').hidden=true;$('avFinal').showModal();return}
-  if(q('[data-final-ok]')){const b=q('[data-final-ok]');b.disabled=true;b.textContent='選定中…';send('make','createMyAvatarV281239',[look],'角色選定了，歡迎加入。',{kind:'make',title:'角色誕生中',icon:tex(doll(look)),pace:3000,min:2300,lines:['正在準備你的身體…','幫你穿上衣服…','跟村民介紹你…','快好了！'],end:()=>({title:'歡迎來到頑夜村！',text:'先去孵你的免費寵物蛋，再玩今天的刮刮樂。',frames:[0,1].map(i=>tex(doll(look,i))),button:'進村'})}).then(ok=>{b.disabled=false;b.textContent='確定，就用這個角色';if(ok){$('avFinal').close();setTimeout(()=>ST.openGuide(true),600);tab='pet';history.replaceState(null,'','#pet');paint();scrollTo(0,0)}else if(!authed())$('avFinal').close();else{$('avFinalErr').textContent=lastErr;$('avFinalErr').hidden=false}});return}
+  if(q('[data-final-ok]')){const b=q('[data-final-ok]');b.disabled=true;$('avFinal').close();const day=new Date(Date.now()+288e5).toISOString().slice(0,10);try{localStorage.setItem('wanye:nkAsk',day)}catch(e){}
+    /* 角色在背景存，馬上接著取名字，不用等 */const L={...look},go=send('make','createMyAvatarV281239',[L],'角色選定了，歡迎加入。').then(ok=>{b.disabled=false;if(ok){try{localStorage.removeItem('wanye:newbie')}catch(e){}}return ok});
+    NICK.open({created:true,nick:'',tickets:0,sell:false},{pic:tex(doll(L)),before:()=>go,say,done:r=>{if(data){data.nick=r.name;if(r.points!==undefined)data.points=r.points}paint();pushSoon(0,true)}});
+    const nk=document.querySelector('dialog.nk'),shut=new Promise(f=>nk?nk.addEventListener('close',f,{once:true}):f());
+    Promise.all([go,shut]).then(([ok])=>{if(ok){tab='pet';history.replaceState(null,'','#pet');paint();scrollTo(0,0);setTimeout(()=>ST.openGuide(true),500);softRefresh()}else if(authed()){if(nk&&nk.open)nk.close();$('avFinalErr').textContent=lastErr;$('avFinalErr').hidden=false;$('avFinal').showModal()}});go.then(ok=>{if(!ok&&nk&&nk.open)nk.close()});return}
   if(q('[data-undo]')){if(tryList().length){const v=JSON.parse(saved);look={...look};['race','hair','outfit','hat','back','hand'].forEach(k=>{if(!own(look[k]))look[k]=v[k]})}else look=JSON.parse(saved);hand98=false;clearTimeout(wearT);wearT=0;paint();return}
   if(q('[data-save]')){if(!authed()){location.href='./member.html?next=look';return}saveLook();bar();return}
   if(b=q('[data-buy]'))return openBuy(b.dataset.buy);
@@ -636,6 +640,8 @@ $('avSeason').addEventListener('submit',e=>{if(!e.target.matches('[data-visit]')
 let later=0;window.addEventListener('wanye:tasks-changed',()=>{clearTimeout(later);later=setTimeout(()=>{if(busy||flying.size)return;extra=null;refresh()},900)});
 
 try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.token===token()&&c.data&&c.data.look)take(c.data)}catch(e){}
+/* v28.14.79 剛註冊、還沒有角色的人：不等後台，馬上出現選角畫面。後台回來如果其實有角色，會自動換成村子 */
+if(!data&&authed())try{const m=JSON.parse(localStorage.getItem('wanye:memberCache')||'null'),v=m&&m.data&&m.data.memberCenter&&m.data.memberCenter.village;if(localStorage.getItem('wanye:newbie')===token()||v&&v.created===false&&m.memberToken===token()){data={ok:true,member:true,name:'',points:0,nick:null,created:false,look:{...START},owned:[],pets:[],petId:'',egg:null,bag:null,box:null,craft:null,hunt:false,shopOpen:false,shop:[],guess:1};shop=[];ready=true}}catch(e){}
 if(window.POND)POND.mount(document.querySelector('.av-view'),ok=>{if(!ok)return say('這個位置有人了，選旁邊的。',1);snd('step');pushSoon(60)});
 ISLAND.mount($('avScene'),id=>{
   pushSoon(120);

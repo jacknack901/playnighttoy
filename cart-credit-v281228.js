@@ -23,7 +23,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 
 function paint(){
   const shell=$('#cartCheckout .cart-checkout-shell'),plan=shell&&$('.cart-plan',shell);if(!plan)return;
-  const c=credit(),sum=total(),was=$('#cartCreditPick')?.checked;let box=$('.cart-credit',shell),html='',ok=false;
+  const c=credit(),sum=total()+(window.CART_SHIP&&CART_SHIP()?CART_SHIP().fee:0),was=$('#cartCreditPick')?.checked;let box=$('.cart-credit',shell),html='',ok=false;
   if(window.CART_HAS_DIRECT&&CART_HAS_DIRECT())html='';   // 購物車有現貨就要先付款，不出現「先不付款」
   else if(!token()||expired===token())html='<b>銀牌會員開始可以先不付款</b><small><a href="./member.html">登入會員</a>，看你的預購額度。</small>';
   else if(!c)html=live===false?'':'<small>正在確認你的預購額度…</small>';
@@ -54,11 +54,12 @@ function requestId(sig){
 }
 async function submit(btn){
   if(busy)return;
-  const msg=$('#cartCheckoutMsg'),list=ids(),sum=total(),note=$('#cartOrderNote')?.value.trim()||'';
+  const sh=window.CART_SHIP&&CART_SHIP(),msg=$('#cartCheckoutMsg'),list=ids(),sum=total()+(sh?sh.fee:0),note=$('#cartOrderNote')?.value.trim()||'';
   const say=(t,c)=>{if(msg){msg.className='cart-checkout-msg'+(c?' '+c:'');msg.textContent=t}};
+  if(sh&&sh.err){$('#cartShipTo')?.focus();return say(sh.err,'error')}
   busy=true;btn.disabled=true;btn.textContent='訂單處理中，請勿重複點擊…';say('正在建立預購單，請不要關閉這一頁。');
   try{
-    const r=await WANYE_RPC.write('submitShopCartCreditV281228',[{cartRequestId:requestId(JSON.stringify([list,sum,note])),note,expectedTotal:sum,items:list.map(id=>({productId:id,qty:1,variantName:''}))},token(),device()],60000);
+    const r=await WANYE_RPC.write('submitShopCartCreditV281228',[{cartRequestId:requestId(JSON.stringify([list,sum,note,...(sh?[sh.way,sh.to]:[])])),note,expectedTotal:sum,...(sh?{ship46:1,deliveryMethod:sh.way,shipTo:sh.to,shipFee:sh.fee}:{}),items:list.map(id=>({productId:id,qty:1,variantName:''}))},token(),device()],60000);
     pending=null;localStorage.removeItem('wanye:cartCreditPending');live=r.credit||null;liveToken=token();
     list.forEach(id=>document.querySelector(`#cartList [data-cart-remove="${CSS.escape(id)}"]`)?.click());
     const oid=esc(r.cartId||''),box=$('#cartCheckout');
@@ -70,7 +71,7 @@ async function submit(btn){
 }
 // 比各頁原本的 document 監聽先收到；只有選了額度才攔下來
 window.addEventListener('click',e=>{const b=e.target.closest?.('[data-cart-submit]');if(b&&$('#cartCreditPick')?.checked){e.preventDefault();e.stopImmediatePropagation();submit(b)}},true);
-document.addEventListener('change',e=>{if(e.target.name==='cartPaymentPlan'){const s=$('#cartCheckout .cart-checkout-shell');if(s)s.dataset.picked='1';use(e.target.value==='credit')}});
+document.addEventListener('change',e=>{if(e.target.name==='cartShip')setTimeout(paint);if(e.target.name==='cartPaymentPlan'){const s=$('#cartCheckout .cart-checkout-shell');if(s)s.dataset.picked='1';use(e.target.value==='credit')}});
 let shown=null,seen='';
 new MutationObserver(()=>{
   const shell=$('#cartCheckout .cart-checkout-shell'),key=$('#cartTotal')?.textContent||'';

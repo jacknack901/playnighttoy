@@ -41,7 +41,8 @@ if(!S.deviceId){S.deviceId='web_'+Math.random().toString(36).slice(2)+Date.now()
 const mocks=[{id:'m1',name:'Pokémon Center 原創商品',price:1280,category:'娃娃',tags:'寶可夢 Pokémon',isNew:true,type:'預購'},{id:'m2',name:'航海王 景品公仔',price:880,category:'景品',tags:'航海王',isNew:true,type:'預購'},{id:'m3',name:'人氣 PVC 收藏公仔',price:3980,category:'PVC',tags:'PVC',type:'預購'}];
 function esc(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 const isAskV281299=p=>!!(window.WANYE_ASK&&WANYE_ASK.is(p));
-function priceV281299(p){return isAskV281299(p)?WANYE_ASK.label:money(p.price)}
+const unitV281446=p=>window.PN_DEAL&&/直購|現貨/.test(String(p?.type||''))?PN_DEAL.price('p',productId(p),Number(p.price||0)):Number(p?.price||0);
+function priceV281299(p){if(isAskV281299(p))return WANYE_ASK.label;const n=unitV281446(p);return n<Number(p.price||0)?`<del style="color:#6a7690;font-size:.72em;font-weight:500">${money(p.price)}</del> <b style="color:#c8242f">${money(n)}</b>`:money(p.price)}
 function money(v){return 'NT$ '+Math.round(Number(v||0)).toLocaleString('zh-TW')}
 function productId(p){return String(p?.id||p?.productId||p?.row||p?.name||'')}
 function rawImg(p){return p&&(p.imageUrl||p.image||p.cover||p.thumbnail)||''}
@@ -634,6 +635,7 @@ async function memberRegister(){
     localStorage.removeItem('wanye:memberDeviceOverrideV281106');
     S.memberToken=r.memberToken||r.token||'';
     if(S.memberToken)localStorage.setItem('wanye:memberToken',S.memberToken);
+    if(r.created!==false)try{localStorage.setItem('wanye:newbie',S.memberToken)}catch(e){}/* 進頑夜村馬上選角，不用等後台 */
     keepLineV281294(lineId,true);localStorage.removeItem('wanye:referral');MEMBER_VIEW='profile';
     persistMember(r,{name:r.data.profile.name||name,phone,lineId});
     MEMBER_SESSION_CONFIRMED=true;
