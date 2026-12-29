@@ -173,6 +173,12 @@ const SY_STEP_V281300 = [
   ['win', 15, { cap: 4 }], ['crops', 12, { g: 240, fert: 5 }], ['gems', 5, { cap: 4 }], ['deep', 30, { g: 300 }], ['stage', 100, { cap: 10, gst: 1, bag: [['use.g4', 1], ['boxkey', 3]] }]
 ];
 const SY_TITLE_V281300 = [['new', '新來的村民', 'stage', 0, 0], ['walk', '夜路旅人', 'stage', 10, 0], ['brave', '勇敢的冒險者', 'stage', 30, 1], ['slayer', '魔物剋星', 'stage', 60, 2], ['legend', '夜之傳說', 'stage', 100, 3], ['seed', '菜鳥農夫', 'farm', 3, 0], ['farmer', '黃金農夫', 'farm', 10, 1], ['lord', '大地領主', 'farm', 25, 3], ['digger', '地底探險家', 'deep', 15, 1], ['abyss', '深淵行者', 'deep', 60, 3], ['coiner', '翻面高手', 'ring', 10, 1], ['flipper', '逆轉之王', 'ring', 30, 3], ['hoard', '收藏家', 'coins', 15, 1], ['museum', '館長', 'relics', 24, 3], ['fighter', '鬥技新星', 'win', 5, 0], ['duelist', '百戰好手', 'win', 30, 2], ['champ', '不敗鬥神', 'win', 100, 3], ['loyal', '每天都來', 'signs', 14, 1], ['resident', '村裡的老面孔', 'signs', 56, 2], ['kind', '好鄰居', 'hearts', 50, 1], ['love', '人氣王', 'hearts', 200, 2], ['story', '故事裡的人', 'story', 15, 1], ['hero', '頑夜的英雄', 'story', 35, 3], ['jewel', '寶石工匠', 'gems', 6, 2], ['master', '成就大師', 'medal', 40, 3]];
+const SY_SIDE_V281441 = [
+  ['fav', 1, { g: 80 }], ['fish', 10, { cap: 1 }], ['temple', 1, { fert: 4 }], ['topw', 3, { g: 120 }], ['xmc', 1, { cap: 2, bag: [['use.g3', 1]] }],
+  ['cards', 10, { g: 140 }], ['pet', 1, { fert: 5 }], ['win', 3, { cap: 2 }], ['stage', 25, { g: 180 }], ['meet', 1, { cap: 3, bag: [['boxkey', 1]] }],
+  ['topw', 15, { g: 200 }], ['temple', 5, { cap: 2 }], ['ring', 6, { fert: 6 }], ['fish', 60, { g: 240 }], ['stage', 40, { cap: 4, bag: [['mat.star', 2]] }],
+  ['cards', 30, { cap: 3 }], ['fav', 6, { g: 260, fert: 4 }], ['xmc', 12, { cap: 4 }], ['farm', 6, { g: 280 }], ['stage', 55, { cap: 6, bag: [['mat.moon', 1], ['use.g4', 1]] }]
+];
 const CG_PACK_V281400 = 60;
 const CG_PLAY_V281400 = 20;
 const CG_FREE_V281400 = 3;
@@ -867,7 +873,7 @@ function dyDone_V281298_(ss, memberId, s) {
   return o;
 }
 function dyPoints_V281298_(o) { return Math.min(100, DY_TASK_V281298.reduce(function (n, t) { return n + ((o[t[0]] || 0) >= t[2] ? t[3] : 0); }, 0)); }
-function dyValue_V281298_(s) { const g = Object.keys(s.gi).concat(s.gs).reduce(function (n, k) { return Math.max(n, Number(String(k).split('.')[1]) || 0); }, 0); return { stage: s.st, level: s.lv, deep: (s.m || {}).d || 1, farm: fmLevel_V281298_(s.fm.x).lv, reaps: s.fm.rp, orders: s.fm.on, coins: Object.keys(s.rc.o).length, ring: s.rc.st, gems: g, signs: s.dy.n, relics: Object.keys((s.m || {}).rl || {}).length, crops: Object.keys(s.fm.gr || {}).length, duel: s.rc.ds || 0, win: (s.so || {}).pw || 0, hearts: (s.so || {}).hc || 0, story: (s.sy || {}).n || 0, medal: Object.keys(s.dy.ac || {}).reduce(function (n, k) { return n + s.dy.ac[k]; }, 0) }; }
+function dyValue_V281298_(s) { const g = Object.keys(s.gi).concat(s.gs).reduce(function (n, k) { return Math.max(n, Number(String(k).split('.')[1]) || 0); }, 0); return Object.assign({ stage: s.st, level: s.lv, deep: (s.m || {}).d || 1, farm: fmLevel_V281298_(s.fm.x).lv, reaps: s.fm.rp, orders: s.fm.on, coins: Object.keys(s.rc.o).length, ring: s.rc.st, gems: g, signs: s.dy.n, relics: Object.keys((s.m || {}).rl || {}).length, crops: Object.keys(s.fm.gr || {}).length, duel: s.rc.ds || 0, win: (s.so || {}).pw || 0, hearts: (s.so || {}).hc || 0, story: (s.sy || {}).n || 0, medal: Object.keys(s.dy.ac || {}).reduce(function (n, k) { return n + s.dy.ac[k]; }, 0), xmc: (s.so || {}).xc || 0, fish: 0, temple: 0, topw: 0, cards: 0, pet: 0, fav: 0, meet: 0 }, (s.sy || {}).f || {}); }
 function dyAch_V281298_(i) { return i % 3 === 2 ? { g: 120, cap: 3 } : i % 3 === 1 ? { cap: 2, fert: 3 } : { g: 90, cap: 1, fert: 1 }; }
 function dyView_V281298_(s) {
   const d = s.dy, v = dyValue_V281298_(s);
@@ -931,10 +937,12 @@ function pvTurn_V281300_(g, a, b) {
 }
 function guStone_V281401_(s) { const y = s.sy || {}, n = y.n || 0; return Math.max(0, SY_STEP_V281300.slice(0, n).reduce(function (a, x) { return a + (x[2].gst || 0); }, 0) - (y.gu || 0)); }
 function guStoneAt_V281401_(s) { const n = (s.sy || {}).n || 0; for (let i = n; i < SY_STEP_V281300.length; i++) if (SY_STEP_V281300[i][2].gst) return i + 1; return 0; }
-function syView_V281300_(s) { const v = dyValue_V281298_(s), n = (s.sy || {}).n || 0; return { n: n, gst: guStone_V281401_(s), gat: guStoneAt_V281401_(s), total: SY_STEP_V281300.length, step: SY_STEP_V281300.map(function (x) { return x; }), v: v, t: (s.sy || {}).t || '', titles: SY_TITLE_V281300.map(function (t) { return t.concat([v[t[2]] >= t[3] ? 1 : 0]); }) }; }
+function syView_V281300_(s) { const y = s.sy || {}, v = dyValue_V281298_(s), n = y.n || 0; return { n: n, gst: guStone_V281401_(s), gat: guStoneAt_V281401_(s), total: SY_STEP_V281300.length, step: SY_STEP_V281300.map(function (x) { return x; }), v: v, t: y.t || '', b: y.b || 0, side: SY_SIDE_V281441, ht: y.ht || 0, titles: SY_TITLE_V281300.map(function (t) { return t.concat([v[t[2]] >= t[3] ? 1 : 0]); }).concat((y.h || []).map(function (h) { return [h[0], h[1], 'hide', h[2], h[3], 1]; })) }; }
 function syDo_V281300_(ss, memberId, s, hc, a, p, rnd, res, out) {
   const y = s.sy = Object.assign({ n: 0, t: '' }, s.sy);
   if (a === 'next') { if (Number(p.n) !== y.n) throw new Error('這一段已經完成了。'); const x = SY_STEP_V281300[y.n]; if (!x) throw new Error('目前的劇情都完成了，等下一章。'); const v = dyValue_V281298_(s)[x[0]] || 0; if (v < x[1]) throw new Error('還沒完成，現在是 ' + v + ' / ' + x[1] + '。'); y.n++; vxGive_V281298_(s, hc, x[2], out, res); if (x[2].gst) res.gst = (res.gst || 0) + x[2].gst; }
+  else if (a === 'side') { const i = y.b || 0; if (Number(p.n) !== i) throw new Error('這一段已經完成了。'); const x = SY_SIDE_V281441[i]; if (!x) throw new Error('店長的委託都完成了，等下一批。'); const v = dyValue_V281298_(s)[x[0]] || 0; if (v < x[1]) throw new Error('還沒完成，現在是 ' + v + ' / ' + x[1] + '。'); y.b = i + 1; vxGive_V281298_(s, hc, x[2], out, res); }
+  else if (a === 'title' && (y.h || []).some(function (h) { return h[0] === cleanText_(p.id); })) y.t = cleanText_(p.id);
   else if (a === 'title') { const id = cleanText_(p.id), t = SY_TITLE_V281300.filter(function (x) { return x[0] === id; })[0]; if (id && (!t || !(dyValue_V281298_(s)[t[2]] >= t[3]))) throw new Error('還沒有拿到這個稱號。'); y.t = id; }
   else throw new Error('請重新整理後再試一次。');
 }

@@ -34,7 +34,7 @@ let px=null;
 function pics(){
   const list=[...root().querySelectorAll('[data-px]'),...document.querySelectorAll('.td-show [data-px]')];if(!list.length)return;
   const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
-  px=px||(window.PX_THUMB?Promise.resolve():load('./pixel-avatar-v281237.js?v=281449a').then(()=>load('./pixel-icons-v281244.js?v=281429b')));
+  px=px||(window.PX_THUMB?Promise.resolve():load('./pixel-avatar-v281237.js?v=281450a').then(()=>load('./pixel-icons-v281244.js?v=281429b')));
   px.then(()=>list.forEach(c=>{try{window.PX_THUMB(c.dataset.px,c)}catch(e){}})).catch(()=>{px=null});
 }
 
