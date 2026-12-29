@@ -75,3 +75,4 @@ body .av .g-menu :is(.g-n,.tc-n.g-n){position:absolute;right:-4px;top:-5px;displ
 
 body .av .g-menu a[hidden]{display:none!important}
 body .av .g-lang{position:absolute;left:10px;top:132px;z-index:6;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:13px;background:rgba(20,32,66,.88);color:#fff;box-shadow:0 0 0 2px #fff;cursor:pointer}@media(min-width:700px){body .av .g-lang{top:66px}}@media(min-width:1025px){body .av .g-lang{display:none}}body:not(.g-home) .av .g-lang{top:10px}
+body .av .g-menu a{-webkit-text-stroke:.55px currentColor}
