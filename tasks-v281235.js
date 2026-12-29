@@ -59,6 +59,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .tc-low[aria-current] i{background:#11275c;border-color:#ffd768}body[data-page=avatar] .tc-low i{top:-7px;width:36px;height:36px;margin-left:-18px;border-width:2px;box-shadow:none}body[data-page=avatar] .tc-low .tc-house{width:28px;height:28px;margin-top:-2px}body[data-page=avatar] .tc-low .tc-n{top:-9px}
 .tc-hero{display:block;margin:14px 0;border:3px solid #11275c;border-radius:16px;overflow:hidden;background:#8fd6f2 url(./assets/village-scene-281297.png) right -8px bottom/auto 100% no-repeat;image-rendering:auto;color:#fff!important;text-decoration:none}.tc-hero>div{box-sizing:border-box;width:min(56%,520px);min-height:168px;padding:16px 18px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;background:#11275c}.tc-hero h2{margin:0;font-size:26px;line-height:1.2;color:#fff}.tc-hero p{margin:0;font-size:15px;line-height:1.55;color:#dbe5fb}.tc-go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:#ffd768;color:#11275c;font-size:16px;font-weight:900}
 @media(min-width:1025px) and (max-width:1200px){.site-header .store-btn{display:none!important}}
+.tc-hero .tc-two{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.tc-hero .tc-go{text-decoration:none!important;color:#1d2b4f!important}.tc-hero .tc-go.b{background:none!important;box-shadow:inset 0 0 0 2px #fff!important;color:#fff!important}
 @media(min-width:760px){.tc-hero{background-position:right 40%;background-size:max(51%,450px) auto}.tc-hero>div{width:50%;min-height:210px;padding:22px 30px}.tc-hero h2{font-size:34px}.tc-hero p{font-size:17px}}
 .tc-hero:focus-visible,.tc-low:focus-visible{outline:3px solid #7ea4f0;outline-offset:2px}
 </style>`);
@@ -74,7 +75,7 @@ function mount(){
   // 首頁輪播下方的村莊橫幅
   const top=$('#homeBannerShell');
   if(top&&!$('.tc-hero')){let done=false;try{done=JSON.parse(localStorage.getItem('wanye:play')||'{}').day===new Date(Date.now()+288e5).toISOString().slice(0,10)}catch(e){}
-    top.insertAdjacentHTML('afterend',`<a class="tc-open tc-hero" href="${HOME}#today"><div><h2>頑夜村</h2><p>${done?'今天玩過了。晚上 8 點回來看猜商品的答案。':'免費刮刮樂、陀螺挑戰 Boss，集碎片換店裡的真商品。'}</p><span class="tc-go">${done?'回到村裡':'進村玩今天的'}</span></div></a>`)}
+    top.insertAdjacentHTML('afterend',`<div class="tc-hero"><div><h2>頑夜村</h2><p>走進遊戲世界，和線上的玩家一起打怪、開寶箱。店裡的折扣券也在裡面。</p><p class="tc-two"><a class="tc-go" href="${HOME}#world">進入遊戲世界</a><a class="tc-open tc-go b" href="${HOME}#today">${done?'回到村裡':'進村玩今天的'}</a></p></div></div>`)}
   if(here())box().innerHTML='<div class="tc"><div class="tc-body"></div></div>';
 }
 function badge(){

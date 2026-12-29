@@ -22,7 +22,7 @@ var routeAssets={
     ['./ui-v281114.css?v=281269a','style'],['./app-v281029.js?v=281429b','script']
   ],
   'kuji.html':[
-    ['./ui-v281114.css?v=281269a','style'],['./app-v281207-kujisyncfix.js?v=281479c','script']
+    ['./ui-v281114.css?v=281269a','style'],['./app-v281207-kujisyncfix.js?v=281479d','script']
   ]
 };
 
