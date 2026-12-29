@@ -207,7 +207,7 @@ async function ask(){
 if(old)old.live=old.at;
 ask();
 /* 錢包、付款欄位：每一頁都有 */
-if(!/^(cup-poster|cup-champ)$/.test(D.body.dataset.page||'')){const w=D.createElement('script');w.src='./wallet-v281431.js?v=281432b';w.async=true;D.head.append(w)}
+if(!/^(cup-poster|cup-champ)$/.test(D.body.dataset.page||'')){const w=D.createElement('script');w.src='./wallet-v281431.js?v=281478b';w.async=true;D.head.append(w)}
 D.addEventListener('visibilitychange',()=>{if(!D.hidden)ask()});setInterval(ask,180000);
 // 後來才長出來的連結（彈窗、購物車）也要用新網址
 D.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(a)for(const k in LINKS){const to=url(set[k]);if(to&&a.getAttribute('href').startsWith(LINKS[k])&&a.getAttribute('href')!==to){a.setAttribute('href',to);a.dataset.siteLink=k}}},true);

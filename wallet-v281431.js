@@ -131,6 +131,6 @@ function after(el,kind,ref,amount,ret){
 W.PN_WALLET={after,coin:()=>S.coin,on:()=>S.coin!==null&&(S.on||S.coin>0),refresh,open,pay,choose,cart,set:c=>{S.coin=c;keep();chip()},note};
 /* 數量：全站共用的 − 數字 ＋，要幾個都可以 */
 D.addEventListener('click',e=>{const b=e.target.closest('.pn-step>button[data-step]');if(!b)return;const i=b.parentNode.querySelector('input');if(!i||i.disabled)return;const lo=+i.min||1,hi=+i.max||9999,v=Math.max(lo,Math.min(hi,(Math.floor(+i.value)||lo)+ +b.dataset.step));if(String(v)===i.value)return;i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))});
-hook();chip();dress(D.body);if(tk()&&Date.now()-(S.at||0)>45000)setTimeout(()=>refresh(),D.body.dataset.page==='shop'?300:1800);
+hook();chip();dress(D.body);if(location.hash==='#topup')setTimeout(()=>open(),300);if(tk()&&Date.now()-(S.at||0)>45000)setTimeout(()=>refresh(),D.body.dataset.page==='shop'?300:1800);
 addEventListener('pageshow',e=>{if(e.persisted)refresh()});D.addEventListener('visibilitychange',()=>{if(!D.hidden&&Date.now()-(S.at||0)>60000)refresh()});
 })();
