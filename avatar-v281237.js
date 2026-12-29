@@ -526,8 +526,8 @@ phoneQ.addEventListener('change',()=>{if(!phone()&&tab==='home')tab='today';pain
  J.addEventListener('pointerdown',e=>{id=e.pointerId;try{J.setPointerCapture(id)}catch(x){}J.classList.add('on');e.preventDefault();at(e)});J.addEventListener('pointermove',e=>{if(e.pointerId===id)at(e)});J.addEventListener('pointerup',up);J.addEventListener('pointercancel',up);J.addEventListener('contextmenu',e=>e.preventDefault());
  const K={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]},dn=new Set(),mv=()=>{let x=0,y=0;dn.forEach(q=>{x+=K[q][0];y+=K[q][1]});ISLAND.joy(dn.size?[x,y]:null)};addEventListener('keydown',e=>{if(!K[e.key]||!document.body.classList.contains('g-home')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;e.preventDefault();dn.add(e.key);mv()});addEventListener('keyup',e=>{if(dn.delete(e.key)){mv();if(!dn.size)pushSoon(120)}})}
 $('avPrize').addEventListener('toggle',e=>{if(e.target.open)PRIZE_BAG.mount(e.target.lastElementChild)});
-let nearNow='';ISLAND.onNear((id,name)=>{nearNow=id;const b=$('gEnter');b.hidden=!id;b.querySelector('small').textContent=id==='story'?'找他聊聊':'進入';b.querySelector('b').textContent=name});
-const enter=id=>{const T={story:'story',farm:'farm',coin:'coin',forge:'forge',perk:'perk',trade:'trade',recycle:'trade',craft:'craft',lucky:'timed',top:'top',fish:'fish',hunt:'hunt',mine:'mine',box:'box',store:'store',pet:'pet',pack:'pack',task:'task',temple:'temple'}[id];if(!T)return;snd('ok');if(T==='timed'){location.href='./online.html?mode=timed';return}openTab(T)};
+let nearNow='';if(window.LIME)ISLAND.lime(LIME.frames(),'萊姆店長');ISLAND.onNear((id,name)=>{nearNow=id;const b=$('gEnter');b.hidden=!id;b.querySelector('small').textContent=id==='story'||id==='lime'?'找他聊聊':'進入';b.querySelector('b').textContent=name});
+const enter=id=>{if(id==='lime'){snd('ok');return void(window.LIME&&LIME.talk(openTab))}const T={story:'story',farm:'farm',coin:'coin',forge:'forge',perk:'perk',trade:'trade',recycle:'trade',craft:'craft',lucky:'timed',top:'top',fish:'fish',hunt:'hunt',mine:'mine',box:'box',store:'store',pet:'pet',pack:'pack',task:'task',temple:'temple'}[id];if(!T)return;snd('ok');if(T==='timed'){location.href='./online.html?mode=timed';return}openTab(T)};
 
 /* ---- 操作 ---- */
 /* v28.14.05 只有看資料的小視窗可以點外面關掉；遊戲、對戰、邀請按到外面或按 Esc 都不會不見 */
@@ -608,7 +608,7 @@ try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.token===token(
 if(window.POND)POND.mount(document.querySelector('.av-view'),ok=>{if(!ok)return say('這個位置有人了，選旁邊的。',1);snd('step');pushSoon(60)});
 ISLAND.mount($('avScene'),id=>{
   pushSoon(120);
-  if(id==='story'||document.body.classList.contains('g-home')||/^(hunt|mine|box|store|pet|pack|task)$/.test(id))return enter(id);
+  if(id==='story'||id==='lime'||document.body.classList.contains('g-home')||/^(hunt|mine|box|store|pet|pack|task)$/.test(id))return enter(id);
   if(id==='top'||id==='fish'){tab=id;history.replaceState(null,'','#'+id);paint();$('gShell').scrollIntoView({behavior:still?'auto':'smooth',block:'start'});return}
   if(id==='lucky'&&!(extra&&extra.lucky.odds.length)){location.href='./online.html?mode=timed';return}
   const T=id==='craft'?'craft':'trade';if(!authed()){location.href='./member.html?next='+T;return}

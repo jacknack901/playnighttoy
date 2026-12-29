@@ -59,6 +59,8 @@ const bubs=new Set(),tags=new Map();let myName='';
 /* 腳下的人物名稱：用網頁文字，跟著人走 */
 function nameTags(all,k){const on=new Set(all);tags.forEach((e,a)=>{if(!on.has(a)||solo){e.remove();tags.delete(a)}});if(solo)return;all.forEach(a=>{const n=a===me?myName:a.name;if(!n)return;let e=tags.get(a);if(!e){e=document.createElement('span');e.className='g-tag'+(a===me?' mine':'');cv.parentNode.append(e);tags.set(a,e)}if(e.textContent!==n)e.textContent=n;const x=(a.x-cam)*k;e.hidden=x<-60||x>view*k+60;e.style.transform=`translate(${x}px,${Math.min((a.y+3)*k+cv.offsetTop,cv.parentNode.clientHeight-23)}px) translateX(-50%)`;e.style.zIndex=1})}
 /* 村長：守在路燈旁邊。手機在廣場左上角，電腦在農場和陀螺場中間 */
+/* 萊姆店長：在廣場慢慢走，走到哪裡都可以點他聊天 */
+let lime=null;const limeGo=()=>{const l=tall()?[[506,268],[534,266],[544,274],[514,280]]:[[430,112],[520,108],[600,114]];if(!lime.on||lime.on!==(tall()?2:1)){lime.on=tall()?2:1;lime.x=l[0][0];lime.y=l[0][1];lime.tx=null}step(lime);if(lime.tx===null&&beat&&--lime.wait<-40){const p=l[Math.floor(Math.random()*l.length)];lime.tx=p[0];lime.ty=p[1];lime.wait=rnd(30,90)}};
 let npc=null;const npcAt=()=>{if(npc){npc.x=tall()?404:262;npc.y=tall()?268:99}};
 let Q=Z,cv,g,view=214,cam=0,t=0,me=null,crew=new Map(),solo=false,bubble=0,signs=[],onGo=()=>{};
 const snap=v=>Math.round(v*Q)/Q,camTo=()=>Math.max(0,Math.min(W-view,snap((me?me.x:300)-view/2)));
@@ -90,9 +92,10 @@ function draw(){
     if(a.pet)q.push([a.py,()=>{shadow(a.px,a.py,a.ps===2?13:a.ps?11:9);sprite(a.pet[a.pm?Math.floor(t/2)%2:Math.floor((t+a.blink)/8)%2],PET,a.px,a.py,a.pdir,a.pm&&t%4<2?2:0);
       if(a===me&&bubble)for(let i=0;i<13;i++){const x=Math.round(a.px)-18+(i*17+t*2)%38-cam,y=Math.round(a.py)-(i*11+t*3)%40,k=i%3?3:5;g.fillStyle='#bfe9fb';g.fillRect(x+1,y,k-2,k);g.fillRect(x,y+1,k,k-2);g.fillStyle='#fff';g.fillRect(x+1,y+1,1,1)}}])}
   if(npc&&!solo)q.push([npc.y,()=>{npcAt();const x=Math.round(npc.x)-cam;if(x<-30||x>view+30)return;shadow(npc.x,npc.y,11);sprite(npc.fr[(t+9)%40===0?2:Math.floor(t/9)%2]||npc.fr[0],DOLL,npc.x,npc.y,me&&me.x<npc.x-6?-1:1,0);if(npc.mark){const y=Math.round(npc.y)-76-(Math.floor(t/6)%2);g.fillStyle='#1d2b4f';g.fillRect(x-3,y-1,7,13);g.fillStyle=npc.mark>1?'#7dff9a':'#ffd04a';g.fillRect(x-2,y,5,7);g.fillRect(x-2,y+8,5,3)}}]);
+  if(lime&&!solo&&lime.x-cam>-30&&lime.x-cam<view+30)q.push([lime.y,()=>{const mv=lime.tx!==null;shadow(lime.x,lime.y,15);sprite(lime.fr[(t+5)%46===0?2:Math.floor(t/(mv?2:8))%2],[26,46],lime.x,lime.y,lime.dir,mv&&t%4<2?1.5:0)}]);
   if(tall())B2.forEach(b=>{if(b.x-cam>view||b.x+X.W(b.im)<cam||b.top>HB)return;q.push([b.y,()=>di(g,b.im,b.x-cam,b.top)])});
   q.sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
-  const k=+cv.dataset.s||2;npcAt();nameTags(npc?all.concat([npc]):all,k);bubs.forEach(a=>{const b=a.talk;if(!b||performance.now()>b.until||solo||a!==me&&![...crew.values()].includes(a)){if(b)b.el.remove();a.talk=null;bubs.delete(a)}});
+  const k=+cv.dataset.s||2;npcAt();nameTags(all.concat(npc||[],lime||[]),k);bubs.forEach(a=>{const b=a.talk;if(!b||performance.now()>b.until||solo||a!==me&&![...crew.values()].includes(a)){if(b)b.el.remove();a.talk=null;bubs.delete(a)}});
   PX_BUBS([...bubs].reverse().map(a=>({el:a.talk.el,x:(a.x-cam)*k,y:(Math.round(a.y)-66)*k+cv.offsetTop})),view*k);
   const s=+cv.dataset.s||2;signs.forEach(b=>{const x=(+b.dataset.x-cam)*s,y=+b.dataset.y;b.hidden=solo||x<20||x>view*s-20||!!y&&!tall();b.style.left=x+'px';b.style.top=tall()?((y?y-88:12)*s)+'px':''});near();
 }
@@ -105,8 +108,8 @@ window.PX_BUBS=(l,w)=>{const put=[];l.forEach(({el,x,y})=>{el.hidden=x<0||x>w;if
 /* 走到建築門口會出現「進入」 */
 let nearId='',onNear=()=>{};
 function near(){
-  let id='';if(me&&tall()&&!solo){let best=34;SPOT.concat(SPOT2).forEach(s=>{const d=Math.hypot((s.x-me.x)*.8,(s.y||100)-me.y);if(d<best){best=d;id=s.id}});if(npc&&Math.hypot((npc.x-me.x)*.8,npc.y-me.y)<Math.min(best,30))id='story'}
-  if(id!==nearId){nearId=id;onNear(id,id==='story'?npc.name:(SPOT.concat(SPOT2).find(s=>s.id===id)||{}).name||'')}}
+  let id='';if(me&&tall()&&!solo){let best=34;SPOT.concat(SPOT2).forEach(s=>{const d=Math.hypot((s.x-me.x)*.8,(s.y||100)-me.y);if(d<best){best=d;id=s.id}});if(npc&&Math.hypot((npc.x-me.x)*.8,npc.y-me.y)<Math.min(best,30))id='story';if(lime&&Math.hypot((lime.x-me.x)*.8,lime.y-me.y)<Math.min(best,24)&&id!=='story')id='lime'}
+  if(id!==nearId){nearId=id;onNear(id,id==='lime'?lime.name:id==='story'?npc.name:(SPOT.concat(SPOT2).find(s=>s.id===id)||{}).name||'')}}
 /* 搖桿：dx、dy 是 -1～1 */
 /* 第二排建築擋路：撞到就沿著牆滑過去，不會走進房子裡看不見 */
 const wall=(x,y)=>tall()&&SPOT2.find(s=>Math.abs(x-s.x)<44&&y>s.y-44&&y<s.y+1);
@@ -117,7 +120,7 @@ function tick(){
   if(tall()){FAST=.4;beat=++subT%3===0}else{FAST=1;beat=true;if(++subT%3)return}
   if(beat){t++;if(bubble&&bubble<999)bubble--}
   if(joy&&me&&!solo){const k=2.6;me.tx=null;me.then=null;walk(joy[0]*k,joy[1]*k);if(Math.abs(joy[0])>.15)me.dir=joy[0]>0?1:-1;me.go=true}else if(me)me.go=false;
-  if(me)step(me);if(!solo)crew.forEach(step)
+  if(me)step(me);if(!solo){crew.forEach(step);if(lime)limeGo()}
   const c=camTo();cam=Math.abs(c-cam)<.6?c:snap(cam+(c-cam)/5);draw();
 }
 /* 圖集讀好才畫底圖，之前先放天空和草地 */
@@ -126,11 +129,12 @@ window.ISLAND={
   mount(canvas,go){
     cv=canvas;g=cv.getContext('2d');onGo=go;
     signs=SPOT.concat(SPOT2).map(s=>{const b=document.createElement('button');b.type='button';b.className='av-sign';b.textContent=s.name;b.dataset.x=s.x;b.dataset.y=s.y||'';b.dataset.go=s.id;b.hidden=true;b.onclick=()=>{if(me&&!still&&!solo){me.tx=s.x+(me.x<s.x?-12:12);me.ty=tall()?(s.y||98)+8:112;me.speed=9}onGo(s.id)};cv.parentNode.append(b);return b});
-    cv.addEventListener('click',e=>{if(!me||solo)return;const r=cv.getBoundingClientRect(),s=+cv.dataset.s,x=(e.clientX-r.left)/s+cam,y=(e.clientY-r.top)/s;if(npc&&Math.abs(x-npc.x)<18&&y<npc.y+4&&y>npc.y-78){me.tx=npc.x+26;me.ty=npc.y+4;me.speed=9;return onGo('story')}me.speed=7;me.tx=Math.max(20,Math.min(W-20,x));me.ty=Math.max(TOP+8,Math.min(LOWB,y));{const w=wall(me.tx,me.ty);if(w)me.ty=w.y+8}if(still){me.x=me.tx;me.y=me.ty;me.px=me.x-30;me.py=me.y+2;me.tx=null;cam=camTo();draw()}});
+    cv.addEventListener('click',e=>{if(!me||solo)return;const r=cv.getBoundingClientRect(),s=+cv.dataset.s,x=(e.clientX-r.left)/s+cam,y=(e.clientY-r.top)/s;if(lime&&Math.abs(x-lime.x)<20&&y<lime.y+4&&y>lime.y-46)return onGo('lime');if(npc&&Math.abs(x-npc.x)<18&&y<npc.y+4&&y>npc.y-78){me.tx=npc.x+26;me.ty=npc.y+4;me.speed=9;return onGo('story')}me.speed=7;me.tx=Math.max(20,Math.min(W-20,x));me.ty=Math.max(TOP+8,Math.min(LOWB,y));{const w=wall(me.tx,me.ty);if(w)me.ty=w.y+8}if(still){me.x=me.tx;me.y=me.ty;me.px=me.x-30;me.py=me.y+2;me.tx=null;cam=camTo();draw()}});
     size();addEventListener('resize',size);if(!still)setInterval(tick,30);
   },
   /* 自己：fr 三張角色圖，pet 三張寵物圖，ps 寵物大小 */
   me(fr,pet,ps){if(!fr){me=null}else{if(!me){me=actor({speed:3,x:Math.round(tall()?rnd(430,510):rnd(200,400)),y:tall()?Math.min(LOWB,300):Math.round(rnd(100,128))});me.px=me.x+48;me.py=me.y;me.pdir=-1}me.fr=fr;me.pet=pet;me.ps=ps}draw()},
+  lime(fr,name){lime={fr,name,x:0,y:0,tx:null,ty:null,wait:20,dir:1,speed:.9};limeGo();if(g&&still)draw()},
   npc(fr,name,mark){if(fr)npc={fr,name,x:0,y:0};if(npc)npc.mark=mark;npcAt();if(g&&still)draw()},
   solo(v){if(solo===v)return;solo=v;if(v&&me){me.x=250;me.y=toL(118);me.tx=null;me.px=me.x+48;me.py=me.y}cam=camTo();draw()},
   name(n){if(myName===n)return;myName=n;if(g)draw()},
