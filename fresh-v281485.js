@@ -18,7 +18,7 @@
       if(n)show('new','剛上架 '+n+' 件新商品',6000);
       else if(first)show('ok','已是最新',1400);
     },
-    fail:function(){if(over)return;show('bad','還沒更新到最新，點一下再試',0)},
+    fail:function(){if(over)return;show('bad','還沒更新到最新，點一下再試',9000)},
     hide:function(){over=true;hide()}
   };
   if(!box)return;
