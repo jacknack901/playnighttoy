@@ -437,6 +437,7 @@ def refresh_snapshots():
         if not cups.get('fl'):  # 舊版後端還不會隱藏，先在這裡拿掉
             cups['list'] = [x for x in cups.get('list') or [] if x.get('id') not in ('CUP-20261225162943-FA4088EF', 'CUP-20261225214406-E6F54BC4')]
             cups['season'] = None
+        cups['list'] = [x for x in cups.get('list') or [] if x.get('id') != 'CUP-20261226201002-A7BEBFDA']  # 店家刪掉的
         save('cup-list.json', 'getTopCupV281279', cups)
     except RuntimeError as e:
         print('cup list skipped:', e)

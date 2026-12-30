@@ -6,7 +6,7 @@ const Q=new URLSearchParams(location.search),TV=Q.get('tv')==='1',root=$('cu'),t
 const newK=()=>self.crypto&&crypto.randomUUID?crypto.randomUUID():[...Array(32)].map(()=>'0123456789abcdef'[Math.random()*16|0]).join('');
 let IN=/^[0-9a-f]{6,20}$/.test(Q.get('in')||'')?Q.get('in'):'',CK=null,H={},want=0,id=Q.get('id')||'',L=get('wanye:cup:list'),C=null,M=null,tab='',err='',busy=false,last=0,merr='',page=/^(rank|shop|me|rule)$/.test(Q.get('p')||'')?Q.get('p'):'play';
 /* 後端還沒更新前，先在這裡把店家要隱藏的比賽拿掉；新版後端（有 fl）會自己處理 */
-const HID=['CUP-20261225162943-FA4088EF','CUP-20261225214406-E6F54BC4'],clean=d=>{if(!d||d.fl)return d;const n=['週五陀螺小比賽','週五小比賽2'];if(d.list){d.list=d.list.filter(x=>!(HID.includes(x.id)&&x.status==='已結束'));d.season=null}if(d.wallet){const w=d.wallet;w.events=w.events.filter(x=>!HID.includes(x.id));w.log=w.log.filter(x=>!(x.t==='比賽'&&n.some(k=>x.s.startsWith(k+'，'))))}return d};
+const HID=['CUP-20261225162943-FA4088EF','CUP-20261225214406-E6F54BC4'],/* 店家刪掉的比賽，任何版本的後台都不顯示 */GONE=['CUP-20261226201002-A7BEBFDA'],clean=d=>{if(d&&d.list)d.list=d.list.filter(x=>!GONE.includes(x.id));if(!d||d.fl)return d;const n=['週五陀螺小比賽','週五小比賽2'];if(d.list){d.list=d.list.filter(x=>!(HID.includes(x.id)&&x.status==='已結束'));d.season=null}if(d.wallet){const w=d.wallet;w.events=w.events.filter(x=>!HID.includes(x.id));w.log=w.log.filter(x=>!(x.t==='比賽'&&n.some(k=>x.s.startsWith(k+'，'))))}return d};
 L=clean(L);if(id&&!HID.includes(id)){const c=get('wanye:cup:one');if(c&&c.id===id)C=c}if(TV)document.documentElement.classList.add('cu-tv');
 const p2=n=>String(n).padStart(2,'0'),when=ms=>{const d=new Date(ms+288e5);return `${d.getUTCMonth()+1}/${d.getUTCDate()}（${'日一二三四五六'[d.getUTCDay()]}）${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`};
 const say=(t,bad)=>{const e=$('cuToast');e.textContent=t;e.className='jp-toast'+(bad?' bad':'');e.hidden=false;if(e.showPopover)try{if(e.matches(':popover-open'))e.hidePopover();e.showPopover()}catch(x){}clearTimeout(say.t);say.t=setTimeout(()=>{e.hidden=true;try{e.hidePopover()}catch(x){}},bad?6000:3200)};
@@ -19,6 +19,7 @@ const CG=window.CUPG?CUPG({C:()=>C,esc,num,get,put,say,TV,root,nick,ids,stage,de
 async function load(force){
   if(load.on)return;load.on=true;last=Date.now();
   try{
+    if(id&&GONE.includes(id))throw new Error('找不到這場比賽，請重新整理。');
     if(id){const r=await WANYE_RPC.raw('getTopCupV281279',[id,C?C.rev:0],30000);if(CG)CG.on(r.bt);if(!r.same){if(!r.fl&&HID.includes(id)&&r.cup.status==='已結束')throw new Error('這場比賽的戰績還沒公開。');const was=C&&C.status;if(C&&C.id===r.cup.id&&C.rev>r.cup.rev){load.on=false;return}C=r.cup;put('wanye:cup:one',C);if(was&&was!==C.status){tab='';if(!TV&&C.status==='進行中')say(`比賽開始。本場 ${C.n} 人：${C.plan.text}。`)}}}
     else{L=clean(await WANYE_RPC.raw('getTopCupV281279',['',''],30000));put('wanye:cup:list',L)}err='';
   }catch(e){const m=e.message||'';err=/不支援的公開 API/.test(m)?'比賽功能正在準備中，請晚點再來。':/還沒公開|找不到/.test(m)?(C=null,m):C||(!id&&L)?'':'沒有讀到資料，請再試一次。'}

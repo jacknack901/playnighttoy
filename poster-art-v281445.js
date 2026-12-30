@@ -4,11 +4,13 @@
 'use strict';
 const INK='#0d0d12',MOON='#f7d21a',BLUE='#1746b0',LAN='#4aa3e6';
 const TH={night:{n:'夜晚',sky:['#101d4a','#23408f','#3f6cc4'],hill:['#28499a','#1d3677'],grass:['#23654f','#184a42'],mul:[.45,.53,.88],lit:1,star:1,sub:'#cfe0ff'},gold:{n:'黃昏',sky:['#40307e','#c8587f','#ffb067'],hill:['#a9507c','#7a3f78'],grass:['#7c7a45','#54603f'],mul:[.96,.7,.68],lit:1,star:.5,sub:'#fff0d2'},blue:{n:'白天',sky:['#2f9be0','#7cc8f2','#d3f1fb'],hill:['#a5dcb4','#86cfa0'],grass:['#8fd58c','#6fbf73'],mul:[1,1,1],lit:0,star:0,sub:'#ffffff'}};
-const FF='"PN Round","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif',F=(w,s)=>`400 ${s}px ${FF}`;
+/* 字型 v28.14.90：粗圓體和粗黑體本身就夠粗，不用描邊硬加粗；大字用 900，小字用 700 才不會糊 */
+const FONTS={fat:{n:'粗圓體',f:'"PN Fat"',k:0},black:{n:'粗黑體',f:'"PN Black"',k:0},soft:{n:'細圓體',f:'"PN Round"',k:1}};let FT=FONTS.fat;
+const F=(w,s)=>`${FT.k?400:s>=54?900:700} ${s}px ${FT.f},"PN Round","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`,font=k=>{FT=FONTS[k]||FONTS.fat;return document.fonts?Promise.all([20,90].map(s=>document.fonts.load(F(0,s),'頑夜陀螺賽'))).catch(()=>{}):Promise.resolve()};
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const fit=(g,t,w,max,min)=>{let s=max;g.font=F(400,s);while(s>min&&g.measureText(t).width>w){s-=2;g.font=F(400,s)}return s},rr=(g,x,y,w,h,r)=>{g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h)};
 /* 粗圓字：字身用描邊加粗；edge 是外面那圈貼紙白邊 */
-function txt(g,t,x,y,s,col,{bold=.05,edge=0,ec='#fff',al='left',drop=0}={}){g.save();g.font=F(400,s);g.textAlign=al;g.textBaseline='middle';g.lineJoin=g.lineCap='round';if(drop){g.strokeStyle=g.fillStyle='rgba(6,12,40,.45)';g.lineWidth=s*bold+edge*2;g.strokeText(t,x+drop*.5,y+drop)}if(edge){g.strokeStyle=ec;g.lineWidth=s*bold+edge*2;g.strokeText(t,x,y)}g.strokeStyle=g.fillStyle=col;if(bold){g.lineWidth=s*bold;g.strokeText(t,x,y)}g.fillText(t,x,y);g.restore()}
+function txt(g,t,x,y,s,col,{bold=.05,edge=0,ec='#fff',al='left',drop=0}={}){if(!FT.k)bold*=.12;g.save();g.font=F(400,s);g.textAlign=al;g.textBaseline='middle';g.lineJoin=g.lineCap='round';if(drop){g.strokeStyle=g.fillStyle='rgba(6,12,40,.45)';g.lineWidth=s*bold+edge*2;g.strokeText(t,x+drop*.5,y+drop)}if(edge){g.strokeStyle=ec;g.lineWidth=s*bold+edge*2;g.strokeText(t,x,y)}g.strokeStyle=g.fillStyle=col;if(bold){g.lineWidth=s*bold;g.strokeText(t,x,y)}g.fillText(t,x,y);g.restore()}
 /* LOGO 的圓角星星 */
 function star(g,x,y,r,col,rot=0){g.save();g.translate(x,y);g.rotate(rot);g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,k=i%2?r*.56:r*.86;g.lineTo(Math.cos(a)*k,Math.sin(a)*k)}g.closePath();g.fillStyle=g.strokeStyle=col;g.lineJoin='round';g.lineWidth=r*.34;g.stroke();g.fill();g.restore()}
 /* 萊姆的圓頂帽 */
@@ -34,5 +36,5 @@ function back(t,W,H,gy,L=CHAMP){const S=TH[t],k=t+H+'_'+gy+L.id;if(BG.has(k))ret
   L.put.forEach(v=>put1(g,v[0],v[1],gy+v[2],v[3]||2,S));
   if(S.lit){g.save();g.globalCompositeOperation='lighter';L.glow.forEach(v=>{const o=[v[0],gy+v[1],v[2]];const z=g.createRadialGradient(o[0],o[1],0,o[0],o[1],o[2]);z.addColorStop(0,'rgba(255,205,96,.36)');z.addColorStop(1,'rgba(255,205,96,0)');g.fillStyle=z;g.fillRect(o[0]-o[2],o[1]-o[2],o[2]*2,o[2]*2)});g.restore()}
   g.fillStyle='rgba(255,255,255,.12)';for(let i=0;i<150;i++){const x=Math.round(R()*W/4)*4,y=Math.round((gy+50+R()*(H-gy-50))/4)*4;g.fillRect(x,y,4,12);g.fillRect(x+8,y+4,4,8)}BG.set(k,c);return c}
-window.PN_ART={INK,MOON,BLUE,TH,F,rng,fit,rr,txt,star,hat,lan,crescent,back,ready:f=>{cbs.push(f);if(ATL)f()}};
+window.PN_ART={FONTS,font,INK,MOON,BLUE,TH,F,rng,fit,rr,txt,star,hat,lan,crescent,back,ready:f=>{cbs.push(f);if(ATL)f()}};
 })();
