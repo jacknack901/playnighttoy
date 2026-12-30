@@ -8,6 +8,7 @@
 | 日期 | 帳號 | 內容 | 會動到的檔案 |
 |---|---|---|---|
 | 2026-12-30 | Claude（又夜官網） | 合作服務頁換成新價格，加每月 12 支和預繳優惠 | `partner.html`、`partner-v281446.js`、`assets/partner/yoya-plan.pdf` |
+| 12-30 | jacknack901 | 商城、一番賞打開時顯示「正在更新」，並提早向後台要最新商品 | `shop.html`、`kuji.html`、`gas-bridge.js`、`fresh-v281485.js`、`app-v281214-*.js`、`app-v281207-*.js` |
 
 ## 待辦（誰都可以拿，拿了就移到「進行中」）
 - LINE Pay 補齊：日本代抽、代購、店內線上抽、活動報名、預購尾款。會動到 `japan-*.js`、`app-v281108.js`、`activities.html`、後台 `Code.gs`。店內線上抽和活動報名要先請店家給後台檔案。
