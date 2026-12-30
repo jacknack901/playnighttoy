@@ -7,6 +7,7 @@
 ## 進行中
 | 日期 | 帳號 | 內容 | 會動到的檔案 |
 |---|---|---|---|
+| 12/31 | 小夜帳號 Claude | 一番賞配率頁空白：商品庫存公式被補貨、丸島賞自動更新寫壞，全店變 0 庫存；加自動修復與空資料保護 | 後台 `Code.gs`、`WonderKujiTest.gs`、`Index.html`；`tools/refresh_catalogue.py`、`app-v281207-kujisyncfix.js`、`kuji.html` |
 
 ## 待辦（誰都可以拿，拿了就移到「進行中」）
 - LINE Pay 補齊：日本代抽、代購、店內線上抽、活動報名、預購尾款。會動到 `japan-*.js`、`app-v281108.js`、`activities.html`、後台 `Code.gs`。店內線上抽和活動報名要先請店家給後台檔案。
