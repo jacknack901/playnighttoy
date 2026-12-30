@@ -380,6 +380,17 @@ def items_of(action, args=()):
     return d
 
 
+def recent_items(name):
+    """上一份快照有幾筆。超過 24 小時的不算，免得真的賣完了還一直留著。"""
+    try:
+        old = json.load(open(f'snapshot/{name}', encoding='utf-8'))
+        made = datetime.fromisoformat(old['generatedAt'].replace('Z', '+00:00'))
+        age = (datetime.now(timezone.utc) - made).total_seconds()
+        return len(old['data']['items']) if age < 86400 else 0
+    except (OSError, ValueError, KeyError, TypeError):
+        return 0
+
+
 def refresh_quick():
     """上架檔：剛改過的商品、一番賞、線上抽、今日優惠。只問後台 7 次，商品一變就跑，約 1 分鐘上線。
 
@@ -414,9 +425,12 @@ def refresh_quick():
             return d
 
         save('online-realtime.json', 'online+japan', {'ok': True, 'regular': online, 'japan': ask['japan'].result()['items']})
-        save('kuji-lite.json', 'getPublicV283KujiLite', shelf(ask['lite'].result()))
+        lite, kuji = shelf(ask['lite'].result()), shelf(ask['kuji'].result())
+        for name, d in (('kuji-lite.json', lite), ('kuji-list.json', kuji)):   # 兩份都先檢查，才不會只換掉一份
+            if not d['items'] and recent_items(name) >= 5:
+                raise RuntimeError(f'{name}: 後台突然回傳 0 套，保留上一份（最多 24 小時）。請檢查「商品庫存」是否出現 #REF!')
+        save('kuji-lite.json', 'getPublicV283KujiLite', lite)
         # Payment details are always read live, never from a file that may be an hour old.
-        kuji = shelf(ask['kuji'].result())
         kuji.pop('paymentBank', None)
         save('kuji-list.json', 'getPublicKujiList', kuji)
 
