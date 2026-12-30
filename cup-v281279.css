@@ -72,3 +72,9 @@ html.cu-tv:not(#_#_#_) body main>.container,html.cu-tv:not(#_#_#_) body main>.co
 .cg-d #cgNick input,.cg-d #cgBet input{border-radius:12px}
 html.cu-tv #cu .cu-vt{width:min(1100px,80vw);margin:2vh auto;background:#1d2b4f;box-shadow:none;text-align:left}html.cu-tv .cu-vo{background:#2a3b69;box-shadow:none;color:#fff}html.cu-tv .cu-vo small{color:#cfdcff}html.cu-tv .cu-vo i{background:#3a58b0}
 html.cu-tv:not(#_#_) #cu .cu-vt h2{color:#ffd04a!important;font-size:4.4vh!important}html.cu-tv #cu .cu-vt p{margin:0;font-size:2.8vh!important}html.cu-tv .cu-vo{margin-top:1.2vh;padding:1vh 1.4vw}html.cu-tv .cu-vo b{font-size:3.4vh}html.cu-tv .cu-vo small{font-size:2.2vh}html.cu-tv .cu-vo strong{font-size:3.4vh;color:#ffd04a}
+
+/* v28.14.91 投票：每種賽制的規則直接攤開 */
+.cu-vo .cu-vd,.cu-vr .cu-vd{grid-column:1/-1;grid-row:3;display:grid;gap:5px;margin-top:8px;font-size:16px;line-height:1.5}.cu-vd>span{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:8px}.cu-vd>span>span:only-child,.cu-vd>span:not(:has(u)){display:block}.cu-vd u{text-decoration:none;font-weight:700}.cu-vo:has(.cu-vd) strong{grid-area:1/2/3/3}#cu .cu-vt .cu-vk{margin:10px 0;padding:10px 12px;border-radius:12px;background:#fff}
+.cu-vr .cu-vd{width:100%;margin-top:14px;padding-top:12px;border-top:2px solid #46567f;text-align:left}.cu-vr .cu-vd u{color:#ffd04a}.cu-vr small{color:#cfdcff;font-size:15px}.cu-vo .cu-v3{grid-row:3}html.cu-tv .cu-vo strong{grid-row:1/4}
+html.cu-tv #cu .cu-vt{display:grid;grid-template-columns:1fr 1fr;gap:1vh 1vw;width:min(1500px,92vw);padding:1.6vh 1.4vw}html.cu-tv #cu .cu-vt>h2,html.cu-tv #cu .cu-vt>p{grid-column:1/-1}html.cu-tv .cu-vo{margin:0}html.cu-tv .cu-vo:last-child:nth-child(even){grid-column:1/-1}html.cu-tv .cu-vo small:not(.cu-v3){display:none}html.cu-tv .cu-vo .cu-v3{grid-row:2}html.cu-tv .cu-vo strong{grid-row:1/3}html.cu-tv .cu-vr .cu-vd{font-size:2.6vh}
+.cu-vr .cu-vd{grid-row:auto;order:1}

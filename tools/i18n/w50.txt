@@ -1,0 +1,37 @@
+G3 賽制|G3 format|G3形式
+票數相同，由系統隨機選出|Tie, picked at random by the system|同票のためシステムがランダムに決定
+票數相同時，由系統隨機選一種。|If votes are tied, the system picks one at random.|同票の場合はシステムがランダムに選びます。
+每種賽制得分都一樣|Scoring is the same in every format|得点はどの形式も同じ
+極限 # 分、擊飛 # 分、爆裂 # 分、旋轉 # 分。|Xtreme #, Over #, Burst #, Spin # points.|エクストリーム#点、オーバー#点、バースト#点、スピン#点。
+下面的場數和時間，是照現在 # 人算的。|Matches and times below are based on # players.|下の試合数と時間は現在の#人で計算しています。
+和官方 G# 店家賽一樣的打法|Played the same way as official G# store events|公式G#店舗大会と同じ進め方
+輸一場就結束|One loss and you are out|一度負けたら終了
+每個對手都打得到|You face every opponent|全員と対戦できる
+時間短，輸了也還有下一場|Short, and a loss is not the end|短時間で、負けても次がある
+人多也能打很多場|Plenty of matches even with many players|人数が多くても試合数が多い
+交給系統決定|Let the system decide|システムに任せる
+這項票數最多時，系統會從上面的賽制隨機選一種|If this gets the most votes, the system picks one of the formats above at random|これが最多票なら、上の形式からランダムに選びます
+怎麼打|How it works|進め方
+輸了會怎樣|If you lose|負けたら
+怎麼算贏|To win|勝利条件
+帶幾顆陀螺|Beys needed|使うベイの数
+每人最少打|Minimum matches|最低試合数
+全部打完|Total time|所要時間
+抽籤排對戰表，贏的人往上打，打到剩一個人就是冠軍|Random bracket. Winners advance until one champion is left|抽選でトーナメント表を作り、最後まで勝ち残った人が優勝
+抽籤排對戰表，贏的人往上打，打到剩一個人就是冠軍。人數排不滿時，有人第一輪輪空，直接晉級|Random bracket. Winners advance until one champion is left. If the bracket is not full, some players skip round one|抽選でトーナメント表を作り、最後まで勝ち残った人が優勝。人数が半端な場合、1回戦が不戦勝になる人がいます
+輸一場就淘汰|One loss and you are out|一度負けたら敗退
+輸一場就淘汰，只有 # 強輸的兩個人會再打季軍戰|One loss and you are out. Only the two players who lose in the top # play for third|一度負けたら敗退。ベスト#で負けた2人だけ3位決定戦があります
+前面輸了照樣打，打進決賽後才是輸了就結束|Early losses do not knock you out. Only the finals do|序盤は負けても続行。決勝に入ってからは負けたら終了
+輸了照樣打，最後看總成績排名|You keep playing after a loss. Final ranking is by overall results|負けても続行し、最後は総合成績で順位を決めます
+先拿 # 分贏|First to # points wins|#点先取で勝ち
+前面先拿 # 分贏，決賽先拿 # 分贏|First to # early on, first to # in the finals|序盤は#点先取、決勝は#点先取
+前面一發決勝負，決賽先拿 # 分贏|Single launch early on, first to # in the finals|序盤は一発勝負、決勝は#点先取
+一發決勝負|One launch decides it|一発勝負
+每場都帶 # 顆，# 顆的零件不能重複|# Beys every match, with no repeated parts among the #|毎試合#個。#個のパーツは重複不可
+前面用 # 顆，# 強開始帶 # 顆，# 顆的零件不能重複|# Bey at first, from the top # bring #, with no repeated parts among the #|序盤は#個、ベスト#から#個。#個のパーツは重複不可
+前面用 # 顆，冠軍戰帶 # 顆，# 顆的零件不能重複|# Bey at first, # for the final, with no repeated parts among the #|序盤は#個、決勝戦は#個。#個のパーツは重複不可
+每場用 # 顆|# Bey per match|毎試合#個
+# 場|# matches|#試合
+大約 # 分鐘，共 # 場|About # minutes, # matches|約#分、全#試合
+開局時由報到的人投票決定，票數最多的就是今天的打法。票數相同時，由系統隨機選一種。|Checked-in players vote before the start. The most votes wins. If tied, the system picks at random.|開始前に受付済みの人が投票し、最多票の形式で行います。同票の場合はシステムがランダムに選びます。
+帶幾顆看投票結果，建議先準備 # 顆，零件不能重複。|Depends on the vote. Bring # Beys with no repeated parts to be safe.|投票結果によります。#個、パーツ重複なしで準備するのがおすすめです。
