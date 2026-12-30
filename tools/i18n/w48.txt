@@ -8,7 +8,6 @@
 # 人選|# picked|# 人が選択
 現在上場|Now playing|対戦中
 暱稱（排行榜會顯示）|Nickname (shown on the ranking)|ニックネーム（ランキングに表示）
-取消這場|Cancel this one|この予想を取り消す
 你押|You picked|あなたの予想：
 儲存中|Saving|保存中
 這是你自己的比賽，不能押。|This is your own match, so you can't bet on it.|自分の試合には賭けられません。
@@ -40,8 +39,6 @@
 ，猜 # : #|, score # : #|、スコア # : #
 ，猜中贏|, win|、的中で
 猜冠軍，猜中多算 1 場|Pick the champion. A correct pick counts as 1 extra hit|優勝予想。当たると的中 1 回分
-純好玩，數字不是錢，不用付錢，也不能換獎品或錢。排行先比猜中幾場，同場數再比輸贏。開始計分後就不能再押。|Just for fun. The numbers aren't money: nothing to pay, and they can't be exchanged for prizes or money. Ranked by correct picks, then by score. Betting closes once scoring starts.|お楽しみ用です。数字はお金ではなく、支払いも賞品・現金との交換もありません。順位は的中数、同数ならスコア順です。得点が入ると締め切りです。
 猜中了！贏 #|Correct! You won #|的中！ +#
 你猜中冠軍！|You picked the champion!|優勝者的中！
-取消了。|Cancelled.|取り消しました。
 請填 1 到 99,999,999 的數字。|Enter a number from 1 to 99,999,999.|1〜99,999,999 の数字を入力してください。

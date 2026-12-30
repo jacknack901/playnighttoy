@@ -1,0 +1,28 @@
+投票決定賽制|Vote on the format|試合形式を投票で決定
+已投 # / # 人，票數最多的就是今天的打法。|# of # voted. The most votes decides today's format.|# / # 人が投票。最多票の形式で行います。
+報到之後就能投票，票數最多的就是今天的打法。|You can vote after check-in. The most votes decides today's format.|受付後に投票できます。最多票の形式で行います。
+# 票|# votes|# 票
+大家都對打|Round robin|総当たり
+淘汰賽|Knockout|トーナメント
+照人數安排|Based on player count|人数に合わせる
+隨機決定|Random|ランダム
+從上面抽一種|Draw one of the above|上の中から抽選
+投好了。店員結束投票前都可以改。|Voted. You can change it until staff close the vote.|投票しました。締め切りまで変更できます。
+投好了。|Voted.|投票しました。
+今天的賽制|Today's format|本日の試合形式
+票數最多|Most votes|最多票
+同票，抽籤決定|Tie, decided by draw|同票のため抽選
+隨機抽出|Drawn at random|ランダム抽選
+開局時大家投票決定賽制。|Players vote on the format before the start.|開始前に全員の投票で形式を決めます。
+開局時由報到的人投票決定，票數最多的就是今天的打法。同票就抽籤。|Checked-in players vote before the start. The most votes wins; ties are decided by draw.|開始前に受付済みの人が投票し、最多票の形式で行います。同票は抽選です。
+要不要開下注？|Turn on betting?|予想モードを使いますか？
+開了，每一場上場前都要下注。|When on, you bet before every match.|オンにすると毎試合の前に賭けます。
+已開啟。每一場上場前都要下注。|On. You bet before every match.|オンです。毎試合の前に賭けます。
+已關閉，只看比賽。|Off. Just watching.|オフです。観戦のみ。
+開啟下注|Turn on|オンにする
+不要下注|No thanks|使わない
+下注開了。輪到要押的時候會跳出來。|Betting is on. We'll prompt you when it's time.|オンにしました。賭ける時に表示されます。
+下注關了，只看比賽。|Betting is off. Just watching.|オフにしました。観戦のみです。
+這場要下注|Place your bet|この試合に賭ける
+關閉下注功能|Turn off betting|予想モードをオフにする
+排行先比猜中幾場，同場數再比輸贏。開始計分後就不能再押。|Ranked by correct picks, then by score. Betting closes once scoring starts.|順位は的中数、同数ならスコア順。得点が入ると締め切りです。
