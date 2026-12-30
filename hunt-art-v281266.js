@@ -36,7 +36,9 @@ function MOUTH(S,x,y,m,z){S.raw(g=>{g.translate(32+(x-32)*.94,2.6+y*.93);g.scale
   else if(m===2){g.beginPath();g.moveTo(-3.4,-.7);g.quadraticCurveTo(-3.1,1.7,-1.5,1.6);g.quadraticCurveTo(0,1.5,0,-.4);g.quadraticCurveTo(0,1.5,1.5,1.6);g.quadraticCurveTo(3.1,1.7,3.4,-.7);g.stroke()}
   else if(m===3){g.fillStyle='#7a1c34';g.beginPath();g.ellipse(0,.8,1.9,2.4,0,0,7);g.fill();g.stroke()}
   else{const P=new Path2D('M-5.6 -1.5 Q0 .4 5.6 -1.5 Q5 3.1 0 3.4 Q-5 3.1 -5.6 -1.5Z');g.fillStyle='#fff';g.fill(P);g.save();g.clip(P);g.lineWidth=.5;for(const a of[-3.2,-1.1,1.1,3.2]){g.beginPath();g.moveTo(a,-2);g.lineTo(a*.9,4);g.stroke()}g.lineWidth=.6;g.beginPath();g.moveTo(-6,.9);g.quadraticCurveTo(0,1.9,6,.9);g.stroke();g.restore();g.lineWidth=1.05;g.stroke(P)}},1)}
-function mob(seed,boss){return keep('m'+seed+(boss?'b':'')+(window.LIME?'':'-'),()=>{
+/* 同一種怪長一樣，共用一張圖。以前每個編號各畫一次，怪一生出來畫面就頓一下 */
+const mobs=new Map(),keepM=(k,f)=>{let v=mobs.get(k);if(!v){v=f();if(mobs.size>140)mobs.delete(mobs.keys().next().value);mobs.set(k,v)}return v},mkey=new Map();
+function mob(seed,boss){let k0=Array.isArray(seed)?'a'+seed:mkey.get(seed);if(!k0){const q=spec(seed);k0=q.id+'.'+q.lp;if(mkey.size>4000)mkey.clear();mkey.set(seed,k0)}return keepM(k0+(boss?'b':'')+(window.LIME?'':'-'),()=>{
   /* 惡魔萊姆：店家貼圖裡的紅色萊姆。面向左 */if(window.LIME&&spec(seed).x[0]==='惡魔萊姆'){const q=spec(seed),S=Sprite(64,58),h=q.lp*47%360;S.raw(g=>{g.translate(64,0);g.scale(-1,1);if(h)g.filter=`hue-rotate(${h}deg)`;LIME.draw(g,32,54,boss?52:46,{pose:'devil'})});return tex(S)}
   const q=spec(seed),{r,x:DX}=q,ice=/雪|冰/.test(DX[0]),S=Sprite(64,58),A=ramp(q.hue,/泥巴|樹|煤炭|礦石/.test(DX[0])?34:ice?46:66,q.dark?36:ice?84:q.body===5?78:58),B=ramp(q.hue2,q.dark?70:64,62),C=ramp(q.hue,40,q.dark?58:86),b=q.body,both=f=>{f(x=>x);f(x=>64-x)},P=(p,c=A,o)=>S.part(spline(p),c,o),O=(x,y,a,z,c=A,o)=>S.part(oval(x,y,a,z),c,o);
   S.xform(p=>[32+(p[0]-32)*.94,2.6+p[1]*.93]);let ey=32,ex=8,mouth=41,top=14,big=1;const horn=DX[4],mark=DX[5],k=n=>n===2?1:Math.floor(r()*n);

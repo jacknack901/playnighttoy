@@ -90,7 +90,7 @@ function drawRoom(c,t){
   const g=c.getContext('2d'),p=petNow();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(bg,0,0,W,H);if(!p||c.dataset.out)return;
   const q=t%5200,hop=!A.still&&q<420?Math.sin(q/420*Math.PI):0,br=A.still?0:Math.sin(t/620)*.018,s=A.petPic(p,!A.still&&Math.floor(t/900)%5===4?1:0),k=(p.adult?1.5:1.25)/(s.k||1)*.525*S,w=s.width*k*(1-br*.6),h=s.height*k*(1+br),y=H-5*S-hop*7*S;
   g.fillStyle=`rgba(29,43,79,${.24-hop*.1})`;g.beginPath();g.ellipse(W/2,H-6*S,(15-hop*4)*S,3*S,0,0,7);g.fill();g.drawImage(s,(W-w)/2,y-h,w,h)}
-{let at=0;const loop=t=>{requestAnimationFrame(loop);if(document.hidden||t-at<40)return;const e=document.getElementById('avPet');if(!e||e.hidden||A.still)return;at=t;e.querySelectorAll('canvas[data-room]').forEach(c=>{const r=c.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)drawRoom(c,t)})};requestAnimationFrame(loop)}
+{let at=0;const loop=t=>{requestAnimationFrame(loop);if(document.hidden||t-at<40||document.body.classList.contains('g-xm'))return;const e=document.getElementById('avPet');if(!e||e.hidden||A.still)return;at=t;e.querySelectorAll('canvas[data-room]').forEach(c=>{const r=c.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)drawRoom(c,t)})};requestAnimationFrame(loop)}
 function room(root){
   root.querySelectorAll('canvas[data-room]').forEach(c=>drawRoom(c,performance.now()));
 }

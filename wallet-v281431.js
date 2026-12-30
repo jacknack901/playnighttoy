@@ -115,7 +115,7 @@ function acc(box){
     s.lastChild.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const b=e.currentTarget,ok=()=>{b.textContent='已複製';setTimeout(()=>b.textContent='複製帳號',1600)},old=()=>{const a=D.createElement('textarea');a.value=no;(b.closest('dialog')||D.body).append(a);a.select();D.execCommand('copy');a.remove();ok()};navigator.clipboard?navigator.clipboard.writeText(no).then(ok,old):old()});r.before(s)});
 }
 function dress(r){r.querySelectorAll('input[maxlength="5"][inputmode="numeric"]').forEach(five);r.querySelectorAll('.acc,.td-bank,.lv-bank,.st-pay,.bx-pay,[data-bank]').forEach(acc)}
-let due=0;new MutationObserver(l=>{if(due||!l.some(m=>m.addedNodes.length))return;due=requestAnimationFrame(()=>{due=0;dress(D.body);if(!$('.pn-coin')&&S.coin!==null)chip();else vill()})}).observe(D.body,{childList:true,subtree:true});
+let due=0;new MutationObserver(l=>{if(due||!l.some(m=>m.addedNodes.length&&!(m.target.closest&&m.target.closest('.wd')&&!m.target.closest('.wd-pan,.wd-win'))))return;/* 遊戲世界的數字一直在變，不用每次都掃整頁 */due=requestAnimationFrame(()=>{due=0;dress(D.body);if(!$('.pn-coin')&&S.coin!==null)chip();else vill()})}).observe(D.body,{childList:true,subtree:true});
 
 /* 購物車：多一個「頑夜幣」 */
 function cart(){const box=$('#cartPayHow');if(!box||box.querySelector('[value=coin]')||!tk()||S.coin===null||!(S.on||S.coin))return;const l=D.createElement('label');l.innerHTML=`<input type="radio" name="cartPayHow" value="coin"><span><b>頑夜幣</b><small>你有 ${num(S.coin)} 幣</small></span>`;box.insertBefore(l,box.lastElementChild)}

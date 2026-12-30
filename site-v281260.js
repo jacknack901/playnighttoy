@@ -210,7 +210,7 @@ ask();
 /* 錢包、付款欄位：每一頁都有 */
 /* 全站手感：回彈、飛進購物車、愛心。閒下來才載，不影響開頁速度 */
 {const go=()=>{const s=D.createElement('script');s.src='./feel-v281486.js?v=281486a';s.async=true;D.head.append(s)};W.requestIdleCallback?requestIdleCallback(go,{timeout:2500}):setTimeout(go,900)}
-if(!/^(cup-poster|cup-champ)$/.test(D.body.dataset.page||'')){const w=D.createElement('script');w.src='./wallet-v281431.js?v=281478b';w.async=true;D.head.append(w)}
+if(!/^(cup-poster|cup-champ)$/.test(D.body.dataset.page||'')){const w=D.createElement('script');w.src='./wallet-v281431.js?v=281495a';w.async=true;D.head.append(w)}
 D.addEventListener('visibilitychange',()=>{if(!D.hidden)ask()});setInterval(ask,180000);
 // 後來才長出來的連結（彈窗、購物車）也要用新網址
 D.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(a)for(const k in LINKS){const to=url(set[k]);if(to&&a.getAttribute('href').startsWith(LINKS[k])&&a.getAttribute('href')!==to){a.setAttribute('href',to);a.dataset.siteLink=k}}},true);

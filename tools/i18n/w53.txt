@@ -1,0 +1,5 @@
+回村卷|Town scroll|帰還の巻物
+馬上回到頑夜街|Return to Night Street at once|すぐに頑夜街へ戻る
+你已經在頑夜街了。|You are already on Night Street.|もう頑夜街にいます。
+這一場打完才能用回村卷。|Finish this run before using a town scroll.|この回が終わってから使えます。
+打開回村卷，馬上回頑夜街…|Town scroll opened. Returning to Night Street…|帰還の巻物を使いました。頑夜街へ戻ります…
