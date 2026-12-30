@@ -18,6 +18,8 @@
       if(n)show('new','剛上架 '+n+' 件新商品',6000);
       else if(first)show('ok','已是最新',1400);
     },
+    /* 檔案很新，不用等後台：有新的就說，沒有就安靜收起來。後台之後又查到新的，done 會再說一次 */
+    quick:function(n){if(over)return;over=true;n=Number(n)||0;n?show('new','剛上架 '+n+' 件新商品',6000):hide()},
     fail:function(){if(over)return;show('bad','還沒更新到最新，點一下再試',9000)},
     hide:function(){over=true;hide()}
   };

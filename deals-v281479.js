@@ -21,7 +21,9 @@ const img=u=>{u=String(u||'');const m=/[?&]id=([\w-]+)/.exec(u);return /drive\.g
 /* 商品資料：官網已經有的靜態檔就夠用，不多打後台 */
 async function goods(){
   const get=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null),jobs=[];
-  if(PG()!=='kuji'&&(d.p||[]).some(i=>!pool.p[i]))jobs.push(WANYE_RPC.read('getPublicShopNewsV281446',[''],20000).then(x=>(x.items||[]).forEach(q=>{pool.p[q.id]=q})).catch(()=>{}));
+  /* 先用上架檔（0.1 秒），檔案裡沒有的才問後台（4 秒） */
+  const miss=()=>PG()!=='kuji'&&(d.p||[]).some(i=>!pool.p[i]);if(miss()){const f=await(W.PN_NEWS_FILE||get('./snapshot/shop-news.json'));((f&&f.data&&f.data.items)||[]).forEach(q=>{pool.p[q.id]=q})}
+  if(miss())jobs.push(WANYE_RPC.read('getPublicShopNewsV281446',[''],20000).then(x=>(x.items||[]).forEach(q=>{pool.p[q.id]=q})).catch(()=>{}));
   if((d.k||[]).some(i=>!pool.k[i]))jobs.push(get('./snapshot/kuji-list.json').then(x=>((x&&x.data&&x.data.items)||[]).forEach(q=>{pool.k[q.id]=q})));
   await Promise.all(jobs)}
 const left=()=>{const s=Math.max(0,Math.floor((d.end-Date.now())/1000)),z=n=>('0'+n).slice(-2);return `剩 ${z(Math.floor(s/3600))}:${z(Math.floor(s/60)%60)}:${z(s%60)}`};
@@ -35,6 +37,6 @@ function strip(){
 }
 setInterval(()=>{if(D.hidden||!d)return;if(!ok(d)){d.on=false;load();return}const t=el&&el.querySelector('time');if(t)t.textContent=left()},1000);
 let need=/^(home|shop|kuji)$/.test(PG());/* 其他頁只要價格規則，不用抓商品清單；遊戲世界打開優惠時才抓 */async function show(){if(d&&need)try{await goods()}catch(e){}strip();W.dispatchEvent(new CustomEvent('wanye:deals'))}
-let at=0;async function load(){if(off||!W.WANYE_RPC||Date.now()-at<30000)return;at=Date.now();try{const x=await WANYE_RPC.read('getDealsV281446',[],20000);if(!x||!x.ok)return;d=x;try{localStorage.setItem(KEY,JSON.stringify(x))}catch(e){}show()}catch(e){if(/不支援/.test(e.message||'')){off=true;d=null;try{localStorage.removeItem(KEY)}catch(x){}strip();W.dispatchEvent(new CustomEvent('wanye:deals'))}}}
+let at=0;async function load(){if(off||!W.WANYE_RPC||Date.now()-at<30000)return;at=Date.now();if(!live()&&!load.f){load.f=1;fetch('./snapshot/deals.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(x=>{x=x&&x.data;if(x&&x.ok&&ok(x)&&x.day===day()&&!live()){d=x;show()}}).catch(()=>{})}try{const x=await WANYE_RPC.read('getDealsV281446',[],20000);if(!x||!x.ok)return;d=x;try{localStorage.setItem(KEY,JSON.stringify(x))}catch(e){}show()}catch(e){if(/不支援/.test(e.message||'')){off=true;d=null;try{localStorage.removeItem(KEY)}catch(x){}strip();W.dispatchEvent(new CustomEvent('wanye:deals'))}}}
 const go=()=>{show();load()};D.readyState==='loading'?D.addEventListener('DOMContentLoaded',go):go();D.addEventListener('visibilitychange',()=>{if(!D.hidden&&Date.now()-at>240000)load()});
 })();

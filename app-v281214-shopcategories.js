@@ -401,8 +401,28 @@ function dropGoneShopItemsV281232(items){
   if(kept.length<items.length*.5)return items;
   SHOP_GONE_V281232=items.length-kept.length;return kept;
 }
-/* v28.14.46｜剛上架馬上看得到。商城開著時每 7 秒問後台「版號有沒有變」，沒變只回版號；變了只送最近改過的商品，
+/* v28.14.46｜剛上架馬上看得到。商城開著時每 15 秒問後台「版號有沒有變」，沒變只回版號；變了只送最近改過的商品，
  * 不用等 GitHub 的商品檔重做，也不用等 8,000 多件的核對碼。沒人在看、或 5 分鐘沒有操作，就放慢。舊後台沒有這支，照原本的方式。 */
+/* 把一批「最近改過的商品」套到畫面上，回傳剛上架幾件。後台的即時答案和上架檔用同一支 */
+function applyShopNewsV281452(d){
+  let added=0;
+  const live=normalizeProducts(d),gone=new Set(d.gone||[]);SHOP_LIVE_FRESH_V281222=true;SHOP_LIVE_FETCHED_V281232=Date.now();
+  const keep=p=>!gone.has(shopHashV281232(productId(p),7));
+  SHOP_LIVE_ITEMS_V281222=mergeProductListsV281022(shopLiveItemsV281222(),live).filter(keep).slice(0,400);persistentSet(SHOP_LIVE_KEY_V281222,{items:SHOP_LIVE_ITEMS_V281222});
+  if(S.shopIndex){
+    for(const[id,p]of[...SHOP_RAW_V281232])if(!keep(p))SHOP_RAW_V281232.delete(id);
+    const was=new Map(S.shopIndex.all.map(p=>[productId(p),shopContentKeyV281232(p)+'|'+(p.availableStock??'')])),items=mergeProductListsV281022([...SHOP_RAW_V281232.values()],live);
+    /* 只有真的剛上架的才算新的；很久以前上架、最近改過的不算 */
+    const made=(Date.parse((S.shopStatic||S.shopHead||{}).generatedAt||'')||Date.now())-1296e5;added=live.filter(p=>!was.has(productId(p))&&productCreatedMsV281022(p)>=made).length;
+    if(items.length!==was.size||live.some(p=>was.get(productId(p))!==shopContentKeyV281232(p)+'|'+(p.availableStock??''))){
+      if(S.shopStatic)S.shopStatic=Object.assign({},S.shopStatic,{items,total:items.length});
+      setShopIndexV281222(items,S.shopIndex.partialTotal);
+      if(S.mode==='closing')S.products=S.products.filter(keep);else refreshShopViewV281222();
+      if(document.getElementById('cartList'))renderCart();
+    }
+  }
+  return added;
+}
 let SHOP_NEWS_REV=null,SHOP_NEWS_TOTAL=0,SHOP_NEWS_T=0,SHOP_NEWS_RUN=null,SHOP_NEWS_OFF=false,SHOP_NEWS_USE=Date.now(),SHOP_NEWS_AT=0;
 async function shopNewsV281446(){
   if(SHOP_NEWS_RUN||SHOP_NEWS_OFF||document.hidden)return SHOP_NEWS_RUN;SHOP_NEWS_AT=Date.now();
@@ -411,23 +431,9 @@ async function shopNewsV281446(){
     try{
       const d=await WANYE_RPC.raw('getPublicShopNewsV281446',[SHOP_NEWS_REV||''],20000);if(!d||!d.ok)return;
       const first=SHOP_NEWS_REV===null;SHOP_NEWS_REV=d.rev;ok=true;if(d.same)return;
-      const live=normalizeProducts(d),gone=new Set(d.gone||[]);SHOP_LIVE_FRESH_V281222=true;SHOP_LIVE_FETCHED_V281232=Date.now();
-      const keep=p=>!gone.has(shopHashV281232(productId(p),7));
-      SHOP_LIVE_ITEMS_V281222=mergeProductListsV281022(shopLiveItemsV281222(),live).filter(keep).slice(0,400);persistentSet(SHOP_LIVE_KEY_V281222,{items:SHOP_LIVE_ITEMS_V281222});
-      if(S.shopIndex){
-        for(const[id,p]of[...SHOP_RAW_V281232])if(!keep(p))SHOP_RAW_V281232.delete(id);
-        const was=new Map(S.shopIndex.all.map(p=>[productId(p),shopContentKeyV281232(p)+'|'+(p.availableStock??'')])),items=mergeProductListsV281022([...SHOP_RAW_V281232.values()],live);
-        /* 只有真的剛上架的才算新的；很久以前上架、最近改過的不算 */
-        const made=(Date.parse((S.shopStatic||S.shopHead||{}).generatedAt||'')||Date.now())-1296e5;added=live.filter(p=>!was.has(productId(p))&&productCreatedMsV281022(p)>=made).length;
-        if(items.length!==was.size||live.some(p=>was.get(productId(p))!==shopContentKeyV281232(p)+'|'+(p.availableStock??''))){
-          if(S.shopStatic)S.shopStatic=Object.assign({},S.shopStatic,{items,total:items.length});
-          setShopIndexV281222(items,S.shopIndex.partialTotal);
-          if(S.mode==='closing')S.products=S.products.filter(keep);else refreshShopViewV281222();
-          if(document.getElementById('cartList'))renderCart();
-        }
-      }
+      added=applyShopNewsV281452(d);
       /* 一次刪很多件、或一次改超過 60 件，名單會對不上，才去要整份核對碼 */
-      if(!first&&(d.total<SHOP_NEWS_TOTAL||live.length>=60&&d.total-SHOP_NEWS_TOTAL>50)){if(SHOP_SIGN_V281232)SHOP_SIGN_V281232.live=false;syncShopSignV281232()}
+      if(!first&&(d.total<SHOP_NEWS_TOTAL||(d.items||[]).length>=60&&d.total-SHOP_NEWS_TOTAL>50)){if(SHOP_SIGN_V281232)SHOP_SIGN_V281232.live=false;syncShopSignV281232()}
       SHOP_NEWS_TOTAL=d.total;
     }catch(e){if(unsupportedMemberRpc(e)||/不支援|未開放|不允許|not allowed/i.test(String(e&&e.message)))SHOP_NEWS_OFF=true}
     finally{SHOP_NEWS_RUN=null;const F=window.PN_FRESH;if(F)SHOP_NEWS_OFF?F.hide():ok?F.done(added):F.fail()}
@@ -438,7 +444,10 @@ function startShopNewsV281446(){
   if(SHOP_NEWS_T)return;const use=()=>{const idle=Date.now()-SHOP_NEWS_USE>3e5;SHOP_NEWS_USE=Date.now();if(idle)shopNewsV281446()};
   ['pointerdown','keydown','scroll'].forEach(n=>addEventListener(n,use,{passive:true,capture:true}));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){SHOP_NEWS_USE=Date.now();shopNewsV281446()}});
-  SHOP_NEWS_T=setInterval(()=>{if(Date.now()-SHOP_NEWS_AT>(z=>z>3e5?60000:z>6e4?11500:6500)(Date.now()-SHOP_NEWS_USE))shopNewsV281446()},1500);shopNewsV281446();
+  SHOP_NEWS_T=setInterval(()=>{if(Date.now()-SHOP_NEWS_AT>(z=>z>3e5?60000:z>6e4?25000:14000)(Date.now()-SHOP_NEWS_USE))shopNewsV281446()},1500);
+  /* 後台回一句話就要 4 秒，上架檔只要 0.1 秒：先用上架檔，再在背景問後台。檔案比商品檔舊就不用，免得蓋掉新的 */
+  Promise.resolve(window.PN_NEWS_FILE).then(f=>{if(!f||!f.ok||!f.data)return;const at=Date.parse(f.generatedAt||'')||0,base=Date.parse((S.shopStatic||S.shopHead||{}).generatedAt||'')||0;let n=0;if(at>=base&&!SHOP_LIVE_FETCHED_V281232)n=applyShopNewsV281452(f.data);if(window.PN_FRESH&&Date.now()-Math.max(at,base)<54e5)PN_FRESH.quick(n)}).catch(()=>{});
+  shopNewsV281446();
 }
 async function syncShopSignV281232(){
   if(SHOP_SIGN_RUN_V281232)return SHOP_SIGN_RUN_V281232;

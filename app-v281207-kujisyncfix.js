@@ -829,7 +829,7 @@ async function initKuji(){
   window.addEventListener('wanye:live-fail',e=>{if(e.detail.action==='getPublicKujiList'&&window.PN_FRESH)PN_FRESH.fail()});
   const firstRefresh=refresh(true);
   // 第一次拿到的若是每小時的存檔，後面還有一次即時的，等它回來才算更新完。
-  firstRefresh.then(d=>{if(!window.PN_FRESH)return;if(!d)PN_FRESH.fail();else if(!(window.WANYE_SNAP&&window.WANYE_SNAP.getPublicKujiList))PN_FRESH.done(0)});
+  firstRefresh.then(d=>{if(!window.PN_FRESH)return;const at=Date.parse(window.WANYE_SNAP&&window.WANYE_SNAP.getPublicKujiList||'')||0;if(!d)PN_FRESH.fail();else if(!at)PN_FRESH.done(0);else if(Date.now()-at<54e5)PN_FRESH.quick(0)});
   if(!instantCache)await firstRefresh;else firstRefresh.catch(()=>{});
 
   const timer=setInterval(()=>{if(!document.hidden)refresh(false)},60000);

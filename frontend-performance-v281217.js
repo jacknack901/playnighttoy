@@ -9,7 +9,7 @@ var routeAssets={
     ['./app-v281117-home.js?v=281485a','script'],['./home-group-v281211.js?v=281240a','script'],['./home-rate-v281129.js?v=281270a','script']
   ],
   'shop.html':[
-    ['./ui-v281114.css?v=281269a','style'],['./app-v281214-shopcategories.js?v=281485a','script']
+    ['./ui-v281114.css?v=281269a','style'],['./app-v281214-shopcategories.js?v=281489a','script']
   ],
   'member.html':[
     ['./ui-v281114.css?v=281269a','style'],['./member-v281212.css?v=281268a','style'],['./app-v281212-member.js?v=281479c','script']
@@ -22,7 +22,7 @@ var routeAssets={
     ['./ui-v281114.css?v=281269a','style'],['./app-v281029.js?v=281429b','script']
   ],
   'kuji.html':[
-    ['./ui-v281114.css?v=281269a','style'],['./app-v281207-kujisyncfix.js?v=281485a','script']
+    ['./ui-v281114.css?v=281269a','style'],['./app-v281207-kujisyncfix.js?v=281489a','script']
   ]
 };
 

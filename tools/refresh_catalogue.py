@@ -6,6 +6,7 @@ pages use, so it needs no secret. Every output is checked before it is written; 
 fails its check is skipped, the published copy stays, and the run ends non-zero.
 
   python3 tools/refresh_catalogue.py          new products only (about 15 requests)
+  python3 tools/refresh_catalogue.py --quick  only the just-changed products and the kuji lists (about 20 seconds)
   python3 tools/refresh_catalogue.py --full   every product, to pick up edits and removals
 """
 import html
@@ -367,39 +368,70 @@ def kuji_details(sets):
     return {'items': got}
 
 
-def refresh_snapshots():
+def save(name, source, data):
+    dump(f'snapshot/{name}', {'schema': 'wanye-snapshot-1', 'ok': True, 'source': source, 'generatedAt': stamp(), 'data': data})
+    print('snapshot:', name, flush=True)
+
+
+def items_of(action, args=()):
+    d = call(action, args)
+    if not isinstance(d.get('items'), list):
+        raise RuntimeError(f'{action}: no list in the answer')
+    return d
+
+
+def refresh_quick():
+    """上架檔：剛改過的商品、一番賞、線上抽、今日優惠。只問後台 7 次，商品一變就跑，約 1 分鐘上線。
+
+    這幾個檔只有這裡寫。慢的那一段（整份商品檔、配率明細）不可以碰，不然會用舊的蓋掉新的。
+    """
     os.makedirs('snapshot', exist_ok=True)
+    with ThreadPoolExecutor(4) as pool:
+        ask = {k: pool.submit(items_of, a, v) for k, a, v in (
+            ('news', 'getPublicShopNewsV281446', ['']), ('online', 'getPublicOnlineKujiListV27180', []),
+            ('japan', 'getPublicJapanOnlineProxyListV27276', []), ('lite', 'getPublicV283KujiLite', []), ('kuji', 'getPublicKujiList', []))}
+        ask['deals'] = pool.submit(call, 'getDealsV281446')
+        ask['timed'] = pool.submit(call, 'getTimedListV281244')
+    failed = []
 
-    def save(name, source, data):
-        dump(f'snapshot/{name}', {'schema': 'wanye-snapshot-1', 'ok': True, 'source': source, 'generatedAt': stamp(), 'data': data})
-        print('snapshot:', name)
+    def part(name, job):
+        try:
+            job()
+        except Exception as e:
+            failed.append(name)
+            print(f'::error::{name}: {e}')
 
-    def items_of(action):
-        d = call(action)
-        if not isinstance(d.get('items'), list):
-            raise RuntimeError(f'{action}: no list in the answer')
-        return d
+    def news():
+        d = ask['news'].result()
+        save('shop-news.json', 'getPublicShopNewsV281446', {k: d.get(k) for k in ('ok', 'items', 'gone', 'total')})
 
-    online = items_of('getPublicOnlineKujiListV27180')['items']
-    # 線上抽賞在賣的套組不放進一番賞配率
-    online_ids = {str(x.get('kujiId')) for x in online if x.get('kujiId')}
+    def sets():
+        online = ask['online'].result()['items']
+        ids = {str(x.get('kujiId')) for x in online if x.get('kujiId')}
 
-    def shelf(d):
-        d['items'] = [x for x in d['items'] if str(x.get('publicMode') or '') == 'group' or str(x.get('id') or x.get('kujiId') or '') not in online_ids]
-        return d
+        def shelf(d):   # 線上抽賞在賣的套組不放進一番賞配率
+            d['items'] = [x for x in d['items'] if str(x.get('publicMode') or '') == 'group' or str(x.get('id') or x.get('kujiId') or '') not in ids]
+            return d
 
-    save('online-realtime.json', 'online+japan', {'ok': True, 'regular': online, 'japan': items_of('getPublicJapanOnlineProxyListV27276')['items']})
-    save('kuji-lite.json', 'getPublicV283KujiLite', shelf(items_of('getPublicV283KujiLite')))
-    # Payment details are always read live, never from a file that may be an hour old.
-    kuji = shelf(items_of('getPublicKujiList'))
-    kuji.pop('paymentBank', None)
-    save('kuji-list.json', 'getPublicKujiList', kuji)
+        save('online-realtime.json', 'online+japan', {'ok': True, 'regular': online, 'japan': ask['japan'].result()['items']})
+        save('kuji-lite.json', 'getPublicV283KujiLite', shelf(ask['lite'].result()))
+        # Payment details are always read live, never from a file that may be an hour old.
+        kuji = shelf(ask['kuji'].result())
+        kuji.pop('paymentBank', None)
+        save('kuji-list.json', 'getPublicKujiList', kuji)
+
+    part('shop news', news)
+    part('kuji', sets)
+    part('deals', lambda: save('deals.json', 'getDealsV281446', ask['deals'].result()))
+    part('timed', lambda: save('timed-list.json', 'getTimedListV281244', ask['timed'].result()))   # 首頁第一區的頑夜抽
+    return failed
+
+
+def refresh_snapshots():
+    """慢的部分：每一套的配率明細、首頁、比賽。一番賞名單用 refresh_quick() 剛寫好的那一份。"""
+    kuji = json.load(open('snapshot/kuji-list.json', encoding='utf-8'))['data']
     save('kuji-details.json', 'getPublicKuji', kuji_details(kuji['items']))
     save('home-lite.json', 'getPublicV283HomeLite', call('getPublicV283HomeLite'))
-    try:  # 首頁第一區的頑夜抽，讓第一次來的人馬上看得到
-        save('timed-list.json', 'getTimedListV281244', call('getTimedListV281244', tries=2))
-    except Exception as e:
-        print('timed-list skipped:', e)
     try:  # 陀螺比賽：後端還沒有這個功能時就略過
         cups = call('getTopCupV281279', ['', ''], tries=2)
         if not cups.get('fl'):  # 舊版後端還不會隱藏，先在這裡拿掉
@@ -418,6 +450,8 @@ def redo_cards():
 def main():
     if '--cards' in sys.argv:
         return redo_cards()
+    if '--quick' in sys.argv:
+        sys.exit(1 if refresh_quick() else 0)
     failed = []
     for name, job in (('snapshots', refresh_snapshots), ('products', lambda: refresh_products('--full' in sys.argv))):
         try:
