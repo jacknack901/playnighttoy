@@ -1,0 +1,5 @@
+正在更新最新商品|Loading the latest items|最新の商品を更新中
+正在更新最新一番賞|Loading the latest Ichiban Kuji|最新の一番くじを更新中
+剛上架 # 件新商品|# new items just added|新商品が # 点入荷しました
+已是最新|Up to date|最新です
+還沒更新到最新，點一下再試|Not updated yet. Tap to retry.|まだ更新できていません。タップで再試行

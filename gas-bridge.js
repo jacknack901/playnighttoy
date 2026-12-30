@@ -18,7 +18,13 @@
   // v28.12.81: reads used to be <script> tags, and an unfinished script holds back the page's load
   // event. The live check waited for load, so on the home page it started at 11s and answered at
   // 15-20s. A fetch holds nothing up; the script tag stays as the fallback.
+  // v28.14.85: the page's head may already have asked this very question; use that answer once.
   function get(action,args,timeout){
+    const k0=String(action||'')+'|'+JSON.stringify(Array.isArray(args)?args:[]),e0=window.PN_LIVE0&&window.PN_LIVE0[k0];
+    if(e0){delete window.PN_LIVE0[k0];if(Date.now()-e0.at<20000)return e0.p.catch(()=>get1(action,args,timeout))}
+    return get1(action,args,timeout);
+  }
+  function get1(action,args,timeout){
     const url=endpoint();
     if(!url||!window.fetch||!window.AbortController)return jsonp(action,args,timeout);
     const ctl=new AbortController(),max=timeout||18000,timer=setTimeout(()=>ctl.abort(),max),started=Date.now();
@@ -214,7 +220,7 @@
     var p=inflight[key+'#live']=fetchLive(action,args,timeout).then(function(d){
       remember(key,d);
       try{window.dispatchEvent(new CustomEvent('wanye:live-data',{detail:{action:action,data:d}}))}catch(e){}
-    }).catch(function(){}).then(function(){delete inflight[key+'#live'];delete snap[key]});
+    },function(){try{window.dispatchEvent(new CustomEvent('wanye:live-fail',{detail:{action:action}}))}catch(e){}}).catch(function(){}).then(function(){delete inflight[key+'#live'];delete snap[key]});
     return p;
   }
   function revalidateSoon(key,action,args,timeout){

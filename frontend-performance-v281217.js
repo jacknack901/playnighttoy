@@ -6,10 +6,10 @@ var seenPrefetch=new Set();
 var routeAssets={
   'index.html':[
     ['./ui-v281114.css?v=281269a','style'],['./ui-home-group-v281211.css?v=281211','style'],['./ui-group-fix-v281213.css?v=281219','style'],
-    ['./app-v281117-home.js?v=281483a','script'],['./home-group-v281211.js?v=281240a','script'],['./home-rate-v281129.js?v=281270a','script']
+    ['./app-v281117-home.js?v=281485a','script'],['./home-group-v281211.js?v=281240a','script'],['./home-rate-v281129.js?v=281270a','script']
   ],
   'shop.html':[
-    ['./ui-v281114.css?v=281269a','style'],['./app-v281214-shopcategories.js?v=281479c','script']
+    ['./ui-v281114.css?v=281269a','style'],['./app-v281214-shopcategories.js?v=281485a','script']
   ],
   'member.html':[
     ['./ui-v281114.css?v=281269a','style'],['./member-v281212.css?v=281268a','style'],['./app-v281212-member.js?v=281479c','script']
@@ -22,7 +22,7 @@ var routeAssets={
     ['./ui-v281114.css?v=281269a','style'],['./app-v281029.js?v=281429b','script']
   ],
   'kuji.html':[
-    ['./ui-v281114.css?v=281269a','style'],['./app-v281207-kujisyncfix.js?v=281483a','script']
+    ['./ui-v281114.css?v=281269a','style'],['./app-v281207-kujisyncfix.js?v=281485a','script']
   ]
 };
 
@@ -111,7 +111,7 @@ function idleRoutePrefetch(){
 function registerFastCache(){
   try{
     if('serviceWorker' in navigator){
-      navigator.serviceWorker.register('./sw-v281217.js?v=281440a').catch(function(e){console.warn('[perf] service worker skipped',e)});
+      navigator.serviceWorker.register('./sw-v281217.js?v=281485a').catch(function(e){console.warn('[perf] service worker skipped',e)});
     }
   }catch(e){}
 }

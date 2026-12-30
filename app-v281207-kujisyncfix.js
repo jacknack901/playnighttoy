@@ -826,14 +826,20 @@ async function initKuji(){
     }
   };
   window.WANYE_REFRESH_KUJI_V281207=()=>refresh(true);
+  window.addEventListener('wanye:live-fail',e=>{if(e.detail.action==='getPublicKujiList'&&window.PN_FRESH)PN_FRESH.fail()});
   const firstRefresh=refresh(true);
+  // 第一次拿到的若是每小時的存檔，後面還有一次即時的，等它回來才算更新完。
+  firstRefresh.then(d=>{if(!window.PN_FRESH)return;if(!d)PN_FRESH.fail();else if(!(window.WANYE_SNAP&&window.WANYE_SNAP.getPublicKujiList))PN_FRESH.done(0)});
   if(!instantCache)await firstRefresh;else firstRefresh.catch(()=>{});
 
   const timer=setInterval(()=>{if(!document.hidden)refresh(false)},60000);
   window.addEventListener('wanye:live-data',e=>{
     // The snapshot's per-set details must not outlive the live ones.
     if(e.detail.action==='getPublicV283KujiLite'){KUJI_LITE_META_V281208=e.detail.data;KUJI_LITE_META_AT_V281208=Date.now();try{persistentSet('wanye:v281208:kuji-lite-meta',{fetchedAt:Date.now(),data:e.detail.data})}catch(_){}refresh(true)}
-    if(e.detail.action==='getPublicKujiList')refresh(true);
+    if(e.detail.action==='getPublicKujiList'){
+      const had=new Set(KUJI_PUBLIC_ITEMS_V281127.map(x=>String(x.id||''))),n=(e.detail.data?.items||[]).filter(x=>x.id&&!had.has(String(x.id))).length;
+      refresh(true).then(()=>window.PN_FRESH&&PN_FRESH.done(had.size?n:0));
+    }
   });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastSync>1500)refresh(true)});
   window.addEventListener('pageshow',()=>{if(Date.now()-lastSync>1500)refresh(true)});

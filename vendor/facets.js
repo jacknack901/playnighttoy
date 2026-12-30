@@ -72,10 +72,13 @@
     if (more && FRONT[id] && !OPEN[id]) { var a = list.split('</button>'), k = a.findIndex(function (x) { return x.indexOf('aria-pressed="true"') > 0; }); if (k > 1) a.splice(1, 0, a.splice(k, 1)[0]); list = a.join('</button>'); }
     return '<div class="fx-row' + (more && OPEN[id] ? ' open' : '') + '" data-fx="' + id + '"><div class="ki-list" role="group" aria-label="' + label + '">' + list + '</div>' + (more ? '<button type="button" class="fx-more" aria-expanded="' + !!OPEN[id] + '"><b>' + (OPEN[id] ? '收起' : '更多') + '</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>' : '') + '</div>';
   }
-  document.addEventListener('click', function (e) {   // 先於各頁自己的處理
+  /* 每小時更新商品檔的程式（tools/refresh_catalogue.py）會用 Node 讀這支來分類，那裡沒有畫面。
+   * 要用到 document 的，一律先判斷，不然商品檔會整批停止更新。 */
+  var PAGE = typeof document !== 'undefined' ? document : { addEventListener: function () {} };
+  PAGE.addEventListener('click', function (e) {   // 先於各頁自己的處理
     var t = e.target.closest && e.target.closest('.fx-row .ki-list button'); if (t) { var w = t.closest('.fx-row'); FRONT[w.dataset.fx] = !!OPEN[w.dataset.fx]; OPEN[w.dataset.fx] = false; }
   }, true);
-  document.addEventListener('click', function (e) {
+  PAGE.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.fx-more'); if (!b) return;
     var r = b.parentElement, on = OPEN[r.dataset.fx] = !OPEN[r.dataset.fx];
     r.classList.toggle('open', on); b.setAttribute('aria-expanded', on); b.firstChild.textContent = on ? '收起' : '更多';

@@ -407,15 +407,18 @@ let SHOP_NEWS_REV=null,SHOP_NEWS_TOTAL=0,SHOP_NEWS_T=0,SHOP_NEWS_RUN=null,SHOP_N
 async function shopNewsV281446(){
   if(SHOP_NEWS_RUN||SHOP_NEWS_OFF||document.hidden)return SHOP_NEWS_RUN;SHOP_NEWS_AT=Date.now();
   SHOP_NEWS_RUN=(async()=>{
+    let added=0,ok=false;
     try{
       const d=await WANYE_RPC.raw('getPublicShopNewsV281446',[SHOP_NEWS_REV||''],20000);if(!d||!d.ok)return;
-      const first=SHOP_NEWS_REV===null;SHOP_NEWS_REV=d.rev;if(d.same)return;
+      const first=SHOP_NEWS_REV===null;SHOP_NEWS_REV=d.rev;ok=true;if(d.same)return;
       const live=normalizeProducts(d),gone=new Set(d.gone||[]);SHOP_LIVE_FRESH_V281222=true;SHOP_LIVE_FETCHED_V281232=Date.now();
       const keep=p=>!gone.has(shopHashV281232(productId(p),7));
       SHOP_LIVE_ITEMS_V281222=mergeProductListsV281022(shopLiveItemsV281222(),live).filter(keep).slice(0,400);persistentSet(SHOP_LIVE_KEY_V281222,{items:SHOP_LIVE_ITEMS_V281222});
       if(S.shopIndex){
         for(const[id,p]of[...SHOP_RAW_V281232])if(!keep(p))SHOP_RAW_V281232.delete(id);
         const was=new Map(S.shopIndex.all.map(p=>[productId(p),shopContentKeyV281232(p)+'|'+(p.availableStock??'')])),items=mergeProductListsV281022([...SHOP_RAW_V281232.values()],live);
+        /* 只有真的剛上架的才算新的；很久以前上架、最近改過的不算 */
+        const made=(Date.parse((S.shopStatic||S.shopHead||{}).generatedAt||'')||Date.now())-1296e5;added=live.filter(p=>!was.has(productId(p))&&productCreatedMsV281022(p)>=made).length;
         if(items.length!==was.size||live.some(p=>was.get(productId(p))!==shopContentKeyV281232(p)+'|'+(p.availableStock??''))){
           if(S.shopStatic)S.shopStatic=Object.assign({},S.shopStatic,{items,total:items.length});
           setShopIndexV281222(items,S.shopIndex.partialTotal);
@@ -427,7 +430,7 @@ async function shopNewsV281446(){
       if(!first&&(d.total<SHOP_NEWS_TOTAL||live.length>=60&&d.total-SHOP_NEWS_TOTAL>50)){if(SHOP_SIGN_V281232)SHOP_SIGN_V281232.live=false;syncShopSignV281232()}
       SHOP_NEWS_TOTAL=d.total;
     }catch(e){if(unsupportedMemberRpc(e)||/不支援|未開放|不允許|not allowed/i.test(String(e&&e.message)))SHOP_NEWS_OFF=true}
-    finally{SHOP_NEWS_RUN=null}
+    finally{SHOP_NEWS_RUN=null;const F=window.PN_FRESH;if(F)SHOP_NEWS_OFF?F.hide():ok?F.done(added):F.fail()}
   })();
   return SHOP_NEWS_RUN;
 }
