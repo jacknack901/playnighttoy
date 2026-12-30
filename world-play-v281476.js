@@ -29,14 +29,17 @@ function fight(s){const W=w(),h=s.me,far=N().far(h.s),rg=far?190:66;W.ax=W.ay=0;
   const z=s.zones.find(z=>z.v&&z.t<.8&&Math.abs(h.x-z.x)<z.w/2+12&&h.y>-z.h);if(z&&!h.rope){const d=h.x<z.x&&z.x-z.w/2>30||z.x+z.w/2>s.w-30?-1:1;W.ax=d;if(z.t<.4&&!(s.cd.dash>0)&&h.on){h.f=d;K.press('dash')}return}
   if(h.hp<h.mx*.45&&!(s.cd.pot>0)&&W.pot+EX.has('red')>0)K.press('pot');else if(h.hp<h.mx*.3&&EX.has('big')>0&&!(s.cd.pot>0))K.press('big');
   if((W.team||0)>=100&&s.mobs.some(m=>alive(m)&&(m.boss||m.big)))K.press('team');
-  const st=(s.items||[]).filter(i=>!i.got).sort((a,b)=>Math.abs(a.x-h.x)+Math.abs(a.y-h.y)*1.4-Math.abs(b.x-h.x)-Math.abs(b.y-h.y)*1.4)[0];if(s.m==='collect'&&st){const r=walk(s,st.x,Math.max(0,-st.y-20),5);if(r===true&&h.on&&-st.y-22>-h.y+30)K.press('jump');if(r===null)walk(s,st.x,0);const f=s.mobs.find(m=>alive(m)&&Math.abs(m.x-h.x)<60&&Math.abs(m.y-h.y)<46);if(f&&!(s.cd.atk>0))K.press('atk');return}
+  /* 同一個東西追太久就先放掉，換別的 */const late=(o,n)=>{if(s.ek!==o){s.ek=o;s.et=s.t}return s.t-s.et>n};const st=(s.items||[]).filter(i=>!i.got&&!(i.no>s.t)).sort((a,b)=>Math.abs(a.x-h.x)+Math.abs(a.y-h.y)*1.4-Math.abs(b.x-h.x)-Math.abs(b.y-h.y)*1.4)[0];if(s.m==='collect'&&st){if(late(st,8)){st.no=s.t+6;s.ek=null}const r=walk(s,st.x,Math.max(0,-st.y-20),5);if(r===true&&h.on&&-st.y-22>-h.y+30)K.press('jump');if(r===null)walk(s,st.x,0);const f=s.mobs.find(m=>alive(m)&&Math.abs(m.x-h.x)<60&&Math.abs(m.y-h.y)<46);if(f&&!(s.cd.atk>0))K.press('atk');return}
   if(s.cart&&Math.abs(s.cart.x-h.x)>115)return void walk(s,s.cart.x+20,0);
-  if(s.ev&&s.ev.l.length){const c=s.ev.l.filter(b=>!b.got&&!b.no&&b.f<150).sort((a,b)=>Math.abs(a.x-h.x)+Math.abs(a.y+h.y)*1.5-Math.abs(b.x-h.x)-Math.abs(b.y+h.y)*1.5)[0];if(c){if(walk(s,c.x,s.ev.k==='hunt'?c.y-24:c.y,4)===null)c.no=1;return}}
+  if(s.ev&&s.ev.l.length){const c=s.ev.l.filter(b=>!b.got&&!b.no&&b.f<150).sort((a,b)=>Math.abs(a.x-h.x)+Math.abs(a.y+h.y)*1.5-Math.abs(b.x-h.x)-Math.abs(b.y+h.y)*1.5)[0];if(c){if(late(c,5))c.no=1;if(walk(s,c.x,s.ev.k==='hunt'?c.y-24:c.y,4)===null)c.no=1;return}}
   let l=s.mobs.filter(alive);if(s.cart)l=l.filter(m=>Math.abs(m.x-s.cart.x)<330);if(!l.length){if(s.lamp)walk(s,s.lamp.x+40,0,30);else if(s.m==='field'&&s.bl)walk(s,cl(h.x,60,s.w-60),0,40);return}
   const hy=-h.y,sc=m=>Math.abs((s.lamp?s.lamp.x:h.x)-m.x)+Math.abs(-(m.base||0)-hy)*2.6-(m.gold?500:0)-(m.cry?900:0)-(m===s.tg?60:0)+(m.bad||0);l.sort((a,b)=>sc(a)-sc(b));const m=s.tg=l[0],dx=m.x-h.x,dy=Math.abs(m.y-h.y);
-  if(dy<48&&Math.abs(dx)<rg&&!h.rope){if(!(h.lock>0))h.f=dx<0?-1:1;const n=l.filter(q=>Math.abs(q.x-h.x)<150&&Math.abs(q.y-h.y)<70).length;if(!(s.cd.s2>0)&&(n>2||m.boss||m.big))K.press('s2');else if(!(s.cd.s1>0)&&(n>1||m.boss||m.big||m.hp>h.atk))K.press('s1');else if(!(s.cd.atk>0))K.press('atk');s.bt=0;return}
-  s.bt=(s.bt||0)+1/60;if(s.bt>7){m.bad=(m.bad||0)+900;s.bt=0}
-  if(walk(s,cl(m.x-Math.sign(dx)*rg*.6,20,s.w-20),-(m.base||0),12)===null)m.bad=(m.bad||0)+900}
+  if(dy<48&&Math.abs(dx)<rg&&!h.rope){if(!(h.lock>0))h.f=dx<0?-1:1;const n=l.filter(q=>Math.abs(q.x-h.x)<150&&Math.abs(q.y-h.y)<70).length;if(!(s.cd.s2>0)&&(n>2||m.boss||m.big))K.press('s2');else if(!(s.cd.s1>0)&&(n>1||m.boss||m.big||m.hp>h.atk))K.press('s1');else if(!(s.cd.atk>0))K.press('atk');s.bt=0;s.sk=null;return}
+  /* 站的位置一定要在怪那一層平台上，不然會走到平台正下方發呆 */
+  const c=s.nv||(s.nv={l:surf(s)}),f=under(c.l,m.x,-(m.base||0)+2)||c.l[0],r=walk(s,cl(m.x-(Math.sign(dx)||1)*rg*.6,f.a+10,f.b-10),f.y,12),skip=()=>{m.bad=(m.bad||0)+900;s.bt=0;s.sk=null;s.tg=null};
+  if(r===null)return skip();if(r===true&&h.on&&!(h.lock>0)){if(Math.abs(dx)<rg&&m.y<h.y-40)K.press('jump');else W.ax=dx<0?-1:1}
+  /* 0.6 秒沒前進就換一隻；一直打不到也換 */
+  const k=s.sk||(s.sk={x:h.x,y:h.y,t:s.t});if(Math.abs(h.x-k.x)>8||Math.abs(h.y-k.y)>8||h.lock>0){k.x=h.x;k.y=h.y;k.t=s.t}s.bt=s.bt||s.t;if(s.t-k.t>.6||s.t-s.bt>10)skip()}
 /* ======================== 帶路 ======================== */
 const stop=t=>{go=null;const W=w();if(W){W.ax=W.ay=0;W.dest=''}if(t)say(t);ui()};
 const spotOf=(s,id)=>(s.spots||[]).find(q=>q.id===id||q.dk===id);

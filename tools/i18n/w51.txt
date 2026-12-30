@@ -1,0 +1,3 @@
+要退出遊戲世界嗎？|Leave the Game World?|ゲームワールドを終了しますか？
+要離開這一場嗎？|Leave this run?|この回をやめますか？
+退出遊戲世界|Leave the Game World|ゲームワールドを終了
