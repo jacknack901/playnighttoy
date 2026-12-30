@@ -72,7 +72,7 @@ function paint(force){
   marks();
 }
 function marks(){
-  D.querySelectorAll('[data-live-draw]').forEach(b=>{const h=!seeBtn(b.dataset.liveDraw);if(b.hidden!==h)b.hidden=h;if(b.dataset.liveDraw==='RED'&&!h){const q=(b.classList.contains('red-live')?'線上抽紅包　':'線上抽 ')+nt(red().price)+'／抽';/* 記在按鈕上比，不能拿畫面文字比：翻譯會把文字換成英文，兩邊互相改就卡死 */if(b.__q!==q){b.__q=q;b.textContent=q}}});
+  D.querySelectorAll('[data-live-draw]').forEach(b=>{const h=!seeBtn(b.dataset.liveDraw);if(b.hidden!==h)b.hidden=h;if(b.dataset.liveDraw==='RED'&&!h){/* 價錢只寫在上面的紅包大按鈕，每張卡片不重複標 */const q=b.classList.contains('red-live')?'線上抽紅包　'+nt(red().price)+'／抽':'線上抽';/* 記在按鈕上比，不能拿畫面文字比：翻譯會把文字換成英文，兩邊互相改就卡死 */if(b.__q!==q){b.__q=q;b.textContent=q}}});
   let o=$('.lv-note');if(!pub||!pub.ready){o&&o.remove();return}
   if(!o){o=D.createElement('div');o.className='lv-note';grid.before(o)}
   const on=pub.on&&pub.until>now(),t=`<i aria-hidden="true"></i><b>${on?'店家在線上，現在可以線上抽':'線上抽：店家目前不在線上'}</b><span>${on?(pub.wait?`前面有 ${pub.wait} 位。`:'')+'選一套按「線上抽」，跟店家視訊看現場抽。':'按「線上抽」可以先通知店家你想抽。'}</span>`;
