@@ -1,30 +1,18 @@
 猜勝負|Predictions|勝敗予想
 猜冠軍|Pick the champion|優勝予想
 神預測榜|Best predictors|予想ランキング
-我的應援豆|My cheer beans|応援ビーンズ
-免費送 1,000 豆|1,000 free beans|1,000 粒を無料でプレゼント
 猜中 #／# 場|# of # correct|# / # 的中
 猜中 #／#|# of # correct|# / # 的中
 # 倍|x#|# 倍
 # 人押|# predictions|# 人が予想
 # 人選|# picked|# 人が選択
 現在上場|Now playing|対戦中
-押多少？你有|How many? You have|何粒？ 残り
-豆|beans|粒
-全押|All in|全部
-比分也猜（選填），猜中多拿一份|Guess the score too (optional) for an extra payout|スコアも予想（任意）。当たると上乗せ
 暱稱（排行榜會顯示）|Nickname (shown on the ranking)|ニックネーム（ランキングに表示）
-押 # 豆|Bet # beans|# 粒を賭ける
-猜中拿 # 豆|Win # beans|的中で # 粒
-猜中拿 # 豆，比分也中再加 # 豆|Win # beans, plus # if the score is right|的中で # 粒、スコアも当たれば +# 粒
 取消這場|Cancel this one|この予想を取り消す
 你押|You picked|あなたの予想：
-豆，猜中拿|beans, win|粒、的中で
-豆，猜 # : #，猜中拿|beans, score # : #, win|粒、スコア # : #、的中で
 儲存中|Saving|保存中
 這是你自己的比賽，不能押。|This is your own match, so you can't bet on it.|自分の試合には賭けられません。
 現在沒有可以押的比賽，下一場排好就會出現。|No matches to predict right now. The next one will show up here.|今は予想できる試合がありません。次の試合が決まると表示されます。
-猜冠軍，猜中加 3,000 豆|Pick the champion for 3,000 beans|優勝者を当てると 3,000 粒
 第一場開打前都可以改。|You can change this until the first match starts.|最初の試合が始まるまで変更できます。
 報名滿 2 個人，就能猜冠軍。|You can pick a champion once 2 players have joined.|2 人以上集まると優勝予想ができます。
 你猜的冠軍：|Your champion pick:|優勝予想：
@@ -32,15 +20,28 @@
 退回|Refunded|返却
 猜中|Correct|的中
 沒中|Missed|はずれ
-純好玩。應援豆每場比賽免費給，每打完一場大家再加 50 豆。不能買，也不能換獎品或錢，這場比賽結束就歸零。開始計分後就不能再押。|Just for fun. Cheer beans are free for every tournament, with 50 more after each match. They can't be bought or exchanged for prizes or money, and reset when the tournament ends. Betting closes once scoring starts.|お楽しみ用です。応援ビーンズは大会ごとに無料で配られ、1試合終わるごとに全員 +50 粒。購入や賞品・現金との交換はできず、大会が終わるとリセットされます。得点が入ると締め切りです。
 幫|Cheer for|
 加油|!|を応援
 猜這場誰贏|Predict the winner|勝者を予想する
 押好了，等著看結果。|You're in. Wait for the result.|予想しました。結果をお楽しみに。
-取消了，豆子退回。|Cancelled. Your beans are back.|取り消しました。ビーンズを戻しました。
 選好了。|Saved.|選びました。
 請先填暱稱。|Enter a nickname first.|ニックネームを入力してください。
 這場已經開始了，不能再押。|This match has started. Betting is closed.|試合が始まったため締め切りました。
-猜中了！拿到 # 豆|Correct! You won # beans|的中！ # 粒ゲット
 這場沒猜中，下一場再來。|Not this time. Try the next match.|はずれ。次の試合でまた挑戦しましょう。
-你猜中冠軍！加 3,000 豆|You picked the champion! +3,000 beans|優勝者的中！ +3,000 粒
+我的輸贏|My score|自分のスコア
+想押多少自己決定|Bet any number you like|好きな数字を賭けられます
+押多少？自己填數字|How much? Type any number|いくつ賭ける？ 数字を入力
+例如 500|e.g. 500|例：500
+比分也猜（選填），猜中再多贏一份|Guess the score too (optional) for an extra win|スコアも予想（任意）。当たると上乗せ
+押 #|Bet #|# を賭ける
+猜中贏 #|Win #|的中で +#
+猜中贏 #，比分也中再加 #|Win #, plus # if the score is right|的中で +#、スコアも当たれば +#
+先填要押多少|Enter a number first|数字を入力してください
+，猜 # : #|, score # : #|、スコア # : #
+，猜中贏|, win|、的中で
+猜冠軍，猜中多算 1 場|Pick the champion. A correct pick counts as 1 extra hit|優勝予想。当たると的中 1 回分
+純好玩，數字不是錢，不用付錢，也不能換獎品或錢。排行先比猜中幾場，同場數再比輸贏。開始計分後就不能再押。|Just for fun. The numbers aren't money: nothing to pay, and they can't be exchanged for prizes or money. Ranked by correct picks, then by score. Betting closes once scoring starts.|お楽しみ用です。数字はお金ではなく、支払いも賞品・現金との交換もありません。順位は的中数、同数ならスコア順です。得点が入ると締め切りです。
+猜中了！贏 #|Correct! You won #|的中！ +#
+你猜中冠軍！|You picked the champion!|優勝者的中！
+取消了。|Cancelled.|取り消しました。
+請填 1 到 99,999,999 的數字。|Enter a number from 1 to 99,999,999.|1〜99,999,999 の数字を入力してください。
