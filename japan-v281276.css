@@ -12,3 +12,5 @@
 @media(max-width:600px){.jp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.jp-dlg{width:100%;max-width:100%;margin:auto 0 0;max-height:94vh}.bottom-nav{display:none!important}}
 #jp summary{text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 #jp summary::after{content:"（按這裡看）";font-weight:400}#jp details[open]>summary::after{content:""}
+
+.jp-q{display:grid;gap:4px;font-weight:700}.jp-q input{box-sizing:border-box;width:100%;min-height:48px;padding:0 14px;border:3px solid var(--k);border-radius:0;background:#fff;color:var(--k);font:inherit;font-size:16px}.jp-q input:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}

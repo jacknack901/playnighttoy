@@ -1,0 +1,5 @@
+找商品|Search items|商品を探す
+作品、角色、店家|Series, character, store|作品・キャラ・店名
+沒有符合的商品，換個條件看看。|No matching items. Try other filters.|該当する商品がありません。条件を変えてみてください。
+看全部商品|Show all items|すべての商品を見る
+這個商品剛剛下架了。|This item was just taken down.|この商品は取り下げられました。
