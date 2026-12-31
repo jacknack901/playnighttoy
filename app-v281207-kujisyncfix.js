@@ -662,7 +662,7 @@ function renderKujiPage(d){
     return x;
   });
   const shown=KUJI_PUBLIC_ITEMS_V281127;$('#rateCount')&&($('#rateCount').textContent=c.all??shown.length);$('#rateActive')&&($('#rateActive').textContent=c.active??shown.filter(x=>!x.closed).length);$('#rateMajor')&&($('#rateMajor').textContent=(c.major??shown.reduce((a,x)=>a+Number(x.majorRemaining||0),0))||'—');
-  kujiRenderFilteredV281207();bindKujiDetailPrefetchV281208();hidePageLoader()
+  kujiRenderFilteredV281207();kujiNewsV281498();bindKujiDetailPrefetchV281208();hidePageLoader()
 }
 function kujiMergePublicDataV281207(full,lite){
   const fullItems=Array.isArray(full?.items)?full.items:genericItems(full,['items','kuji','list','sets']);
@@ -732,20 +732,45 @@ async function kujiHydratePriorityRemainingV281207(d){
   }
   return d;
 }
+/* v28.14.98 名單上方那一條：客人一打開就知道現在是幾點的名單、還在不在查、剛上架哪幾套 */
+const KN_V281498={base:null,fresh:[],at:0,live:false,state:'load'};
+function kujiLiveMemoV281498(){try{const m=JSON.parse(sessionStorage.getItem('wanye:rpc:v281222:getPublicKujiList|[]')||'null');return m&&Date.now()-m.at<60000?Number(m.at):0}catch(e){return 0}}
+function kujiNewsV281498(state){
+  const box=$('#kujiNews');if(!box)return;const N=KN_V281498;if(state)N.state=state;
+  const shown=new Map(KUJI_PUBLIC_ITEMS_V281127.map(x=>[String(x.id||''),x])),online=onlineOnlyIdsV281270(),list=N.fresh.map(id=>shown.get(id)).filter(x=>x&&!x.closed&&(kujiIsGroupV281207(x)||!online.has(String(x.id))));
+  N.count=list.length;
+  const s=N.state==='live'?(list.length?'new':'ok'):N.state,time=N.at?` <time>${kujiClockV281238(N.at)}</time>`:'';
+  const head=s==='load'?'<i aria-hidden="true"></i><b>正在查有沒有新套組</b><span>'+(N.at?'先顯示這個時間的名單：':'有新的會馬上出現在這裡')+'</span>'+time
+    :s==='new'?`<b>剛上架 ${list.length} 套新的一番賞</b><span>名單更新時間：</span>${time}`
+    :s==='bad'?`<b>還沒更新到最新</b><span>目前是這個時間的名單：</span>${time}<button type="button" data-kuji-retry>再試一次</button>`
+    :`<b>已是最新名單</b><span>名單更新時間：</span>${time}`;
+  const html=`<div class="kj-news-h">${head}</div>`+(list.length?`<div class="kj-news-l">${list.slice(0,6).map(x=>{const src=(/src="([^"]+)"/.exec(imageMarkup(x,160))||[])[1]||'';return `<button type="button" ${kujiIsGroupV281207(x)?'data-kuji-group-open':'data-kuji-rate-open'}="${esc(x.id)}">${src?`<img src="${src}" alt="" width="48" height="48" onerror="this.remove()">`:''}<em>${esc(x.name||x.title||'一番賞')}</em></button>`}).join('')}</div>`:'');
+  if(box.dataset.s!==s)box.dataset.s=s;if(box.__html!==html){box.__html=html;box.innerHTML=html}
+}
+/* 每次拿到完整名單都來比：第一次看到的當底，之後多出來的就是剛上架 */
+function kujiNewsSeenV281498(items){
+  const ids=(items||[]).map(x=>String(x&&x.id||'')).filter(Boolean),N=KN_V281498;if(!ids.length)return;
+  if(!N.base){N.base=new Set(ids);return}
+  ids.forEach(id=>{if(!N.base.has(id)){N.base.add(id);N.fresh.unshift(id)}});
+}
 async function kujiFetchLiveV281207(hasCache){
   // 只讓完整即時清單負責第一階段，避免 full + lite 同時在 GAS 冷快取時各跑一次重查詢。
   let full=null,fullError=null;
   try{full=await rpcRead('getPublicKujiList',[])}catch(e){fullError=e}
   if(full){
+    const N=KN_V281498,memo=kujiLiveMemoV281498(),snapAt=Date.parse(window.WANYE_SNAP&&window.WANYE_SNAP.getPublicKujiList||'')||0,live=N.live||!!memo||!snapAt,at=live?(memo||Date.now()):snapAt;
+    // 存檔比畫面上的名單舊，就不要蓋回去，不然剛看過的新套組會先消失再出現
+    if(!live&&N.at>at&&KUJI_PUBLIC_ITEMS_V281127.length)return {items:KUJI_PUBLIC_ITEMS_V281127,older:true};
+    if(live)N.live=true;N.at=at;kujiNewsSeenV281498(full.items);
     let d=kujiMergePublicDataV281207(full,KUJI_LITE_META_V281208);
     if(d?.items?.length){
-      d.fetchedAt=Date.now();
+      d.fetchedAt=at;
       persistentSet('wanye:v281207:kuji-full-fix3',d);
       renderKujiPage(d);
       document.body.classList.add('kuji-fresh-ready');
       kujiHydratePriorityRemainingV281207(d).then(updated=>{
         if(updated?.items?.length){
-          updated.fetchedAt=Date.now();
+          if(N.at>at)return;updated.fetchedAt=at;
           persistentSet('wanye:v281207:kuji-full-fix3',updated);
           renderKujiPage(updated);
         }
@@ -758,9 +783,10 @@ async function kujiFetchLiveV281207(hasCache){
           if(!lite)return;
           KUJI_LITE_META_V281208=lite;KUJI_LITE_META_AT_V281208=Date.now();
           try{persistentSet('wanye:v281208:kuji-lite-meta',{fetchedAt:KUJI_LITE_META_AT_V281208,data:lite})}catch(_){}
+          if(N.at>at)return;   // 這段時間已經有更新的名單
           const merged=kujiMergePublicDataV281207(full,lite);
           if(merged?.items?.length){
-            merged.fetchedAt=Date.now();
+            merged.fetchedAt=at;
             persistentSet('wanye:v281207:kuji-full-fix3',merged);
             renderKujiPage(merged);
           }
@@ -788,7 +814,8 @@ async function initKuji(){
   if(liteCached?.data){KUJI_LITE_META_V281208=liteCached.data;KUJI_LITE_META_AT_V281208=Number(liteCached.fetchedAt||0)}
   const grid=$('#kujiRateGrid');
   const cacheAge=cached?.fetchedAt?Date.now()-Number(cached.fetchedAt):Infinity;
-  const instantCache=!!(cached?.items?.length&&cacheAge>=0&&cacheAge<=1800000);
+  const instantCache=!!(cached?.items?.length&&cacheAge>=0);   // 存進來 30 分鐘內才拿得到；名單是幾點的，上面那一條會寫
+  if(instantCache){KN_V281498.at=Number(cached.fetchedAt)||0;kujiNewsSeenV281498(cached.items)}
   document.body.classList.remove('kuji-fresh-ready');
   if(instantCache){
     renderKujiPage(cached);
@@ -802,13 +829,15 @@ async function initKuji(){
     $('#rateMajor')&&($('#rateMajor').textContent='—');
   }
 
-  let liveOk=instantCache,busy=false,lastSync=instantCache?Number(cached.fetchedAt||0):0;
+  let liveOk=instantCache,busy=false,again=[],lastSync=instantCache?Number(cached.fetchedAt||0):0;
   const refresh=async(force=false)=>{
-    if(busy||document.hidden)return null;
+    if(document.hidden)return null;
+    if(busy)return force?new Promise(r=>again.push(r)):null;   // 正在畫的時候又有新資料，畫完馬上再來一次
     if(!force&&Date.now()-lastSync<5000)return null;
     busy=true;
     try{
       const d=await kujiFetchLiveV281207(false);
+      if(KN_V281498.live)kujiNewsV281498('live');
       liveOk=!!(d?.items?.length);lastSync=Date.now();
       return d;
     }catch(e){
@@ -823,13 +852,17 @@ async function initKuji(){
       busy=false;
       if(grid)grid.setAttribute('aria-busy','false');
       kujiIntroDoneV281207();
+      if(again.length){const w=again;again=[];setTimeout(()=>refresh(true).then(d=>w.forEach(r=>r(d))),0)}
     }
   };
   window.WANYE_REFRESH_KUJI_V281207=()=>refresh(true);
-  window.addEventListener('wanye:live-fail',e=>{if(e.detail.action==='getPublicKujiList'&&window.PN_FRESH)PN_FRESH.fail()});
+  window.addEventListener('wanye:live-fail',e=>{if(e.detail.action!=='getPublicKujiList')return;if(!KN_V281498.live)kujiNewsV281498('bad');if(window.PN_FRESH)PN_FRESH.fail()});
+  setTimeout(()=>{if(!KN_V281498.live)kujiNewsV281498('bad')},25000);
+  document.addEventListener('click',e=>{if(e.target.closest('[data-kuji-retry]'))location.reload()});
+  const nb=$('#kujiNews'),fp=$('#pnFresh');if(nb&&fp&&window.IntersectionObserver)new IntersectionObserver(l=>fp.classList.toggle('kj-seen',l[l.length-1].isIntersecting),{rootMargin:'-90px 0px -60px 0px'}).observe(nb);
   const firstRefresh=refresh(true);
   // 第一次拿到的若是每小時的存檔，後面還有一次即時的，等它回來才算更新完。
-  firstRefresh.then(d=>{if(!window.PN_FRESH)return;const at=Date.parse(window.WANYE_SNAP&&window.WANYE_SNAP.getPublicKujiList||'')||0;if(!d)PN_FRESH.fail();else if(!at)PN_FRESH.done(0);else if(Date.now()-at<54e5)PN_FRESH.quick(0)});
+  firstRefresh.then(d=>{if(!d&&!KN_V281498.live)kujiNewsV281498('bad');if(!window.PN_FRESH)return;if(!d)PN_FRESH.fail();else if(KN_V281498.live)PN_FRESH.done(KN_V281498.count||0)});
   if(!instantCache)await firstRefresh;else firstRefresh.catch(()=>{});
 
   const timer=setInterval(()=>{if(!document.hidden)refresh(false)},60000);
@@ -837,8 +870,8 @@ async function initKuji(){
     // The snapshot's per-set details must not outlive the live ones.
     if(e.detail.action==='getPublicV283KujiLite'){KUJI_LITE_META_V281208=e.detail.data;KUJI_LITE_META_AT_V281208=Date.now();try{persistentSet('wanye:v281208:kuji-lite-meta',{fetchedAt:Date.now(),data:e.detail.data})}catch(_){}refresh(true)}
     if(e.detail.action==='getPublicKujiList'){
-      const had=new Set(KUJI_PUBLIC_ITEMS_V281127.map(x=>String(x.id||''))),n=(e.detail.data?.items||[]).filter(x=>x.id&&!had.has(String(x.id))).length;
-      refresh(true).then(()=>window.PN_FRESH&&PN_FRESH.done(had.size?n:0));
+      const first=!KN_V281498.live;KN_V281498.live=true;kujiNewsSeenV281498(e.detail.data?.items);
+      refresh(true).then(()=>{kujiNewsV281498('live');const n=KN_V281498.count||0;if(window.PN_FRESH&&(first||n))PN_FRESH.done(n)});
     }
   });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastSync>1500)refresh(true)});

@@ -1,0 +1,8 @@
+正在查有沒有新套組|Checking for new sets|新しいくじを確認中
+有新的會馬上出現在這裡|New ones will appear right here|新しいくじはここに表示されます
+先顯示這個時間的名單：|Showing the list as of|表示中のリスト：
+剛上架 # 套新的一番賞|# new Ichiban Kuji sets just added|新しい一番くじが # 種類入荷
+名單更新時間：|List updated at|リスト更新：
+還沒更新到最新|Not up to date yet|まだ最新ではありません
+目前是這個時間的名單：|Showing the list as of|表示中のリスト：
+已是最新名單|The list is up to date|最新のリストです

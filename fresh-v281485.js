@@ -10,12 +10,12 @@
     if(ms)timer=setTimeout(hide,ms);
   }
   function hide(){clearTimeout(timer);if(box)box.hidden=true}
-  function list(){return document.getElementById('shopGrid')||document.getElementById('kujiRateGrid')}
+  function list(){return document.getElementById('shopGrid')||document.getElementById('kujiNews')}
   window.PN_FRESH={
     done:function(n){
       var first=!over;over=true;n=Number(n)||0;
       if(document.getElementById('shopNewPill'))return hide();   // 往下滑時，商城自己的「有 N 件新商品」按鈕會出來
-      if(n)show('new','剛上架 '+n+' 件新商品',6000);
+      if(n)show('new','剛上架 '+n+(document.getElementById('kujiNews')?' 套新的一番賞':' 件新商品'),6000);
       else if(first)show('ok','已是最新',1400);
     },
     /* 檔案很新，不用等後台：有新的就說，沒有就安靜收起來。後台之後又查到新的，done 會再說一次 */
