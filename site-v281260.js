@@ -27,7 +27,7 @@ D.head.insertAdjacentHTML('beforeend',`<style>
 .pn-notice :is(a,span){min-width:0;overflow-wrap:anywhere;color:inherit}.pn-notice a{padding:10px 0;text-decoration:underline;text-underline-offset:3px}.pn-notice span{padding:10px 0}
 .pn-notice button{flex:none;width:44px;height:44px;border:0;background:none;color:inherit;font-size:22px;line-height:1;cursor:pointer}
 .pn-notice :is(a,button):focus-visible{outline:3px solid currentColor;outline-offset:-3px}
-.pn-japan a{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;padding:10px 16px;background:#b3261e;color:#fff;font-size:16px;line-height:1.5;text-decoration:none}.pn-cup a{background:#1f4fb0}.pn-top{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0 6px 0 0;background:#16244a;text-decoration:none}.pn-top svg{display:block;width:32px;height:32px}.pn-top b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);padding:2px 5px;background:#d9363e;color:#fff;font:700 12px/1.300 "Noto Sans TC",sans-serif;white-space:nowrap;box-shadow:0 0 0 2px #101b38}.pn-top b[hidden]{display:none}.pn-top.on{background:#2a4182}.pn-top:focus-visible{outline:3px solid #ffd04a;outline-offset:2px}@media(prefers-reduced-motion:no-preference){.pn-top .sp{transform-origin:16px 16px}.pn-top.on .sp{animation:pntop 1.200s cubic-bezier(.2,.7,.2,1) 3}.pn-top:hover .sp{animation:pntop .9s linear infinite}@keyframes pntop{to{transform:rotate(360deg)}}}@media(max-width:374px){.pn-top{width:38px;height:42px;margin-right:4px}.pn-top svg{width:28px;height:28px}}
+.pn-japan a{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;padding:10px 16px;background:#b3261e;color:#fff;font-size:16px;line-height:1.5;text-decoration:none}.pn-cup a{background:#1f4fb0}.pn-cm a{background:#16244a}.pn-top{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0 6px 0 0;background:#16244a;text-decoration:none}.pn-top svg{display:block;width:32px;height:32px}.pn-top b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);padding:2px 5px;background:#d9363e;color:#fff;font:700 12px/1.300 "Noto Sans TC",sans-serif;white-space:nowrap;box-shadow:0 0 0 2px #101b38}.pn-top b[hidden]{display:none}.pn-top.on{background:#2a4182}.pn-top:focus-visible{outline:3px solid #ffd04a;outline-offset:2px}@media(prefers-reduced-motion:no-preference){.pn-top .sp{transform-origin:16px 16px}.pn-top.on .sp{animation:pntop 1.200s cubic-bezier(.2,.7,.2,1) 3}.pn-top:hover .sp{animation:pntop .9s linear infinite}@keyframes pntop{to{transform:rotate(360deg)}}}@media(max-width:374px){.pn-top{width:38px;height:42px;margin-right:4px}.pn-top svg{width:28px;height:28px}}
 @media(max-width:374px){.pn-top{}.site-header .brand:has(~ .head-actions .pn-top) .name{display:none!important}}@media(min-width:1025px) and (max-width:1500px){.pn-top~[data-open-cart]~.store-btn{display:none!important}}
 /* 頑夜幣和陀螺圖示都在時，頂部要塞進 1360，右邊才會和內容對齊 */@media(min-width:1025px){.ph:not(#_#_) .site-header:has(.pn-coin,.pn-top) .nav{gap:0!important;min-width:0}.ph:not(#_#_) .site-header:has(.pn-coin,.pn-top) .nav a{padding:0 8px!important}html:is([lang=en],[lang=ja]):not(#_#_#_) .site-header:has(.pn-coin,.pn-top) .nav a{padding:0 6px!important;font-size:14px!important}.ph:not(#_#_) .site-header:has(.pn-coin,.pn-top) .head-actions{gap:6px!important}.site-header .head-actions :is(.pn-coin,.pn-top){margin-right:0}html:is([lang=en],[lang=ja]):not(#_#_#_) .site-header:has(.pn-coin):has(.pn-top) .nav a:not(.tc-open)>:is(svg,.ui-icon){display:none!important}}
 .pn-japan a :is(b,span){color:#fff!important}@media(max-width:700px){.pn-japan a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;text-align:left}.pn-japan a b{font-size:16px}.pn-japan a span{grid-row:2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;line-height:1.4}.pn-japan a i{grid-area:1/2/3/3;white-space:nowrap}}
@@ -73,7 +73,7 @@ function cup(){
 /* 日本代購進行中，每一頁上方都放入口 */
 function japan(){
   let j=null;try{j=JSON.parse(set.japan_live||'null')}catch(e){}
-  const old=$('.pn-japan:not(.pn-cup):not(.pn-cs):not(.pn-new)'),end=j&&j.end?new Date(j.end+':00+08:00').getTime():0;
+  const old=$('.pn-japan:not(.pn-cup):not(.pn-cs):not(.pn-cm):not(.pn-new)'),end=j&&j.end?new Date(j.end+':00+08:00').getTime():0;
   if(!j||!j.open||(end&&Date.now()>=end)||D.body.dataset.page==='japan'){old?.remove();return}
   const html=`<a href="./japan.html"><b>日本代購進行中</b><span>${esc(j.name)}，現在可以喊單</span><i>去選購</i></a>`,head=$('.site-header');
   if(old){if(old.__h!==html){old.innerHTML=html;old.__h=html}return}
@@ -81,11 +81,19 @@ function japan(){
 }
 /* 會員寄賣：首頁有商品才放入口；會員中心讓想寄賣的人找得到；商城改成排進商品列表裡 */
 function consign(){
-  const old=$('.pn-cs'),bars=$$('.pn-japan:not(.pn-cs)'),head=bars[bars.length-1]||$('.site-header');
+  const old=$('.pn-cs'),bars=$$('.pn-japan:not(.pn-cs):not(.pn-cm)'),head=bars[bars.length-1]||$('.site-header');
   const pg=D.body.dataset.page||'',mb=pg==='member';if(pg==='shop')shelf();let u=0;try{u=+localStorage.getItem('wanye:cs:until')||0}catch(e){}const dy=Math.ceil((u-Date.now())/864e5),due=u&&dy<=7&&dy>-30&&set.consign==='1'&&(mb||/^(home|index)$/.test(pg));
   if(due&&head){old?.remove();const x=D.createElement('div');x.className='pn-japan pn-cs';x.innerHTML='<a href="./consign.html#sell"><b>寄賣月費'+(dy>0?'剩 '+dy+' 天':'到期了')+'</b><span>'+(dy>0?'到期後商品會先隱藏':'續費後商品會自動恢復')+'</span><i>去續費</i></a>';head.after(x);return}
   if(set.consign!=='1'||!(mb||/^(home|index)$/.test(pg)&&set.consign_has==='1')||!head){old?.remove();return}
   if(old)return;const box=D.createElement('div');box.className='pn-japan pn-cs';box.innerHTML='<a href="./consign.html"><b>會員寄賣</b><span>'+(mb?'把收藏寄到店裡，我們幫你賣':'逛會員的收藏，也能拿來賣')+'</span><i>'+(mb?'去申請':'去看看')+'</i></a>';if(mb)box.firstChild.href='./consign.html#sell';head.after(box);
+}
+/* v28.15.01 頑造製研所：後台正式開放才出現。首頁、商城、會員中心放入口；設計到一半去登入的，登入後帶回來 */
+function custom(){
+  const old=$('.pn-cm'),bars=$$('.pn-japan:not(.pn-cm)'),head=bars[bars.length-1]||$('.site-header'),pg=D.body.dataset.page||'',mb=pg==='member';
+  let back='',in_=false;try{back=sessionStorage.getItem('wanye:cmBack')||'';in_=!!localStorage.getItem('wanye:memberToken')}catch(e){}const ret=mb&&in_&&/^[a-z]{2,12}$/.test(back);
+  if(!(ret||set.custom==='1'&&/^(home|index|shop|member)$/.test(pg))||!head){old?.remove();return}
+  const html=ret?'<a href="./custom.html#'+back+'"><b>回去完成客製設計</b><span>圖片和規格都還在</span><i>繼續</i></a>':'<a href="./custom.html"><b>客製化商品</b><span>手機殼、卡磚、立牌、抱枕，用你的圖來做</span><i>去設計</i></a>';
+  if(old){if(old.__h!==html){old.innerHTML=html;old.__h=html}return}const box=D.createElement('div');box.className='pn-japan pn-cm';box.innerHTML=html;box.__h=html;head.after(box);
 }
 /* v28.14.27 新套組上線：每一頁上方放一條，按過或關掉就不再出現，最多放 7 天 */
 const NK='wanye:newSets',seenSets=()=>{try{return Number(localStorage.getItem(NK))||0}catch(e){return 0}},seeSets=a=>{try{localStorage.setItem(NK,String(Math.max(a,seenSets())))}catch(e){}};
@@ -185,7 +193,7 @@ function popup(){
 }
 function paint(){
   const off=Object.keys(OFF).filter(k=>!on(k)).map(k=>OFF[k]).join(' ');D.documentElement.dataset.off=off;
-  links();store();notice();japan();cup();consign();newSets();fuku();popup();if($('.pn-push'))paintPush();
+  links();store();notice();japan();cup();consign();custom();newSets();fuku();popup();if($('.pn-push'))paintPush();
   say($('.home-new-section h2'),text('home_new_title')||null);say($('.home-closing-preview h2'),text('home_closing_title')||null);
   W.dispatchEvent(new CustomEvent('wanye:site',{detail:set}));
 }
